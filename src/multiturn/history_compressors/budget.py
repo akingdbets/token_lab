@@ -126,7 +126,7 @@ def render_selected(selected: list[dict]) -> str:
     lines = ["<selected_history>"]
     last = None
     for u in sorted(selected, key=lambda u: (u["turn"], u["order"])):
-        if u["kind"] == "qa":
+        if u["kind"] in ("qa", "question", "answer"):
             lines.append(u["text"])
             last = None
             continue

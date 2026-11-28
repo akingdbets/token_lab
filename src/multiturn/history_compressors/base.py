@@ -103,6 +103,9 @@ class HistoryChain(HistoryCompressor):
             if self.stateful and getattr(stage, "stateful", False):
                 info.update({k: v for k, v in stage_info.items() if k not in info})   # 요약 단계 info 를 최상위로
                 stage_info.pop("_llm_results", None)                                   # 객체는 최상위에만 (JSON 저장 안 함)
+            elif i == len(self.stages) - 1 and "history_budget" in stage_info:
+                # 마지막 단계가 예산형(per_message(rule)>query_select_hybrid 등): 예산·overflow 를 최상위로 (replay 가 읽는다)
+                info.update({k: v for k, v in stage_info.items() if k not in info and not k.startswith("_")})
             info[f"{i + 1}:{stage.name}"] = stage_info
             if r.info.get("summary_failed"):
                 return HistoryResult(messages=[], llm_prompt_tokens=pt, llm_completion_tokens=ct, state=None, info=info)

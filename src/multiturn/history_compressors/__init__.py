@@ -16,6 +16,9 @@
     query_select(<B>)             현재 질문 BM25 로 과거 조각을 골라 <selected_history> 로
     query_select_hybrid(<B>)      현재 질문으로 BM25 + bge-m3 코사인 유사도(정규화 후 0.5:0.5, --hybrid-bm25-weight)로 골라
                                   <selected_history> 로 (hybrid.py, 임베딩은 Ollama, 조각 임베딩 캐시)
+    query_select_hybrid_keep_user(<B>)  과거 사용자 질문 줄은 항상 남기고 문서·답변 조각만 hybrid 로 (질문·답변 조각 분리도 함께 바뀜)
+    query_select_hybrid_lingua(<B>)     남은 예산 1.4배로 hybrid 선택 → 문서 조각만 llmlingua2 로 예산까지
+    query_select_hybrid_qexp1(<B>)      검색 질의 = 현재 질문 + 직전 1턴 사용자 질문
     rolling_summary(<B>)          넘치면 오래된 턴을 요약 하나로 다시 씀 (상태형, summarizer 필요)
     frozen_summary(<B>)           넘치면 새 블록만 덧붙임, 쌓여 넘칠 때만 재압축 (상태형, summarizer 필요)
     replay 의 --history-budget 1000,2000,r=0.5 를 주면 예산 없이 쓴 이름(window_budget 등)을 예산마다 펼친다 (expand_budgets)
@@ -49,7 +52,10 @@ import re
 
 from multiturn.history_compressors.base import HistoryChain, HistoryCompressor, HistoryResult, split_turns
 from multiturn.history_compressors.budget import QuerySelect, WindowBudget, select_history
-from multiturn.history_compressors.hybrid import EmbeddingError, OllamaEmbedder, QuerySelectHybrid, select_hybrid
+from multiturn.history_compressors.hybrid import (
+    EmbeddingError, OllamaEmbedder, QuerySelectHybrid, QuerySelectHybridKeepUser, QuerySelectHybridLingua,
+    QuerySelectHybridQexp1, select_hybrid, select_hybrid_combo,
+)
 from multiturn.history_compressors.simple import (
     CompressorFallbackError, MissingDependencyError, NoHistoryCompression, OnArrival, PerMessage, Window,
 )
@@ -59,6 +65,9 @@ from multiturn.history_compressors.notes import (
 from multiturn.history_compressors.summary import FrozenSummary, RollingSummary, Summarizer
 
 BUDGET_FAMILIES = {"window_budget": WindowBudget, "query_select": QuerySelect, "query_select_hybrid": QuerySelectHybrid,
+                   "query_select_hybrid_keep_user": QuerySelectHybridKeepUser,
+                   "query_select_hybrid_lingua": QuerySelectHybridLingua,
+                   "query_select_hybrid_qexp1": QuerySelectHybridQexp1,
                    "rolling_summary": RollingSummary, "frozen_summary": FrozenSummary}
 STATEFUL_FAMILIES = ("rolling_summary", "frozen_summary")
 COMPRESSOR_SETS = {
@@ -102,7 +111,7 @@ def parse_budget_list(arg: str) -> list:
         out.append(v if isinstance(v, int) else budget_spec(v))
     return out
 
-_STAGE_RE = re.compile(r"^([a-z_]+)(?:\((.*)\))?$")
+_STAGE_RE = re.compile(r"^([a-z_][a-z0-9_]*)(?:\((.*)\))?$")
 _SRE_RE = re.compile(r"^(.*?)\[sre=([a-z_]+)\]$")
 
 
@@ -149,7 +158,7 @@ def _stage(spec: str, token_counter=None, summarizer=None, keep_recent: int = 1,
         cls = BUDGET_FAMILIES[name]
         if name in STATEFUL_FAMILIES:
             return cls(budget, summarizer, keep_recent=keep_recent, token_counter=token_counter, ratio=ratio)
-        if name == "query_select_hybrid":
+        if name.startswith("query_select_hybrid"):
             return cls(budget, keep_recent=keep_recent, token_counter=token_counter, ratio=ratio, embedder=embedder,
                        bm25_weight=hybrid_bm25_weight)
         return cls(budget, keep_recent=keep_recent, token_counter=token_counter, ratio=ratio)
