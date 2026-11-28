@@ -1,3 +1,5 @@
+> Historical generation report at `351041b`. The five grounding errors were subsequently corrected in a separate source-review change. Current validation and exact before/after edits: [grounding_fixes/REPORT.md](../grounding_fixes/REPORT.md). The generation-time counts and raw logs below remain historical.
+
 # Personal ChatGPT/Codex generation result
 
 20 actual GPT-6.1-Sol scenario drafts were generated, totaling 381 turns. The
