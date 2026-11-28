@@ -1,5 +1,5 @@
 """
-multiturn-v2 시나리오 후보 생성 (생성 모델 gpt-6.1-sol, 프롬프트 src/prompts/mt_scenario_gen_<version>.md, 기본 v2)
+multiturn-v2 시나리오 후보 생성 (생성 모델 gpt-6.1-sol, 프롬프트 src/prompts/mt_scenario_gen_<version>.md, 기본 v3)
 
     python src/multiturn/scenario_gen.py --bundle v2_01 --scenario-id v2_01_auth_switch
     python src/multiturn/scenario_gen.py --bundle v2_01 --scenario-id v2_01_auth_switch --dry-run   # 프롬프트만 저장
@@ -38,8 +38,9 @@ OUT_DIR = CFG.root / "data" / "evalsets" / "multiturn-v2"
 GEN_MODEL = "gpt-6.1-sol"
 
 
-def load_gen_prompt(version: str = GEN_PROMPT_VERSION) -> dict:
-    text = (PROMPTS_DIR / f"mt_scenario_gen_{version}.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+def load_gen_prompt(version: str = GEN_PROMPT_VERSION, path: str | Path | None = None) -> dict:
+    path = Path(path) if path is not None else PROMPTS_DIR / f"mt_scenario_gen_{version}.md"
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
     sections, cur = {}, None
     for line in text.split("\n"):
         m = re.match(r"## (\w+)\s*$", line)
@@ -49,8 +50,10 @@ def load_gen_prompt(version: str = GEN_PROMPT_VERSION) -> dict:
         elif cur:
             sections[cur].append(line)
     out = {k: "\n".join(v).strip() for k, v in sections.items()}
-    out["version"] = f"mt_scenario_gen_{version}"
-    out["sha256"] = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+    out["version"] = path.stem
+    out["sha256_full"] = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    out["sha256"] = out["sha256_full"][:12]
+    out["path"] = str(path.resolve())
     return out
 
 
@@ -76,27 +79,36 @@ def _save(path: Path, obj) -> None:
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def make_llm(max_tokens: int, reasoning_effort: str):
+def make_llm(max_tokens: int, reasoning_effort: str, model: str = GEN_MODEL):
     from llm import LLM
     from multiturn.replay import configure_llm
-    return configure_llm(LLM(role="answer"), GEN_MODEL, reasoning_effort, max_tokens, "server_default")
+    return configure_llm(LLM(role="answer"), model, reasoning_effort, max_tokens, "server_default")
 
 
 def generate(bundle_id: str, scenario_id: str, *, corpus, llm, run_dir: Path, max_repairs: int = 1,
-             prompt_version: str = GEN_PROMPT_VERSION) -> dict:
+             prompt_version: str = GEN_PROMPT_VERSION, bundles_path: str | Path | None = None,
+             out_dir: str | Path | None = None, prompt_path: str | Path | None = None,
+             model: str = GEN_MODEL) -> dict:
     from cost import compute_cost
     from multiturn.scenario_v2 import check_grounding_v2, fill_derived, rule_report, validate_scenario_v2
 
-    bundles = json.loads(BUNDLES.read_text(encoding="utf-8"))
+    bundles_path = Path(bundles_path) if bundles_path is not None else BUNDLES
+    out_dir = Path(out_dir) if out_dir is not None else OUT_DIR
+    bundles_text = bundles_path.read_text(encoding="utf-8")
+    bundles = json.loads(bundles_text)
     b = bundles[bundle_id]
-    prompt = load_gen_prompt(prompt_version)
+    prompt = load_gen_prompt(prompt_version, prompt_path)
     messages = build_messages(prompt, scenario_id, b["topic"], b["pages"], corpus)
     run_dir.mkdir(parents=True, exist_ok=True)
     attempts, usd, scenario, errs = [], 0.0, None, []
     for n in range(max_repairs + 1):
         _save(run_dir / f"request_{n}.json", {"messages": messages, "settings": llm.sampling_info(),
                                              "backend": llm.backend, "base_url": llm.base_url,
-                                             "prompt": [prompt["version"], prompt["sha256"]]})
+                                             "prompt": [prompt["version"], prompt["sha256"]],
+                                             "prompt_sha256": prompt["sha256_full"], "requested_model": model,
+                                             "bundles_path": str(bundles_path.resolve()),
+                                             "bundles_sha256": hashlib.sha256(bundles_text.encode("utf-8")).hexdigest(),
+                                             "corpus_dir": str(CFG.openwiki_dir)})
         res = llm.chat(messages)
         cost = compute_cost(res).to_dict()
         usd += cost.get("usd") or 0.0
@@ -118,17 +130,19 @@ def generate(bundle_id: str, scenario_id: str, *, corpus, llm, run_dir: Path, ma
                                {"role": "user", "content": prompt["repair"].format(errors="\n".join(f"- {e}" for e in errs))}]
     grounding = check_grounding_v2(scenario, corpus) if scenario else []
     if scenario:
-        scenario["generation"] = {"model": GEN_MODEL, "served_model": res.model, "prompt": [prompt["version"], prompt["sha256"]],
+        scenario["generation"] = {"model": model, "served_model": res.model, "prompt": [prompt["version"], prompt["sha256"]],
                                   "settings": llm.sampling_info(), "run_id": run_dir.name, "attempts": len(attempts),
-                                  "created_at": datetime.now().isoformat(timespec="seconds")}
+                                  "created_at": datetime.now().isoformat(timespec="seconds"),
+                                  "prompt_sha256": prompt["sha256_full"],
+                                  "bundles_sha256": hashlib.sha256(bundles_text.encode("utf-8")).hexdigest()}
         scenario["status"] = "draft"
     checks = {"bundle": bundle_id, "scenario_id": scenario_id, "attempts": attempts,
               "validate_errors": errs, "grounding_errors": grounding, "usd": round(usd, 6),
               "report": rule_report(scenario, corpus) if scenario and not errs else None}
     _save(run_dir / "checks.json", checks)
     if scenario:
-        OUT_DIR.mkdir(parents=True, exist_ok=True)
-        _save(OUT_DIR / f"{scenario_id}.json", scenario)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        _save(out_dir / f"{scenario_id}.json", scenario)
     return checks
 
 
@@ -140,22 +154,27 @@ def main(argv=None):
     ap.add_argument("--reasoning-effort", default="server_default")
     ap.add_argument("--max-repairs", type=int, default=1)
     ap.add_argument("--prompt-version", default=GEN_PROMPT_VERSION)
+    ap.add_argument("--prompt-file", type=Path, help="생성 프롬프트 파일을 직접 지정 (기본: --prompt-version)")
+    ap.add_argument("--bundles", type=Path, default=BUNDLES, help="도메인별 문서 묶음 JSON")
+    ap.add_argument("--out-dir", type=Path, default=OUT_DIR, help="시나리오 JSON 출력 폴더")
+    ap.add_argument("--model", default=GEN_MODEL, help="생성 모델 (답변/채점 모델과 별개)")
     ap.add_argument("--dry-run", action="store_true", help="API 를 부르지 않고 프롬프트만 저장")
     a = ap.parse_args(argv)
     from corpus import load_corpus
     corpus = load_corpus()
     run_dir = CFG.results_dir / "scenario_gen" / f"{datetime.now().strftime('%Y%m%d-%H%M%S')}_{a.scenario_id}"
     if a.dry_run:
-        b = json.loads(BUNDLES.read_text(encoding="utf-8"))[a.bundle]
+        b = json.loads(a.bundles.read_text(encoding="utf-8"))[a.bundle]
         run_dir.mkdir(parents=True, exist_ok=True)
-        msgs = build_messages(load_gen_prompt(a.prompt_version), a.scenario_id, b["topic"], b["pages"], corpus)
+        msgs = build_messages(load_gen_prompt(a.prompt_version, a.prompt_file), a.scenario_id, b["topic"], b["pages"], corpus)
         _save(run_dir / "request_dry.json", {"messages": msgs})
         from llm import count_message_tokens
         print(f"프롬프트 {count_message_tokens(msgs)} 토큰 -> {run_dir}")
         return
     checks = generate(a.bundle, a.scenario_id, corpus=corpus,
-                      llm=make_llm(a.max_completion_tokens, a.reasoning_effort), run_dir=run_dir,
-                      max_repairs=a.max_repairs, prompt_version=a.prompt_version)
+                      llm=make_llm(a.max_completion_tokens, a.reasoning_effort, a.model), run_dir=run_dir,
+                      max_repairs=a.max_repairs, prompt_version=a.prompt_version,
+                      bundles_path=a.bundles, out_dir=a.out_dir, prompt_path=a.prompt_file, model=a.model)
     print(json.dumps({k: checks[k] for k in ("scenario_id", "validate_errors", "grounding_errors", "usd")},
                      ensure_ascii=False, indent=1))
     print(f"run: {run_dir}")

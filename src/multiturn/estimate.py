@@ -192,7 +192,7 @@ def estimate(cfg, scenarios: list[dict], corpus, answer_tokens: int = 300, reaso
              pricing: dict | None = None, tokenizer_check: dict | None = None,
              summary_tokens: int = 300, summary_reasoning_tokens: int = 1000, presummary_store=None) -> dict:
     pricing = load_pricing() if pricing is None else pricing
-    prompt = load_mt_prompt(cfg.prompt_version)
+    prompt = load_mt_prompt(cfg.prompt_version, domain=cfg.prompt_domain)
     ap = find_price(cfg.model, pricing)[1]
     jp = find_price(judge_model, pricing)[1]
     out_tokens = answer_tokens + reasoning_tokens

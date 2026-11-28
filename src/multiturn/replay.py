@@ -73,6 +73,7 @@ if __name__ == "__main__":
 
 import argparse
 import hashlib
+import inspect
 import json
 import random
 import threading
@@ -163,6 +164,7 @@ class ReplayConfig:
     seed: int = 42
     max_attempts: int = 6               # 429·5xx 재시도 (첫 호출 포함)
     backoff_base: float = 2.0
+    prompt_domain: str | None = None     # optional vocabulary-only mt_answer adapter; FastAPI default unchanged
 
     def __post_init__(self):
         reasoning_effort_for_llm(self.reasoning_effort)      # 잘못된 값이면 ValueError
@@ -326,11 +328,19 @@ class Replay:
         self.judge = judge_cached.bind(0)              # 같은 답변은 같은 채점 (sample_idx 0 고정)
         self.out_dir = Path(out_dir)
         self.reference_root = Path(reference_root)
-        self.prompt = load_mt_prompt(cfg.prompt_version)
+        self.prompt = load_mt_prompt(cfg.prompt_version, domain=cfg.prompt_domain)
         if grade_fn is None:
             from grader import grade_answer_accuracy
             grade_fn = grade_answer_accuracy
         self.grade_fn = grade_fn
+        # Legacy injected graders keep their existing protocol. The real grader
+        # and compatible injected graders receive all v2 fact metadata explicitly.
+        try:
+            params = inspect.signature(grade_fn).parameters
+            self._grade_supports_fact_meta = (all(k in params for k in ("judge_version", "alternatives"))
+                                             or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()))
+        except (TypeError, ValueError):
+            self._grade_supports_fact_meta = False
         self.sleep = sleep
         self.tokenizer_check = tokenizer_check or {"tokenizer": CFG.tokenizer, "ok": None, "approx": None,
                                                    "note": "확인하지 않음 (Replay 를 직접 만든 경우)"}
@@ -404,8 +414,13 @@ class Replay:
         return steps
 
     def grade(self, turn: dict, response: str):
+        kwargs = {"mode": self.cfg.judge_mode}
+        if "fact_meta" in turn and self._grade_supports_fact_meta:
+            kwargs.update(judge_version="fact_judge_v3",
+                          alternatives=[list((m or {}).get("accept_alternatives") or [])
+                                        for m in turn["fact_meta"]])
         return with_backoff(lambda: self.grade_fn(turn["question"], turn["answer"], turn["key_facts"], response,
-                                                  self.judge, mode=self.cfg.judge_mode), self.cfg, self.sleep)
+                                                  self.judge, **kwargs), self.cfg, self.sleep)
 
     def build_references(self) -> tuple[dict, dict, list[str]]:
         refs, grades, warnings = {}, {}, []
@@ -731,6 +746,8 @@ class Replay:
         replay_cfg = asdict(self.cfg)
         # concurrency 는 실행 구간마다 다를 수 있어 execution_segments 에만 남긴다 (마지막 값으로 덮어쓰지 않는다)
         replay_cfg.pop("concurrency", None)
+        if self.cfg.prompt_domain is None:
+            replay_cfg.pop("prompt_domain", None)
         segments = self._read("run_segments.jsonl")
         return {
             "replay": replay_cfg,
@@ -739,7 +756,9 @@ class Replay:
             "answer_sampling": self.answer.llm.sampling_info(),
             "answer_backend": {"backend": self.answer.llm.backend, "base_url": self.answer.llm.base_url},
             "judge": {"model": self.judge.model, "mode": self.cfg.judge_mode},
-            "prompt": {"version": self.prompt.version, "sha256": self.prompt.sha256},
+            "prompt": {"version": self.prompt.version, "sha256": self.prompt.sha256,
+                       **({"domain": self.prompt.domain, "base_sha256": self.prompt.base_sha256}
+                          if self.prompt.domain is not None else {})},
             "scenarios": {s["scenario_id"]: {"hash": scenario_hash(s), "status": s["status"], "turns": len(s["turns"])}
                           for s in self.scenarios},
             "compressor_configs": {n: c.config() for n, c in self.compressors.items()},
@@ -1256,6 +1275,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--margin", type=float, default=0.10, help="비열등 마진 (none 정확도의 비율)")
     ap.add_argument("--boot", type=int, default=10000)
     ap.add_argument("--prompt", default="v2", help="src/prompts/mt_answer_<version>.md (기본 v2)")
+    ap.add_argument("--domain", help="mt_answer의 FastAPI 기술명만 치환 (예: Spring Boot); 기본 지시문 불변")
     ap.add_argument("--cost-mode", default="none", choices=COST_MODES,
                     help="none(기본): 토큰 지표만. cache: 캐시 관련 비용 지표(sim, nocache, 접두부 공유율, 실측)도 summary 에")
     ap.add_argument("--presummary-model", help="presummary 가 있으면 필수. data/presummaries/<모델>/ 의 요약을 쓴다")
@@ -1296,6 +1316,7 @@ def config_from_args(a) -> ReplayConfig:
                         max_completion_tokens=a.max_completion_tokens,
                         compressors=split_compressor_list(a.compressors), samples=a.samples,
                         reference_sample=a.reference_sample, temperature=a.temperature, prompt_version=a.prompt,
+                        prompt_domain=a.domain,
                         judge_mode=a.judge_mode, concurrency=a.concurrency, margin=a.margin, boot=a.boot,
                         history_budgets=parse_budget_list(a.history_budget),
                         keep_recent=a.keep_recent, summary_model=a.summary_model,

@@ -408,6 +408,10 @@ def check_grounding_v2(s: dict, corpus, warnings: list | None = None) -> list[st
             except KeyError:
                 pass
         for e in t.get("alt_evidence") or []:
+            # User-message alternatives are checked for dependency-chain membership
+            # and verbatim quotation by validate_scenario_v2, like primary user evidence.
+            if isinstance(e.get("user_turn"), int):
+                continue
             if e.get("page") not in pages:
                 errs.append(f"{p}: 대안 인용 페이지 {e.get('page')} 가 근거 페이지 밖")
             elif _squash(e["quote"]) not in _squash(texts.get(e["page"], "")):
