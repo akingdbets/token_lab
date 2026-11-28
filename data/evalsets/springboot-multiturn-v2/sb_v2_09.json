@@ -1,0 +1,1149 @@
+{
+  "schema_version": 2,
+  "scenario_id": "sb_v2_09",
+  "title": "Ledger Persistence and Test Isolation",
+  "topic": "SQL repository service and persistence tests",
+  "status": "draft",
+  "bundle": [
+    "data/datasources.md",
+    "data/jdbc-template.md",
+    "data/jpa-and-repositories.md",
+    "testing/jpa-tests.md",
+    "testing/test-foundations.md",
+    "testing/detecting-configuration.md",
+    "testing/testcontainers.md",
+    "using/dependency-injection.md",
+    "using/configuration-classes.md",
+    "configuration/profiles.md"
+  ],
+  "generation": {
+    "model": "gpt-6.1-sol",
+    "served_model": null,
+    "execution_model": "gpt-6.1-sol",
+    "backend": "codex_cli_chatgpt",
+    "auth": {
+      "type": "chatgpt",
+      "plan_type": "plus",
+      "workspace_named": false
+    },
+    "prompt": [
+      "mt_scenario_gen_springboot_v3",
+      "8211376b6d89"
+    ],
+    "prompt_sha256": "8211376b6d893af41ff412ad16864e3fbac62c74235204c092196231a46e69d9",
+    "settings": {
+      "reasoning_effort": "low",
+      "seed": null,
+      "temperature": null,
+      "max_tokens": null
+    },
+    "api_usage": null,
+    "api_cost_usd": null,
+    "run_id": "20261128-221516_sb_v2_09",
+    "attempts": 1,
+    "created_at": "2026-11-28T13:17:49.221896+00:00"
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "turn_type": "new",
+      "type": "code",
+      "question": "Our ledger database URL is jdbc:mysql://localhost/ledger73. Show its datasource property, and say what happens if we omit the URL.",
+      "asks": [
+        "Configure the chosen database URL",
+        "Explain omitted URL behavior"
+      ],
+      "standalone_question": "Our ledger database URL is jdbc:mysql://localhost/ledger73. Show its datasource property, and say what happens if we omit the URL.",
+      "answer": "spring.datasource.url=jdbc:mysql://localhost/ledger73\nWithout the URL, Spring Boot tries to auto-configure an embedded database.",
+      "key_facts": [
+        "Set spring.datasource.url to jdbc:mysql://localhost/ledger73.",
+        "Without a URL, Spring Boot tries to auto-configure an embedded database."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "spring.datasource.url",
+        "jdbc:mysql://localhost/ledger73"
+      ],
+      "evidence_pages": [
+        "data/datasources.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Our ledger database URL is jdbc:mysql://localhost/ledger73.",
+          "user_turn": 0,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Otherwise, Spring Boot tries to auto-configure an embedded database.",
+          "page": "data/datasources.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 1,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "The repository-facing service will be named BirchLedgerService. For its city lookup, what exact method signature demonstrates case-insensitive matching on name and state?",
+      "asks": [
+        "Identify the case-insensitive repository method"
+      ],
+      "standalone_question": "The repository-facing service will be named BirchLedgerService. For its city lookup, what exact method signature demonstrates case-insensitive matching on name and state?",
+      "answer": "For BirchLedgerService's repository: City findByNameAndStateAllIgnoringCase(String name, String state);",
+      "key_facts": [
+        "The service is named BirchLedgerService.",
+        "The example signature is City findByNameAndStateAllIgnoringCase(String name, String state)."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "BirchLedgerService",
+        "City",
+        "findByNameAndStateAllIgnoringCase"
+      ],
+      "evidence_pages": [
+        "data/jpa-and-repositories.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "The repository-facing service will be named BirchLedgerService.",
+          "user_turn": 1,
+          "fact_idx": 0
+        },
+        {
+          "quote": "City findByNameAndStateAllIgnoringCase(String name, String state);",
+          "page": "data/jpa-and-repositories.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 2,
+      "turn_type": "followup",
+      "type": "fact",
+      "question": "For initialization that needs those repositories under deferred bootstrapping, which callback interface is suggested?",
+      "asks": [
+        "Identify deferred JPA initialization callback"
+      ],
+      "standalone_question": "Which callback interface is suggested for initialization needing JPA repositories under deferred bootstrapping?",
+      "answer": "Use SmartInitializingSingleton, deferring JPA access until after the application context bootstrap phase.",
+      "key_facts": [
+        "SmartInitializingSingleton can invoke initialization requiring JPA infrastructure after the bootstrap phase."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "SmartInitializingSingleton"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1
+      ],
+      "evidence": [
+        {
+          "quote": "You can use `SmartInitializingSingleton` to invoke any initialization that requires the JPA infrastructure.",
+          "page": "data/jpa-and-repositories.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 3,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Our database configuration profile will be copperdb. When wiring a service with multiple constructors, how do I select the injection constructor, and how can I explicitly compose a separate configuration class?",
+      "asks": [
+        "Select an injection constructor",
+        "Compose configuration classes"
+      ],
+      "standalone_question": "Our database configuration profile will be copperdb. When wiring a service with multiple constructors, how do I select the injection constructor, and how can I explicitly compose a separate configuration class?",
+      "answer": "Mark the intended constructor with @Autowired. Use @Import to include the separate configuration class.",
+      "key_facts": [
+        "With multiple constructors, mark the desired injection constructor with @Autowired.",
+        "@Import can import additional configuration classes."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "@Autowired",
+        "@Import"
+      ],
+      "evidence_pages": [
+        "using/dependency-injection.md",
+        "using/configuration-classes.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "If a bean has more than one constructor, you will need to mark the one you want Spring to use with `@Autowired`:",
+          "page": "using/dependency-injection.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "The `@Import` annotation can be used to import additional configuration classes.",
+          "page": "using/configuration-classes.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 4,
+      "turn_type": "update",
+      "type": "multi",
+      "question": "Rename BirchLedgerService to AlderLedgerService. With two constructors on the renamed service, which annotation selects the injected one?",
+      "asks": [
+        "Apply the service rename",
+        "Select the injection constructor"
+      ],
+      "standalone_question": "Rename BirchLedgerService to AlderLedgerService. With two constructors on the renamed service, which annotation selects the injected one?",
+      "answer": "The service is now AlderLedgerService; mark its intended injection constructor with @Autowired.",
+      "key_facts": [
+        "The service is now AlderLedgerService.",
+        "Use @Autowired on the intended constructor when there are multiple constructors."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup",
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "AlderLedgerService",
+        "@Autowired"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        3
+      ],
+      "evidence": [
+        {
+          "quote": "Rename BirchLedgerService to AlderLedgerService.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "If a bean has more than one constructor, you will need to mark the one you want Spring to use with `@Autowired`:",
+          "page": "using/dependency-injection.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "service name",
+          "from": "BirchLedgerService",
+          "to": "AlderLedgerService"
+        }
+      ],
+      "affects": [
+        9,
+        13,
+        17
+      ],
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 5,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For a repository-only test, what username and employee number does the persistence example insert, and will a regular service component be scanned?",
+      "asks": [
+        "Identify example fixture values",
+        "Explain service scanning in the slice"
+      ],
+      "standalone_question": "For a repository-only test, what username and employee number does the persistence example insert, and will a regular service component be scanned?",
+      "answer": "The fixture is new User(\"sboot\", \"1234\"). @DataJpaTest does not scan regular @Component beans, so it will not automatically scan a regular service component.",
+      "key_facts": [
+        "The example inserts username sboot and employee number 1234.",
+        "@DataJpaTest does not scan regular @Component beans."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "sboot",
+        "1234",
+        "@DataJpaTest",
+        "@Component"
+      ],
+      "evidence_pages": [
+        "testing/jpa-tests.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "this.entityManager.persist(new User(\"sboot\", \"1234\"));",
+          "page": "testing/jpa-tests.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Regular `@Component` and `@ConfigurationProperties` beans are not scanned when the `@DataJpaTest` annotation is used.",
+          "page": "testing/jpa-tests.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 6,
+      "turn_type": "followup",
+      "type": "code",
+      "question": "For that repository slice, show the annotation setting that keeps a real database instead of replacing it.",
+      "asks": [
+        "Prevent test database replacement"
+      ],
+      "standalone_question": "For a JPA repository test slice, show the annotation setting that keeps a real database instead of replacing it.",
+      "answer": "@DataJpaTest\n@AutoConfigureTestDatabase(replace = Replace.NONE)",
+      "key_facts": [
+        "Use @AutoConfigureTestDatabase(replace = Replace.NONE) with @DataJpaTest to keep the real database."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "@AutoConfigureTestDatabase",
+        "Replace.NONE",
+        "@DataJpaTest"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        5
+      ],
+      "evidence": [
+        {
+          "quote": "@AutoConfigureTestDatabase(replace = Replace.NONE)",
+          "page": "testing/jpa-tests.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 7,
+      "turn_type": "same_doc_new_topic",
+      "type": "multi",
+      "question": "If we deliberately select the Tomcat pool, what maximum wait and active-connection limit does the tuning example use?",
+      "asks": [
+        "Identify Tomcat pool example limits"
+      ],
+      "standalone_question": "If we deliberately select the Tomcat pool, what maximum wait and active-connection limit does the tuning example use?",
+      "answer": "spring.datasource.tomcat.max-wait=10000 (milliseconds), and spring.datasource.tomcat.max-active=50.",
+      "key_facts": [
+        "The Tomcat example waits 10000ms and limits connections to 50."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "10000",
+        "50"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0
+      ],
+      "evidence": [
+        {
+          "quote": "This will set the pool to wait 10000ms before throwing an exception if no connection is available, limit the maximum number of connections to 50 and validate the connection before borrowing it from the pool.",
+          "page": "data/datasources.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 0,
+      "recall_distance": 7
+    },
+    {
+      "turn": 8,
+      "turn_type": "new",
+      "type": "fact",
+      "question": "I need extra test beans without replacing the application's primary configuration. Which nested configuration annotation should I use?",
+      "asks": [
+        "Choose additive nested test configuration"
+      ],
+      "standalone_question": "I need extra test beans without replacing the application's primary configuration. Which nested configuration annotation should I use?",
+      "answer": "Use a nested @TestConfiguration, not a nested @Configuration.",
+      "key_facts": [
+        "A nested @TestConfiguration supplements the primary configuration rather than replacing it."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "@TestConfiguration",
+        "@Configuration"
+      ],
+      "evidence_pages": [
+        "testing/detecting-configuration.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Unlike a nested `@Configuration` class, which would be used instead of your application’s primary configuration, a nested `@TestConfiguration` class is used in addition to your application’s primary configuration.",
+          "page": "testing/detecting-configuration.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 9,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "What is our service called now, and which case-insensitive city lookup signature did we choose for its repository?",
+      "asks": [
+        "Recall current service name",
+        "Recall repository lookup signature"
+      ],
+      "standalone_question": "What is the project's current repository-facing service called, and which case-insensitive city lookup signature was chosen for its repository?",
+      "answer": "AlderLedgerService; City findByNameAndStateAllIgnoringCase(String name, String state);",
+      "key_facts": [
+        "The current service name is AlderLedgerService.",
+        "The lookup is City findByNameAndStateAllIgnoringCase(String name, String state)."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "AlderLedgerService",
+        "findByNameAndStateAllIgnoringCase"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1,
+        4
+      ],
+      "evidence": [
+        {
+          "quote": "Rename BirchLedgerService to AlderLedgerService.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "City findByNameAndStateAllIgnoringCase(String name, String state);",
+          "page": "data/jpa-and-repositories.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 8
+    },
+    {
+      "turn": 10,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Set our JDBC template row cap to 413. Show the property, and explain whether the named-parameter template gets a separate underlying template.",
+      "asks": [
+        "Configure the row cap",
+        "Explain underlying template reuse"
+      ],
+      "standalone_question": "Set our JDBC template row cap to 413. Show the property, and explain whether the named-parameter template gets a separate underlying template.",
+      "answer": "spring.jdbc.template.max-rows=413\nNamedParameterJdbcTemplate reuses the same JdbcTemplate instance.",
+      "key_facts": [
+        "The project's row cap is 413.",
+        "NamedParameterJdbcTemplate reuses the same JdbcTemplate instance."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "413",
+        "spring.jdbc.template",
+        "max-rows",
+        "NamedParameterJdbcTemplate",
+        "JdbcTemplate"
+      ],
+      "evidence_pages": [
+        "data/jdbc-template.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Set our JDBC template row cap to 413.",
+          "user_turn": 10,
+          "fact_idx": 0
+        },
+        {
+          "quote": "The `NamedParameterJdbcTemplate` reuses the same `JdbcTemplate` instance behind the scenes.",
+          "page": "data/jdbc-template.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 11,
+      "turn_type": "update",
+      "type": "multi",
+      "question": "Change the JDBC row cap from 413 to 619. Also, if we define multiple templates without a primary candidate, does named-parameter auto-configuration still happen?",
+      "asks": [
+        "Apply the revised row cap",
+        "Explain ambiguous template auto-configuration"
+      ],
+      "standalone_question": "Change the JDBC row cap from 413 to 619. Also, if we define multiple templates without a primary candidate, does named-parameter auto-configuration still happen?",
+      "answer": "spring.jdbc.template.max-rows=619\nNo: with multiple JdbcTemplate beans and no primary candidate, NamedParameterJdbcTemplate is not auto-configured.",
+      "key_facts": [
+        "The row cap is now 619.",
+        "Multiple JdbcTemplate beans without a primary candidate prevent NamedParameterJdbcTemplate auto-configuration."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup",
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition",
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "619",
+        "JdbcTemplate",
+        "NamedParameterJdbcTemplate"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        10
+      ],
+      "evidence": [
+        {
+          "quote": "Change the JDBC row cap from 413 to 619.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "If more than one `JdbcTemplate` is defined and no primary candidate exists, the `NamedParameterJdbcTemplate` is not auto-configured.",
+          "page": "data/jdbc-template.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "JDBC template row cap",
+          "from": "413",
+          "to": "619"
+        }
+      ],
+      "affects": [
+        13,
+        18
+      ],
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 12,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For grouped database environments, which two member profiles does the production group example activate, and can I declare that group inside a profile-specific document?",
+      "asks": [
+        "Identify production group members",
+        "Explain placement restriction"
+      ],
+      "standalone_question": "For grouped database environments, which two member profiles does the production group example activate, and can I declare that group inside a profile-specific document?",
+      "answer": "The members are proddb and prodmq. No: spring.profiles.group belongs in non-profile-specific documents.",
+      "key_facts": [
+        "The production group example contains proddb and prodmq.",
+        "spring.profiles.group can only be used in non-profile-specific documents."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition",
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "production",
+        "proddb",
+        "prodmq",
+        "spring.profiles.group"
+      ],
+      "evidence_pages": [
+        "configuration/profiles.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "For example, we can create a `production` group that consists of our `proddb` and `prodmq` profiles.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Similar to `spring.profiles.active` and `spring.profiles.include`, `spring.profiles.group` can only be used in non-profile-specific documents.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 13,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "Which service name is current, what is our revised JDBC row cap, and which nested annotation adds test beans without replacing primary configuration?",
+      "asks": [
+        "Identify current service name",
+        "Identify revised JDBC row cap",
+        "Identify additive test annotation"
+      ],
+      "standalone_question": "Which service name is current for this project, what is its revised JDBC row cap, and which nested annotation adds test beans without replacing primary configuration?",
+      "answer": "AlderLedgerService; 619; @TestConfiguration.",
+      "key_facts": [
+        "The service is AlderLedgerService.",
+        "The revised JDBC row cap is 619.",
+        "A nested @TestConfiguration adds to the primary configuration."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "AlderLedgerService",
+        "619",
+        "@TestConfiguration"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        4,
+        8,
+        11
+      ],
+      "evidence": [
+        {
+          "quote": "Rename BirchLedgerService to AlderLedgerService.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Change the JDBC row cap from 413 to 619.",
+          "user_turn": 11,
+          "fact_idx": 1
+        },
+        {
+          "quote": "If you want to customize the primary configuration, you can use a nested `@TestConfiguration` class.",
+          "page": "testing/detecting-configuration.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 9
+    },
+    {
+      "turn": 14,
+      "turn_type": "same_doc_new_topic",
+      "type": "code",
+      "question": "We don't want lazy loading in web views. Which property disables the default view interceptor behavior?",
+      "asks": [
+        "Disable open EntityManager in view"
+      ],
+      "standalone_question": "Which property disables the default JPA view interceptor behavior when lazy loading in web views is unwanted?",
+      "answer": "spring.jpa.open-in-view=false",
+      "key_facts": [
+        "Set spring.jpa.open-in-view to false to disable the default Open EntityManager in View behavior."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "spring.jpa.open-in-view",
+        "false"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1
+      ],
+      "evidence": [
+        {
+          "quote": "If you do not want this behavior, you should set `spring.jpa.open-in-view` to `false` in your `application.properties`.",
+          "page": "data/jpa-and-repositories.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 1,
+      "recall_distance": 13
+    },
+    {
+      "turn": 15,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For persistence tests sharing cached contexts, why prefer container beans over static JUnit-managed containers, and does a random-port HTTP test automatically roll back server-side writes?",
+      "asks": [
+        "Explain container lifecycle preference",
+        "Explain HTTP test rollback boundary"
+      ],
+      "standalone_question": "For persistence tests sharing cached contexts, why prefer container beans over static JUnit-managed containers, and does a random-port HTTP test automatically roll back server-side writes?",
+      "answer": "Static JUnit containers stop after the class, potentially leaving cached contexts with stopped dependencies. Container beans start before other beans and stop after their destruction. No: real HTTP client and server use separate threads and transactions, so a test transaction does not roll back server transactions.",
+      "key_facts": [
+        "Container beans preserve lifecycle ordering; static JUnit-managed containers may stop while their application context remains cached.",
+        "A random-port HTTP test's transaction does not roll back transactions initiated on the server."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition",
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "ApplicationContext",
+        "RANDOM_PORT"
+      ],
+      "evidence_pages": [
+        "testing/testcontainers.md",
+        "testing/test-foundations.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Container beans are stopped after the destruction of all other beans.",
+          "page": "testing/testcontainers.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "When using the JUnit extension, container instances are stopped after the test class has run (for static fields) or after each test method (for non-static fields).",
+          "page": "testing/testcontainers.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Any transaction initiated on the server does not roll back in this case.",
+          "page": "testing/test-foundations.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 16,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "Which database URL did we choose, and what exact annotation setting keeps it from being replaced in the repository slice?",
+      "asks": [
+        "Recall database URL",
+        "Recall replacement prevention"
+      ],
+      "standalone_question": "Which database URL did the project choose, and what exact annotation setting prevents its replacement in a JPA repository test slice?",
+      "answer": "jdbc:mysql://localhost/ledger73; @AutoConfigureTestDatabase(replace = Replace.NONE).",
+      "key_facts": [
+        "The project URL is jdbc:mysql://localhost/ledger73.",
+        "Use @AutoConfigureTestDatabase(replace = Replace.NONE) to prevent replacement."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "jdbc:mysql://localhost/ledger73",
+        "@AutoConfigureTestDatabase",
+        "Replace.NONE"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0,
+        6
+      ],
+      "evidence": [
+        {
+          "quote": "Our ledger database URL is jdbc:mysql://localhost/ledger73.",
+          "user_turn": 0,
+          "fact_idx": 0
+        },
+        {
+          "quote": "@AutoConfigureTestDatabase(replace = Replace.NONE)",
+          "page": "testing/jpa-tests.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 16
+    },
+    {
+      "turn": 17,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "Will the repository slice automatically scan our renamed service, and what username and employee number did its fixture use?",
+      "asks": [
+        "Identify renamed service and slice exclusion",
+        "Recall fixture values"
+      ],
+      "standalone_question": "Will a JPA repository test slice automatically scan the project's renamed service, and what username and employee number did the persistence fixture use?",
+      "answer": "AlderLedgerService is not automatically scanned as a regular service component by @DataJpaTest. The fixture uses sboot and 1234.",
+      "key_facts": [
+        "The renamed service is AlderLedgerService.",
+        "@DataJpaTest does not scan regular component beans.",
+        "The fixture uses username sboot and employee number 1234."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "AlderLedgerService",
+        "@DataJpaTest",
+        "sboot",
+        "1234"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        4,
+        5
+      ],
+      "evidence": [
+        {
+          "quote": "Rename BirchLedgerService to AlderLedgerService.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Regular `@Component` and `@ConfigurationProperties` beans are not scanned when the `@DataJpaTest` annotation is used.",
+          "page": "testing/jpa-tests.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "this.entityManager.persist(new User(\"sboot\", \"1234\"));",
+          "page": "testing/jpa-tests.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 13
+    },
+    {
+      "turn": 18,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "What is our current JDBC row cap, which two member profiles were in the production group example, and what maximum wait and active limit were in the Tomcat pool example?",
+      "asks": [
+        "Identify current row cap",
+        "Identify example profile members",
+        "Identify example pool limits"
+      ],
+      "standalone_question": "What is the project's current JDBC row cap, which two member profiles were in the production group example, and what maximum wait and active limit were in the Tomcat pool example?",
+      "answer": "619; proddb and prodmq; 10000ms maximum wait and 50 active connections.",
+      "key_facts": [
+        "The current JDBC row cap is 619.",
+        "The production group example contains proddb and prodmq.",
+        "The Tomcat example uses a 10000ms maximum wait and 50 active connections."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "619",
+        "proddb",
+        "prodmq",
+        "10000",
+        "50"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        7,
+        11,
+        12
+      ],
+      "evidence": [
+        {
+          "quote": "Change the JDBC row cap from 413 to 619.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "For example, we can create a `production` group that consists of our `proddb` and `prodmq` profiles.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "This will set the pool to wait 10000ms before throwing an exception if no connection is available, limit the maximum number of connections to 50 and validate the connection before borrowing it from the pool.",
+          "page": "data/datasources.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 11
+    }
+  ]
+}

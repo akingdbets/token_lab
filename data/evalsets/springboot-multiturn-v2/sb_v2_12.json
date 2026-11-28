@@ -1,0 +1,1232 @@
+{
+  "schema_version": 2,
+  "scenario_id": "sb_v2_12",
+  "title": "Parcel MVC Tests Through Real-Server Verification",
+  "topic": "MVC slice and full-stack application testing",
+  "status": "draft",
+  "bundle": [
+    "testing/mvc-tests.md",
+    "testing/mock-environment.md",
+    "testing/running-server.md",
+    "testing/test-foundations.md",
+    "testing/detecting-configuration.md",
+    "security/web-security.md",
+    "web/controllers-and-routing.md",
+    "web/error-handling.md",
+    "testing/json-tests.md",
+    "configuration/json.md",
+    "using/configuration-classes.md"
+  ],
+  "generation": {
+    "model": "gpt-6.1-sol",
+    "served_model": null,
+    "execution_model": "gpt-6.1-sol",
+    "backend": "codex_cli_chatgpt",
+    "auth": {
+      "type": "chatgpt",
+      "plan_type": "plus",
+      "workspace_named": false
+    },
+    "prompt": [
+      "mt_scenario_gen_springboot_v3",
+      "8211376b6d89"
+    ],
+    "prompt_sha256": "8211376b6d893af41ff412ad16864e3fbac62c74235204c092196231a46e69d9",
+    "settings": {
+      "reasoning_effort": "low",
+      "seed": null,
+      "temperature": null,
+      "max_tokens": null
+    },
+    "api_usage": null,
+    "api_cost_usd": null,
+    "run_id": "20261128-221748_sb_v2_12",
+    "attempts": 2,
+    "created_at": "2026-11-28T13:23:36.264287+00:00"
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "I'm building a parcel controller. Our label endpoint is /parcels/83/label and its expected text is Orchid-83. Which annotation gives me an MVC-only test with mocked collaborators, and what request and response should that test target?",
+      "asks": [
+        "MVC slice annotation and collaborator mechanism",
+        "project request and expected response"
+      ],
+      "standalone_question": "For a parcel controller whose label endpoint is /parcels/83/label and expected text is Orchid-83, which annotation gives an MVC-only test with mocked collaborators, and what request and response should the test target?",
+      "answer": "Use @WebMvcTest for the controller and @MockitoBean for its required collaborators. Target /parcels/83/label and assert the response text Orchid-83.",
+      "key_facts": [
+        "Use @WebMvcTest with @MockitoBean collaborators.",
+        "The test targets /parcels/83/label and expects Orchid-83."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        }
+      ],
+      "key_entities": [
+        "@WebMvcTest",
+        "@MockitoBean",
+        "/parcels/83/label",
+        "Orchid-83"
+      ],
+      "evidence_pages": [
+        "testing/mvc-tests.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Often, `@WebMvcTest` is limited to a single controller and is used in combination with `@MockitoBean` to provide mock implementations for required collaborators.",
+          "page": "testing/mvc-tests.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Our label endpoint is /parcels/83/label and its expected text is Orchid-83.",
+          "user_turn": 0,
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 1,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For a separate full-context suite, our chosen fixed server port is 18463. Does plain @SpringBootTest start a server, and which web environment should use that configured fixed port?",
+      "asks": [
+        "default server behavior",
+        "fixed-port web environment"
+      ],
+      "standalone_question": "For a full-context suite with chosen fixed server port 18463, does plain @SpringBootTest start a server, and which web environment should use that configured fixed port?",
+      "answer": "Plain @SpringBootTest defaults to MOCK and does not start an embedded server. Configure port 18463 for the fixed-port suite and use DEFINED_PORT.",
+      "key_facts": [
+        "The default MOCK environment does not start embedded servers.",
+        "DEFINED_PORT starts a server on the configured port.",
+        "The project's configured fixed port is 18463."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        }
+      ],
+      "key_entities": [
+        "MOCK",
+        "DEFINED_PORT",
+        "18463"
+      ],
+      "evidence_pages": [
+        "testing/test-foundations.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Embedded servers are not started when using this annotation.",
+          "page": "testing/test-foundations.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Embedded servers are started and listen on a defined port (from your `application.properties`) or on the default port of `8080`.",
+          "page": "testing/test-foundations.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "our chosen fixed server port is 18463.",
+          "user_turn": 1,
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 2,
+      "turn_type": "followup",
+      "type": "fact",
+      "question": "If I later run that suite with a real servlet server, will a test-level @Transactional roll back transactions initiated by HTTP requests on the server?",
+      "asks": [
+        "server transaction rollback"
+      ],
+      "standalone_question": "In a @SpringBootTest suite using a real servlet server, will test-level @Transactional roll back transactions initiated by HTTP requests on the server?",
+      "answer": "No. With RANDOM_PORT or DEFINED_PORT, client and server run in separate threads and transactions; server-initiated transactions do not roll back with the test.",
+      "key_facts": [
+        "Server-initiated transactions do not roll back with the test when using RANDOM_PORT or DEFINED_PORT."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition",
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "RANDOM_PORT",
+        "DEFINED_PORT"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1
+      ],
+      "evidence": [
+        {
+          "quote": "Any transaction initiated on the server does not roll back in this case.",
+          "page": "testing/test-foundations.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 3,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Our nested helper configuration will be named ParcelTestExtras. Which annotation lets it supplement rather than replace the application configuration, and how does the test locate the primary configuration when none is explicit?",
+      "asks": [
+        "additive nested helper configuration",
+        "primary configuration discovery"
+      ],
+      "standalone_question": "For a nested helper configuration named ParcelTestExtras, which annotation supplements rather than replaces application configuration, and how does a Boot test locate primary configuration when none is explicit?",
+      "answer": "Annotate ParcelTestExtras with @TestConfiguration. Boot searches upward from the test package for @SpringBootApplication or @SpringBootConfiguration.",
+      "key_facts": [
+        "ParcelTestExtras is the chosen helper configuration name.",
+        "A nested @TestConfiguration supplements the primary application configuration.",
+        "Discovery searches upward from the test package for @SpringBootApplication or @SpringBootConfiguration."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "ParcelTestExtras",
+        "@TestConfiguration",
+        "@SpringBootApplication",
+        "@SpringBootConfiguration"
+      ],
+      "evidence_pages": [
+        "testing/detecting-configuration.md",
+        "using/configuration-classes.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Our nested helper configuration will be named ParcelTestExtras.",
+          "user_turn": 3,
+          "fact_idx": 0
+        },
+        {
+          "quote": "a nested `@TestConfiguration` class is used in addition to your application’s primary configuration.",
+          "page": "testing/detecting-configuration.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "The search algorithm works up from the package that contains the test until it finds a class annotated with `@SpringBootApplication` or `@SpringBootConfiguration`.",
+          "page": "testing/detecting-configuration.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 4,
+      "turn_type": "update",
+      "type": "multi",
+      "question": "Rename the nested helper configuration from ParcelTestExtras to ParcelHarnessExtras. Which annotation should the renamed class retain so it still supplements the application?",
+      "asks": [
+        "renamed additive helper declaration"
+      ],
+      "standalone_question": "After renaming a nested helper configuration from ParcelTestExtras to ParcelHarnessExtras, which annotation should it retain to supplement the application configuration?",
+      "answer": "Use @TestConfiguration on ParcelHarnessExtras; it remains additive to the primary application configuration.",
+      "key_facts": [
+        "The helper configuration is now named ParcelHarnessExtras.",
+        "The nested helper should retain @TestConfiguration to supplement the primary configuration."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "ParcelHarnessExtras",
+        "@TestConfiguration"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        3
+      ],
+      "evidence": [
+        {
+          "quote": "Rename the nested helper configuration from ParcelTestExtras to ParcelHarnessExtras.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "a nested `@TestConfiguration` class is used in addition to your application’s primary configuration.",
+          "page": "testing/detecting-configuration.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "nested helper configuration name",
+          "from": "ParcelTestExtras",
+          "to": "ParcelHarnessExtras"
+        }
+      ],
+      "affects": [
+        17,
+        18
+      ],
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 5,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For full-context tests without a socket, what enables MockMvc, and can it prove that our custom HTML error page is rendered through the servlet container?",
+      "asks": [
+        "full-context MockMvc configuration",
+        "container error-page testing boundary"
+      ],
+      "standalone_question": "For full-context tests without a socket, what enables MockMvc, and can it prove that a custom HTML error page is rendered through the servlet container?",
+      "answer": "Use @SpringBootTest with @AutoConfigureMockMvc. MockMvc cannot directly verify servlet-container error-page rendering; use a running server for that boundary.",
+      "key_facts": [
+        "Use @SpringBootTest with @AutoConfigureMockMvc for full-context mock MVC testing.",
+        "MockMvc cannot directly test custom error-page rendering that relies on servlet-container error-page support."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation",
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "@SpringBootTest",
+        "@AutoConfigureMockMvc",
+        "MockMvc"
+      ],
+      "evidence_pages": [
+        "testing/mock-environment.md",
+        "web/error-handling.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "@SpringBootTest\n@AutoConfigureMockMvc",
+          "page": "testing/mock-environment.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "you cannot directly test that a specific [custom error page](https://docs.spring.io/spring-boot/4.2.0/reference/web/servlet.html#web.servlet.spring-mvc.error-handling.error-pages) is rendered.",
+          "page": "testing/mock-environment.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 6,
+      "turn_type": "followup",
+      "type": "multi",
+      "question": "For controller-level problem responses instead, which property enables Problem Details, and what title and instance does the unknown-project example return?",
+      "asks": [
+        "Problem Details enablement",
+        "example title and instance"
+      ],
+      "standalone_question": "For Spring MVC controller-level problem responses, which property enables Problem Details, and what title and instance does the unknown-project example return?",
+      "answer": "Set spring.mvc.problemdetails.enabled=true. The example title is Unknown project and its instance is /projects/spring-unknown.",
+      "key_facts": [
+        "Set spring.mvc.problemdetails.enabled to true.",
+        "The example has title Unknown project and instance /projects/spring-unknown."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "spring.mvc.problemdetails.enabled",
+        "true",
+        "Unknown project",
+        "/projects/spring-unknown"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        5
+      ],
+      "evidence": [
+        {
+          "quote": "This support can be enabled by setting `spring.mvc.problemdetails.enabled` to `true`.",
+          "page": "web/error-handling.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "\"title\": \"Unknown project\",",
+          "page": "web/error-handling.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "\"instance\": \"/projects/spring-unknown\"",
+          "page": "web/error-handling.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 7,
+      "turn_type": "same_doc_new_topic",
+      "type": "procedure",
+      "question": "One legacy fixture still uses XML configuration. What Java-based starting point and annotation should I use to load it?",
+      "asks": [
+        "loading legacy XML configuration"
+      ],
+      "standalone_question": "When a legacy fixture requires XML configuration, what Java-based starting point and annotation should load it in Spring Boot?",
+      "answer": "Start with a @Configuration class and use @ImportResource to load the XML configuration.",
+      "key_facts": [
+        "Start with @Configuration and load XML using @ImportResource."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "@Configuration",
+        "@ImportResource"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        3
+      ],
+      "evidence": [
+        {
+          "quote": "If you absolutely must use XML based configuration, we recommend that you still start with a `@Configuration` class.",
+          "page": "using/configuration-classes.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "You can then use an `@ImportResource` annotation to load XML configuration files.",
+          "page": "using/configuration-classes.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 3,
+      "recall_distance": 4
+    },
+    {
+      "turn": 8,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For a separate actual-server error-page test, which random-port setup gives me an injected RestTestClient with relative URLs, and what body does the sample GET / assertion expect?",
+      "asks": [
+        "random-port client setup",
+        "sample response body"
+      ],
+      "standalone_question": "For an actual-server error-page test, which random-port setup provides an injected RestTestClient resolving relative URLs, and what body does the sample GET / assertion expect?",
+      "answer": "Use @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT) and @AutoConfigureRestTestClient. The client resolves relative URLs against the running server. The sample expects Hello World.",
+      "key_facts": [
+        "Use RANDOM_PORT with @AutoConfigureRestTestClient for an injected client resolving relative links to the running server.",
+        "The sample response body is Hello World."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "RANDOM_PORT",
+        "@AutoConfigureRestTestClient",
+        "Hello World"
+      ],
+      "evidence_pages": [
+        "testing/running-server.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)\n@AutoConfigureRestTestClient",
+          "page": "testing/running-server.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "The configured client resolves relative links to the running server and comes with a dedicated API for verifying responses, as shown in the following example:",
+          "page": "testing/running-server.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": ".expectBody(String.class).isEqualTo(\"Hello World\");",
+          "page": "testing/running-server.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 9,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "What URI and text did we choose for the label slice assertion, and what vehicle make and model did the controller-test example use rather than our parcel text?",
+      "asks": [
+        "chosen label assertion",
+        "sample vehicle values"
+      ],
+      "standalone_question": "What URI and expected text did the team choose for its parcel-label MVC slice assertion, and what vehicle make and model did the controller-test example use?",
+      "answer": "Our assertion uses /parcels/83/label and Orchid-83. The example uses Honda and Civic.",
+      "key_facts": [
+        "The chosen assertion targets /parcels/83/label and expects Orchid-83.",
+        "The controller-test example uses Honda and Civic."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "/parcels/83/label",
+        "Orchid-83",
+        "Honda",
+        "Civic"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0
+      ],
+      "evidence": [
+        {
+          "quote": "Our label endpoint is /parcels/83/label and its expected text is Orchid-83.",
+          "user_turn": 0,
+          "fact_idx": 0
+        },
+        {
+          "quote": ".willReturn(new VehicleDetails(\"Honda\", \"Civic\"));",
+          "page": "testing/mvc-tests.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 9
+    },
+    {
+      "turn": 10,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Security is on our classpath. Is /error secured by default, and what username and logged password value does the default-user example show?",
+      "asks": [
+        "default error endpoint security",
+        "default-user example credentials"
+      ],
+      "standalone_question": "With Spring Security on the classpath, is /error secured by default, and what username and logged password value does the default-user example show?",
+      "answer": "Yes, /error is secured by default. The default username is user; the example logs 78fa095d-3f4c-48b1-ad50-e24c31d5cf35 as its generated password, not a stable password to hard-code.",
+      "key_facts": [
+        "Default web security includes /error when Spring Security is on the classpath.",
+        "The username is user and the example generated password is 78fa095d-3f4c-48b1-ad50-e24c31d5cf35."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "/error",
+        "user",
+        "78fa095d-3f4c-48b1-ad50-e24c31d5cf35"
+      ],
+      "evidence_pages": [
+        "security/web-security.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "This includes securing Spring Boot’s `/error` endpoint.",
+          "page": "security/web-security.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "The user name is `user`, and the password is random and is printed at WARN level when the application starts, as shown in the following example:",
+          "page": "security/web-security.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "Using generated security password: 78fa095d-3f4c-48b1-ad50-e24c31d5cf35",
+          "page": "security/web-security.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 11,
+      "turn_type": "update",
+      "type": "multi",
+      "question": "Change our fixed-port suite from 18463 to 19247; the separate random-port suite stays random. What fixed port should we configure now, and which annotation can inject the actual port in the random-port suite?",
+      "asks": [
+        "updated fixed port",
+        "actual random port injection"
+      ],
+      "standalone_question": "After changing the fixed-port suite from 18463 to 19247 while leaving a separate random-port suite random, what fixed port should be configured and which annotation injects the actual random server port?",
+      "answer": "Configure the fixed-port suite to use 19247. Use @LocalServerPort to inject the actual port in the random-port suite.",
+      "key_facts": [
+        "The fixed-port suite now uses 19247.",
+        "@LocalServerPort injects the actual server port."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup",
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "19247",
+        "@LocalServerPort"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        8
+      ],
+      "evidence": [
+        {
+          "quote": "Change our fixed-port suite from 18463 to 19247; the separate random-port suite stays random.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "The `@LocalServerPort` annotation can be used to [inject the actual port used](https://docs.spring.io/spring-boot/4.2.0/how-to/webserver.html#howto.webserver.discover-port) into your test.",
+          "page": "testing/running-server.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "fixed-port suite server port",
+          "from": "18463",
+          "to": "19247"
+        }
+      ],
+      "affects": [
+        16
+      ],
+      "source_turn": null,
+      "recall_distance": 3
+    },
+    {
+      "turn": 12,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "I'm comparing annotated and functional MVC routes before adding tests. What combined path serves customers in the annotated example, and what functional route and Accept media type serve customers in the functional example?",
+      "asks": [
+        "annotated customers route",
+        "functional customers route and media type"
+      ],
+      "standalone_question": "What combined path serves customers in the annotated MVC example, and what functional route and Accept media type serve customers in the functional MVC example?",
+      "answer": "The annotated route is /users/{userId}/customers. The functional route is /{user}/customers and uses an accept(MediaType.APPLICATION_JSON) predicate.",
+      "key_facts": [
+        "The annotated customers route combines /users with /{userId}/customers.",
+        "The functional customers route is /{user}/customers with MediaType.APPLICATION_JSON acceptance."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "/users",
+        "/{userId}/customers",
+        "/{user}/customers",
+        "MediaType.APPLICATION_JSON"
+      ],
+      "evidence_pages": [
+        "web/controllers-and-routing.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "@RequestMapping(\"/users\")",
+          "page": "web/controllers-and-routing.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "@GetMapping(\"/{userId}/customers\")",
+          "page": "web/controllers-and-routing.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": ".GET(\"/{user}/customers\", ACCEPT_JSON, userHandler::getUserCustomers)",
+          "page": "web/controllers-and-routing.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "private static final RequestPredicate ACCEPT_JSON = accept(MediaType.APPLICATION_JSON);",
+          "page": "web/controllers-and-routing.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 13,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "Which URI and expected text belong to our label assertion, can the mock suite directly prove container error-page rendering, and which environment setting belongs to our separate random-port server suite?",
+      "asks": [
+        "project label assertion",
+        "mock error-page boundary",
+        "random-port environment setting"
+      ],
+      "standalone_question": "Which URI and expected text were chosen for the parcel-label assertion, can the mock suite directly prove servlet-container error-page rendering, and which environment setting starts the separate random-port server suite?",
+      "answer": "Use /parcels/83/label with expected text Orchid-83. MockMvc cannot directly prove container error-page rendering. Use WebEnvironment.RANDOM_PORT for the separate running-server suite.",
+      "key_facts": [
+        "The label assertion uses /parcels/83/label and Orchid-83.",
+        "MockMvc cannot directly verify container-based custom error-page rendering.",
+        "The separate random-port server suite uses WebEnvironment.RANDOM_PORT."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "/parcels/83/label",
+        "Orchid-83",
+        "MockMvc",
+        "WebEnvironment.RANDOM_PORT"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0,
+        5,
+        8
+      ],
+      "evidence": [
+        {
+          "quote": "Our label endpoint is /parcels/83/label and its expected text is Orchid-83.",
+          "user_turn": 0,
+          "fact_idx": 0
+        },
+        {
+          "quote": "code that relies on lower-level servlet container behavior cannot be directly tested with MockMvc.",
+          "page": "testing/mock-environment.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)",
+          "page": "testing/running-server.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 13
+    },
+    {
+      "turn": 14,
+      "turn_type": "same_doc_new_topic",
+      "type": "multi",
+      "question": "For custom error assets, what resource paths do the static not-found example and the FreeMarker server-error-family example use?",
+      "asks": [
+        "static not-found asset path",
+        "FreeMarker server-error-family path"
+      ],
+      "standalone_question": "What resource paths do Spring Boot's custom static not-found error-page example and FreeMarker server-error-family error-page example use?",
+      "answer": "Use src/main/resources/public/error/404.html for the static example and src/main/resources/templates/error/5xx.ftlh for the FreeMarker example.",
+      "key_facts": [
+        "The static example places 404.html under src/main/resources/public/error.",
+        "The FreeMarker example places 5xx.ftlh under src/main/resources/templates/error."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "range"
+          ]
+        }
+      ],
+      "key_entities": [
+        "404.html",
+        "public",
+        "5xx.ftlh",
+        "templates"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        5
+      ],
+      "evidence": [
+        {
+          "quote": "For example, to map `404` to a static HTML file, your directory structure would be as follows:",
+          "page": "web/error-handling.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "+- public/\n             +- error/\n             |   +- 404.html",
+          "page": "web/error-handling.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "To map all `5xx` errors by using a FreeMarker template, your directory structure would be as follows:",
+          "page": "web/error-handling.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "+- templates/\n             +- error/\n             |   +- 5xx.ftlh",
+          "page": "web/error-handling.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 5,
+      "recall_distance": 9
+    },
+    {
+      "turn": 15,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For a separate serialization slice, which test annotation and Jackson helper should I use, and what make/model pair does its deserialization example expect under the currently preferred Jackson generation?",
+      "asks": [
+        "JSON slice annotation and helper",
+        "deserialization example and preferred Jackson generation"
+      ],
+      "standalone_question": "For a serialization-only slice, which test annotation and Jackson helper should be used, and what make/model pair does the deserialization example expect under Spring Boot's currently preferred Jackson generation?",
+      "answer": "Use @JsonTest with an injected JacksonTester. The deserialization example expects Ford and Focus. Jackson 3 is the preferred default generation.",
+      "key_facts": [
+        "Use @JsonTest with JacksonTester for the Jackson serialization slice.",
+        "The deserialization example expects Ford and Focus.",
+        "Jackson 3 is the preferred default library."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "@JsonTest",
+        "JacksonTester",
+        "Ford",
+        "Focus",
+        "Jackson 3"
+      ],
+      "evidence_pages": [
+        "testing/json-tests.md",
+        "configuration/json.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Any helper fields on the test class can be `@Autowired` when using `@JsonTest`.",
+          "page": "testing/json-tests.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "private JacksonTester<VehicleDetails> json;",
+          "page": "testing/json-tests.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "assertThat(this.json.parse(content)).isEqualTo(new VehicleDetails(\"Ford\", \"Focus\"));",
+          "page": "testing/json-tests.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "Jackson 3 is the preferred and default library.",
+          "page": "configuration/json.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 16,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "What fixed server port are we using now, and what port would that fixed-port mode use by default if no application port were configured?",
+      "asks": [
+        "current project fixed port",
+        "unconfigured fixed-port default"
+      ],
+      "standalone_question": "What fixed server port is the project using after its change, and what default port does Spring Boot's fixed-port test environment use when no application port is configured?",
+      "answer": "Our fixed-port suite uses 19247. Without a configured port, DEFINED_PORT uses 8080.",
+      "key_facts": [
+        "The current project fixed port is 19247.",
+        "DEFINED_PORT falls back to 8080 when no application port is configured."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition",
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "19247",
+        "DEFINED_PORT",
+        "8080"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1,
+        11
+      ],
+      "evidence": [
+        {
+          "quote": "Change our fixed-port suite from 18463 to 19247; the separate random-port suite stays random.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Embedded servers are started and listen on a defined port (from your `application.properties`) or on the default port of `8080`.",
+          "page": "testing/test-foundations.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 15
+    },
+    {
+      "turn": 17,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "What is our nested helper configuration called now, and which annotation keeps it additive rather than replacing the primary application configuration?",
+      "asks": [
+        "current helper name",
+        "additive configuration annotation"
+      ],
+      "standalone_question": "What is the project's current nested helper configuration name after its rename, and which annotation makes it additive rather than replacing primary application configuration?",
+      "answer": "It is ParcelHarnessExtras, annotated with @TestConfiguration.",
+      "key_facts": [
+        "The current nested helper name is ParcelHarnessExtras.",
+        "@TestConfiguration makes the nested helper additive to primary configuration."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "ParcelHarnessExtras",
+        "@TestConfiguration"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        4
+      ],
+      "evidence": [
+        {
+          "quote": "Rename the nested helper configuration from ParcelTestExtras to ParcelHarnessExtras.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "a nested `@TestConfiguration` class is used in addition to your application’s primary configuration.",
+          "page": "testing/detecting-configuration.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 13
+    },
+    {
+      "turn": 18,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "Which helper configuration name should the security test use now, and which username belongs to Boot's default single-user authentication rather than to our helper class?",
+      "asks": [
+        "current helper name",
+        "default authentication username"
+      ],
+      "standalone_question": "Which current project helper configuration name should a security test use after the rename, and which username belongs to Spring Boot's default single-user authentication?",
+      "answer": "Use ParcelHarnessExtras as the helper configuration name. The default authentication username is user.",
+      "key_facts": [
+        "The helper configuration name is ParcelHarnessExtras.",
+        "The default single-user authentication username is user."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "ParcelHarnessExtras",
+        "user"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        4,
+        10
+      ],
+      "evidence": [
+        {
+          "quote": "Rename the nested helper configuration from ParcelTestExtras to ParcelHarnessExtras.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "The user name is `user`, and the password is random and is printed at WARN level when the application starts, as shown in the following example:",
+          "page": "security/web-security.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 14
+    }
+  ]
+}

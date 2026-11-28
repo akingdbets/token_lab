@@ -1,0 +1,1192 @@
+{
+  "schema_version": 2,
+  "scenario_id": "sb_v2_17",
+  "title": "Securing an Operations Console",
+  "topic": "Security defaults and operational configuration",
+  "status": "draft",
+  "bundle": [
+    "security/web-security.md",
+    "operations/actuator-enabling.md",
+    "configuration/logging-levels.md",
+    "configuration/profiles.md",
+    "configuration/property-precedence.md",
+    "configuration/config-files.md",
+    "web/embedded-server-customization.md",
+    "web/graceful-shutdown.md",
+    "web/error-handling.md",
+    "web/static-content.md",
+    "testing/mvc-tests.md",
+    "testing/running-server.md"
+  ],
+  "generation": {
+    "model": "gpt-6.1-sol",
+    "served_model": null,
+    "execution_model": "gpt-6.1-sol",
+    "backend": "codex_cli_chatgpt",
+    "auth": {
+      "type": "chatgpt",
+      "plan_type": "plus",
+      "workspace_named": false
+    },
+    "prompt": [
+      "mt_scenario_gen_springboot_v3",
+      "8211376b6d89"
+    ],
+    "prompt_sha256": "8211376b6d893af41ff412ad16864e3fbac62c74235204c092196231a46e69d9",
+    "settings": {
+      "reasoning_effort": "low",
+      "seed": null,
+      "temperature": null,
+      "max_tokens": null
+    },
+    "api_usage": null,
+    "api_cost_usd": null,
+    "run_id": "20261128-222336_sb_v2_17",
+    "attempts": 1,
+    "created_at": "2026-11-28T13:26:16.019144+00:00"
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "I'm building a servlet-based operations console with Spring Security. Our development username will be micaops. How do I set it, and does adding a custom SecurityFilterChain also remove the generated user configuration?",
+      "asks": [
+        "Set the development username",
+        "Explain authentication auto-configuration backoff"
+      ],
+      "standalone_question": "For a servlet-based operations console with Spring Security, our development username will be micaops. How do I set it, and does adding a custom SecurityFilterChain also remove the generated user configuration?",
+      "answer": "Set spring.security.user.name=micaops. A SecurityFilterChain replaces the default web security configuration, but does not disable UserDetailsService configuration.",
+      "key_facts": [
+        "The chosen development username is micaops.",
+        "Use spring.security.user.name to change the username.",
+        "A SecurityFilterChain does not disable UserDetailsService configuration."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "micaops",
+        "spring.security.user.name",
+        "SecurityFilterChain",
+        "UserDetailsService"
+      ],
+      "evidence_pages": [
+        "security/web-security.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Our development username will be micaops.",
+          "user_turn": 0,
+          "fact_idx": 0
+        },
+        {
+          "quote": "You can change the username and password by providing a `spring.security.user.name` and `spring.security.user.password`.",
+          "page": "security/web-security.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "To also switch off the `UserDetailsService` configuration, add a bean of type `UserDetailsService`, `AuthenticationProvider`, or `AuthenticationManager`.",
+          "page": "security/web-security.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 1,
+      "turn_type": "new",
+      "type": "fact",
+      "question": "For a baseline logging configuration, what levels does the YAML example assign to the root logger and Hibernate?",
+      "asks": [
+        "Identify the two example logger levels"
+      ],
+      "standalone_question": "For a baseline logging configuration, what levels does the YAML example assign to the root logger and Hibernate?",
+      "answer": "The root logger is warn; org.hibernate is error.",
+      "key_facts": [
+        "The example sets root to warn and org.hibernate to error."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "root",
+        "warn",
+        "org.hibernate",
+        "error"
+      ],
+      "evidence_pages": [
+        "configuration/logging-levels.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "    root: \"warn\"",
+          "page": "configuration/logging-levels.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "    org.hibernate: \"error\"",
+          "page": "configuration/logging-levels.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 2,
+      "turn_type": "followup",
+      "type": "multi",
+      "question": "Can ordinary environment variables set a single class's logging level, and what mechanism is recommended instead?",
+      "asks": [
+        "Explain class-level environment configuration",
+        "Identify the alternative mechanism"
+      ],
+      "standalone_question": "Can ordinary environment variables set a single class's logging level, and what mechanism is recommended instead?",
+      "answer": "No: relaxed binding lowercases environment variable names, so that approach only works for package-level logging. Use SPRING_APPLICATION_JSON for a class.",
+      "key_facts": [
+        "Ordinary logging environment variables only work for package-level logging because names are lowercased.",
+        "SPRING_APPLICATION_JSON can configure class-level logging."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "SPRING_APPLICATION_JSON"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1
+      ],
+      "evidence": [
+        {
+          "quote": "The above approach will only work for package level logging.",
+          "page": "configuration/logging-levels.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "If you need to configure logging for a class, you can use [the `SPRING_APPLICATION_JSON`](https://docs.spring.io/spring-boot/4.2.0/reference/features/external-config.html#features.external-config.application-json) variable.",
+          "page": "configuration/logging-levels.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 3,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Our deployment profile will be cobalt. Show its command-line activation switch, and tell me whether that replaces or adds to spring.profiles.active in application configuration.",
+      "asks": [
+        "Activate the chosen profile",
+        "Explain replacement behavior"
+      ],
+      "standalone_question": "Our deployment profile will be cobalt. Show its command-line activation switch, and tell me whether that replaces or adds to spring.profiles.active in application configuration.",
+      "answer": "Use --spring.profiles.active=cobalt. The command-line value replaces the configured active profiles rather than adding to them.",
+      "key_facts": [
+        "The deployment profile selected here is cobalt.",
+        "Command-line spring.profiles.active replaces the configured active profiles."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "cobalt",
+        "spring.profiles.active"
+      ],
+      "evidence_pages": [
+        "configuration/profiles.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Our deployment profile will be cobalt.",
+          "user_turn": 3,
+          "fact_idx": 0
+        },
+        {
+          "quote": "This means that you can specify active profiles in `application.properties` and then **replace** them by using the command line switch.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 4,
+      "turn_type": "update",
+      "type": "multi",
+      "question": "Change our deployment profile from cobalt to amber. What activation switch should I now use, and can I put spring.profiles.active in a profile-specific configuration file?",
+      "asks": [
+        "Apply the changed profile",
+        "Check profile-specific placement"
+      ],
+      "standalone_question": "Change our deployment profile from cobalt to amber. What activation switch should I now use, and can I put spring.profiles.active in a profile-specific configuration file?",
+      "answer": "Use --spring.profiles.active=amber. No: spring.profiles.active is permitted only in non-profile-specific documents.",
+      "key_facts": [
+        "The deployment profile is now amber.",
+        "spring.profiles.active can only be used in non-profile-specific documents."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "amber",
+        "spring.profiles.active"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        3
+      ],
+      "evidence": [
+        {
+          "quote": "Change our deployment profile from cobalt to amber.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "`spring.profiles.active` and `spring.profiles.default` can only be used in non-profile-specific documents.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "deployment profile",
+          "from": "cobalt",
+          "to": "amber"
+        }
+      ],
+      "affects": [
+        16,
+        18
+      ],
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 5,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For deployment overrides, what two explicit optional classpath files does the launch example load, and which wins overall: OS environment variables or command-line arguments?",
+      "asks": [
+        "Identify the explicit location example",
+        "Compare environment and command-line precedence"
+      ],
+      "standalone_question": "For deployment overrides, what two explicit optional classpath files does the launch example load, and which wins overall: OS environment variables or command-line arguments?",
+      "answer": "The example loads optional:classpath:/default.properties followed by optional:classpath:/override.properties. Command-line arguments override OS environment variables.",
+      "key_facts": [
+        "The explicit-file example uses optional:classpath:/default.properties and optional:classpath:/override.properties.",
+        "Command-line arguments have higher precedence than OS environment variables."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "optional:classpath:/default.properties",
+        "optional:classpath:/override.properties"
+      ],
+      "evidence_pages": [
+        "configuration/config-files.md",
+        "configuration/property-precedence.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "\toptional:classpath:/default.properties,\\",
+          "page": "configuration/config-files.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "\toptional:classpath:/override.properties",
+          "page": "configuration/config-files.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "5.  OS environment variables.",
+          "page": "configuration/property-precedence.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "11.  Command line arguments.",
+          "page": "configuration/property-precedence.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "Later property sources can override the values defined in earlier ones.",
+          "page": "configuration/property-precedence.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 6,
+      "turn_type": "followup",
+      "type": "fact",
+      "question": "If I want extra configuration directories without discarding the defaults, which location property should I use?",
+      "asks": [
+        "Choose additive configuration locations"
+      ],
+      "standalone_question": "Which configuration location property adds directories without discarding the default search locations?",
+      "answer": "Use spring.config.additional-location; spring.config.location replaces the default locations.",
+      "key_facts": [
+        "spring.config.additional-location adds locations rather than replacing the defaults."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "spring.config.additional-location",
+        "spring.config.location"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        5
+      ],
+      "evidence": [
+        {
+          "quote": "If you prefer to add additional locations, rather than replacing them, you can use `spring.config.additional-location`.",
+          "page": "configuration/config-files.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 7,
+      "turn_type": "same_doc_new_topic",
+      "type": "fact",
+      "question": "What logical profile group does the example define for database and messaging, and which member profiles belong to it?",
+      "asks": [
+        "Identify the example profile group and members"
+      ],
+      "standalone_question": "What logical profile group does the example define for database and messaging, and which member profiles belong to it?",
+      "answer": "The production group contains proddb and prodmq.",
+      "key_facts": [
+        "The example production group contains proddb and prodmq."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "production",
+        "proddb",
+        "prodmq"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        3
+      ],
+      "evidence": [
+        {
+          "quote": "For example, we can create a `production` group that consists of our `proddb` and `prodmq` profiles.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 3,
+      "recall_distance": 4
+    },
+    {
+      "turn": 8,
+      "turn_type": "new",
+      "type": "code",
+      "question": "What Maven starter dependency should I add to enable production-ready features?",
+      "asks": [
+        "Provide the Actuator starter dependency"
+      ],
+      "standalone_question": "What Maven starter dependency should I add to enable production-ready features?",
+      "answer": "<dependency>\n  <groupId>org.springframework.boot</groupId>\n  <artifactId>spring-boot-starter-actuator</artifactId>\n</dependency>",
+      "key_facts": [
+        "Add the org.springframework.boot:spring-boot-starter-actuator dependency."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "org.springframework.boot",
+        "spring-boot-starter-actuator"
+      ],
+      "evidence_pages": [
+        "operations/actuator-enabling.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "\t\t<groupId>org.springframework.boot</groupId>",
+          "page": "operations/actuator-enabling.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "\t\t<artifactId>spring-boot-starter-actuator</artifactId>",
+          "page": "operations/actuator-enabling.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 9,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "What development username did we choose, and is the built-in error endpoint secured by default when Spring Security is present?",
+      "asks": [
+        "Recall the development username",
+        "Recall default error endpoint security"
+      ],
+      "standalone_question": "What development username did the team choose, and is the built-in error endpoint secured by default when Spring Security is present?",
+      "answer": "The username is micaops. Yes, default web security includes /error.",
+      "key_facts": [
+        "The development username is micaops.",
+        "Default web security includes /error."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "micaops",
+        "/error"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0
+      ],
+      "evidence": [
+        {
+          "quote": "Our development username will be micaops.",
+          "user_turn": 0,
+          "fact_idx": 0
+        },
+        {
+          "quote": "This includes securing Spring Boot’s `/error` endpoint.",
+          "page": "security/web-security.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 9
+    },
+    {
+      "turn": 10,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Our shutdown grace period will be 37s. Which property sets that, and what locale-to-charset mapping does the servlet encoding example demonstrate?",
+      "asks": [
+        "Configure the chosen shutdown grace period",
+        "Identify the servlet encoding example"
+      ],
+      "standalone_question": "Our shutdown grace period will be 37s. Which property sets that, and what locale-to-charset mapping does the servlet encoding example demonstrate?",
+      "answer": "Set spring.lifecycle.timeout-per-shutdown-phase=37s. The encoding example maps ko to UTF-8.",
+      "key_facts": [
+        "The chosen shutdown grace period is 37s.",
+        "spring.lifecycle.timeout-per-shutdown-phase configures the grace period.",
+        "The servlet encoding example maps ko to UTF-8."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "37s",
+        "spring.lifecycle.timeout-per-shutdown-phase",
+        "ko",
+        "UTF-8"
+      ],
+      "evidence_pages": [
+        "web/embedded-server-customization.md",
+        "web/graceful-shutdown.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Our shutdown grace period will be 37s.",
+          "user_turn": 10,
+          "fact_idx": 0
+        },
+        {
+          "quote": "To configure the timeout period, configure the `spring.lifecycle.timeout-per-shutdown-phase` property, as shown in the following example:",
+          "page": "web/graceful-shutdown.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "        ko: \"UTF-8\"",
+          "page": "web/embedded-server-customization.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 11,
+      "turn_type": "update",
+      "type": "multi",
+      "question": "Change the shutdown grace period from 37s to 43s. What property assignment applies that, and will stopping from an IDE necessarily exercise graceful shutdown?",
+      "asks": [
+        "Apply the changed grace period",
+        "Explain the IDE shutdown caveat"
+      ],
+      "standalone_question": "Change the shutdown grace period from 37s to 43s. What property assignment applies that, and will stopping from an IDE necessarily exercise graceful shutdown?",
+      "answer": "Set spring.lifecycle.timeout-per-shutdown-phase=43s. No: IDE shutdown may be immediate if it does not send a proper SIGTERM.",
+      "key_facts": [
+        "The shutdown grace period is now 43s.",
+        "The timeout is configured through spring.lifecycle.timeout-per-shutdown-phase.",
+        "IDE shutdown may be immediate without a proper SIGTERM."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "43s",
+        "spring.lifecycle.timeout-per-shutdown-phase",
+        "SIGTERM"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        10
+      ],
+      "evidence": [
+        {
+          "quote": "Change the shutdown grace period from 37s to 43s.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "To configure the timeout period, configure the `spring.lifecycle.timeout-per-shutdown-phase` property, as shown in the following example:",
+          "page": "web/graceful-shutdown.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "Shutdown in your IDE may be immediate rather than graceful if it does not send a proper `SIGTERM` signal.",
+          "page": "web/graceful-shutdown.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "shutdown grace period",
+          "from": "37s",
+          "to": "43s"
+        }
+      ],
+      "affects": [
+        13
+      ],
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 12,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For a jar-packaged console, where does the custom static 404 example put its HTML file, and should I use src/main/webapp for these assets?",
+      "asks": [
+        "Locate the static error example",
+        "Check jar asset placement"
+      ],
+      "standalone_question": "For a jar-packaged console, where does the custom static 404 example put its HTML file, and should I use src/main/webapp for these assets?",
+      "answer": "Put it at src/main/resources/public/error/404.html. Do not use src/main/webapp for a jar; that directory works only with war packaging.",
+      "key_facts": [
+        "The static 404 example places 404.html under src/main/resources/public/error.",
+        "src/main/webapp works only with war packaging, not jar packaging."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "404.html",
+        "public",
+        "error",
+        "src/main/webapp"
+      ],
+      "evidence_pages": [
+        "web/error-handling.md",
+        "web/static-content.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "         +- public/\n             +- error/\n             |   +- 404.html",
+          "page": "web/error-handling.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Although this directory is a common standard, it works **only** with war packaging, and it is silently ignored by most build tools if you generate a jar.",
+          "page": "web/static-content.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 13,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "Which shutdown grace duration are we using now, which server shutdown setting disables graceful handling, and which wins if the timeout is set both by an OS environment variable and a command-line argument?",
+      "asks": [
+        "Recall the current grace duration",
+        "Identify the immediate shutdown setting",
+        "Resolve timeout source precedence"
+      ],
+      "standalone_question": "Which shutdown grace duration has the team most recently chosen, which server shutdown setting disables graceful handling, and which wins if the timeout is set both by an OS environment variable and a command-line argument?",
+      "answer": "The duration is 43s. server.shutdown=immediate disables graceful shutdown. The command-line argument wins over the OS environment variable.",
+      "key_facts": [
+        "The current grace duration is 43s.",
+        "server.shutdown=immediate disables graceful shutdown.",
+        "Command-line arguments override OS environment variables."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "43s",
+        "server.shutdown",
+        "immediate"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        5,
+        10,
+        11
+      ],
+      "evidence": [
+        {
+          "quote": "Change the shutdown grace period from 37s to 43s.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "To disable graceful shutdown, configure the `server.shutdown` property, as shown in the following example:",
+          "page": "web/graceful-shutdown.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "  shutdown: \"immediate\"",
+          "page": "web/graceful-shutdown.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "5.  OS environment variables.",
+          "page": "configuration/property-precedence.md",
+          "fact_idx": 2
+        },
+        {
+          "quote": "11.  Command line arguments.",
+          "page": "configuration/property-precedence.md",
+          "fact_idx": 2
+        },
+        {
+          "quote": "Later property sources can override the values defined in earlier ones.",
+          "page": "configuration/property-precedence.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 8
+    },
+    {
+      "turn": 14,
+      "turn_type": "same_doc_new_topic",
+      "type": "fact",
+      "question": "What cookie-name regex and SameSite value does the supplier bean example use for non-session cookies?",
+      "asks": [
+        "Identify the supplier example's matcher and value"
+      ],
+      "standalone_question": "What cookie-name regex and SameSite value does the supplier bean example use for non-session cookies?",
+      "answer": "It matches myapp.* and applies Lax.",
+      "key_facts": [
+        "The supplier example applies Lax to cookie names matching myapp.*."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "myapp.*",
+        "Lax"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        10
+      ],
+      "evidence": [
+        {
+          "quote": "\t\treturn CookieSameSiteSupplier.ofLax().whenHasNameMatching(\"myapp.*\");",
+          "page": "web/embedded-server-customization.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 10,
+      "recall_distance": 4
+    },
+    {
+      "turn": 15,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For HTTP verification, does MockMvc require a full server, and what annotation configuration should I use when I do want a real server on an available port?",
+      "asks": [
+        "Distinguish MockMvc transport",
+        "Configure a random-port running-server test"
+      ],
+      "standalone_question": "For HTTP verification, does MockMvc require a full server, and what annotation configuration should I use when I do want a real server on an available port?",
+      "answer": "MockMvc does not require a full HTTP server. For a real server, use @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT).",
+      "key_facts": [
+        "MockMvc tests controllers without starting a full HTTP server.",
+        "A running-server test uses @SpringBootTest with WebEnvironment.RANDOM_PORT to select an available port."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "MockMvc",
+        "@SpringBootTest",
+        "WebEnvironment.RANDOM_PORT"
+      ],
+      "evidence_pages": [
+        "testing/mvc-tests.md",
+        "testing/running-server.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Mock MVC offers a powerful way to quickly test MVC controllers without needing to start a full HTTP server.",
+          "page": "testing/mvc-tests.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "If you use `@SpringBootTest(webEnvironment=WebEnvironment.RANDOM_PORT)`, an available port is picked at random each time your test runs.",
+          "page": "testing/running-server.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 16,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "Which deployment profile are we using now, and what default profile name is enabled when none is active?",
+      "asks": [
+        "Recall the current deployment profile",
+        "Recall the default profile name"
+      ],
+      "standalone_question": "Which deployment profile has the team most recently chosen, and what default profile name is enabled when none is active?",
+      "answer": "Our deployment profile is amber. With no active profile, the default profile name is default.",
+      "key_facts": [
+        "The current deployment profile is amber.",
+        "The default profile name is default when no profile is active."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "amber",
+        "default"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        4
+      ],
+      "evidence": [
+        {
+          "quote": "Change our deployment profile from cobalt to amber.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "If no profile is active, a default profile is enabled.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "The name of the default profile is `default` and it can be tuned using the `spring.profiles.default` `Environment` property, as shown in the following example:",
+          "page": "configuration/profiles.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 12
+    },
+    {
+      "turn": 17,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "What development username did we settle on, and what username would the single generated user have if we left that customization unset?",
+      "asks": [
+        "Recall the chosen username",
+        "Identify the default username"
+      ],
+      "standalone_question": "What development username did the team choose, and what username would the single generated user have if that customization were unset?",
+      "answer": "We chose micaops; the default generated user's username is user.",
+      "key_facts": [
+        "The chosen development username is micaops.",
+        "The default single user's username is user."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "micaops",
+        "user"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0
+      ],
+      "evidence": [
+        {
+          "quote": "Our development username will be micaops.",
+          "user_turn": 0,
+          "fact_idx": 0
+        },
+        {
+          "quote": "The user name is `user`, and the password is random and is printed at WARN level when the application starts, as shown in the following example:",
+          "page": "security/web-security.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 17
+    },
+    {
+      "turn": 18,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "For the release notes, which deployment profile are we using now, which database and messaging member names appeared in the grouping example, and what level did the baseline YAML example assign Hibernate?",
+      "asks": [
+        "Recall the current deployment profile",
+        "Recall the example group members",
+        "Recall the example Hibernate level"
+      ],
+      "standalone_question": "For the release notes, which deployment profile has the team most recently chosen, which database and messaging member names appeared in the grouping example, and what level did the baseline YAML example assign Hibernate?",
+      "answer": "The deployment profile is amber. The example group members are proddb and prodmq. Hibernate's example level is error.",
+      "key_facts": [
+        "The current deployment profile is amber.",
+        "The example database and messaging members are proddb and prodmq.",
+        "The baseline example sets org.hibernate to error."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "amber",
+        "proddb",
+        "prodmq",
+        "org.hibernate",
+        "error"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1,
+        4,
+        7
+      ],
+      "evidence": [
+        {
+          "quote": "Change our deployment profile from cobalt to amber.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "For example, we can create a `production` group that consists of our `proddb` and `prodmq` profiles.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "    org.hibernate: \"error\"",
+          "page": "configuration/logging-levels.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 17
+    }
+  ]
+}

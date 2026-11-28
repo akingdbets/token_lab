@@ -1,0 +1,1148 @@
+{
+  "schema_version": 2,
+  "scenario_id": "sb_v2_18",
+  "title": "Focused tests for a custom JSON contract",
+  "topic": "JSON binding and focused web tests",
+  "status": "draft",
+  "bundle": [
+    "configuration/json.md",
+    "testing/json-tests.md",
+    "testing/mvc-tests.md",
+    "testing/mock-environment.md",
+    "testing/running-server.md",
+    "web/controllers-and-routing.md",
+    "web/message-converters.md",
+    "web/content-negotiation.md",
+    "validation/method-validation.md",
+    "configuration/properties-validation.md",
+    "web/error-handling.md"
+  ],
+  "generation": {
+    "model": "gpt-6.1-sol",
+    "served_model": null,
+    "execution_model": "gpt-6.1-sol",
+    "backend": "codex_cli_chatgpt",
+    "auth": {
+      "type": "chatgpt",
+      "plan_type": "plus",
+      "workspace_named": false
+    },
+    "prompt": [
+      "mt_scenario_gen_springboot_v3",
+      "8211376b6d89"
+    ],
+    "prompt_sha256": "8211376b6d893af41ff412ad16864e3fbac62c74235204c092196231a46e69d9",
+    "settings": {
+      "reasoning_effort": "low",
+      "seed": null,
+      "temperature": null,
+      "max_tokens": null
+    },
+    "api_usage": null,
+    "api_cost_usd": null,
+    "run_id": "20261128-222349_sb_v2_18",
+    "attempts": 2,
+    "created_at": "2026-11-28T13:28:55.915964+00:00"
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Our JSON endpoint is /crates/73. Which JSON library is the default, and how can a custom serializer become a Spring-managed registration?",
+      "asks": [
+        "Identify the default JSON library",
+        "Explain custom serializer registration"
+      ],
+      "standalone_question": "Our JSON endpoint is /crates/73. Which JSON library is the default, and how can a custom serializer become a Spring-managed registration?",
+      "answer": "Jackson 3 is the default. Annotate the serializer with @JacksonComponent; component scanning discovers it, and beans of that kind in the ApplicationContext are automatically registered with Jackson.",
+      "key_facts": [
+        "Jackson 3 is the preferred and default JSON library.",
+        "@JacksonComponent beans in the ApplicationContext are automatically registered with Jackson."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "Jackson 3",
+        "@JacksonComponent",
+        "ApplicationContext"
+      ],
+      "evidence_pages": [
+        "configuration/json.md",
+        "web/message-converters.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Jackson 3 is the preferred and default library.",
+          "page": "configuration/json.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "All `@JacksonComponent` beans in the `ApplicationContext` are automatically registered with Jackson.",
+          "page": "configuration/json.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 1,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Use bronze-contract.json as our serialization fixture beside the test class. Which focused annotation should I use, and how do I compare serialized output to that fixture?",
+      "asks": [
+        "Choose the JSON test annotation",
+        "Compare output to the chosen fixture"
+      ],
+      "standalone_question": "Use bronze-contract.json as our serialization fixture beside the test class. Which focused annotation should I use, and how do I compare serialized output to that fixture?",
+      "answer": "Use @JsonTest and an autowired JacksonTester. Compare with assertThat(this.json.write(value)).isEqualToJson(\"bronze-contract.json\");.",
+      "key_facts": [
+        "@JsonTest supports focused serialization and deserialization tests with autowired JSON helpers.",
+        "The fixture comparison must use bronze-contract.json."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        }
+      ],
+      "key_entities": [
+        "@JsonTest",
+        "JacksonTester",
+        "bronze-contract.json"
+      ],
+      "evidence_pages": [
+        "testing/json-tests.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Any helper fields on the test class can be `@Autowired` when using `@JsonTest`.",
+          "page": "testing/json-tests.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Use bronze-contract.json as our serialization fixture beside the test class.",
+          "user_turn": 1,
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 2,
+      "turn_type": "followup",
+      "type": "code",
+      "question": "For the numeric JSON-path assertion example, what conversion, target, and tolerance avoid relying on direct numeric equality?",
+      "asks": [
+        "Show the numeric tolerance assertion"
+      ],
+      "standalone_question": "For the numeric JSON-path assertion example in the serialization testing discussion, what conversion, target, and tolerance avoid relying on direct numeric equality?",
+      "answer": "Use .satisfies(number -> assertThat(number.floatValue()).isCloseTo(0.15f, within(0.01f))).",
+      "key_facts": [
+        "The example converts with floatValue() and compares to 0.15f within 0.01f using satisfies."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "range"
+          ]
+        }
+      ],
+      "key_entities": [
+        "floatValue()",
+        "0.15f",
+        "0.01f",
+        "satisfies"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1
+      ],
+      "evidence": [
+        {
+          "quote": ".satisfies((number) -> assertThat(number.floatValue()).isCloseTo(0.15f, within(0.01f)));",
+          "page": "testing/json-tests.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 3,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For a controller-only test with a mocked service, which annotations fit, and will ordinary components and configuration properties be scanned?",
+      "asks": [
+        "Choose controller slice and collaborator annotations",
+        "Describe excluded bean scanning"
+      ],
+      "standalone_question": "For a controller-only test with a mocked service, which annotations fit, and will ordinary components and configuration properties be scanned?",
+      "answer": "Use @WebMvcTest for the controller and @MockitoBean for its service. Regular @Component and @ConfigurationProperties beans are not scanned; include properties explicitly with @EnableConfigurationProperties when needed.",
+      "key_facts": [
+        "@WebMvcTest is commonly restricted to one controller with @MockitoBean collaborators.",
+        "Regular @Component and @ConfigurationProperties beans are not scanned by @WebMvcTest."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "@WebMvcTest",
+        "@MockitoBean",
+        "@Component",
+        "@ConfigurationProperties"
+      ],
+      "evidence_pages": [
+        "testing/mvc-tests.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Often, `@WebMvcTest` is limited to a single controller and is used in combination with `@MockitoBean` to provide mock implementations for required collaborators.",
+          "page": "testing/mvc-tests.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Regular `@Component` and `@ConfigurationProperties` beans are not scanned when the `@WebMvcTest` annotation is used.",
+          "page": "testing/mvc-tests.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 4,
+      "turn_type": "update",
+      "type": "code",
+      "question": "Replace our fixture name with copper-contract.json. What comparison should the JSON test use now?",
+      "asks": [
+        "Update the fixture comparison"
+      ],
+      "standalone_question": "Replace the serialization test's fixture name with copper-contract.json. What comparison should the JSON test use now?",
+      "answer": "assertThat(this.json.write(value)).isEqualToJson(\"copper-contract.json\");",
+      "key_facts": [
+        "The active fixture is now copper-contract.json.",
+        "Use isEqualToJson to compare serialized output with a fixture file."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "copper-contract.json",
+        "isEqualToJson"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1
+      ],
+      "evidence": [
+        {
+          "quote": "Replace our fixture name with copper-contract.json.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "assertThat(this.json.write(details)).isEqualToJson(\"expected.json\");",
+          "page": "testing/json-tests.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "serialization fixture",
+          "from": "bronze-contract.json",
+          "to": "copper-contract.json"
+        }
+      ],
+      "affects": [
+        9,
+        13,
+        18
+      ],
+      "source_turn": null,
+      "recall_distance": 3
+    },
+    {
+      "turn": 5,
+      "turn_type": "new",
+      "type": "fact",
+      "question": "I'm comparing annotated and functional routing. In the functional routing example, which Accept media type guards the user routes?",
+      "asks": [
+        "Identify the functional route Accept media type"
+      ],
+      "standalone_question": "In the functional user-routing example, which Accept media type guards the routes?",
+      "answer": "MediaType.APPLICATION_JSON, via accept(MediaType.APPLICATION_JSON).",
+      "key_facts": [
+        "The functional example uses an APPLICATION_JSON Accept predicate."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "MediaType.APPLICATION_JSON"
+      ],
+      "evidence_pages": [
+        "web/controllers-and-routing.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "private static final RequestPredicate ACCEPT_JSON = accept(MediaType.APPLICATION_JSON);",
+          "page": "web/controllers-and-routing.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 6,
+      "turn_type": "followup",
+      "type": "fact",
+      "question": "In that functional example, what is the customer-list GET path, and which handler method does it call?",
+      "asks": [
+        "Identify the customer route and handler"
+      ],
+      "standalone_question": "In the functional user-routing example, what is the customer-list GET path, and which handler method does it call?",
+      "answer": "/{user}/customers calls userHandler::getUserCustomers.",
+      "key_facts": [
+        "The functional customer route is /{user}/customers and invokes userHandler::getUserCustomers."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "/{user}/customers",
+        "userHandler::getUserCustomers"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        5
+      ],
+      "evidence": [
+        {
+          "quote": ".GET(\"/{user}/customers\", ACCEPT_JSON, userHandler::getUserCustomers)",
+          "page": "web/controllers-and-routing.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 7,
+      "turn_type": "same_doc_new_topic",
+      "type": "multi",
+      "question": "For a third-party DTO, which annotation lets us supply mixin annotations, and which module registers them?",
+      "asks": [
+        "Identify mixin annotation and registration module"
+      ],
+      "standalone_question": "For a third-party DTO, which annotation lets us supply mixin annotations, and which module registers them?",
+      "answer": "Use @JacksonMixin. Spring Boot scans application packages and registers these mixins with the auto-configured JsonMapper through JacksonMixinModule.",
+      "key_facts": [
+        "@JacksonMixin classes are registered through Spring Boot's JacksonMixinModule."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "@JacksonMixin",
+        "JacksonMixinModule"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0
+      ],
+      "evidence": [
+        {
+          "quote": "The registration is performed by Spring Boot’s `JacksonMixinModule`.",
+          "page": "configuration/json.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Spring Boot’s Jackson auto-configuration will scan your application’s packages for classes annotated with `@JacksonMixin` and register them with the auto-configured `JsonMapper`.",
+          "page": "configuration/json.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 0,
+      "recall_distance": 7
+    },
+    {
+      "turn": 8,
+      "turn_type": "new",
+      "type": "code",
+      "question": "Our legacy client should select JSON with a query parameter named wirefmt, not a path suffix. Which configuration enables that?",
+      "asks": [
+        "Configure the chosen negotiation parameter"
+      ],
+      "standalone_question": "Our legacy client should select JSON with a query parameter named wirefmt, not a path suffix. Which configuration enables that?",
+      "answer": "Set spring.mvc.contentnegotiation.favor-parameter=true and spring.mvc.contentnegotiation.parameter-name=wirefmt.",
+      "key_facts": [
+        "Enable query-parameter negotiation with spring.mvc.contentnegotiation.favor-parameter=true.",
+        "Set the project's negotiation parameter name to wirefmt."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        }
+      ],
+      "key_entities": [
+        "favor-parameter",
+        "parameter-name",
+        "wirefmt"
+      ],
+      "evidence_pages": [
+        "web/content-negotiation.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "favor-parameter: true",
+          "page": "web/content-negotiation.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Our legacy client should select JSON with a query parameter named wirefmt, not a path suffix.",
+          "user_turn": 8,
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 9,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "Which fixture is current now, and which comparison method did we choose for it?",
+      "asks": [
+        "Recall the active fixture",
+        "Recall the fixture comparison method"
+      ],
+      "standalone_question": "Which serialization fixture is currently selected for the project, and which JSON helper comparison method should compare output to it?",
+      "answer": "Use copper-contract.json with isEqualToJson.",
+      "key_facts": [
+        "The current fixture is copper-contract.json.",
+        "Compare the serialized output using isEqualToJson."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "copper-contract.json",
+        "isEqualToJson"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1,
+        4
+      ],
+      "evidence": [
+        {
+          "quote": "Replace our fixture name with copper-contract.json.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "assertThat(this.json.write(details)).isEqualToJson(\"expected.json\");",
+          "page": "testing/json-tests.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 8
+    },
+    {
+      "turn": 10,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For validation outside HTTP binding, what argument-size range does the service example enforce, and what annotation cascades validation into nested configuration properties?",
+      "asks": [
+        "Identify the service example's argument range",
+        "Identify nested properties validation annotation"
+      ],
+      "standalone_question": "For validation outside HTTP binding, what argument-size range does the service example enforce, and what annotation cascades validation into nested configuration properties?",
+      "answer": "The service example uses @Size(min = 8, max = 10). Nested configuration properties require @Valid on the associated field.",
+      "key_facts": [
+        "The service example constrains the argument size to between 8 and 10.",
+        "Cascading validation into nested configuration properties requires @Valid on the associated field."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "range"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "@Size(min = 8, max = 10)",
+        "@Valid"
+      ],
+      "evidence_pages": [
+        "validation/method-validation.md",
+        "configuration/properties-validation.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "public Archive findByCodeAndAuthor(@Size(min = 8, max = 10) String code, Author author) {",
+          "page": "validation/method-validation.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "To cascade validation to nested properties the associated field must be annotated with `@Valid`.",
+          "page": "configuration/properties-validation.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 11,
+      "turn_type": "update",
+      "type": "code",
+      "question": "Change our negotiation parameter from wirefmt to payloadfmt. Which two settings should remain in the configuration now?",
+      "asks": [
+        "Apply the renamed negotiation parameter"
+      ],
+      "standalone_question": "Change our negotiation parameter from wirefmt to payloadfmt. Which two settings should configure query-parameter content negotiation now?",
+      "answer": "spring.mvc.contentnegotiation.favor-parameter=true\nspring.mvc.contentnegotiation.parameter-name=payloadfmt",
+      "key_facts": [
+        "Query-parameter negotiation remains enabled with favor-parameter=true.",
+        "The negotiation parameter is now payloadfmt."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        }
+      ],
+      "key_entities": [
+        "favor-parameter",
+        "parameter-name",
+        "payloadfmt"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        8
+      ],
+      "evidence": [
+        {
+          "quote": "favor-parameter: true",
+          "page": "web/content-negotiation.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Change our negotiation parameter from wirefmt to payloadfmt.",
+          "user_turn": 11,
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "negotiation parameter name",
+          "from": "wirefmt",
+          "to": "payloadfmt"
+        }
+      ],
+      "affects": [
+        13,
+        17,
+        18
+      ],
+      "source_turn": null,
+      "recall_distance": 3
+    },
+    {
+      "turn": 12,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Does a default full-context web test start a server, and what setup should I use when I really need HTTP calls to a running server?",
+      "asks": [
+        "Describe default full-context server behavior",
+        "Choose running-server test setup"
+      ],
+      "standalone_question": "Does a default full-context Spring Boot web test start a server, and what setup should I use when I really need HTTP calls to a running server?",
+      "answer": "Default @SpringBootTest uses a mock environment without starting a server. For real HTTP calls, use @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT) with @AutoConfigureRestTestClient and autowire RestTestClient.",
+      "key_facts": [
+        "Default @SpringBootTest does not start the server.",
+        "Use RANDOM_PORT with @AutoConfigureRestTestClient for calls to a started server."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "@SpringBootTest",
+        "WebEnvironment.RANDOM_PORT",
+        "@AutoConfigureRestTestClient",
+        "RestTestClient"
+      ],
+      "evidence_pages": [
+        "testing/mock-environment.md",
+        "testing/running-server.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "By default, `@SpringBootTest` does not start the server but instead sets up a mock environment for testing web endpoints.",
+          "page": "testing/mock-environment.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)",
+          "page": "testing/running-server.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "@AutoConfigureRestTestClient",
+          "page": "testing/running-server.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 13,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "Which fixture comparison expression is current, which negotiation parameter name is current, and which annotation isolates our controller test?",
+      "asks": [
+        "Give the current fixture comparison expression",
+        "Give the current negotiation parameter",
+        "Give the controller slice annotation"
+      ],
+      "standalone_question": "For this project's serialization and web tests, which fixture comparison expression is current, which negotiation parameter name is current, and which annotation isolates the controller test?",
+      "answer": "Use assertThat(this.json.write(value)).isEqualToJson(\"copper-contract.json\");. The negotiation parameter is payloadfmt. Isolate the controller with @WebMvcTest.",
+      "key_facts": [
+        "Use isEqualToJson(\"copper-contract.json\") for the current fixture.",
+        "The current negotiation parameter is payloadfmt.",
+        "@WebMvcTest isolates the controller's web-layer test."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "copper-contract.json",
+        "isEqualToJson",
+        "payloadfmt",
+        "@WebMvcTest"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        3,
+        4,
+        11
+      ],
+      "evidence": [
+        {
+          "quote": "Replace our fixture name with copper-contract.json.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Change our negotiation parameter from wirefmt to payloadfmt.",
+          "user_turn": 11,
+          "fact_idx": 1
+        },
+        {
+          "quote": "Often, `@WebMvcTest` is limited to a single controller and is used in combination with `@MockitoBean` to provide mock implementations for required collaborators.",
+          "page": "testing/mvc-tests.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 10
+    },
+    {
+      "turn": 14,
+      "turn_type": "same_doc_new_topic",
+      "type": "multi",
+      "question": "For a custom configuration-properties validator, what exact bean name is required, and why should its factory method be static?",
+      "asks": [
+        "Identify the validator bean name",
+        "Explain the static factory requirement"
+      ],
+      "standalone_question": "For a custom configuration-properties validator, what exact bean name is required, and why should its factory method be static?",
+      "answer": "Name it configurationPropertiesValidator. Make its @Bean method static so this early-created validator does not require instantiating the @Configuration class.",
+      "key_facts": [
+        "The custom validator bean is named configurationPropertiesValidator.",
+        "A static factory method avoids instantiating the @Configuration class during early validator creation."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "configurationPropertiesValidator",
+        "static",
+        "@Configuration"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        10
+      ],
+      "evidence": [
+        {
+          "quote": "You can also add a custom Spring `Validator` by creating a bean definition called `configurationPropertiesValidator`.",
+          "page": "configuration/properties-validation.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "The `@Bean` method should be declared `static`.",
+          "page": "configuration/properties-validation.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "Doing so avoids any problems that may be caused by early instantiation.",
+          "page": "configuration/properties-validation.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 10,
+      "recall_distance": 4
+    },
+    {
+      "turn": 15,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For browser error rendering, where does the static 404 example put its file, and what filename does the FreeMarker example use for all server errors?",
+      "asks": [
+        "Identify the static error file location",
+        "Identify the FreeMarker server-error filename"
+      ],
+      "standalone_question": "For browser error rendering, where does the static 404 example put its file, and what filename does the FreeMarker example use for all server errors?",
+      "answer": "The static file is src/main/resources/public/error/404.html. The FreeMarker example uses templates/error/5xx.ftlh under src/main/resources.",
+      "key_facts": [
+        "The static 404 example places 404.html under src/main/resources/public/error.",
+        "The FreeMarker server-error example uses templates/error/5xx.ftlh."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "404.html",
+        "public/",
+        "5xx.ftlh",
+        "templates/"
+      ],
+      "evidence_pages": [
+        "web/error-handling.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "|   +- 404.html",
+          "page": "web/error-handling.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "+- public/",
+          "page": "web/error-handling.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "|   +- 5xx.ftlh",
+          "page": "web/error-handling.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "+- templates/",
+          "page": "web/error-handling.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 16,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "What endpoint path did I set, and will adding a JSON suffix automatically match that same controller mapping?",
+      "asks": [
+        "Recall the project endpoint",
+        "Determine automatic suffix matching"
+      ],
+      "standalone_question": "What endpoint path did the project choose, and will adding a JSON suffix automatically match that same controller mapping under the default path-matching behavior?",
+      "answer": "The endpoint is /crates/73. No: suffix pattern matching is disabled by default, so /crates/73.json does not automatically match that mapping.",
+      "key_facts": [
+        "The project's endpoint path is /crates/73.",
+        "Suffix pattern matching is disabled by default."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "/crates/73"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0,
+        8
+      ],
+      "evidence": [
+        {
+          "quote": "Our JSON endpoint is /crates/73.",
+          "user_turn": 0,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Spring Boot chooses to disable suffix pattern matching by default, which means that requests like `\"GET /projects/spring-boot.json\"` will not be matched to `@GetMapping(\"/projects/spring-boot\")` mappings.",
+          "page": "web/content-negotiation.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 16
+    },
+    {
+      "turn": 17,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "Which parameter name are we using now, and which property enables choosing the representation through that parameter?",
+      "asks": [
+        "Recall the active parameter name",
+        "Recall the parameter negotiation switch"
+      ],
+      "standalone_question": "Which content-negotiation parameter name is the project using now, and which property enables choosing the representation through that parameter?",
+      "answer": "Use payloadfmt, with spring.mvc.contentnegotiation.favor-parameter=true.",
+      "key_facts": [
+        "The active parameter name is payloadfmt.",
+        "Enable parameter-based negotiation with spring.mvc.contentnegotiation.favor-parameter=true."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "payloadfmt",
+        "favor-parameter"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        8,
+        11
+      ],
+      "evidence": [
+        {
+          "quote": "Change our negotiation parameter from wirefmt to payloadfmt.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "favor-parameter: true",
+          "page": "web/content-negotiation.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 9
+    },
+    {
+      "turn": 18,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "Which fixture and negotiation parameter are current, can mock MVC directly verify container-driven custom error-page rendering, and which server mode should that rendering test use?",
+      "asks": [
+        "Identify the active fixture and negotiation parameter",
+        "Determine mock MVC error-page coverage",
+        "Choose the real-server test mode"
+      ],
+      "standalone_question": "For this project, which serialization fixture and content-negotiation parameter are current, can mock MVC directly verify container-driven custom error-page rendering, and which server mode should that rendering test use?",
+      "answer": "Use copper-contract.json and payloadfmt. MockMvc cannot directly verify servlet-container custom error-page rendering. Use @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT) for that running-server test.",
+      "key_facts": [
+        "The current choices are copper-contract.json and payloadfmt.",
+        "MockMvc cannot directly test container-driven custom error-page rendering.",
+        "Use @SpringBootTest with WebEnvironment.RANDOM_PORT for the running-server test."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "copper-contract.json",
+        "payloadfmt",
+        "MockMvc",
+        "@SpringBootTest",
+        "WebEnvironment.RANDOM_PORT"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        4,
+        11,
+        12
+      ],
+      "evidence": [
+        {
+          "quote": "Replace our fixture name with copper-contract.json.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Change our negotiation parameter from wirefmt to payloadfmt.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "However, since mocking occurs at the Spring MVC layer, code that relies on lower-level servlet container behavior cannot be directly tested with MockMvc.",
+          "page": "testing/mock-environment.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)",
+          "page": "testing/running-server.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 14
+    }
+  ]
+}

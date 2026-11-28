@@ -1,0 +1,1228 @@
+{
+  "schema_version": 2,
+  "scenario_id": "sb_v2_08",
+  "title": "Keeping MVC defaults while evolving browser resources",
+  "topic": "Spring MVC extension points and browser resources",
+  "status": "draft",
+  "bundle": [
+    "web/mvc-auto-configuration.md",
+    "web/conversion-service.md",
+    "web/message-converters.md",
+    "web/static-content.md",
+    "web/content-negotiation.md",
+    "web/cors.md",
+    "web/api-versioning.md",
+    "web/controllers-and-routing.md",
+    "configuration/json.md",
+    "web/error-handling.md",
+    "testing/mvc-tests.md",
+    "security/web-security.md"
+  ],
+  "generation": {
+    "model": "gpt-6.1-sol",
+    "served_model": null,
+    "execution_model": "gpt-6.1-sol",
+    "backend": "codex_cli_chatgpt",
+    "auth": {
+      "type": "chatgpt",
+      "plan_type": "plus",
+      "workspace_named": false
+    },
+    "prompt": [
+      "mt_scenario_gen_springboot_v3",
+      "8211376b6d89"
+    ],
+    "prompt_sha256": "8211376b6d893af41ff412ad16864e3fbac62c74235204c092196231a46e69d9",
+    "settings": {
+      "reasoning_effort": "low",
+      "seed": null,
+      "temperature": null,
+      "max_tokens": null
+    },
+    "api_usage": null,
+    "api_cost_usd": null,
+    "run_id": "20261128-221209_sb_v2_08",
+    "attempts": 1,
+    "created_at": "2026-11-28T13:15:03.036849+00:00"
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "I'm building an MVC dashboard and want to retain Boot's resource handling while adding formatters. Should my configuration enable MVC explicitly, and what localized date style does MVC use when no date format is configured?",
+      "asks": [
+        "Configuration that preserves Boot customizations",
+        "Default localized date style"
+      ],
+      "standalone_question": "For an MVC dashboard that retains Boot's resource handling while adding formatters, should the configuration enable MVC explicitly, and what localized date style applies when no date format is configured?",
+      "answer": "Use a WebMvcConfigurer configuration without @EnableWebMvc. The default date formatter is ofLocalizedDate(FormatStyle.SHORT).",
+      "key_facts": [
+        "Use WebMvcConfigurer without @EnableWebMvc to retain Boot MVC customizations.",
+        "The default date formatter is ofLocalizedDate(FormatStyle.SHORT)."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "WebMvcConfigurer",
+        "@EnableWebMvc",
+        "ofLocalizedDate(FormatStyle.SHORT)"
+      ],
+      "evidence_pages": [
+        "web/mvc-auto-configuration.md",
+        "web/conversion-service.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "It replaces the need for `@EnableWebMvc` and the two cannot be used together.",
+          "page": "web/mvc-auto-configuration.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "| `spring.mvc.format.date` | `ofLocalizedDate(FormatStyle.SHORT)` | `java.util.Date` and `LocalDate` |",
+          "page": "web/conversion-service.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 1,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Our packaged jar will expose assets under /atlas-assets/**. Which property sets that mapping, and can I keep the files in src/main/webapp?",
+      "asks": [
+        "Asset mapping property",
+        "Jar resource directory restriction"
+      ],
+      "standalone_question": "For a packaged jar exposing assets under /atlas-assets/**, which property sets that mapping, and can files remain in src/main/webapp?",
+      "answer": "Set spring.mvc.static-path-pattern=/atlas-assets/**. Do not use src/main/webapp for a jar; it works only with war packaging.",
+      "key_facts": [
+        "The project's spring.mvc.static-path-pattern value is /atlas-assets/**.",
+        "src/main/webapp works only with war packaging, not jar packaging."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "spring.mvc.static-path-pattern",
+        "/atlas-assets/**",
+        "src/main/webapp"
+      ],
+      "evidence_pages": [
+        "web/static-content.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Our packaged jar will expose assets under /atlas-assets/**.",
+          "user_turn": 1,
+          "fact_idx": 0
+        },
+        {
+          "quote": "By default, resources are mapped on `/**`, but you can tune that with the `spring.mvc.static-path-pattern` property.",
+          "page": "web/static-content.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Although this directory is a common standard, it works **only** with war packaging, and it is silently ignored by most build tools if you generate a jar.",
+          "page": "web/static-content.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 2,
+      "turn_type": "followup",
+      "type": "multi",
+      "question": "For dynamically loaded modules, use fixed version v29. What does the illustrated fixed strategy do to module filenames, and which dependency enables version-agnostic Webjar URLs?",
+      "asks": [
+        "Fixed version behavior",
+        "Version-agnostic Webjar dependency"
+      ],
+      "standalone_question": "For dynamically loaded modules using fixed version v29, what does the illustrated fixed strategy do to module filenames, and which dependency enables version-agnostic Webjar URLs?",
+      "answer": "Use v29 as the fixed version; the strategy adds a version string to the URL without changing the filename. Version-agnostic Webjar URLs require org.webjars:webjars-locator-lite.",
+      "key_facts": [
+        "The selected fixed version is v29.",
+        "The fixed strategy adds a version string to the URL without changing the filename.",
+        "Version-agnostic Webjar URLs require org.webjars:webjars-locator-lite."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "v29",
+        "org.webjars:webjars-locator-lite"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1
+      ],
+      "evidence": [
+        {
+          "quote": "For dynamically loaded modules, use fixed version v29.",
+          "user_turn": 2,
+          "fact_idx": 0
+        },
+        {
+          "quote": "A \"fixed\" strategy adds a static version string in the URL without changing the file name, as shown in the following example:",
+          "page": "web/static-content.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "To use version agnostic URLs for Webjars, add the `org.webjars:webjars-locator-lite` dependency.",
+          "page": "web/static-content.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 3,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For the dashboard's JSON responses, which Jackson generation is preferred by default, and what date pattern does the illustrated custom JSON converter use?",
+      "asks": [
+        "Default Jackson generation",
+        "Illustrated converter date pattern"
+      ],
+      "standalone_question": "For JSON responses, which Jackson generation is preferred by default, and what date pattern does the illustrated custom JSON converter use?",
+      "answer": "Jackson 3 is preferred and default. The custom converter example uses yyyy-MM.",
+      "key_facts": [
+        "Jackson 3 is the preferred and default library.",
+        "The custom JSON converter example uses yyyy-MM."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "Jackson 3",
+        "yyyy-MM"
+      ],
+      "evidence_pages": [
+        "web/message-converters.md",
+        "configuration/json.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Jackson 3 is the preferred and default library.",
+          "page": "configuration/json.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "\t\tJsonMapper jsonMapper = JsonMapper.builder().defaultDateFormat(new SimpleDateFormat(\"yyyy-MM\")).build();",
+          "page": "web/message-converters.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 4,
+      "turn_type": "update",
+      "type": "multi",
+      "question": "Change our fixed module version from v29 to v31. With that change, does fixed versioning rename module files?",
+      "asks": [
+        "Updated fixed version and filename behavior"
+      ],
+      "standalone_question": "After changing the fixed module version from v29 to v31, does fixed versioning rename module files?",
+      "answer": "The fixed version is now v31. It changes the URL version string, not the module filename.",
+      "key_facts": [
+        "The fixed module version is now v31.",
+        "Fixed versioning does not change the filename."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup",
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "v31"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        2
+      ],
+      "evidence": [
+        {
+          "quote": "Change our fixed module version from v29 to v31.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "A \"fixed\" strategy adds a static version string in the URL without changing the file name, as shown in the following example:",
+          "page": "web/static-content.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "Fixed module version",
+          "from": "v29",
+          "to": "v31"
+        }
+      ],
+      "affects": [
+        17
+      ],
+      "source_turn": null,
+      "recall_distance": 2
+    },
+    {
+      "turn": 5,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "A client cannot reliably send Accept headers. Which illustrated query parameter can select JSON instead of adding a suffix, and why might an unmatched request produce a resource exception rather than a missing-handler exception?",
+      "asks": [
+        "Illustrated query-parameter negotiation",
+        "Default unmatched-request exception behavior"
+      ],
+      "standalone_question": "For a client that cannot reliably send Accept headers, which illustrated query parameter can select JSON instead of adding a suffix, and why might an unmatched request produce a resource exception rather than a missing-handler exception?",
+      "answer": "Enable spring.mvc.contentnegotiation.favor-parameter and use ?format=json. Static content is mapped to /** by default, so its handler can receive the request and throw NoResourceFoundException.",
+      "key_facts": [
+        "With favor-parameter enabled, the illustrated JSON selection is ?format=json.",
+        "Default /** static handling can produce NoResourceFoundException instead of NoHandlerFoundException."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition",
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "favor-parameter",
+        "format=json",
+        "/**",
+        "NoResourceFoundException",
+        "NoHandlerFoundException"
+      ],
+      "evidence_pages": [
+        "web/content-negotiation.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "      favor-parameter: true",
+          "page": "web/content-negotiation.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "If no static content is available, `ResourceHttpRequestHandler` will throw a `NoResourceFoundException`.",
+          "page": "web/content-negotiation.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 6,
+      "turn_type": "followup",
+      "type": "multi",
+      "question": "What alternative parameter name is illustrated, and what media-type mapping is shown for markdown?",
+      "asks": [
+        "Illustrated alternative parameter name",
+        "Illustrated markdown media type"
+      ],
+      "standalone_question": "For query-parameter content negotiation, what alternative parameter name is illustrated, and what media-type mapping is shown for markdown?",
+      "answer": "The alternative parameter name is myparam. The markdown mapping is text/markdown.",
+      "key_facts": [
+        "The illustrated alternative parameter name is myparam.",
+        "The illustrated markdown media type is text/markdown."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "myparam",
+        "markdown",
+        "text/markdown"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        5
+      ],
+      "evidence": [
+        {
+          "quote": "      parameter-name: \"myparam\"",
+          "page": "web/content-negotiation.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "        markdown: \"text/markdown\"",
+          "page": "web/content-negotiation.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 7,
+      "turn_type": "same_doc_new_topic",
+      "type": "fact",
+      "question": "For third-party JSON model classes, which annotation is scanned for mixins, and which module registers them?",
+      "asks": [
+        "Mixin annotation and registration module"
+      ],
+      "standalone_question": "For third-party JSON model classes, which annotation does Boot scan for mixins, and which module registers them?",
+      "answer": "Use @JacksonMixin; registration with the auto-configured JsonMapper is performed by JacksonMixinModule.",
+      "key_facts": [
+        "Boot scans @JacksonMixin classes and registers them through JacksonMixinModule."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "@JacksonMixin",
+        "JacksonMixinModule",
+        "JsonMapper"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        3
+      ],
+      "evidence": [
+        {
+          "quote": "The registration is performed by Spring Boot’s `JacksonMixinModule`.",
+          "page": "configuration/json.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Spring Boot’s Jackson auto-configuration will scan your application’s packages for classes annotated with `@JacksonMixin` and register them with the auto-configured `JsonMapper`.",
+          "page": "configuration/json.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 3,
+      "recall_distance": 4
+    },
+    {
+      "turn": 8,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "We'll send API versions in X-Atlas-Revision and default to 3.7.2 when absent. Which properties express that, and which callback defines global browser CORS mappings?",
+      "asks": [
+        "Project API version properties",
+        "Global CORS callback"
+      ],
+      "standalone_question": "For API versions sent in X-Atlas-Revision with default 3.7.2 when absent, which properties express that, and which callback defines global browser CORS mappings?",
+      "answer": "Set spring.mvc.apiversion.use.header=X-Atlas-Revision and spring.mvc.apiversion.default=3.7.2. Define global CORS mappings in WebMvcConfigurer.addCorsMappings(CorsRegistry).",
+      "key_facts": [
+        "The version header is X-Atlas-Revision and the default version is 3.7.2.",
+        "Global CORS configuration uses WebMvcConfigurer.addCorsMappings(CorsRegistry)."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "X-Atlas-Revision",
+        "3.7.2",
+        "spring.mvc.apiversion",
+        "addCorsMappings(CorsRegistry)",
+        "WebMvcConfigurer"
+      ],
+      "evidence_pages": [
+        "web/cors.md",
+        "web/api-versioning.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "We'll send API versions in X-Atlas-Revision and default to 3.7.2 when absent.",
+          "user_turn": 8,
+          "fact_idx": 0
+        },
+        {
+          "quote": "      use:\n        header: X-Version",
+          "page": "web/api-versioning.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "      default: 1.0.0",
+          "page": "web/api-versioning.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "\t\t\tpublic void addCorsMappings(CorsRegistry registry) {",
+          "page": "web/cors.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 9,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "What asset mapping did we choose, and does narrowing the static mapping let requests outside it reach the missing-handler exception when no controller matches?",
+      "asks": [
+        "Chosen asset mapping",
+        "Effect on missing-handler exceptions"
+      ],
+      "standalone_question": "What asset mapping did the project choose, and does narrowing the static mapping let requests outside it reach the missing-handler exception when no controller matches?",
+      "answer": "We chose /atlas-assets/**. Yes: a more specific static-path-pattern allows otherwise unhandled requests outside that mapping to produce NoHandlerFoundException.",
+      "key_facts": [
+        "The chosen asset mapping is /atlas-assets/**.",
+        "A more specific static mapping allows NoHandlerFoundException for otherwise unhandled requests."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "/atlas-assets/**",
+        "NoHandlerFoundException"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1,
+        5
+      ],
+      "evidence": [
+        {
+          "quote": "Our packaged jar will expose assets under /atlas-assets/**.",
+          "user_turn": 1,
+          "fact_idx": 0
+        },
+        {
+          "quote": "For a `NoHandlerFoundException` to be thrown, set `spring.mvc.static-path-pattern` to a more specific value such as `/resources/**` or set `spring.web.resources.add-mappings` to `false` to disable serving of static content entirely.",
+          "page": "web/content-negotiation.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 8
+    },
+    {
+      "turn": 10,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For API errors, which property enables Problem Details, and what type URL and project id appear in the illustrated unknown-project response?",
+      "asks": [
+        "Problem Details enabling property",
+        "Illustrated unknown-project identifiers"
+      ],
+      "standalone_question": "For API errors, which property enables Problem Details, and what type URL and project id appear in the illustrated unknown-project response?",
+      "answer": "Set spring.mvc.problemdetails.enabled=true. The example uses https://example.org/problems/unknown-project and project id spring-unknown.",
+      "key_facts": [
+        "Problem Details support is enabled with spring.mvc.problemdetails.enabled=true.",
+        "The example type is https://example.org/problems/unknown-project and the missing project id is spring-unknown."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "spring.mvc.problemdetails.enabled",
+        "https://example.org/problems/unknown-project",
+        "spring-unknown"
+      ],
+      "evidence_pages": [
+        "web/error-handling.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "This support can be enabled by setting `spring.mvc.problemdetails.enabled` to `true`.",
+          "page": "web/error-handling.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "\t\"type\": \"https://example.org/problems/unknown-project\",",
+          "page": "web/error-handling.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "\t\"detail\": \"No project found for id 'spring-unknown'\",",
+          "page": "web/error-handling.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 11,
+      "turn_type": "update",
+      "type": "multi",
+      "question": "Replace our version header X-Atlas-Revision with X-Atlas-Release. Which property changes, and which callback should order strategies if we later add query-parameter versioning?",
+      "asks": [
+        "Updated header property",
+        "Strategy-ordering callback"
+      ],
+      "standalone_question": "When replacing version header X-Atlas-Revision with X-Atlas-Release, which property changes, and which callback should order strategies if query-parameter versioning is later added?",
+      "answer": "Set spring.mvc.apiversion.use.header=X-Atlas-Release. Order multiple strategies programmatically through configureApiVersioning on WebMvcConfigurer.",
+      "key_facts": [
+        "The version header is now X-Atlas-Release.",
+        "Use configureApiVersioning to declare ordering for multiple version strategies."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup",
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "X-Atlas-Release",
+        "configureApiVersioning",
+        "WebMvcConfigurer"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        8
+      ],
+      "evidence": [
+        {
+          "quote": "Replace our version header X-Atlas-Revision with X-Atlas-Release.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "If your setup requires multiple strategies, such as header and query parameter, consider declaring the order programmatically by overriding the `configureApiVersioning` method.",
+          "page": "web/api-versioning.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "API version header",
+          "from": "X-Atlas-Revision",
+          "to": "X-Atlas-Release"
+        }
+      ],
+      "affects": [
+        13,
+        16
+      ],
+      "source_turn": null,
+      "recall_distance": 3
+    },
+    {
+      "turn": 12,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For a focused controller test, which annotation and module should I use, and what vehicle make and model does the illustrated mocked collaborator return?",
+      "asks": [
+        "Controller test annotation and module",
+        "Illustrated mocked vehicle"
+      ],
+      "standalone_question": "For a focused controller test, which annotation and module should be used, and what vehicle make and model does the illustrated mocked collaborator return?",
+      "answer": "Use @WebMvcTest from spring-boot-webmvc-test. The example collaborator returns a Honda Civic.",
+      "key_facts": [
+        "Use @WebMvcTest from spring-boot-webmvc-test for focused MVC controller tests.",
+        "The illustrated mocked vehicle is Honda Civic."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "@WebMvcTest",
+        "spring-boot-webmvc-test",
+        "Honda",
+        "Civic"
+      ],
+      "evidence_pages": [
+        "testing/mvc-tests.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "To test whether Spring MVC controllers are working as expected, use the `@WebMvcTest` annotation from the `spring-boot-webmvc-test` module.",
+          "page": "testing/mvc-tests.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "\t\t\t.willReturn(new VehicleDetails(\"Honda\", \"Civic\"));",
+          "page": "testing/mvc-tests.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 13,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "Which version header are we using now, which bean supplies a custom handler adapter without abandoning Boot MVC customizations, and which callback defines global CORS mappings?",
+      "asks": [
+        "Current version header",
+        "Custom handler-adapter extension bean",
+        "Global CORS callback"
+      ],
+      "standalone_question": "Which version header does the project currently use, which bean supplies a custom handler adapter while retaining Boot MVC customizations, and which callback defines global CORS mappings?",
+      "answer": "The header is X-Atlas-Release. Use a WebMvcRegistrations bean for a custom RequestMappingHandlerAdapter. Global CORS mappings use addCorsMappings(CorsRegistry) on WebMvcConfigurer.",
+      "key_facts": [
+        "The current version header is X-Atlas-Release.",
+        "WebMvcRegistrations supplies a custom RequestMappingHandlerAdapter while retaining Boot customizations.",
+        "Global CORS mappings use addCorsMappings(CorsRegistry)."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "X-Atlas-Release",
+        "WebMvcRegistrations",
+        "RequestMappingHandlerAdapter",
+        "addCorsMappings(CorsRegistry)"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0,
+        8,
+        11
+      ],
+      "evidence": [
+        {
+          "quote": "Replace our version header X-Atlas-Revision with X-Atlas-Release.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "The custom instances will be subject to further initialization and configuration by Spring MVC.",
+          "page": "web/mvc-auto-configuration.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "\t\t\tpublic void addCorsMappings(CorsRegistry registry) {",
+          "page": "web/cors.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 13
+    },
+    {
+      "turn": 14,
+      "turn_type": "same_doc_new_topic",
+      "type": "multi",
+      "question": "For browser error views, where does the static 404 example live, and what filename does the FreeMarker example use for all server errors?",
+      "asks": [
+        "Static 404 example location",
+        "FreeMarker server-error example filename"
+      ],
+      "standalone_question": "For browser error views, where does the static 404 example live, and what filename does the FreeMarker example use for all server errors?",
+      "answer": "The static example is src/main/resources/public/error/404.html. The FreeMarker template is templates/error/5xx.ftlh under src/main/resources.",
+      "key_facts": [
+        "The static 404 example is under src/main/resources/public/error/404.html.",
+        "The FreeMarker example uses templates/error/5xx.ftlh for all 5xx errors."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "range"
+          ]
+        }
+      ],
+      "key_entities": [
+        "404.html",
+        "5xx.ftlh",
+        "public/",
+        "templates/"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        10
+      ],
+      "evidence": [
+        {
+          "quote": "For example, to map `404` to a static HTML file, your directory structure would be as follows:",
+          "page": "web/error-handling.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "             |   +- 404.html",
+          "page": "web/error-handling.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "To map all `5xx` errors by using a FreeMarker template, your directory structure would be as follows:",
+          "page": "web/error-handling.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "             |   +- 5xx.ftlh",
+          "page": "web/error-handling.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 10,
+      "recall_distance": 4
+    },
+    {
+      "turn": 15,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "If I split functional dashboard routes across beans and add security, can those route beans have precedence, and does defining a custom security filter chain also disable the default user service?",
+      "asks": [
+        "Functional route bean precedence",
+        "Security filter-chain effect on user service"
+      ],
+      "standalone_question": "When functional dashboard routes are split across beans and security is added, can those route beans have precedence, and does a custom security filter chain also disable the default user service?",
+      "answer": "RouterFunction beans can be ordered to apply precedence. A SecurityFilterChain bean replaces default web security configuration but does not disable UserDetailsService configuration.",
+      "key_facts": [
+        "Multiple RouterFunction beans can be ordered for precedence.",
+        "A custom SecurityFilterChain does not disable UserDetailsService configuration."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "RouterFunction",
+        "SecurityFilterChain",
+        "UserDetailsService"
+      ],
+      "evidence_pages": [
+        "web/controllers-and-routing.md",
+        "security/web-security.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Beans can be ordered if you need to apply a precedence.",
+          "page": "web/controllers-and-routing.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "To completely switch off the default web application security configuration, including Actuator security, or to combine multiple Spring Security components such as OAuth2 Client and Resource Server, add a bean of type `SecurityFilterChain` (doing so does not disable the `UserDetailsService` configuration).",
+          "page": "security/web-security.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 16,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "What version header should the browser send now, and which callback did we identify for explicitly ordering version strategies?",
+      "asks": [
+        "Current version header",
+        "Version strategy ordering callback"
+      ],
+      "standalone_question": "What version header should the project's browser send now, and which callback was identified for explicitly ordering version strategies?",
+      "answer": "Send X-Atlas-Release. Use configureApiVersioning to order strategies.",
+      "key_facts": [
+        "The browser should now send X-Atlas-Release.",
+        "configureApiVersioning can explicitly order multiple version strategies."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "X-Atlas-Release",
+        "configureApiVersioning"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        8,
+        11
+      ],
+      "evidence": [
+        {
+          "quote": "Replace our version header X-Atlas-Revision with X-Atlas-Release.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "If your setup requires multiple strategies, such as header and query parameter, consider declaring the order programmatically by overriding the `configureApiVersioning` method.",
+          "page": "web/api-versioning.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 8
+    },
+    {
+      "turn": 17,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "Which fixed module version is current, and which filter must we declare manually if the dashboard switches to JSP resource links?",
+      "asks": [
+        "Current fixed module version",
+        "Manual JSP resource-link filter"
+      ],
+      "standalone_question": "Which fixed module version is current for the project, and which filter must be declared manually for JSP resource links?",
+      "answer": "The fixed version is v31. For JSPs, manually declare ResourceUrlEncodingFilter.",
+      "key_facts": [
+        "The current fixed module version is v31.",
+        "JSPs require manual declaration of ResourceUrlEncodingFilter for resource-link rewriting."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "v31",
+        "ResourceUrlEncodingFilter"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1,
+        4
+      ],
+      "evidence": [
+        {
+          "quote": "Change our fixed module version from v29 to v31.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Links to resources are rewritten in templates at runtime, thanks to a `ResourceUrlEncodingFilter` that is auto-configured for Thymeleaf and FreeMarker.",
+          "page": "web/static-content.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "You should manually declare this filter when using JSPs.",
+          "page": "web/static-content.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 16
+    },
+    {
+      "turn": 18,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "Which API version remains the default when the browser omits version information, which annotation provides focused MVC tests, and is the error endpoint secured by default when security is present?",
+      "asks": [
+        "Project default API version",
+        "Focused MVC test annotation",
+        "Default error-endpoint security"
+      ],
+      "standalone_question": "Which API version did the project choose as the default when browser version information is absent, which annotation provides focused MVC tests, and is the error endpoint secured by default when security is present?",
+      "answer": "The default remains 3.7.2. Use @WebMvcTest for focused MVC tests. Yes, /error is secured by default when Spring Security is on the classpath.",
+      "key_facts": [
+        "The project's default API version is 3.7.2.",
+        "Focused MVC controller tests use @WebMvcTest.",
+        "Spring Security on the classpath secures /error by default."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "3.7.2",
+        "@WebMvcTest",
+        "/error"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        8,
+        12,
+        15
+      ],
+      "evidence": [
+        {
+          "quote": "We'll send API versions in X-Atlas-Revision and default to 3.7.2 when absent.",
+          "user_turn": 8,
+          "fact_idx": 0
+        },
+        {
+          "quote": "To test whether Spring MVC controllers are working as expected, use the `@WebMvcTest` annotation from the `spring-boot-webmvc-test` module.",
+          "page": "testing/mvc-tests.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "This includes securing Spring Boot’s `/error` endpoint.",
+          "page": "security/web-security.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 10
+    }
+  ]
+}
