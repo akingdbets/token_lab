@@ -253,10 +253,13 @@ def select_hybrid_combo(question: str, past: list[dict], budget: int, token_coun
     else:
         cands = [u for i, t in enumerate(older) for u in _units_of_turn(i, t)]
     info["candidates"] = len(cands)
-    if remaining <= 0 or (not cands and not fixed):
+    if not cands and not fixed:
         return recent_msgs, info
-    if not cands:
-        return [{"role": "user", "content": render_selected(fixed)}] + recent_msgs, info
+    if remaining <= 0 or not cands:
+        # keep_user: 최근 1턴만으로 예산을 넘어도 과거 사용자 질문 줄은 항상 남긴다 (예산 초과 -> overflow 로 표시됨)
+        if fixed:
+            return [{"role": "user", "content": render_selected(fixed)}] + recent_msgs, info
+        return recent_msgs, info
     score = _hybrid_scores(query, cands, embedder, w_bm25)
     ranked = sorted(range(len(cands)), key=lambda i: (-score[i], i))
     if mode != "lingua":

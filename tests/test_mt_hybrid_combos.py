@@ -75,6 +75,24 @@ class ComboTest(unittest.TestCase):
         self.assertEqual(info["selected"], 0)
         self.assertGreater(history_tokens(msgs, count), recent + 5)                 # -> overflow 로 표시됨
 
+    def test_keep_user_keeps_questions_when_recent_exceeds_budget(self):
+        """최근 1턴만으로 예산을 넘어도 과거 사용자 질문 줄은 남기고 overflow (2026-11-29 수정)."""
+        h = past()[1:]
+        recent = history_tokens(h[-2:], count)
+        msgs, info = select_hybrid_combo("jwt", h, recent - 10, count, KeywordEmbedder(), mode="keep_user")
+        self.assertIn("[turn 0 · Q] Our cookie name is kiln_session9.", msgs[0]["content"])
+        self.assertIn("[turn 1 · Q]", msgs[0]["content"])
+        self.assertEqual(msgs[-2:], h[-2:])
+        self.assertEqual(info["selected"], 0)
+        comp = get_history_compressor("query_select_hybrid_keep_user(r=0.25)", token_counter=count, embedder=KeywordEmbedder())
+        res = comp.compress_history(past(), "Question: next?\n\nAnswer format: f")
+        self.assertIn("[turn 0 · Q]", res.messages[1]["content"])
+        if res.info["history_budget"] < recent:
+            self.assertTrue(res.info["overflow"])
+        # hybrid 는 같은 상황에서 최근 턴만 (비교 기준은 그대로)
+        hm, _ = select_hybrid_combo("jwt", h, recent - 10, count, KeywordEmbedder(), mode="qexp1")
+        self.assertEqual(hm, h[-2:])
+
     def test_lingua_overselect_then_shrink(self):
         h = past()[1:]
         recent = history_tokens(h[-2:], count)
