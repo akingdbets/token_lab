@@ -205,13 +205,8 @@
       ],
       "evidence": [
         {
-          "quote": "// Same as @SpringBootConfiguration @EnableAutoConfiguration @ComponentScan",
           "page": "using/application-annotation.md",
-          "fact_idx": 0
-        },
-        {
-          "quote": "@Import({ SomeConfiguration.class, AnotherConfiguration.class })",
-          "page": "using/application-annotation.md",
+          "quote": "> In this example, `MyApplication` is just like any other Spring Boot application except that `@Component`\\-annotated classes and `@ConfigurationProperties`\\-annotated classes are not detected automatically and the user-defined beans are imported explicitly (see `@Import`).",
           "fact_idx": 0
         }
       ],
@@ -219,7 +214,10 @@
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 1
+      "recall_distance": 1,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 3,
@@ -233,24 +231,20 @@
       "standalone_question": "Our servlet service should listen on port 8731 and allow a 37s shutdown grace period. Show the properties for those settings, and say whether graceful shutdown needs explicit enabling.",
       "answer": "```properties\nserver.port=8731\nspring.lifecycle.timeout-per-shutdown-phase=37s\n```\nGraceful shutdown is enabled by default for the supported embedded servers, including servlet applications.",
       "key_facts": [
-        "Use server.port=8731 for the selected listener port.",
-        "Use spring.lifecycle.timeout-per-shutdown-phase=37s for the selected grace period.",
+        "server.port configures the listener port.",
+        "spring.lifecycle.timeout-per-shutdown-phase configures the shutdown grace period.",
         "Graceful shutdown is enabled by default for both reactive and servlet applications."
       ],
       "fact_meta": [
         {
-          "source": "user",
+          "source": "doc",
           "accept_alternatives": [],
-          "tags": [
-            "setup"
-          ]
+          "tags": []
         },
         {
-          "source": "user",
+          "source": "doc",
           "accept_alternatives": [],
-          "tags": [
-            "setup"
-          ]
+          "tags": []
         },
         {
           "source": "doc",
@@ -271,13 +265,13 @@
       "depends_on": [],
       "evidence": [
         {
-          "quote": "Our servlet service should listen on port 8731 and allow a 37s shutdown grace period.",
-          "user_turn": 3,
+          "page": "web/embedded-server-customization.md",
+          "quote": "-   Network settings: Listen port for incoming HTTP requests (`server.port`), interface address to bind to (`server.address`), and so on.",
           "fact_idx": 0
         },
         {
-          "quote": "Our servlet service should listen on port 8731 and allow a 37s shutdown grace period.",
-          "user_turn": 3,
+          "page": "web/graceful-shutdown.md",
+          "quote": "To configure the timeout period, configure the `spring.lifecycle.timeout-per-shutdown-phase` property, as shown in the following example:",
           "fact_idx": 1
         },
         {
@@ -290,7 +284,10 @@
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 4,
@@ -304,8 +301,9 @@
       "standalone_question": "Change our listener port from 8731 to 8749. What property line now applies, and what port does the programmatic generic server-customizer example use instead?",
       "answer": "Use `server.port=8749`. The programmatic generic customizer example calls `server.setPort(9000)`; that example value is not our selected port.",
       "key_facts": [
-        "The updated listener setting is server.port=8749.",
-        "The generic programmatic customizer example sets port 9000."
+        "The updated listener port is 8749.",
+        "The generic programmatic customizer example sets port 9000.",
+        "server.port configures the listener port."
       ],
       "fact_meta": [
         {
@@ -323,6 +321,11 @@
             "example",
             "confusable"
           ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         }
       ],
       "key_entities": [
@@ -344,6 +347,11 @@
           "quote": "server.setPort(9000);",
           "page": "web/embedded-server-customization.md",
           "fact_idx": 1
+        },
+        {
+          "page": "web/embedded-server-customization.md",
+          "quote": "-   Network settings: Listen port for incoming HTTP requests (`server.port`), interface address to bind to (`server.address`), and so on.",
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
@@ -358,7 +366,10 @@
         13
       ],
       "source_turn": null,
-      "recall_distance": 1
+      "recall_distance": 1,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 5,
@@ -547,13 +558,21 @@
           "quote": "We recommend that you follow Java’s recommended package naming conventions and use a reversed domain name (for example, `com.example.project`).",
           "page": "using/project-structure.md",
           "fact_idx": 1
+        },
+        {
+          "page": "using/project-structure.md",
+          "quote": "When a class does not include a `package` declaration, it is considered to be in the “default package”. The use of the “default package” is generally discouraged and should be avoided. It can cause particular problems for Spring Boot applications that use the `@ComponentScan`, `@ConfigurationPropertiesScan`, `@EntityScan`, or `@SpringBootApplication` annotations, since every class from every jar is read.",
+          "fact_idx": 0
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": 1,
-      "recall_distance": 6
+      "recall_distance": 6,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 8,
@@ -741,7 +760,8 @@
       "answer": "Use `spring.lifecycle.timeout-per-shutdown-phase=53s`. An IDE stop may be immediate if it does not send a proper `SIGTERM` signal.",
       "key_facts": [
         "The revised shutdown grace period is 53s.",
-        "An IDE may shut down immediately instead of gracefully if it does not send proper SIGTERM."
+        "An IDE may shut down immediately instead of gracefully if it does not send proper SIGTERM.",
+        "spring.lifecycle.timeout-per-shutdown-phase configures the shutdown grace period."
       ],
       "fact_meta": [
         {
@@ -758,6 +778,11 @@
           "tags": [
             "condition"
           ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         }
       ],
       "key_entities": [
@@ -779,6 +804,11 @@
           "quote": "Shutdown in your IDE may be immediate rather than graceful if it does not send a proper `SIGTERM` signal.",
           "page": "web/graceful-shutdown.md",
           "fact_idx": 1
+        },
+        {
+          "page": "web/graceful-shutdown.md",
+          "quote": "To configure the timeout period, configure the `spring.lifecycle.timeout-per-shutdown-phase` property, as shown in the following example:",
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
@@ -794,7 +824,10 @@
         17
       ],
       "source_turn": null,
-      "recall_distance": 8
+      "recall_distance": 8,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 12,
@@ -840,8 +873,8 @@
           "fact_idx": 1
         },
         {
-          "quote": "Docker images can be built directly from your Maven or Gradle plugin using [Cloud Native Buildpacks](https://buildpacks.io).",
           "page": "deployment/buildpacks.md",
+          "quote": "The [Paketo Spring Boot buildpack](https://github.com/paketo-buildpacks/spring-boot) supports the `layers.idx` file, so any [layer customization](https://docs.spring.io/spring-boot/4.2.0/reference/packaging/container-images/efficient-images.html#packaging.container-images.efficient-images.layering) that is applied to it will be reflected in the image created by the buildpacks.",
           "fact_idx": 0
         }
       ],
@@ -849,7 +882,10 @@
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 13,
@@ -1038,7 +1074,7 @@
       "answer": "`--spring.config.additional-location=optional:file:/opt/lantern-overrides/`",
       "key_facts": [
         "The chosen directory is /opt/lantern-overrides/.",
-        "Use spring.config.additional-location rather than spring.config.location to preserve default locations, with optional: for a missing directory."
+        "Use spring.config.additional-location to preserve default locations, with optional: for a missing directory."
       ],
       "fact_meta": [
         {
@@ -1080,7 +1116,10 @@
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 11
+      "recall_distance": 11,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 17,

@@ -101,13 +101,21 @@
           "quote": "      max-rows: 500",
           "page": "data/jdbc-template.md",
           "fact_idx": 1
+        },
+        {
+          "page": "data/jdbc-template.md",
+          "quote": "You can customize some properties of the template by using the `spring.jdbc.template.*` properties, as shown in the following example:",
+          "fact_idx": 1
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 1,
@@ -121,8 +129,9 @@
       "standalone_question": "Our rollout profile is harbor-canary. Show the command-line switch to activate it, and explain whether spring.config.location adds to or replaces the normal configuration search.",
       "answer": "Use --spring.profiles.active=harbor-canary. spring.config.location replaces the default locations; spring.config.additional-location adds locations instead.",
       "key_facts": [
-        "The chosen activation switch is --spring.profiles.active=harbor-canary.",
-        "spring.config.location replaces the default locations."
+        "The rollout profile is harbor-canary.",
+        "spring.config.location replaces the default locations.",
+        "Use --spring.profiles.active=<profile> to activate a profile on the command line."
       ],
       "fact_meta": [
         {
@@ -138,6 +147,11 @@
           "tags": [
             "confusable"
           ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         }
       ],
       "key_entities": [
@@ -157,21 +171,24 @@
           "fact_idx": 0
         },
         {
-          "quote": "You could also specify it on the command line by using the following switch: `--spring.profiles.active=dev,hsqldb`.",
-          "page": "configuration/profiles.md",
-          "fact_idx": 0
-        },
-        {
           "quote": "Locations configured by using `spring.config.location` replace the default locations.",
           "page": "configuration/config-files.md",
           "fact_idx": 1
+        },
+        {
+          "page": "configuration/profiles.md",
+          "quote": "You could also specify it on the command line by using the following switch: `--spring.profiles.active=dev,hsqldb`.",
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 2,
@@ -228,16 +245,20 @@
       "standalone_question": "For embedded Tomcat, our HTTP port is 9187 and our shutdown grace period is 37s. Show the two properties and say whether graceful shutdown must be explicitly enabled.",
       "answer": "server.port=9187\nspring.lifecycle.timeout-per-shutdown-phase=37s\n\nGraceful shutdown is enabled by default, including for embedded Tomcat.",
       "key_facts": [
-        "Use server.port=9187 and spring.lifecycle.timeout-per-shutdown-phase=37s.",
+        "server.port configures the listener port.",
+        "spring.lifecycle.timeout-per-shutdown-phase configures the shutdown grace period.",
         "Graceful shutdown is enabled by default for embedded Tomcat."
       ],
       "fact_meta": [
         {
-          "source": "user",
+          "source": "doc",
           "accept_alternatives": [],
-          "tags": [
-            "setup"
-          ]
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         },
         {
           "source": "doc",
@@ -259,26 +280,29 @@
       "depends_on": [],
       "evidence": [
         {
-          "quote": "our HTTP port is 9187 and our shutdown grace period is 37s.",
-          "user_turn": 3,
+          "page": "web/embedded-server-customization.md",
+          "quote": "-   Network settings: Listen port for incoming HTTP requests (`server.port`), interface address to bind to (`server.address`), and so on.",
           "fact_idx": 0
         },
         {
-          "quote": "To configure the timeout period, configure the `spring.lifecycle.timeout-per-shutdown-phase` property, as shown in the following example:",
           "page": "web/graceful-shutdown.md",
-          "fact_idx": 0
+          "quote": "To configure the timeout period, configure the `spring.lifecycle.timeout-per-shutdown-phase` property, as shown in the following example:",
+          "fact_idx": 1
         },
         {
           "quote": "Graceful shutdown is enabled by default with all three embedded web servers (Jetty, Reactor Netty, and Tomcat) and with both reactive and servlet-based web applications.",
           "page": "web/graceful-shutdown.md",
-          "fact_idx": 1
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 4,
@@ -292,8 +316,9 @@
       "standalone_question": "Change our shutdown grace period from 37s to 53s. What property assignment should replace it, and does this mean Tomcat sends HTTP 503 for new requests during shutdown?",
       "answer": "Set spring.lifecycle.timeout-per-shutdown-phase=53s. Tomcat stops accepting new requests at the network layer; the supplied material does not describe it as returning HTTP 503.",
       "key_facts": [
-        "The shutdown timeout is now spring.lifecycle.timeout-per-shutdown-phase=53s.",
-        "Tomcat stops accepting new requests at the network layer."
+        "The shutdown grace period is now 53s.",
+        "Tomcat stops accepting new requests at the network layer.",
+        "spring.lifecycle.timeout-per-shutdown-phase configures the shutdown grace period."
       ],
       "fact_meta": [
         {
@@ -309,6 +334,11 @@
           "tags": [
             "negation"
           ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         }
       ],
       "key_entities": [
@@ -330,6 +360,11 @@
           "quote": "Jetty, Reactor Netty, and Tomcat will stop accepting new requests at the network layer.",
           "page": "web/graceful-shutdown.md",
           "fact_idx": 1
+        },
+        {
+          "page": "web/graceful-shutdown.md",
+          "quote": "To configure the timeout period, configure the `spring.lifecycle.timeout-per-shutdown-phase` property, as shown in the following example:",
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
@@ -344,7 +379,10 @@
         13
       ],
       "source_turn": null,
-      "recall_distance": 1
+      "recall_distance": 1,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 5,
@@ -697,8 +735,9 @@
       "standalone_question": "Change our HTTP port from 9187 to 9289. What assignment should we deploy, and which wins if an OS environment variable and a command-line argument disagree about that property?",
       "answer": "Deploy server.port=9289. A command-line argument overrides an OS environment variable.",
       "key_facts": [
-        "The HTTP port assignment is now server.port=9289.",
-        "Command-line arguments override OS environment variables."
+        "The current HTTP port is 9289.",
+        "Command-line arguments override OS environment variables.",
+        "server.port configures the listener port."
       ],
       "fact_meta": [
         {
@@ -712,13 +751,20 @@
           "source": "doc",
           "accept_alternatives": [],
           "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         }
       ],
       "key_entities": [
         "9289",
         "server.port"
       ],
-      "evidence_pages": [],
+      "evidence_pages": [
+        "configuration/property-precedence.md"
+      ],
       "depends_on": [
         3
       ],
@@ -729,13 +775,23 @@
           "fact_idx": 0
         },
         {
-          "quote": "Network settings: Listen port for incoming HTTP requests (`server.port`), interface address to bind to (`server.address`), and so on.",
           "page": "web/embedded-server-customization.md",
-          "fact_idx": 0
+          "quote": "-   Network settings: Listen port for incoming HTTP requests (`server.port`), interface address to bind to (`server.address`), and so on.",
+          "fact_idx": 2
         },
         {
-          "quote": "Common servlet container settings can be configured by using Spring `Environment` properties.",
-          "page": "web/embedded-server-customization.md",
+          "page": "configuration/property-precedence.md",
+          "quote": "Spring Boot uses a very particular `PropertySource` order that is designed to allow sensible overriding of values. Later property sources can override the values defined in earlier ones.",
+          "fact_idx": 1
+        },
+        {
+          "page": "configuration/property-precedence.md",
+          "quote": "5.  OS environment variables.",
+          "fact_idx": 1
+        },
+        {
+          "page": "configuration/property-precedence.md",
+          "quote": "11.  Command line arguments.",
           "fact_idx": 1
         }
       ],
@@ -752,7 +808,10 @@
         16
       ],
       "source_turn": null,
-      "recall_distance": 8
+      "recall_distance": 8,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 12,
@@ -993,7 +1052,7 @@
       "turn": 16,
       "turn_type": "recall",
       "type": "multi",
-      "question": "What is our current HTTP port assignment, and which example session-cookie setting would explicitly select the cross-site SameSite value we discussed configuring?",
+      "question": "What is our current HTTP port assignment, and which example session-cookie setting would explicitly select the illustrated cross-site SameSite value?",
       "asks": [
         "Current HTTP port",
         "Example SameSite setting"
@@ -1049,7 +1108,11 @@
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 13
+      "recall_distance": 13,
+      "review": {
+        "question_changed": true,
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 17,

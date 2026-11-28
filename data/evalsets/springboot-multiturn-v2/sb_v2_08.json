@@ -97,13 +97,21 @@
           "quote": "| `spring.mvc.format.date` | `ofLocalizedDate(FormatStyle.SHORT)` | `java.util.Date` and `LocalDate` |",
           "page": "web/conversion-service.md",
           "fact_idx": 1
+        },
+        {
+          "page": "web/mvc-auto-configuration.md",
+          "quote": "If you want to keep those Spring Boot MVC customizations and make more [MVC customizations](https://github.com/spring-projects/spring-boot/blob/3a36e91f4d92d2e5986092baf8fa1e4848098f01/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/web/servlet.adoc#L33) (interceptors, formatters, view controllers, and other features), you can add your own `@Configuration` class of type `WebMvcConfigurer` but **without** `@EnableWebMvc`.",
+          "fact_idx": 0
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 1,
@@ -117,8 +125,9 @@
       "standalone_question": "For a packaged jar exposing assets under /atlas-assets/**, which property sets that mapping, and can files remain in src/main/webapp?",
       "answer": "Set spring.mvc.static-path-pattern=/atlas-assets/**. Do not use src/main/webapp for a jar; it works only with war packaging.",
       "key_facts": [
-        "The project's spring.mvc.static-path-pattern value is /atlas-assets/**.",
-        "src/main/webapp works only with war packaging, not jar packaging."
+        "The project's asset URL pattern is /atlas-assets/**.",
+        "src/main/webapp works only with war packaging, not jar packaging.",
+        "spring.mvc.static-path-pattern configures the static-resource URL mapping."
       ],
       "fact_meta": [
         {
@@ -134,6 +143,11 @@
           "tags": [
             "condition"
           ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         }
       ],
       "key_entities": [
@@ -152,21 +166,24 @@
           "fact_idx": 0
         },
         {
-          "quote": "By default, resources are mapped on `/**`, but you can tune that with the `spring.mvc.static-path-pattern` property.",
-          "page": "web/static-content.md",
-          "fact_idx": 0
-        },
-        {
           "quote": "Although this directory is a common standard, it works **only** with war packaging, and it is silently ignored by most build tools if you generate a jar.",
           "page": "web/static-content.md",
           "fact_idx": 1
+        },
+        {
+          "page": "web/static-content.md",
+          "quote": "By default, resources are mapped on `/**`, but you can tune that with the `spring.mvc.static-path-pattern` property. For instance, relocating all resources to `/resources/**` can be achieved as follows:",
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 2,
@@ -413,13 +430,26 @@
           "quote": "If no static content is available, `ResourceHttpRequestHandler` will throw a `NoResourceFoundException`.",
           "page": "web/content-negotiation.md",
           "fact_idx": 1
+        },
+        {
+          "page": "web/content-negotiation.md",
+          "quote": "There are other ways to deal with HTTP clients that do not consistently send proper \"Accept\" request headers. Instead of using suffix matching, we can use a query parameter to ensure that requests like `\"GET /projects/spring-boot?format=json\"` will be mapped to `@GetMapping(\"/projects/spring-boot\")`:",
+          "fact_idx": 0
+        },
+        {
+          "page": "web/content-negotiation.md",
+          "quote": "Spring MVC will throw a `NoHandlerFoundException` if a handler is not found for a request. Note that, by default, the [serving of static content](https://docs.spring.io/spring-boot/4.2.0/reference/web/servlet.html#web.servlet.spring-mvc.static-content) is mapped to `/**` and will, therefore, provide a handler for all requests. If no static content is available, `ResourceHttpRequestHandler` will throw a `NoResourceFoundException`. For a `NoHandlerFoundException` to be thrown, set `spring.mvc.static-path-pattern` to a more specific value such as `/resources/**` or set `spring.web.resources.add-mappings` to `false` to disable serving of static content entirely.",
+          "fact_idx": 1
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 6,
@@ -538,16 +568,20 @@
       "standalone_question": "For API versions sent in X-Atlas-Revision with default 3.7.2 when absent, which properties express that, and which callback defines global browser CORS mappings?",
       "answer": "Set spring.mvc.apiversion.use.header=X-Atlas-Revision and spring.mvc.apiversion.default=3.7.2. Define global CORS mappings in WebMvcConfigurer.addCorsMappings(CorsRegistry).",
       "key_facts": [
-        "The version header is X-Atlas-Revision and the default version is 3.7.2.",
+        "spring.mvc.apiversion.use.header configures the API version header.",
+        "spring.mvc.apiversion.default configures the default API version.",
         "Global CORS configuration uses WebMvcConfigurer.addCorsMappings(CorsRegistry)."
       ],
       "fact_meta": [
         {
-          "source": "user",
+          "source": "doc",
           "accept_alternatives": [],
-          "tags": [
-            "setup"
-          ]
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         },
         {
           "source": "doc",
@@ -569,31 +603,29 @@
       "depends_on": [],
       "evidence": [
         {
-          "quote": "We'll send API versions in X-Atlas-Revision and default to 3.7.2 when absent.",
-          "user_turn": 8,
+          "page": "web/api-versioning.md",
+          "quote": "spring:\n  mvc:\n    apiversion:\n      default: 1.0.0\n      use:\n        header: X-Version",
           "fact_idx": 0
         },
         {
-          "quote": "      use:\n        header: X-Version",
           "page": "web/api-versioning.md",
-          "fact_idx": 0
-        },
-        {
-          "quote": "      default: 1.0.0",
-          "page": "web/api-versioning.md",
-          "fact_idx": 0
+          "quote": "spring:\n  mvc:\n    apiversion:\n      default: 1.0.0\n      use:\n        header: X-Version",
+          "fact_idx": 1
         },
         {
           "quote": "\t\t\tpublic void addCorsMappings(CorsRegistry registry) {",
           "page": "web/cors.md",
-          "fact_idx": 1
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 9,
@@ -664,13 +696,21 @@
       "answer": "Set spring.mvc.problemdetails.enabled=true. The example uses https://example.org/problems/unknown-project and project id spring-unknown.",
       "key_facts": [
         "Problem Details support is enabled with spring.mvc.problemdetails.enabled=true.",
-        "The example type is https://example.org/problems/unknown-project and the missing project id is spring-unknown."
+        "The example problem type is https://example.org/problems/unknown-project.",
+        "The example unknown-project identifier is spring-unknown."
       ],
       "fact_meta": [
         {
           "source": "doc",
           "accept_alternatives": [],
           "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
         },
         {
           "source": "doc",
@@ -703,14 +743,17 @@
         {
           "quote": "\t\"detail\": \"No project found for id 'spring-unknown'\",",
           "page": "web/error-handling.md",
-          "fact_idx": 1
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 11,
@@ -725,7 +768,8 @@
       "answer": "Set spring.mvc.apiversion.use.header=X-Atlas-Release. Order multiple strategies programmatically through configureApiVersioning on WebMvcConfigurer.",
       "key_facts": [
         "The version header is now X-Atlas-Release.",
-        "Use configureApiVersioning to declare ordering for multiple version strategies."
+        "Use configureApiVersioning to declare ordering for multiple version strategies.",
+        "spring.mvc.apiversion.use.header configures the API version header."
       ],
       "fact_meta": [
         {
@@ -742,6 +786,11 @@
           "tags": [
             "condition"
           ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         }
       ],
       "key_entities": [
@@ -763,6 +812,11 @@
           "quote": "If your setup requires multiple strategies, such as header and query parameter, consider declaring the order programmatically by overriding the `configureApiVersioning` method.",
           "page": "web/api-versioning.md",
           "fact_idx": 1
+        },
+        {
+          "page": "web/api-versioning.md",
+          "quote": "spring:\n  mvc:\n    apiversion:\n      default: 1.0.0\n      use:\n        header: X-Version",
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
@@ -778,7 +832,10 @@
         16
       ],
       "source_turn": null,
-      "recall_distance": 3
+      "recall_distance": 3,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 12,
@@ -892,21 +949,24 @@
           "fact_idx": 0
         },
         {
-          "quote": "The custom instances will be subject to further initialization and configuration by Spring MVC.",
-          "page": "web/mvc-auto-configuration.md",
-          "fact_idx": 1
-        },
-        {
           "quote": "\t\t\tpublic void addCorsMappings(CorsRegistry registry) {",
           "page": "web/cors.md",
           "fact_idx": 2
+        },
+        {
+          "page": "web/mvc-auto-configuration.md",
+          "quote": "If you want to provide custom instances of `RequestMappingHandlerMapping`, `RequestMappingHandlerAdapter`, or `ExceptionHandlerExceptionResolver`, and still keep the Spring Boot MVC customizations, you can declare a bean of type `WebMvcRegistrations` and use it to provide custom instances of those components. The custom instances will be subject to further initialization and configuration by Spring MVC. To participate in, and if desired, override that subsequent processing, a `WebMvcConfigurer` should be used.",
+          "fact_idx": 1
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 13
+      "recall_distance": 13,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 14,

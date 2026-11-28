@@ -306,6 +306,7 @@
       ],
       "evidence_pages": [],
       "depends_on": [
+        1,
         3
       ],
       "evidence": [
@@ -318,6 +319,11 @@
           "quote": "If a bean has more than one constructor, you will need to mark the one you want Spring to use with `@Autowired`:",
           "page": "using/dependency-injection.md",
           "fact_idx": 1
+        },
+        {
+          "quote": "The repository-facing service will be named BirchLedgerService.",
+          "user_turn": 1,
+          "fact_idx": 0
         }
       ],
       "alt_evidence": [],
@@ -334,7 +340,10 @@
         17
       ],
       "source_turn": null,
-      "recall_distance": 1
+      "recall_distance": 3,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 5,
@@ -597,7 +606,8 @@
       "answer": "spring.jdbc.template.max-rows=413\nNamedParameterJdbcTemplate reuses the same JdbcTemplate instance.",
       "key_facts": [
         "The project's row cap is 413.",
-        "NamedParameterJdbcTemplate reuses the same JdbcTemplate instance."
+        "NamedParameterJdbcTemplate reuses the same JdbcTemplate instance.",
+        "spring.jdbc.template.max-rows configures the JDBC template row cap."
       ],
       "fact_meta": [
         {
@@ -606,6 +616,11 @@
           "tags": [
             "setup"
           ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         },
         {
           "source": "doc",
@@ -634,13 +649,26 @@
           "quote": "The `NamedParameterJdbcTemplate` reuses the same `JdbcTemplate` instance behind the scenes.",
           "page": "data/jdbc-template.md",
           "fact_idx": 1
+        },
+        {
+          "page": "data/jdbc-template.md",
+          "quote": "You can customize some properties of the template by using the `spring.jdbc.template.*` properties, as shown in the following example:",
+          "fact_idx": 2
+        },
+        {
+          "page": "data/jdbc-template.md",
+          "quote": "max-rows: 500",
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 11,
@@ -655,7 +683,8 @@
       "answer": "spring.jdbc.template.max-rows=619\nNo: with multiple JdbcTemplate beans and no primary candidate, NamedParameterJdbcTemplate is not auto-configured.",
       "key_facts": [
         "The row cap is now 619.",
-        "Multiple JdbcTemplate beans without a primary candidate prevent NamedParameterJdbcTemplate auto-configuration."
+        "Multiple JdbcTemplate beans without a primary candidate prevent NamedParameterJdbcTemplate auto-configuration.",
+        "spring.jdbc.template.max-rows configures the JDBC template row cap."
       ],
       "fact_meta": [
         {
@@ -673,6 +702,11 @@
             "condition",
             "negation"
           ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         }
       ],
       "key_entities": [
@@ -694,6 +728,16 @@
           "quote": "If more than one `JdbcTemplate` is defined and no primary candidate exists, the `NamedParameterJdbcTemplate` is not auto-configured.",
           "page": "data/jdbc-template.md",
           "fact_idx": 1
+        },
+        {
+          "page": "data/jdbc-template.md",
+          "quote": "You can customize some properties of the template by using the `spring.jdbc.template.*` properties, as shown in the following example:",
+          "fact_idx": 2
+        },
+        {
+          "page": "data/jdbc-template.md",
+          "quote": "max-rows: 500",
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
@@ -709,7 +753,10 @@
         18
       ],
       "source_turn": null,
-      "recall_distance": 1
+      "recall_distance": 1,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 12,
@@ -837,13 +884,21 @@
           "quote": "If you want to customize the primary configuration, you can use a nested `@TestConfiguration` class.",
           "page": "testing/detecting-configuration.md",
           "fact_idx": 2
+        },
+        {
+          "page": "testing/detecting-configuration.md",
+          "quote": "If you want to customize the primary configuration, you can use a nested `@TestConfiguration` class. Unlike a nested `@Configuration` class, which would be used instead of your application’s primary configuration, a nested `@TestConfiguration` class is used in addition to your application’s primary configuration.",
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 9
+      "recall_distance": 9,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 14,
@@ -942,13 +997,26 @@
           "quote": "Any transaction initiated on the server does not roll back in this case.",
           "page": "testing/test-foundations.md",
           "fact_idx": 1
+        },
+        {
+          "page": "testing/testcontainers.md",
+          "quote": "When using the JUnit extension, container instances are stopped after the test class has run (for static fields) or after each test method (for non-static fields). This can cause issues when used with Spring Boot tests, as Spring’s TestContext Framework may cache the `ApplicationContext` beyond that point and reuse it for another test class or method with the same configuration. If the cached application context contains beans that depend on a container that has already been stopped, later tests or bean destruction callbacks may fail. For this reason, you should prefer [managing containers as Spring beans](#using-spring-beans) or [importing container declarations](#importing-container-configuration-interfaces) when the application context should remain usable for as long as it is cached.",
+          "fact_idx": 0
+        },
+        {
+          "page": "testing/test-foundations.md",
+          "quote": "If your test is `@Transactional`, it rolls back the transaction at the end of each test method by default. However, as using this arrangement with either `RANDOM_PORT` or `DEFINED_PORT` implicitly provides a real servlet environment, the HTTP client and server run in separate threads and, thus, in separate transactions. Any transaction initiated on the server does not roll back in this case.",
+          "fact_idx": 1
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 16,

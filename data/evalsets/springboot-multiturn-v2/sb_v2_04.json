@@ -343,7 +343,8 @@
       "answer": "spring:\n  mvc:\n    contentnegotiation:\n      favor-parameter: true\n      parameter-name: wireMode",
       "key_facts": [
         "Parameter negotiation is enabled with spring.mvc.contentnegotiation.favor-parameter=true.",
-        "The project's parameter-name is wireMode."
+        "The project's parameter name is wireMode.",
+        "spring.mvc.contentnegotiation.parameter-name configures the format query-parameter name."
       ],
       "fact_meta": [
         {
@@ -357,6 +358,11 @@
           "tags": [
             "setup"
           ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         }
       ],
       "key_entities": [
@@ -378,13 +384,21 @@
           "quote": "Our older client will select response format using a query parameter named wireMode.",
           "user_turn": 5,
           "fact_idx": 1
+        },
+        {
+          "page": "web/content-negotiation.md",
+          "quote": "parameter-name: \"myparam\"",
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 6,
@@ -504,10 +518,16 @@
       "standalone_question": "Which test slices check serialization alone and MVC controller responses without a real HTTP server, and what make/model pair does the JSON serialization example construct?",
       "answer": "Use @JsonTest for serialization and @WebMvcTest for controllers; the latter auto-configures MockMvc without starting a full HTTP server. The serialization example constructs Honda/Civic.",
       "key_facts": [
-        "@JsonTest tests JSON serialization; @WebMvcTest auto-configures MockMvc for controller tests without a full HTTP server.",
+        "@JsonTest tests JSON serialization in isolation.",
+        "@WebMvcTest with MockMvc tests controller HTTP behavior without a running server.",
         "The serialization example constructs VehicleDetails(\"Honda\", \"Civic\")."
       ],
       "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
         {
           "source": "doc",
           "accept_alternatives": [],
@@ -535,6 +555,11 @@
       "depends_on": [],
       "evidence": [
         {
+          "quote": "\t\tVehicleDetails details = new VehicleDetails(\"Honda\", \"Civic\");",
+          "page": "testing/json-tests.md",
+          "fact_idx": 2
+        },
+        {
           "quote": "To test that object JSON serialization and deserialization is working as expected, you can use the `@JsonTest` annotation from the `spring-boot-test-autoconfigure` module.",
           "page": "testing/json-tests.md",
           "fact_idx": 0
@@ -542,16 +567,11 @@
         {
           "quote": "`@WebMvcTest` also auto-configures `MockMvc`.",
           "page": "testing/mvc-tests.md",
-          "fact_idx": 0
+          "fact_idx": 1
         },
         {
-          "quote": "Mock MVC offers a powerful way to quickly test MVC controllers without needing to start a full HTTP server.",
           "page": "testing/mvc-tests.md",
-          "fact_idx": 0
-        },
-        {
-          "quote": "\t\tVehicleDetails details = new VehicleDetails(\"Honda\", \"Civic\");",
-          "page": "testing/json-tests.md",
+          "quote": "Mock MVC offers a powerful way to quickly test MVC controllers without needing to start a full HTTP server.",
           "fact_idx": 1
         }
       ],
@@ -559,7 +579,10 @@
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 9,
@@ -682,7 +705,8 @@
       "answer": "spring:\n  mvc:\n    contentnegotiation:\n      favor-parameter: true\n      parameter-name: payloadMode",
       "key_facts": [
         "The format parameter is now payloadMode.",
-        "Keep favor-parameter set to true under spring.mvc.contentnegotiation."
+        "Keep favor-parameter set to true under spring.mvc.contentnegotiation.",
+        "spring.mvc.contentnegotiation.parameter-name configures the format query-parameter name."
       ],
       "fact_meta": [
         {
@@ -691,6 +715,11 @@
           "tags": [
             "setup"
           ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         },
         {
           "source": "doc",
@@ -716,6 +745,11 @@
           "quote": "      favor-parameter: true",
           "page": "web/content-negotiation.md",
           "fact_idx": 1
+        },
+        {
+          "page": "web/content-negotiation.md",
+          "quote": "parameter-name: \"myparam\"",
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
@@ -732,7 +766,10 @@
         18
       ],
       "source_turn": null,
-      "recall_distance": 6
+      "recall_distance": 6,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 12,
@@ -747,7 +784,8 @@
       "answer": "Yes, /error is secured by default. The username is user; the generated password is logged at WARN, so keep org.springframework.boot.security.autoconfigure at WARN.",
       "key_facts": [
         "Default security includes /error.",
-        "The default username is user, and the password logging category is org.springframework.boot.security.autoconfigure at WARN."
+        "The default security username is user.",
+        "The generated password is logged at WARN in org.springframework.boot.security.autoconfigure."
       ],
       "fact_meta": [
         {
@@ -755,6 +793,13 @@
           "accept_alternatives": [],
           "tags": [
             "condition"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
           ]
         },
         {
@@ -789,14 +834,17 @@
         {
           "quote": "If you fine-tune your logging configuration, ensure that the `org.springframework.boot.security.autoconfigure` category is set to log `WARN`\\-level messages.",
           "page": "security/web-security.md",
-          "fact_idx": 1
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 13,
@@ -842,8 +890,9 @@
       "evidence_pages": [],
       "depends_on": [
         4,
-        11,
-        5
+        5,
+        6,
+        11
       ],
       "evidence": [
         {
@@ -866,7 +915,10 @@
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 9
+      "recall_distance": 9,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 14,
@@ -880,14 +932,22 @@
       "standalone_question": "For the project's current browser conflict status, where should a static HTML error file live under public, and what filename does the illustrated FreeMarker fallback use for all server errors?",
       "answer": "Use src/main/resources/public/error/422.html. The illustrated server-error template is templates/error/5xx.ftlh.",
       "key_facts": [
-        "The project's exact-status filename is 422.html.",
-        "Static error files belong in public/error, while the illustrated FreeMarker server-error fallback is templates/error/5xx.ftlh."
+        "The project's current browser conflict status is 422.",
+        "A static HTML error page uses the exact status code as its filename under public/error (as illustrated by 404.html).",
+        "The illustrated FreeMarker server-error fallback is templates/error/5xx.ftlh."
       ],
       "fact_meta": [
         {
           "source": "user",
           "accept_alternatives": [],
           "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
         },
         {
           "source": "doc",
@@ -916,26 +976,29 @@
           "fact_idx": 0
         },
         {
-          "quote": "The name of the file should be the exact status code or a series mask.",
           "page": "web/error-handling.md",
+          "quote": "If you want to display a custom HTML error page for a given status code, you can add a file to an `/error` directory. Error pages can either be static HTML (that is, added under any of the static resource directories) or be built by using templates. The name of the file should be the exact status code or a series mask.",
           "fact_idx": 1
         },
         {
-          "quote": "             +- public/\n             +- error/",
           "page": "web/error-handling.md",
+          "quote": "         +- public/\n             +- error/\n             |   +- 404.html",
           "fact_idx": 1
         },
         {
-          "quote": "             |   +- 5xx.ftlh",
           "page": "web/error-handling.md",
-          "fact_idx": 1
+          "quote": "         +- templates/\n             +- error/\n             |   +- 5xx.ftlh",
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": 1,
-      "recall_distance": 13
+      "recall_distance": 13,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 15,

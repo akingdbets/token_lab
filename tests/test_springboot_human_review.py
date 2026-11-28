@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,7 +42,7 @@ class HumanReviewTest(unittest.TestCase):
             for k in ('verdict', 'reviewer', 'memo', 'standalone_same_fact', 'alt_judge_label'):
                 self.assertEqual(r[k], '')
         for path, sha in self.data['manifest']['dataset_hashes'].items():
-            self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), sha)
+            self.assertEqual(hashlib.sha256(subprocess.check_output(['git', 'show', f'86d3bcc:{path}'], cwd=ROOT)).hexdigest(), sha)
             self.assertEqual(json.loads((ROOT / path).read_text())['status'], 'draft')
 
     def test_evidence_and_dependencies_have_embedded_full_context(self):

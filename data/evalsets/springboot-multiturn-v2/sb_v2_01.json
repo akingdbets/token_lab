@@ -186,13 +186,26 @@
           "quote": "\t\t\t\tregistry.addMapping(\"/api/**\");",
           "page": "web/cors.md",
           "fact_idx": 1
+        },
+        {
+          "page": "web/mvc-auto-configuration.md",
+          "quote": "If you want to keep those Spring Boot MVC customizations and make more [MVC customizations](https://github.com/spring-projects/spring-boot/blob/3a36e91f4d92d2e5986092baf8fa1e4848098f01/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/web/servlet.adoc#L33) (interceptors, formatters, view controllers, and other features), you can add your own `@Configuration` class of type `WebMvcConfigurer` but **without** `@EnableWebMvc`.",
+          "fact_idx": 0
+        },
+        {
+          "page": "web/cors.md",
+          "quote": "As of version 4.2, Spring MVC [supports CORS](https://github.com/spring-projects/spring-boot/blob/3a36e91f4d92d2e5986092baf8fa1e4848098f01/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/web/servlet.adoc#L444). Using [controller method CORS configuration](https://github.com/spring-projects/spring-boot/blob/3a36e91f4d92d2e5986092baf8fa1e4848098f01/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/web/servlet.adoc#L444) with `@CrossOrigin` annotations in your Spring Boot application does not require any specific configuration. [Global CORS configuration](https://github.com/spring-projects/spring-boot/blob/3a36e91f4d92d2e5986092baf8fa1e4848098f01/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/web/servlet.adoc#L444) can be defined by registering a `WebMvcConfigurer` bean with a customized `addCorsMappings(CorsRegistry)` method, as shown in the following example:",
+          "fact_idx": 0
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 2,
@@ -249,7 +262,8 @@
       "answer": "Set server.port=9187. Declare a CookieSameSiteSupplier bean returning CookieSameSiteSupplier.ofLax().whenHasNameMatching(\"kestrel_aux_.*\").",
       "key_facts": [
         "The project port is 9187 and auxiliary-cookie regex is kestrel_aux_.*.",
-        "server.port configures the listener port; CookieSameSiteSupplier supports ofLax().whenHasNameMatching for named cookies."
+        "server.port configures the listener port.",
+        "A CookieSameSiteSupplier bean using ofLax().whenHasNameMatching applies Lax to matching cookie names."
       ],
       "fact_meta": [
         {
@@ -257,6 +271,14 @@
           "accept_alternatives": [],
           "tags": [
             "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "condition"
           ]
         },
         {
@@ -294,14 +316,17 @@
         {
           "quote": "\t\treturn CookieSameSiteSupplier.ofLax().whenHasNameMatching(\"myapp.*\");",
           "page": "web/embedded-server-customization.md",
-          "fact_idx": 1
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 4,
@@ -424,13 +449,21 @@
           "quote": "Spring MVC will throw a `NoHandlerFoundException` if a handler is not found for a request.",
           "page": "web/content-negotiation.md",
           "fact_idx": 1
+        },
+        {
+          "page": "web/content-negotiation.md",
+          "quote": "Spring MVC will throw a `NoHandlerFoundException` if a handler is not found for a request. Note that, by default, the [serving of static content](https://docs.spring.io/spring-boot/4.2.0/reference/web/servlet.html#web.servlet.spring-mvc.static-content) is mapped to `/**` and will, therefore, provide a handler for all requests. If no static content is available, `ResourceHttpRequestHandler` will throw a `NoResourceFoundException`. For a `NoHandlerFoundException` to be thrown, set `spring.mvc.static-path-pattern` to a more specific value such as `/resources/**` or set `spring.web.resources.add-mappings` to `false` to disable serving of static content entirely.",
+          "fact_idx": 1
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 6,
@@ -534,13 +567,13 @@
       ],
       "evidence": [
         {
-          "quote": "Access rules can be overridden by adding a custom `SecurityFilterChain` bean.",
           "page": "security/web-security.md",
+          "quote": "To completely switch off the default web application security configuration, including Actuator security, or to combine multiple Spring Security components such as OAuth2 Client and Resource Server, add a bean of type `SecurityFilterChain` (doing so does not disable the `UserDetailsService` configuration). To also switch off the `UserDetailsService` configuration, add a bean of type `UserDetailsService`, `AuthenticationProvider`, or `AuthenticationManager`.",
           "fact_idx": 0
         },
         {
-          "quote": "To also switch off the `UserDetailsService` configuration, add a bean of type `UserDetailsService`, `AuthenticationProvider`, or `AuthenticationManager`.",
           "page": "security/web-security.md",
+          "quote": "To completely switch off the default web application security configuration, including Actuator security, or to combine multiple Spring Security components such as OAuth2 Client and Resource Server, add a bean of type `SecurityFilterChain` (doing so does not disable the `UserDetailsService` configuration). To also switch off the `UserDetailsService` configuration, add a bean of type `UserDetailsService`, `AuthenticationProvider`, or `AuthenticationManager`.",
           "fact_idx": 1
         }
       ],
@@ -548,7 +581,10 @@
       "changes": null,
       "affects": null,
       "source_turn": 0,
-      "recall_distance": 7
+      "recall_distance": 7,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 8,

@@ -57,16 +57,20 @@
       "standalone_question": "For a catalog API using X-Catalog-Revision as its version header and 3.7.2 as its default version, how are properties configured, and are versioned mappings alone sufficient?",
       "answer": "spring.mvc.apiversion.use.header=X-Catalog-Revision\nspring.mvc.apiversion.default=3.7.2\n\nMappings alone are insufficient: MVC must also be configured to use request version information.",
       "key_facts": [
-        "The project uses X-Catalog-Revision and defaults to 3.7.2.",
+        "spring.mvc.apiversion.use.header configures the API version header.",
+        "spring.mvc.apiversion.default configures the default API version.",
         "Versioned mappings additionally require MVC configuration to consume request version information."
       ],
       "fact_meta": [
         {
-          "source": "user",
+          "source": "doc",
           "accept_alternatives": [],
-          "tags": [
-            "setup"
-          ]
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         },
         {
           "source": "doc",
@@ -89,21 +93,29 @@
       "depends_on": [],
       "evidence": [
         {
-          "quote": "Use X-Catalog-Revision as our version header and 3.7.2 as the default version.",
-          "user_turn": 0,
+          "page": "web/api-versioning.md",
+          "quote": "spring:\n  mvc:\n    apiversion:\n      default: 1.0.0\n      use:\n        header: X-Version",
           "fact_idx": 0
+        },
+        {
+          "page": "web/api-versioning.md",
+          "quote": "spring:\n  mvc:\n    apiversion:\n      default: 1.0.0\n      use:\n        header: X-Version",
+          "fact_idx": 1
         },
         {
           "quote": "Once mappings have been added, you additionally need to configure Spring MVC so that it is able to use any version information sent with a request.",
           "page": "web/api-versioning.md",
-          "fact_idx": 1
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 1,
@@ -221,17 +233,15 @@
       "standalone_question": "How do I enable a format query parameter named renditionHint, and would appending .json to an otherwise mapped URL work by default?",
       "answer": "Set spring.mvc.contentnegotiation.favor-parameter=true and spring.mvc.contentnegotiation.parameter-name=renditionHint. No: suffix pattern matching is disabled by default.",
       "key_facts": [
-        "The format parameter name is renditionHint.",
         "Enable parameter negotiation with spring.mvc.contentnegotiation.favor-parameter=true.",
+        "spring.mvc.contentnegotiation.parameter-name sets the query-parameter name.",
         "Suffix pattern matching is disabled by default."
       ],
       "fact_meta": [
         {
-          "source": "user",
+          "source": "doc",
           "accept_alternatives": [],
-          "tags": [
-            "setup"
-          ]
+          "tags": []
         },
         {
           "source": "doc",
@@ -257,18 +267,18 @@
       "depends_on": [],
       "evidence": [
         {
-          "quote": "Our legacy clients need a format query parameter named renditionHint.",
-          "user_turn": 3,
+          "page": "web/content-negotiation.md",
+          "quote": "      favor-parameter: true",
           "fact_idx": 0
         },
         {
-          "quote": "      favor-parameter: true",
           "page": "web/content-negotiation.md",
+          "quote": "parameter-name: \"myparam\"",
           "fact_idx": 1
         },
         {
-          "quote": "Spring Boot chooses to disable suffix pattern matching by default, which means that requests like `\"GET /projects/spring-boot.json\"` will not be matched to `@GetMapping(\"/projects/spring-boot\")` mappings.",
           "page": "web/content-negotiation.md",
+          "quote": "Spring Boot chooses to disable suffix pattern matching by default, which means that requests like `\"GET /projects/spring-boot.json\"` will not be matched to `@GetMapping(\"/projects/spring-boot\")` mappings. This is considered as a [best practice for Spring MVC applications](https://github.com/spring-projects/spring-boot/blob/3a36e91f4d92d2e5986092baf8fa1e4848098f01/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/web/servlet.adoc#L238). This feature was mainly useful in the past for HTTP clients which did not send proper \"Accept\" request headers; we needed to make sure to send the correct Content Type to the client. Nowadays, Content Negotiation is much more reliable.",
           "fact_idx": 2
         }
       ],
@@ -276,7 +286,10 @@
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 4,
@@ -290,7 +303,8 @@
       "answer": "spring.mvc.contentnegotiation.favor-parameter=true\nspring.mvc.contentnegotiation.parameter-name=renderModeKey",
       "key_facts": [
         "The parameter name is now renderModeKey.",
-        "Parameter-based negotiation remains enabled with favor-parameter=true."
+        "Parameter-based negotiation remains enabled with favor-parameter=true.",
+        "spring.mvc.contentnegotiation.parameter-name configures the format query-parameter name."
       ],
       "fact_meta": [
         {
@@ -299,6 +313,11 @@
           "tags": [
             "setup"
           ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         },
         {
           "source": "doc",
@@ -325,6 +344,11 @@
           "quote": "      favor-parameter: true",
           "page": "web/content-negotiation.md",
           "fact_idx": 1
+        },
+        {
+          "page": "web/content-negotiation.md",
+          "quote": "parameter-name: \"myparam\"",
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
@@ -340,7 +364,10 @@
         16
       ],
       "source_turn": null,
-      "recall_distance": 1
+      "recall_distance": 1,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 5,
@@ -393,13 +420,21 @@
           "quote": "It means that `Period`, `Duration` and `DataSize` converters are not available and that `@DurationUnit` and `@DataSizeUnit` annotations will be ignored.",
           "page": "web/conversion-service.md",
           "fact_idx": 1
+        },
+        {
+          "page": "web/conversion-service.md",
+          "quote": "Spring MVC uses a different `ConversionService` to the one used to convert values from your `application.properties` or `application.yaml` file. It means that `Period`, `Duration` and `DataSize` converters are not available and that `@DurationUnit` and `@DataSizeUnit` annotations will be ignored.",
+          "fact_idx": 1
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 6,
@@ -666,7 +701,8 @@
       "answer": "Set spring.mvc.apiversion.use.header=X-Catalog-Epoch. Define an ApiVersionResolver bean for custom resolution.",
       "key_facts": [
         "The version header is now X-Catalog-Epoch.",
-        "An ApiVersionResolver bean provides custom version resolution."
+        "An ApiVersionResolver bean provides custom version resolution.",
+        "spring.mvc.apiversion.use.header configures the API version header."
       ],
       "fact_meta": [
         {
@@ -675,6 +711,11 @@
           "tags": [
             "setup"
           ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         },
         {
           "source": "doc",
@@ -700,6 +741,11 @@
           "quote": "For more complete control, you can also define `ApiVersionResolver`, `ApiVersionParser` and `ApiVersionDeprecationHandler` beans which will be injected into the auto-configured Spring MVC configuration.",
           "page": "web/api-versioning.md",
           "fact_idx": 1
+        },
+        {
+          "page": "web/api-versioning.md",
+          "quote": "spring:\n  mvc:\n    apiversion:\n      default: 1.0.0\n      use:\n        header: X-Version",
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
@@ -715,7 +761,10 @@
         17
       ],
       "source_turn": null,
-      "recall_distance": 11
+      "recall_distance": 11,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 12,
@@ -926,8 +975,9 @@
       "standalone_question": "Which property makes a manual demo server listen on 9473, and should actual-server integration tests share that fixed port?",
       "answer": "Set server.port=9473 for the demo. Prefer @SpringBootTest(webEnvironment=WebEnvironment.RANDOM_PORT) for integration tests so an available port is chosen each run.",
       "key_facts": [
-        "The manual demo uses server.port=9473.",
-        "Running-server tests should use RANDOM_PORT rather than the fixed demo port."
+        "The manual demo port is 9473.",
+        "Running-server tests should use RANDOM_PORT rather than the fixed demo port.",
+        "server.port configures the listener port."
       ],
       "fact_meta": [
         {
@@ -943,6 +993,11 @@
           "tags": [
             "condition"
           ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
         }
       ],
       "key_entities": [
@@ -962,21 +1017,24 @@
           "fact_idx": 0
         },
         {
-          "quote": "Network settings: Listen port for incoming HTTP requests (`server.port`), interface address to bind to (`server.address`), and so on.",
-          "page": "web/embedded-server-customization.md",
-          "fact_idx": 0
-        },
-        {
           "quote": "If you use `@SpringBootTest(webEnvironment=WebEnvironment.RANDOM_PORT)`, an available port is picked at random each time your test runs.",
           "page": "testing/running-server.md",
           "fact_idx": 1
+        },
+        {
+          "page": "web/embedded-server-customization.md",
+          "quote": "-   Network settings: Listen port for incoming HTTP requests (`server.port`), interface address to bind to (`server.address`), and so on.",
+          "fact_idx": 2
         }
       ],
       "alt_evidence": [],
       "changes": null,
       "affects": null,
       "source_turn": null,
-      "recall_distance": 0
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
     },
     {
       "turn": 16,

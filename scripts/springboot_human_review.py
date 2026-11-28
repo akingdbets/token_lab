@@ -1,4 +1,4 @@
-"""Build an offline, source-complete human review package; never writes datasets."""
+"""Reproduce the frozen 86d3bcc offline human review package; never writes datasets."""
 from __future__ import annotations
 
 import argparse
@@ -11,6 +11,7 @@ from pathlib import Path
 import random
 import re
 import sys
+import subprocess
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,7 +80,9 @@ def select_targets(scenarios, changes):
 
 def prepare(root=ROOT):
     paths = sorted((root / 'data/evalsets/springboot-multiturn-v2').glob('*.json'))
-    scenarios = [json.loads(p.read_text()) for p in paths]
+    # Historical package input is frozen; later dataset corrections must not rewrite it.
+    blobs = {p: subprocess.check_output(['git', 'show', f'86d3bcc:{p.relative_to(root)}'], cwd=root) for p in paths}
+    scenarios = [json.loads(blobs[p]) for p in paths]
     assert len(scenarios) == 20 and sum(len(s['turns']) for s in scenarios) == 381
     assert all(s['status'] == 'draft' for s in scenarios)
     changes = json.loads((root / 'docs/experiments/springboot_multiturn_v2/grounding_fixes/changes.json').read_text())
@@ -113,7 +116,7 @@ def prepare(root=ROOT):
                     'sources': [{'path': src, 'url': 'https://github.com/spring-projects/spring-boot/blob/3a36e91f4d92d2e5986092baf8fa1e4848098f01/' + src} for src in resources]}
             items[r['row_id']] = {'turn': t, 'chain': chain, 'pages': sorted(pages),
                 'scenario_id': s['scenario_id'], 'change': by_change.get((s['scenario_id'], t['turn']))}
-    hashes = {str(p.relative_to(root)): digest(p.read_bytes()) for p in paths}
+    hashes = {str(p.relative_to(root)): digest(blobs[p]) for p in paths}
     identity = digest(json.dumps({'datasets': hashes, 'docs': {k: v['sha256'] for k, v in sorted(docs.items())}}, sort_keys=True).encode())
     reasons = collections.Counter(reason.split(':', 1)[0] for r in rows for reason in r['review_target'].splitlines())
     manifest = {'dataset_baseline': '4b7ffbf52b3270bfabf9122884e49b70daf2c586',

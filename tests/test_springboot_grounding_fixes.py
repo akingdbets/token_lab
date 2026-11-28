@@ -12,6 +12,8 @@ class GroundingFixesTest(unittest.TestCase):
  def setUpClass(cls):
   with patch.object(CFG,'openwiki_dir',ROOT/'data/openwiki/springboot-en'),patch('corpus.count_tokens',lambda _:0):cls.corpus=load_corpus()
   cls.scenarios=[json.loads(p.read_text()) for p in sorted(DATA.glob('*.json'))]
+  # Scope the original five-edit audit to its frozen correction commit; current data is checked above.
+  cls.frozen=[json.loads(subprocess.check_output(['git','show',f'4b7ffbf:data/evalsets/springboot-multiturn-v2/{p.name}'],cwd=ROOT,text=True)) for p in sorted(DATA.glob('*.json'))]
  def test_all_twenty_pass_unchanged_validators(self):
   self.assertEqual(len(self.scenarios),20);self.assertEqual(sum(len(s['turns']) for s in self.scenarios),381)
   for s in self.scenarios:
@@ -23,7 +25,7 @@ class GroundingFixesTest(unittest.TestCase):
    self.assertEqual(len(check_grounding_v2(json.loads(blob),self.corpus)),1)
  def test_only_audited_turns_changed_and_project_updates_preserved(self):
   allowed={'04':15,'07':8,'09':0,'18':14,'19':4}
-  for s in self.scenarios:
+  for s in self.frozen:
    old=json.loads(subprocess.check_output(['git','show',f'351041b:data/evalsets/springboot-multiturn-v2/{s["scenario_id"]}.json'],cwd=ROOT,text=True))
    for key in set(s)-{'turns'}:self.assertEqual(s[key],old[key])
    for t,o in zip(s['turns'],old['turns']):
