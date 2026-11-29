@@ -4,7 +4,10 @@ multiturn-v2 closed-book 검사 두 종류. 각 턴의 standalone_question 을 �
     python src/multiturn/closed_book_v2.py data/evalsets/multiturn-v2/v2_01_auth_switch.json [...]
 
 knowledge  (턴 필드 closed_book_knowledge)
-    싱글턴 src/closed_book_check.py 의 CLOSED_BOOK_PROMPT 그대로 ("모르면 UNKNOWN"). 모델이 사전 지식으로 맞히는지.
+    싱글턴 src/closed_book_check.py 의 CLOSED_BOOK_PROMPT ("모르면 UNKNOWN"). 모델이 사전 지식으로 맞히는지.
+    --domain 을 주면 맨 앞에 "The question is about <domain>." 한 줄을 붙인다 (2026-11-29 DuckDB 검수에서 추가).
+    standalone_question 대부분에 도메인 이름이 없어, 도메인 줄이 없으면 모델이 다른 시스템(Spark, PostgreSQL 등)
+    기준으로 답해 knowledge 를 낮게 잰다. 새 데이터셋은 도메인을 주고 잰다. 쓴 지시문은 턴 필드 knowledge_prompt 에 남긴다.
     질문·UNKNOWN·빈 답변 처리는 check_item 을 그대로 쓰고 (judge 없이 부른다), 채점만 아래 judge 로 한다.
 grounded   (턴 필드 closed_book_grounded)
     실험과 같은 답변 지시문 mt_answer_v2 (system + user_no_docs, NOT FOUND 규칙 포함) 로 문서·기록 없이 묻는다.
@@ -69,12 +72,17 @@ def _grade(t: dict, response: str, judge) -> dict:
             "judge_completion_tokens": g.judge_completion_tokens}
 
 
-def check_knowledge(t: dict, sid: str, answer, judge) -> dict:
+def knowledge_prompt(domain: str | None) -> str:
+    from dataset_builder import CLOSED_BOOK_PROMPT
+    return CLOSED_BOOK_PROMPT if not domain else f"The question is about {domain}.\n" + CLOSED_BOOK_PROMPT
+
+
+def check_knowledge(t: dict, sid: str, answer, judge, domain: str | None = None) -> dict:
     from closed_book_check import check_item
     item = {"id": f"{sid}#{t['turn']}", "split": "multiturn-v2", "type": t["type"],
             "question": t["standalone_question"], "answer": t["answer"],
             "key_entities": t.get("key_entities") or [], "key_facts": t["key_facts"]}
-    row = check_item(item, answer, None)          # 질문·UNKNOWN·빈 답변 판정만 (채점은 v3 로 따로)
+    row = check_item(item, answer, None, knowledge_prompt(domain))   # 질문·UNKNOWN·빈 답변 판정만 (채점은 v3 로 따로)
     out = {"response": row["response"], "unknown": row["unknown"], "empty": row["empty"],
            "prompt_tokens": row["prompt_tokens"], "completion_tokens": row["completion_tokens"],
            "finish_reason": row["finish_reason"], "model": row["answer_model"]}
@@ -114,33 +122,37 @@ def main_accuracy(t: dict, r: dict) -> float | None:
     return sum(bool(fr[i]) for i in keep) / len(keep)
 
 
-def check_scenario(s: dict, answer, judge, run_id: str, out_rows: list, prompt, missing_only: bool = False) -> dict:
-    """missing_only: closed-book 결과가 없는 턴(손 수정으로 지운 턴)만 검사한다. 나머지 턴 결과는 그대로 둔다."""
+def check_scenario(s: dict, answer, judge, run_id: str, out_rows: list, prompt, missing_only: bool = False,
+                   kinds=KINDS, domain: str | None = None) -> dict:
+    """missing_only: closed-book 결과가 없는 턴(손 수정으로 지운 턴)만 검사한다. 나머지 턴 결과는 그대로 둔다.
+    kinds: 검사할 종류 (기본 둘 다). 고르지 않은 종류의 결과는 그대로 둔다."""
     summary = {"scenario_id": s["scenario_id"], "turns": len(s["turns"])}
     summary["checked_turns"] = []
     for t in s["turns"]:
         t.pop("closed_book", None)
-        if missing_only and all(f"closed_book_{kd}" in t for kd in KINDS):
+        todo = [kd for kd in kinds if not (missing_only and f"closed_book_{kd}" in t)]
+        if not todo:
             continue
         summary["checked_turns"].append(t["turn"])
-        for kind in KINDS:
-            r = (check_knowledge(t, s["scenario_id"], answer, judge) if kind == "knowledge"
+        for kind in todo:
+            r = (check_knowledge(t, s["scenario_id"], answer, judge, domain) if kind == "knowledge"
                  else check_grounded(t, answer, judge, prompt))
             acc, main = r["accuracy"], main_accuracy(t, r)
             t[f"closed_book_{kind}"] = {
                 "correct": main == 1.0, "accuracy_main": main, "accuracy": acc, "response": r["response"],
                 "fact_results": r["fact_results"], "judge_skipped": r["judge_skipped"],
-                **({"unknown": r["unknown"]} if kind == "knowledge" else {"not_found": r["not_found"],
-                                                                         "answer_prompt": ["mt_answer_v2", prompt.sha256]}),
+                **({"unknown": r["unknown"], "knowledge_prompt": ["closed_book", domain]} if kind == "knowledge" else {"not_found": r["not_found"],
+                                                                         "answer_prompt": [f"mt_answer_{prompt.version}", prompt.sha256]}),
                 "empty": r["empty"], "model": r["model"], "settings": answer.sampling_info(), "judge": judge.model,
                 "judge_prompt": [r.get("judge_prompt_version") or JUDGE_VERSION, r.get("judge_prompt_hash")],
                 "run_id": run_id}
             out_rows.append({"scenario_id": s["scenario_id"], "turn": t["turn"], "turn_type": t["turn_type"],
                              "kind": kind, **r})
     for kind in KINDS:
-        summary[f"{kind}_correct"] = sum(1 for t in s["turns"] if t[f"closed_book_{kind}"]["correct"])
-    summary["grounded_not_found"] = sum(1 for t in s["turns"] if t["closed_book_grounded"]["not_found"])
-    summary["knowledge_unknown"] = sum(1 for t in s["turns"] if t["closed_book_knowledge"]["unknown"])
+        # --kinds 로 한 종류만 돌리면 다른 종류 결과가 없는 턴이 있을 수 있다 (그 턴은 세지 않는다)
+        summary[f"{kind}_correct"] = sum(1 for t in s["turns"] if (t.get(f"closed_book_{kind}") or {}).get("correct"))
+    summary["grounded_not_found"] = sum(1 for t in s["turns"] if (t.get("closed_book_grounded") or {}).get("not_found"))
+    summary["knowledge_unknown"] = sum(1 for t in s["turns"] if (t.get("closed_book_knowledge") or {}).get("unknown"))
     return summary
 
 
@@ -157,11 +169,15 @@ def main(argv=None):
     ap.add_argument("scenarios", nargs="+")
     ap.add_argument("--missing-only", action="store_true", help="결과가 없는 턴만 검사")
     ap.add_argument("--workers", type=int, default=1, help="시나리오 단위 동시 실행 수 (시나리오마다 LLM 객체를 따로 만든다)")
+    ap.add_argument("--kinds", nargs="+", choices=KINDS, default=list(KINDS), help="검사할 종류 (기본 둘 다)")
+    ap.add_argument("--domain", help='knowledge 지시문 앞에 "The question is about <domain>." 를 붙인다 (예: DuckDB, FastAPI)')
+    ap.add_argument("--answer-prompt", default=ANSWER_PROMPT_VERSION,
+                    help="grounded 답변 지시문 src/prompts/mt_answer_<버전>.md (DuckDB 는 v2_duckdb, 실험과 같은 버전을 쓴다)")
     a = ap.parse_args(argv)
     from concurrent.futures import ThreadPoolExecutor
 
     from multiturn.prompt import load_mt_prompt
-    prompt = load_mt_prompt(ANSWER_PROMPT_VERSION)
+    prompt = load_mt_prompt(a.answer_prompt)
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = CFG.results_dir / "closed_book_v2" / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -171,7 +187,7 @@ def main(argv=None):
         ans, jud = make_llms()
         s = json.loads(Path(path).read_text(encoding="utf-8"))
         rows_one = []
-        summ = check_scenario(s, ans, jud, run_id, rows_one, prompt, a.missing_only)
+        summ = check_scenario(s, ans, jud, run_id, rows_one, prompt, a.missing_only, tuple(a.kinds), a.domain)
         Path(path).write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"{s['scenario_id']}: knowledge {summ['knowledge_correct']}, grounded {summ['grounded_correct']}", flush=True)
         return summ, rows_one
@@ -185,8 +201,8 @@ def main(argv=None):
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     ans_usd, judge_usd = _usd(rows)
     out = {"run_id": run_id, "scenarios": summary, "answer_usd_nocache": ans_usd, "judge_usd_nocache": judge_usd,
-           "settings": answer.sampling_info(), "answer_prompt": ["mt_answer_v2", prompt.sha256],
-           "judge_version": JUDGE_VERSION}
+           "settings": answer.sampling_info(), "answer_prompt": [f"mt_answer_{prompt.version}", prompt.sha256],
+           "judge_version": JUDGE_VERSION, "kinds": a.kinds, "domain": a.domain}
     (out_dir / "summary.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(out, ensure_ascii=False, indent=1))
 

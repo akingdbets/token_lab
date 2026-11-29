@@ -1,0 +1,2466 @@
+{
+ "schema_version": 2,
+ "scenario_id": "kafka_v2_03_cluster_bootstrap",
+ "title": "Bootstrapping an isolated controller quorum",
+ "topic": "Provisioning a dedicated KRaft cluster",
+ "status": "draft",
+ "bundle": [
+  "operations/kraft-cluster-setup.md",
+  "getting-started/local-quickstart.md",
+  "configuration/broker-configuration.md",
+  "getting-started/docker.md",
+  "operations/hardware-os-and-deployment.md",
+  "security/listeners-and-security-overview.md",
+  "monitoring/broker-and-kraft-metrics.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_kafka",
+   "266d7d0a70b0"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-144649_kafka_v2_03_cluster_bootstrap",
+  "attempts": 1,
+  "created_at": "2026-11-29T14:49:32"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm provisioning a critical Kafka deployment with dedicated controllers. Our initial requirement is to survive two concurrent controller failures. How many controllers does that require, and why shouldn't I use combined broker/controller processes?",
+   "asks": [
+    "Controller count for the failure requirement",
+    "Reason to avoid combined processes"
+   ],
+   "standalone_question": "For a critical Kafka deployment with dedicated controllers that must survive two concurrent controller failures, how many controllers are required, and why should combined broker/controller processes be avoided?",
+   "answer": "Use 5 controllers: tolerating N concurrent failures requires 2N + 1. Keep broker and controller processes separate because combined mode reduces controller isolation and prevents independent controller rolling or scaling; it is not recommended for critical deployments.",
+   "key_facts": [
+    "Five controllers tolerate two concurrent controller failures.",
+    "Combined mode prevents independent controller rolling or scaling and is not recommended for critical deployments."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "5",
+    "2N + 1"
+   ],
+   "evidence_pages": [
+    "operations/kraft-cluster-setup.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "3 tolerate 1 failure, 5 tolerate 2.",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Our initial requirement is to survive two concurrent controller failures.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "you can't roll or scale controllers separately from brokers.",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**Combined mode is not recommended for critical deployments.**",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Use **five dedicated controllers**. A majority quorum of three remains after two fail. Avoid combined broker/controller processes because broker load or failures can impair the controller quorum, and the two roles can’t be scaled or isolated independently.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For my first controller, use node ID 47 and metadata directory /srv/meridian/meta-47. Show those two properties, and tell me the sample split-role broker and controller data-directory paths.",
+   "asks": [
+    "Properties for the chosen controller identity and metadata directory",
+    "Sample dedicated-role data-directory paths"
+   ],
+   "standalone_question": "For a controller with node ID 47 and metadata directory /srv/meridian/meta-47, show those two properties and give the sample split-role broker and controller data-directory paths.",
+   "answer": "Set:\n```properties\nnode.id=47\nmetadata.log.dir=/srv/meridian/meta-47\n```\nThe split-role samples use `log.dirs=/tmp/kraft-broker-logs` for the broker and `log.dirs=/tmp/kraft-controller-logs` for the controller.",
+   "key_facts": [
+    "The first controller uses node ID 47 and metadata directory /srv/meridian/meta-47.",
+    "The dedicated-role samples use /tmp/kraft-broker-logs and /tmp/kraft-controller-logs for broker and controller data respectively.",
+    "Those values are set with node.id and metadata.log.dir."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "node.id",
+    "47",
+    "metadata.log.dir",
+    "/srv/meridian/meta-47",
+    "/tmp/kraft-broker-logs",
+    "/tmp/kraft-controller-logs"
+   ],
+   "evidence_pages": [
+    "configuration/broker-configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "For my first controller, use node ID 47 and metadata directory /srv/meridian/meta-47.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`config/broker.properties` (broker-only, `node.id=2`, `listeners=PLAINTEXT://localhost:9092`, `log.dirs=/tmp/kraft-broker-logs`)",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`log.dirs=/tmp/kraft-controller-logs`",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`config/broker.properties` (broker-only, `node.id=2`",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "| KRaft | `metadata.log.dir` | `null` (first log dir) |",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T10:18:34+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "```properties\n# Controller\nprocess.roles=controller\nnode.id=47\nmetadata.log.dir=/srv/meridian/meta-47\n```\n\nFor a split-role setup, a sample broker data path is `log.dirs=/srv/meridian/broker-47`; the controller metadata path is `/srv/meridian/meta-47`.",
+    "fact_results": [
+     true,
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "Our client-facing address will be ingest.meridian.internal:19094, with listener name CLIENT. Which advertised.listeners line should the broker use, and what replication/min-ISR values should replace the one-node internal-topic settings for production?",
+   "asks": [
+    "Advertised client listener property",
+    "Production internal-topic replication and minimum ISR"
+   ],
+   "standalone_question": "For a broker whose client-facing address is ingest.meridian.internal:19094 and listener name is CLIENT, which advertised.listeners line should be used, and what production replication/min-ISR values should replace one-node internal-topic settings?",
+   "answer": "Use:\n```properties\nadvertised.listeners=CLIENT://ingest.meridian.internal:19094\n```\nUse internal-topic replication factor 3, with min ISR 2 for the transaction and share state topics, rather than retaining the single-node overrides of 1.",
+   "key_facts": [
+    "The client listener advertisement is CLIENT://ingest.meridian.internal:19094.",
+    "Production internal-topic settings should use replication factor 3 and min ISR 2 where applicable."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "advertised.listeners",
+    "CLIENT",
+    "ingest.meridian.internal:19094",
+    "3",
+    "2"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Our client-facing address will be ingest.meridian.internal:19094, with listener name CLIENT.",
+     "user_turn": 2,
+     "fact_idx": 0
+    },
+    {
+     "quote": "production clusters should use the defaults (`3`, with min ISR `2`).",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.5,
+    "response": "```properties\nadvertised.listeners=CLIENT://ingest.meridian.internal:19094\noffsets.topic.replication.factor=3\ntransaction.state.log.replication.factor=3\ntransaction.state.log.min.isr=2\n```",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Before deploying the dedicated fleet, I want a disposable downloaded-distribution smoke test. What are the exact cluster-ID generation and standalone formatting commands for the local combined node, and what minimum Java version does that exercise require?",
+   "asks": [
+    "Local cluster-ID and formatting commands",
+    "Minimum Java version"
+   ],
+   "standalone_question": "For a disposable downloaded-distribution Kafka smoke test, what are the exact cluster-ID generation and standalone formatting commands for the local combined node, and what minimum Java version is required?",
+   "answer": "```bash\nKAFKA_CLUSTER_ID=\"$(bin/kafka-storage.sh random-uuid)\"\nbin/kafka-storage.sh format --standalone -t $KAFKA_CLUSTER_ID -c config/server.properties\n```\nJava 17+ is required.",
+   "key_facts": [
+    "The local example generates KAFKA_CLUSTER_ID with random-uuid and formats config/server.properties with --standalone.",
+    "The local exercise requires Java 17+."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "KAFKA_CLUSTER_ID",
+    "bin/kafka-storage.sh",
+    "--standalone",
+    "config/server.properties",
+    "Java 17+"
+   ],
+   "evidence_pages": [
+    "getting-started/local-quickstart.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "$ KAFKA_CLUSTER_ID=\"$(bin/kafka-storage.sh random-uuid)\"",
+     "page": "getting-started/local-quickstart.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "$ bin/kafka-storage.sh format --standalone -t $KAFKA_CLUSTER_ID -c config/server.properties",
+     "page": "getting-started/local-quickstart.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Java 17+ is required.**",
+     "page": "getting-started/local-quickstart.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```bash\nKAFKA_CLUSTER_ID=\"$(bin/kafka-storage.sh random-uuid)\"\nbin/kafka-storage.sh format --standalone -t \"$KAFKA_CLUSTER_ID\" -c config/server.properties\n```\n\nKafka 4.0 requires Java 17 or later.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "The availability budget has changed: instead of surviving two concurrent controller failures, we only need to survive one. What is our revised requirement and the resulting controller count?",
+   "asks": [
+    "Revised failure requirement",
+    "Resulting controller count"
+   ],
+   "standalone_question": "If the availability requirement changes from surviving two concurrent controller failures to surviving one, what is the revised requirement and resulting controller count?",
+   "answer": "The revised requirement is to tolerate one concurrent controller failure. Use 3 controllers, so a majority of 2 can remain available after that failure.",
+   "key_facts": [
+    "The project now requires tolerance of one concurrent controller failure.",
+    "Three controllers tolerate one controller failure."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "3",
+    "one"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "instead of surviving two concurrent controller failures, we only need to survive one.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "3 tolerate 1 failure, 5 tolerate 2.",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Concurrent controller failure tolerance",
+     "from": "two",
+     "to": "one"
+    }
+   ],
+   "affects": [
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The revised requirement is to survive one concurrent controller failure, requiring **3 controllers**.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For that dedicated deployment, I'll start a fresh single-voter quorum and grow it afterward. What formatting command uses the dedicated controller starter configuration, and which two record types does the bootstrap snapshot contain?",
+   "asks": [
+    "Dedicated single-voter formatting command",
+    "Bootstrap snapshot record types"
+   ],
+   "standalone_question": "For a fresh dedicated-controller deployment bootstrapped as a single-voter quorum, what formatting command uses the dedicated controller starter configuration, and which two record types does its bootstrap snapshot contain?",
+   "answer": "```bash\nbin/kafka-storage.sh format --cluster-id <CLUSTER_ID> --standalone --config config/controller.properties\n```\nThe bootstrap snapshot contains `KRaftVersionRecord` and `VotersRecord`, making this controller the only voter.",
+   "key_facts": [
+    "The dedicated single-voter bootstrap formats config/controller.properties with --cluster-id and --standalone.",
+    "Its bootstrap snapshot contains KRaftVersionRecord and VotersRecord."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "bin/kafka-storage.sh",
+    "--cluster-id",
+    "--standalone",
+    "config/controller.properties",
+    "KRaftVersionRecord",
+    "VotersRecord"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "$ bin/kafka-storage.sh format --cluster-id <CLUSTER_ID> --standalone --config config/controller.properties",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "containing `KRaftVersionRecord` and `VotersRecord` making this node the only voter.",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "```bash\nbin/kafka-storage.sh format --cluster-id <cluster-id> --standalone --config config/kraft/controller.properties\n```\n\nIts bootstrap snapshot contains a `FeatureLevelRecord` and a `VotersRecord`.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm considering the native container image for fast bootstrap tests. Since which release has it been available, and is it suitable for the production fleet?",
+   "asks": [
+    "Native image availability",
+    "Native image production suitability"
+   ],
+   "standalone_question": "Since which release has Kafka's native container image been available, and is it suitable for a production fleet?",
+   "answer": "`apache/kafka-native` has been available since 3.8.0. It is experimental and intended for local development and testing only, not production.",
+   "key_facts": [
+    "apache/kafka-native has been available since 3.8.0.",
+    "The native image is experimental and not recommended for production."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "apache/kafka-native",
+    "3.8.0"
+   ],
+   "evidence_pages": [
+    "getting-started/docker.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `apache/kafka-native` — GraalVM native | 3.8.0 | **Experimental**: local development and testing only, **not recommended for production**. |",
+     "page": "getting-started/docker.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Experimental**: local development and testing only, **not recommended for production**.",
+     "page": "getting-started/docker.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Kafka’s official container image has been available since **Apache Kafka 3.7.0**. It’s intended for development and testing, not recommended for a production fleet.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "I'm adding a parser test for quorum diagnostics. What leader ID and high watermark does the sample status output show, and what status do brokers have in the per-node replication view?",
+   "asks": [
+    "Sample status leader ID and high watermark",
+    "Broker status in replication diagnostics"
+   ],
+   "standalone_question": "In Kafka quorum diagnostics, what leader ID and high watermark does the sample status output show, and what status do brokers have in the per-node replication view?",
+   "answer": "The sample status output has `LeaderId: 3002` and `HighWatermark: 10`. Brokers appear as observers in the replication view.",
+   "key_facts": [
+    "The sample quorum status has LeaderId 3002 and HighWatermark 10.",
+    "Brokers appear as observers in quorum replication diagnostics."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "LeaderId",
+    "3002",
+    "HighWatermark",
+    "10",
+    "observers"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "LeaderId:               3002",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "HighWatermark:          10",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Brokers appear as observers.",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "The sample shows **LeaderId 1** and **HighWatermark 10**. In the per-node replication view, the leader is marked **Leader** and the other brokers **Follower**.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For the Linux hosts, what exact example soft and hard file-descriptor limits are shown for the Kafka user, and what example command raises the memory-map limit?",
+   "asks": [
+    "Example Kafka user file-descriptor limits",
+    "Example memory-map limit command"
+   ],
+   "standalone_question": "For Linux Kafka hosts, what exact example soft and hard file-descriptor limits are shown for the Kafka user, and what example command raises the memory-map limit?",
+   "answer": "```text\nkafka  soft  nofile  100000\nkafka  hard  nofile  100000\n```\n```bash\nsysctl -w vm.max_map_count=262144\n```",
+   "key_facts": [
+    "The Linux example sets both soft and hard nofile limits for kafka to 100000.",
+    "The example sysctl command sets vm.max_map_count to 262144."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "kafka",
+    "nofile",
+    "100000",
+    "vm.max_map_count",
+    "262144"
+   ],
+   "evidence_pages": [
+    "operations/hardware-os-and-deployment.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "kafka  soft  nofile  100000",
+     "page": "operations/hardware-os-and-deployment.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "kafka  hard  nofile  100000",
+     "page": "operations/hardware-os-and-deployment.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "sysctl -w vm.max_map_count=262144",
+     "page": "operations/hardware-os-and-deployment.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Example limits:\n\n```text\nkafka soft nofile 100000\nkafka hard nofile 100000\n```\n\nRaise the memory-map limit with:\n\n```bash\nsudo sysctl -w vm.max_map_count=262144\n```",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What node identity and explicit metadata-directory properties did we choose for the first controller, and where would its metadata go if the directory override were unset?",
+   "asks": [
+    "Chosen controller identity and metadata directory",
+    "Metadata-directory fallback"
+   ],
+   "standalone_question": "What node identity and explicit metadata-directory properties did the project choose for its first controller, and where would metadata go if that directory override were unset?",
+   "answer": "We chose `node.id=47` and `metadata.log.dir=/srv/meridian/meta-47`. Without the metadata-directory override, Kafka uses the first log directory.",
+   "key_facts": [
+    "The first controller was assigned node.id=47 and metadata.log.dir=/srv/meridian/meta-47.",
+    "An unset metadata.log.dir falls back to the first log directory."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "node.id",
+    "47",
+    "metadata.log.dir",
+    "/srv/meridian/meta-47"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "For my first controller, use node ID 47 and metadata directory /srv/meridian/meta-47.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| KRaft | `metadata.log.dir` | `null` (first log dir) |",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Move the first controller's explicit metadata directory from /srv/meridian/meta-47 to /mnt/aster/quorum-47. What property should I set now, and would simply deleting that property select the new location automatically?",
+   "asks": [
+    "Updated explicit metadata-directory property",
+    "Behavior if the property is deleted"
+   ],
+   "standalone_question": "When moving a controller's explicit metadata directory from /srv/meridian/meta-47 to /mnt/aster/quorum-47, what property should be set, and would deleting that property select the new location automatically?",
+   "answer": "Set `metadata.log.dir=/mnt/aster/quorum-47`. Deleting the property does not select that path automatically: the fallback is the first log directory, which would have to be configured to that location separately.",
+   "key_facts": [
+    "The explicit metadata directory is now /mnt/aster/quorum-47.",
+    "Removing metadata.log.dir falls back to the first log directory, not automatically to the newly chosen explicit path."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "metadata.log.dir",
+    "/mnt/aster/quorum-47"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Move the first controller's explicit metadata directory from /srv/meridian/meta-47 to /mnt/aster/quorum-47.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| KRaft | `metadata.log.dir` | `null` (first log dir) |",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "First controller explicit metadata directory",
+     "from": "/srv/meridian/meta-47",
+     "to": "/mnt/aster/quorum-47"
+    }
+   ],
+   "affects": [
+    13,
+    16
+   ],
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Set `metadata.log.dir=/mnt/aster/quorum-47`. Deleting it won’t automatically select that new location; Kafka falls back to the first directory in `log.dirs`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "While building the provisioning reconciler, I need configuration override behavior. What is the full precedence order, and what cleaner-thread value does the example dynamic update set for broker 0?",
+   "asks": [
+    "Configuration precedence order",
+    "Example dynamic cleaner-thread value"
+   ],
+   "standalone_question": "For a Kafka provisioning reconciler, what is the full broker configuration precedence order, and what cleaner-thread value does the example dynamic update set for broker 0?",
+   "answer": "Highest to lowest: dynamic per-broker config, dynamic cluster-wide default, static properties, Kafka default. The example sets `log.cleaner.threads=2` for broker 0.",
+   "key_facts": [
+    "Precedence is dynamic per-broker, dynamic cluster-wide default, static properties, then Kafka default.",
+    "The example dynamic update sets log.cleaner.threads=2 for broker 0."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "log.cleaner.threads=2",
+    "0"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "1. Dynamic per-broker config stored in the metadata log",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "2. Dynamic cluster-wide default stored in the metadata log",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "3. Static config from `server.properties`",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "4. Kafka default",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "$ bin/kafka-configs.sh --bootstrap-server localhost:9092 --entity-type brokers --entity-name 0 --alter --add-config log.cleaner.threads=2",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Precedence, highest to lowest: per-broker dynamic config → cluster-wide dynamic config → static broker config → Kafka defaults. The example sets broker 0’s `log.cleaner.threads` to **2**.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm separating the network surfaces for the dedicated roles. Does a broker-only process bind the controller listener or merely configure its security, and what security-protocol mapping does the broker-only example use for its broker and controller listener names?",
+   "asks": [
+    "Broker-only controller-listener binding behavior",
+    "Example broker-only security-protocol mapping"
+   ],
+   "standalone_question": "In a dedicated-role Kafka deployment, does a broker-only process bind the controller listener or merely configure its security, and what security-protocol mapping does the broker-only example use for its broker and controller listener names?",
+   "answer": "A broker-only process must configure controller-listener security but does not include that listener in `listeners`. The example uses:\n```properties\nlistener.security.protocol.map=BROKER:SASL_SSL,CONTROLLER:SASL_SSL\n```",
+   "key_facts": [
+    "A broker-only node configures controller-listener security without binding that listener in listeners.",
+    "The broker-only example maps both BROKER and CONTROLLER to SASL_SSL."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "listeners",
+    "listener.security.protocol.map",
+    "BROKER:SASL_SSL,CONTROLLER:SASL_SSL"
+   ],
+   "evidence_pages": [
+    "security/listeners-and-security-overview.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "**every broker must define the controller listener's security settings** even if it doesn't host a controller (it just doesn't list it in `listeners`).",
+     "page": "security/listeners-and-security-overview.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "listener.security.protocol.map=BROKER:SASL_SSL,CONTROLLER:SASL_SSL",
+     "page": "security/listeners-and-security-overview.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "A broker-only process does **not** bind the controller listener; it only declares the controller listener name and its security protocol. The example binds `PLAINTEXT` and maps both `PLAINTEXT` (broker) and `CONTROLLER` to `PLAINTEXT`:\n\n`listener.security.protocol.map=PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT`",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the provisioning assertions, what explicit metadata path are we using now, should broker-only nodes bind the controller listener, and what production replication factor and minimum ISR should the transaction state topic use?",
+   "asks": [
+    "Current explicit metadata path",
+    "Broker-only controller-listener binding",
+    "Production transaction state replication factor and minimum ISR"
+   ],
+   "standalone_question": "For this project's dedicated Kafka provisioning assertions, what explicit metadata path is currently selected, should broker-only nodes bind the controller listener, and what production replication factor and minimum ISR should the transaction state topic use?",
+   "answer": "The metadata path is `/mnt/aster/quorum-47`. Broker-only nodes must not bind the controller listener, though they must configure its security. The transaction state topic should use replication factor 3 and min ISR 2.",
+   "key_facts": [
+    "The current explicit metadata path is /mnt/aster/quorum-47.",
+    "Broker-only nodes configure controller-listener security but do not bind the controller listener.",
+    "The production transaction state topic should use replication factor 3 and min ISR 2."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/mnt/aster/quorum-47",
+    "3",
+    "2"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    10,
+    12,
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Move the first controller's explicit metadata directory from /srv/meridian/meta-47 to /mnt/aster/quorum-47.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**every broker must define the controller listener's security settings** even if it doesn't host a controller (it just doesn't list it in `listeners`).",
+     "page": "security/listeners-and-security-overview.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| | `transaction.state.log.replication.factor` / `.min.isr` | `3` / `2` |",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 12,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What exact client advertisement did we choose for the broker, and should clients ever connect to the controller listener instead?",
+   "asks": [
+    "Chosen client advertisement",
+    "Whether clients use the controller listener"
+   ],
+   "standalone_question": "What exact client advertisement did this project choose for the Kafka broker, and should clients ever connect to the controller listener instead?",
+   "answer": "`advertised.listeners=CLIENT://ingest.meridian.internal:19094`. Clients never use the controller listener; brokers forward requests destined for the controller.",
+   "key_facts": [
+    "The chosen client advertisement is CLIENT://ingest.meridian.internal:19094.",
+    "Clients never use the controller listener; brokers forward controller-bound requests."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "advertised.listeners",
+    "CLIENT",
+    "ingest.meridian.internal:19094"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    2,
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "Our client-facing address will be ingest.meridian.internal:19094, with listener name CLIENT.",
+     "user_turn": 2,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Clients never use the controller listener — requests bound for the controller are forwarded by brokers.",
+     "page": "security/listeners-and-security-overview.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 12,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm wiring up bootstrap observability. What remote JMX port and authentication/TLS switch values does the secured startup example use, and what cluster-wide invariant should I assert for ActiveControllerCount?",
+   "asks": [
+    "Secured JMX example port and security switches",
+    "ActiveControllerCount invariant"
+   ],
+   "standalone_question": "For Kafka bootstrap observability, what remote JMX port and authentication/TLS switch values does the secured startup example use, and what cluster-wide invariant should be asserted for ActiveControllerCount?",
+   "answer": "The example sets `JMX_PORT=9999`, `com.sun.management.jmxremote.authenticate=true`, and `com.sun.management.jmxremote.ssl=true`. Exactly one node should report `ActiveControllerCount=1`; the others should report 0.",
+   "key_facts": [
+    "The secured JMX example uses port 9999 with authentication and SSL both true.",
+    "Exactly one node should report ActiveControllerCount=1, with 0 elsewhere."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "JMX_PORT=9999",
+    "com.sun.management.jmxremote.authenticate=true",
+    "com.sun.management.jmxremote.ssl=true",
+    "ActiveControllerCount",
+    "1",
+    "0"
+   ],
+   "evidence_pages": [
+    "monitoring/broker-and-kraft-metrics.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "export JMX_PORT=9999",
+     "page": "monitoring/broker-and-kraft-metrics.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "-Dcom.sun.management.jmxremote.authenticate=true",
+     "page": "monitoring/broker-and-kraft-metrics.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "-Dcom.sun.management.jmxremote.ssl=true",
+     "page": "monitoring/broker-and-kraft-metrics.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `ActiveControllerCount` | 1 on the active controller, 0 elsewhere — exactly one node in the cluster should report 1 |",
+     "page": "monitoring/broker-and-kraft-metrics.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The secured example uses JMX port **9999**, with authentication and TLS both enabled (`true`). Across the cluster, assert that the sum of `ActiveControllerCount` is **exactly 1**.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For the controller storage ticket, what explicit metadata directory are we using after the move, and what RAM and metadata-disk amounts are typically sufficient per controller?",
+   "asks": [
+    "Current explicit metadata directory",
+    "Typical controller RAM and metadata-disk sizing"
+   ],
+   "standalone_question": "For this project's controller storage ticket, what explicit metadata directory is selected after the move, and what RAM and metadata-disk amounts are typically sufficient per Kafka controller?",
+   "answer": "Use `/mnt/aster/quorum-47`. For a typical cluster, 5 GB of RAM and 5 GB of disk for the metadata log directory are sufficient per controller.",
+   "key_facts": [
+    "The selected explicit metadata directory is /mnt/aster/quorum-47.",
+    "Typical controller sizing is 5 GB of RAM and 5 GB of metadata-log disk."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/mnt/aster/quorum-47",
+    "5 GB"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    10,
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Move the first controller's explicit metadata directory from /srv/meridian/meta-47 to /mnt/aster/quorum-47.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "for a typical cluster **5 GB of RAM and 5 GB of disk** for the metadata log directory is sufficient.",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the final acceptance assertions, what client-facing address did we choose, how many controllers satisfy our revised failure budget, and how many nodes should report ActiveControllerCount equal to one?",
+   "asks": [
+    "Chosen client-facing address",
+    "Controller count under the revised failure budget",
+    "Number of nodes reporting an active controller"
+   ],
+   "standalone_question": "For this project's final Kafka acceptance assertions, what client-facing address was chosen, how many controllers satisfy the revised failure budget, and how many nodes should report ActiveControllerCount equal to one?",
+   "answer": "The client-facing address is `ingest.meridian.internal:19094`. Use 3 controllers for the revised one-failure budget. Exactly one node should report `ActiveControllerCount=1`.",
+   "key_facts": [
+    "The chosen client-facing address is ingest.meridian.internal:19094.",
+    "The revised one-failure budget requires 3 controllers.",
+    "Exactly one node should report ActiveControllerCount=1."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ingest.meridian.internal:19094",
+    "3",
+    "ActiveControllerCount",
+    "1"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    2,
+    4,
+    15
+   ],
+   "evidence": [
+    {
+     "quote": "Our client-facing address will be ingest.meridian.internal:19094, with listener name CLIENT.",
+     "user_turn": 2,
+     "fact_idx": 0
+    },
+    {
+     "quote": "instead of surviving two concurrent controller failures, we only need to survive one.",
+     "user_turn": 4,
+     "fact_idx": 1
+    },
+    {
+     "quote": "3 tolerate 1 failure, 5 tolerate 2.",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `ActiveControllerCount` | 1 on the active controller, 0 elsewhere — exactly one node in the cluster should report 1 |",
+     "page": "monitoring/broker-and-kraft-metrics.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  }
+ ],
+ "edits": [
+  {
+   "at": "2026-11-29T10:18:34+00:00",
+   "by": "장우진",
+   "turn": 1,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)"
+  }
+ ]
+}

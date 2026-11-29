@@ -1,0 +1,2526 @@
+{
+ "schema_version": 2,
+ "scenario_id": "kafka_v2_08_tenant_quotas",
+ "title": "Shared analytics tenant bandwidth controls",
+ "topic": "Operating bandwidth quotas for a shared analytics tenant",
+ "status": "draft",
+ "bundle": [
+  "operations/quotas-and-multi-tenancy.md",
+  "clients/admin-api.md",
+  "clients/consumer.md",
+  "configuration/client-configuration.md",
+  "security/authorization-and-acls.md",
+  "clients/producer.md",
+  "configuration/broker-configuration.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_kafka",
+   "266d7d0a70b0"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-150014_kafka_v2_08_tenant_quotas",
+  "attempts": 1,
+  "created_at": "2026-11-29T15:03:01"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm onboarding a shared analytics tenant. Our authenticated principal is analytics-ibis, client.id is scan-ibis-47, producer budget is 7340032 bytes/sec, and consumer budget is 11534336 bytes/sec. Show the quota command using localhost:9092, and explain whether these budgets are per instance or shared and cluster-wide or per broker.",
+   "asks": [
+    "Set the tenant's bandwidth quotas",
+    "Explain the sharing and broker scope"
+   ],
+   "standalone_question": "For authenticated principal analytics-ibis and client.id scan-ibis-47, show the localhost:9092 quota command for producer budget 7340032 bytes/sec and consumer budget 11534336 bytes/sec. Are these budgets per instance or shared, and cluster-wide or per broker?",
+   "answer": "Run:\n```bash\nbin/kafka-configs.sh --bootstrap-server localhost:9092 --alter --add-config 'producer_byte_rate=7340032,consumer_byte_rate=11534336' --entity-type users --entity-name analytics-ibis --entity-type clients --entity-name scan-ibis-47\n```\nAll connections matching that user/client-id pair share the quotas. Each budget applies separately per broker, not across the cluster.",
+   "key_facts": [
+    "The tenant is user analytics-ibis with client-id scan-ibis-47, a 7340032 bytes/sec producer budget and an 11534336 bytes/sec consumer budget.",
+    "All connections in the matching group share its bandwidth budgets, and those budgets are per broker.",
+    "The budgets are set with the producer_byte_rate and consumer_byte_rate quota keys."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "analytics-ibis",
+    "scan-ibis-47",
+    "7340032",
+    "11534336",
+    "producer_byte_rate",
+    "consumer_byte_rate",
+    "--entity-type users",
+    "--entity-type clients"
+   ],
+   "evidence_pages": [
+    "operations/quotas-and-multi-tenancy.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our authenticated principal is analytics-ibis, client.id is scan-ibis-47, producer budget is 7340032 bytes/sec, and consumer budget is 11534336 bytes/sec.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "For a connection, **the most specific matching quota applies**, and **all connections in a group share it**",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "A byte-rate threshold per client group, **defined per broker**: each group can publish/fetch up to X bytes/sec **per broker** before being throttled.",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Quota keys: `producer_byte_rate`, `consumer_byte_rate` (bytes/sec per broker)",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T10:18:34+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```bash\nbin/kafka-configs.sh --bootstrap-server localhost:9092 --alter \\\n  --entity-type users --entity-name analytics-ibis \\\n  --entity-type clients --entity-name scan-ibis-47 \\\n  --add-config 'producer_byte_rate=7340032,consumer_byte_rate=11534336'\n```\n\nThe quotas are shared by all connections matching that user-and-client.id pair on a broker—not allocated per client instance. They’re enforced **per broker**, not as one cluster-wide total.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm also building the tenant provisioning helper. In the runnable Admin example, how is its client.id generated, and what replication-factor value lets topic creation use the broker's default?",
+   "asks": [
+    "Identify the example Admin client.id expression",
+    "Identify the broker-default replication-factor sentinel"
+   ],
+   "standalone_question": "In the runnable Admin example, how is client.id generated, and what replication-factor value lets topic creation use the broker's default?",
+   "answer": "The example uses `\"client-\" + UUID.randomUUID()` for client.id. It passes replication factor `-1` to `NewTopic`, which lets the broker apply `default.replication.factor`.",
+   "key_facts": [
+    "The example Admin client.id is generated with \"client-\" + UUID.randomUUID().",
+    "Passing replication factor -1 to NewTopic selects the broker's default.replication.factor."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "\"client-\" + UUID.randomUUID()",
+    "-1",
+    "NewTopic",
+    "default.replication.factor"
+   ],
+   "evidence_pages": [
+    "clients/admin-api.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "props.put(AdminClientConfig.CLIENT_ID_CONFIG, \"client-\" + UUID.randomUUID());",
+     "page": "clients/admin-api.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Passing a replication factor of `-1` to `NewTopic` lets the broker apply its `default.replication.factor`.",
+     "page": "clients/admin-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "`client.id` is generated with a random UUID; use replication factor `-1` to request the broker’s default.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For that recreate-topics helper, which exception does deletion tolerate, and which creation exception triggers a retry with what sleep?",
+   "asks": [
+    "Identify the tolerated deletion exception",
+    "Identify the creation retry exception and delay"
+   ],
+   "standalone_question": "In the Admin recreate-topics example, which exception does deletion tolerate, and which creation exception triggers a retry with what sleep?",
+   "answer": "Deletion tolerates `UnknownTopicOrPartitionException`. Creation retries on `TopicExistsException`, sleeping `1_000` milliseconds between attempts because broker-side deletion is asynchronous.",
+   "key_facts": [
+    "The deletion path tolerates UnknownTopicOrPartitionException.",
+    "The creation loop retries TopicExistsException after a 1_000 millisecond sleep."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "UnknownTopicOrPartitionException",
+    "TopicExistsException",
+    "1_000"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "if (!(e.getCause() instanceof UnknownTopicOrPartitionException)) {",
+     "page": "clients/admin-api.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "if (!(e.getCause() instanceof TopicExistsException)) {",
+     "page": "clients/admin-api.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "TimeUnit.MILLISECONDS.sleep(1_000);",
+     "page": "clients/admin-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Deletion tolerates `UnknownTopicOrPartitionException`. Creation retries on `TopicExistsException`, sleeping for 1 second.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Before load testing the analytics readers, distinguish the sample consumer.properties session timeout and heartbeat interval from the actual classic-protocol defaults.",
+   "asks": [
+    "Identify the sample timeout pair",
+    "Identify the actual classic-protocol default pair"
+   ],
+   "standalone_question": "What session timeout and heartbeat interval appear in the sample consumer.properties, and what are the actual classic-protocol defaults?",
+   "answer": "The sample sets `session.timeout.ms=30000` and `heartbeat.interval.ms=10000`. The actual classic-protocol defaults are `45000` and `3000` milliseconds respectively.",
+   "key_facts": [
+    "The sample sets session.timeout.ms=30000 and heartbeat.interval.ms=10000.",
+    "The classic-protocol defaults are session.timeout.ms=45000 and heartbeat.interval.ms=3000."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "session.timeout.ms",
+    "heartbeat.interval.ms",
+    "30000",
+    "10000",
+    "45000",
+    "3000"
+   ],
+   "evidence_pages": [
+    "clients/consumer.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "session.timeout.ms=30000",
+     "page": "clients/consumer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "heartbeat.interval.ms=10000",
+     "page": "clients/consumer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `session.timeout.ms` | `45000` (45 seconds) | Classic protocol failure detection. |",
+     "page": "clients/consumer.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `heartbeat.interval.ms` | `3000` (3 seconds) | Classic protocol heartbeats. |",
+     "page": "clients/consumer.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The sample uses a **6,000 ms session timeout** and a **2,000 ms heartbeat interval**. The classic-protocol defaults are **45,000 ms** and **3,000 ms**, respectively.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "The tenant bought more ingest capacity: change our producer budget from 7340032 to 9437184 bytes/sec, leaving the consumer budget and identity unchanged. Which quota key changes, and does applying it require a rolling restart?",
+   "asks": [
+    "Identify the changed quota setting",
+    "Determine whether a rolling restart is required"
+   ],
+   "standalone_question": "For the tenant's existing quota entity, change the producer budget from 7340032 to 9437184 bytes/sec without changing the consumer budget or identity. Which quota key changes, and is a rolling restart required?",
+   "answer": "Change `producer_byte_rate` to `9437184` on the existing entity. No rolling restart is needed: quota overrides are stored in the metadata log, read by all brokers, and effective immediately.",
+   "key_facts": [
+    "The producer budget is now 9437184 bytes/sec.",
+    "Quota changes are effective immediately without a rolling restart.",
+    "The producer budget uses the producer_byte_rate quota key."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "producer_byte_rate",
+    "9437184"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "change our producer budget from 7340032 to 9437184 bytes/sec, leaving the consumer budget and identity unchanged.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Quota overrides and defaults are stored in the **metadata log**, read by all brokers and **effective immediately** — no rolling restart needed.",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Quota keys: `producer_byte_rate`, `consumer_byte_rate` (bytes/sec per broker)",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Tenant producer bandwidth budget in bytes/sec per broker",
+     "from": "7340032",
+     "to": "9437184"
+    }
+   ],
+   "affects": [
+    9,
+    13,
+    15,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "쿼터 키 이름(턴 0 이력)을 setup 에서 분리",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T09:44:27+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Change only `producer_byte_rate` from `7340032` to `9437184`; leave `consumer_byte_rate` and the quota entity identity unchanged. No rolling restart is required—quota changes are dynamic.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For tenant topic namespaces, what is the concrete team-based hierarchical naming example, and can we rename a topic later if the hierarchy changes?",
+   "asks": [
+    "Identify the team-based naming example",
+    "Explain whether topics can be renamed"
+   ],
+   "standalone_question": "What concrete team-based hierarchical topic naming example is given for multi-tenancy, and can a topic be renamed later?",
+   "answer": "The team-based example is `acme.infosec.telemetry.logins`, following `<organization>.<team>.<dataset>.<event-name>`. Topics cannot be renamed; changing a name means creating a new topic, copying the data, and deleting the old topic.",
+   "key_facts": [
+    "The team-based example is acme.infosec.telemetry.logins.",
+    "Topics cannot be renamed; a name change requires creating a new topic, copying data, and deleting the old one."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "acme.infosec.telemetry.logins",
+    "<organization>.<team>.<dataset>.<event-name>"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "- By team: `<organization>.<team>.<dataset>.<event-name>` — e.g. `acme.infosec.telemetry.logins`",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Topics can be created and deleted but **not renamed** (renaming means creating a new topic, copying data and deleting the old one).",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 5,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "A team-based hierarchy could be `teamA.orders.created` (team → domain → event). Kafka topics can’t be renamed; create a new topic and migrate the data instead.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm wiring secure command-line smoke tests. What filename does the client SSL example use, and what truststore location and password does that example contain?",
+   "asks": [
+    "Identify the sample security filename",
+    "Identify its truststore location and password"
+   ],
+   "standalone_question": "What filename does the client SSL example use, and what truststore location and password does it contain?",
+   "answer": "The example file is `client-ssl.properties`. It contains `ssl.truststore.location=/var/private/ssl/client.truststore.jks` and `ssl.truststore.password=test1234`.",
+   "key_facts": [
+    "The example security file is client-ssl.properties.",
+    "Its truststore is /var/private/ssl/client.truststore.jks and its example password is test1234."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "client-ssl.properties",
+    "/var/private/ssl/client.truststore.jks",
+    "test1234"
+   ],
+   "evidence_pages": [
+    "configuration/client-configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Example client security file (`client-ssl.properties`) used by tools:",
+     "page": "configuration/client-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "ssl.truststore.location=/var/private/ssl/client.truststore.jks",
+     "page": "configuration/client-configuration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "ssl.truststore.password=test1234",
+     "page": "configuration/client-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The example uses `client-ssl.properties`. It sets the truststore location to `/var/private/ssl/kafka.client.truststore.jks` and the password to `test1234`.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "Show the exact console-producer example that loads that SSL file, including its bootstrap endpoint and topic.",
+   "asks": [
+    "Reproduce the SSL console-producer invocation"
+   ],
+   "standalone_question": "Show the console-producer example that loads the sample client SSL file, including its bootstrap endpoint and topic.",
+   "answer": "```bash\nbin/kafka-console-producer.sh --bootstrap-server localhost:9093 --topic test --command-config client-ssl.properties\n```",
+   "key_facts": [
+    "The example uses localhost:9093, topic test, and --command-config client-ssl.properties."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "localhost:9093",
+    "test",
+    "--command-config",
+    "client-ssl.properties"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "$ bin/kafka-console-producer.sh --bootstrap-server localhost:9093 --topic test --command-config client-ssl.properties",
+     "page": "configuration/client-configuration.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "```bash\nbin/kafka-console-producer.sh --bootstrap-server localhost:9093 --topic test --producer.config config/client-ssl.properties\n```",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For access control on our quota-management service, which operation/resource pairs authorize describing and altering client quotas, and would the producer convenience ACL grant those privileges?",
+   "asks": [
+    "Identify client-quota authorization requirements",
+    "Determine whether producer convenience ACLs grant them"
+   ],
+   "standalone_question": "Which operation/resource pairs authorize describing and altering client quotas, and does the producer convenience ACL grant those privileges?",
+   "answer": "Describing client quotas requires `DescribeConfigs` on `Cluster`; altering them requires `AlterConfigs` on `Cluster`. No: `--producer` grants `Write`, `Describe`, and `Create` on the topic, not those cluster privileges.",
+   "key_facts": [
+    "Client-quota describe and alter require DescribeConfigs and AlterConfigs respectively on Cluster.",
+    "The --producer convenience grants Write, Describe, and Create on the topic, not quota-management cluster privileges."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "DescribeConfigs",
+    "AlterConfigs",
+    "Cluster",
+    "--producer",
+    "Write",
+    "Describe",
+    "Create"
+   ],
+   "evidence_pages": [
+    "security/authorization-and-acls.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| DESCRIBE_CLIENT_QUOTAS (48) / ALTER_CLIENT_QUOTAS (49) | DescribeConfigs / AlterConfigs | Cluster |",
+     "page": "security/authorization-and-acls.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `--producer` | Convenience | `Write`, `Describe`, `Create` on the topic. |",
+     "page": "security/authorization-and-acls.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Describing client quotas requires **DESCRIBE on the CLUSTER resource**; altering them requires **ALTER on the CLUSTER resource**. The producer convenience ACL does **not** grant either privilege.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What producer and consumer bandwidth numbers are we using now, and if I double the number of instances under our chosen identity does each instance get its own full allowance?",
+   "asks": [
+    "Recall the current bandwidth budgets",
+    "Explain the effect of adding matching instances"
+   ],
+   "standalone_question": "What are the tenant's currently chosen producer and consumer bandwidth budgets, and does each additional instance using the chosen identity receive a separate full allowance?",
+   "answer": "The current budgets are `9437184` producer bytes/sec and `11534336` consumer bytes/sec, per broker. No: instances with the same user and client-id share the group's allowance rather than receiving separate full allowances.",
+   "key_facts": [
+    "The current producer and consumer budgets are 9437184 and 11534336 bytes/sec respectively.",
+    "All matching connections share the group quota per broker; adding matching instances does not multiply it."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "9437184",
+    "11534336"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "change our producer budget from 7340032 to 9437184 bytes/sec, leaving the consumer budget and identity unchanged.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Our authenticated principal is analytics-ibis, client.id is scan-ibis-47, producer budget is 7340032 bytes/sec, and consumer budget is 11534336 bytes/sec.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "For a connection, **the most specific matching quota applies**, and **all connections in a group share it**",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Quotas are per broker rather than cluster-wide, avoiding the need to share usage state between brokers.",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "We're replacing client.id scan-ibis-47 with scan-ibis-92 for the tenant rollout; keep the principal and current budgets unchanged. Which client entity should the replacement pair quota target, and does the old pair-specific quota automatically match the new client.id?",
+   "asks": [
+    "Identify the replacement client entity",
+    "Determine whether the old exact pair matches"
+   ],
+   "standalone_question": "When replacing client.id scan-ibis-47 with scan-ibis-92 while keeping the tenant principal and current budgets unchanged, which client entity should the replacement pair quota target, and does the old pair-specific quota automatically match?",
+   "answer": "Target `--entity-type clients --entity-name scan-ibis-92` alongside the existing user entity. The old exact pair does not automatically match the new client.id; quota selection uses the matching user/client-id identity and the most specific matching quota.",
+   "key_facts": [
+    "The replacement pair quota targets client-id scan-ibis-92.",
+    "An exact quota for the old user/client-id pair does not match a different client-id."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "scan-ibis-92",
+    "--entity-type clients",
+    "--entity-name"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "We're replacing client.id scan-ibis-47 with scan-ibis-92 for the tenant rollout; keep the principal and current budgets unchanged.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Quotas can be defined for `(user, client-id)`, `user` or `client-id` groups.",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "For a connection, **the most specific matching quota applies**, and **all connections in a group share it**",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Tenant quota client.id",
+     "from": "scan-ibis-47",
+     "to": "scan-ibis-92"
+    }
+   ],
+   "affects": [
+    13,
+    15,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Target the quota entity for the tenant principal **and** `client.id=scan-ibis-92`. The quota specific to the old principal/`scan-ibis-47` pair does not automatically match the new pair; configure it separately.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "If the producers already authenticate securely, is our provisioning Admin client secured automatically, and which configuration families must it receive itself?",
+   "asks": [
+    "Determine whether producer security secures Admin automatically",
+    "Identify Admin security configuration families"
+   ],
+   "standalone_question": "Does securing producer authentication automatically secure a provisioning Admin client, and which security configuration families must the Admin client receive?",
+   "answer": "No. Producer/consumer traffic, Admin API access, and JMX have distinct security stories. Configure the Admin client's own `security.protocol`, `ssl.*`, and `sasl.*` settings as appropriate.",
+   "key_facts": [
+    "Securing producer traffic does not automatically secure the Admin API.",
+    "The Admin client needs its own security.protocol, ssl.*, and sasl.* configuration as appropriate."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "security.protocol",
+    "ssl.*",
+    "sasl.*"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "producer/consumer traffic, the Admin API, and JMX each have distinct authentication and authorization stories, and securing one does not secure the others.",
+     "page": "clients/admin-api.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Configure `security.protocol`, `ssl.*` and `sasl.*` on the admin client just as for producers and consumers",
+     "page": "clients/admin-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "No. Producer security settings do not automatically secure a separate Admin client. Configure the Admin client with its own matching `security.protocol` and, as applicable, the `ssl.*` and `sasl.*` settings. The broker must also authorize the Admin client’s principal for provisioning operations.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm testing producer backpressure under throttling. What buffer.memory and max.block.ms values are in the sample producer.properties, and would setting linger.ms=0 guarantee that send() never blocks?",
+   "asks": [
+    "Identify the sample producer buffer and blocking limit",
+    "Determine whether zero linger prevents blocking"
+   ],
+   "standalone_question": "What buffer.memory and max.block.ms values appear in sample producer.properties, and does linger.ms=0 guarantee that send() never blocks?",
+   "answer": "The sample has `buffer.memory=33554432` and `max.block.ms=60000`. No: even with `linger.ms=0`, `send()` can block when the buffer is full or metadata is unavailable.",
+   "key_facts": [
+    "The sample sets buffer.memory=33554432 and max.block.ms=60000.",
+    "Setting linger.ms=0 does not prevent send() from blocking on a full buffer or unavailable metadata."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "buffer.memory",
+    "33554432",
+    "max.block.ms",
+    "60000",
+    "linger.ms=0",
+    "send()"
+   ],
+   "evidence_pages": [
+    "clients/producer.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "buffer.memory=33554432",
+     "page": "clients/producer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "max.block.ms=60000",
+     "page": "clients/producer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Even with `linger.ms=0`, `send()` can block when the buffer is full or metadata is unavailable.",
+     "page": "clients/producer.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The sample lists `buffer.memory=33554432` and `max.block.ms=60000`. No—`linger.ms=0` doesn’t guarantee `send()` never blocks; it can still wait for metadata or buffer space, up to `max.block.ms`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the rollout record, state our current quota user/client pair and bandwidth budgets; name the cluster operation needed to alter that quota; and name the flag that supplies an admin tool's security properties file.",
+   "asks": [
+    "State the current tenant entity and bandwidth budgets",
+    "State the quota-alter authorization operation",
+    "State the admin security properties flag"
+   ],
+   "standalone_question": "For the tenant rollout, what are the currently chosen quota user/client pair and bandwidth budgets, which cluster operation authorizes altering client quotas, and which flag supplies an admin tool's security properties file?",
+   "answer": "The current entity is user `analytics-ibis`, client-id `scan-ibis-92`, with producer `9437184` and consumer `11534336` bytes/sec per broker. Altering the quota requires `AlterConfigs` on `Cluster`. Supply tool security properties with `--command-config <file>`.",
+   "key_facts": [
+    "The current entity is analytics-ibis / scan-ibis-92 with producer budget 9437184 and consumer budget 11534336 bytes/sec.",
+    "Altering client quotas requires AlterConfigs on Cluster.",
+    "Admin tools accept their security properties file with --command-config <file>."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "analytics-ibis",
+    "scan-ibis-92",
+    "9437184",
+    "11534336",
+    "AlterConfigs",
+    "Cluster",
+    "--command-config <file>"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    1,
+    4,
+    8,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Our authenticated principal is analytics-ibis, client.id is scan-ibis-47, producer budget is 7340032 bytes/sec, and consumer budget is 11534336 bytes/sec.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "change our producer budget from 7340032 to 9437184 bytes/sec, leaving the consumer budget and identity unchanged.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "We're replacing client.id scan-ibis-47 with scan-ibis-92 for the tenant rollout; keep the principal and current budgets unchanged.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| DESCRIBE_CLIENT_QUOTAS (48) / ALTER_CLIENT_QUOTAS (49) | DescribeConfigs / AlterConfigs | Cluster |",
+     "page": "security/authorization-and-acls.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Tools accept client configuration (security settings, etc.) with `--command-config <file>`.",
+     "page": "clients/admin-api.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a CPU-quota comparison, what network and I/O thread counts does the combined-node sample set, and what would request_percentage=200 mean with those counts rather than a bandwidth quota?",
+   "asks": [
+    "Identify the sample network and I/O thread counts",
+    "Interpret the request quota against those counts"
+   ],
+   "standalone_question": "What network and I/O thread counts does the combined-node sample set, and what does request_percentage=200 mean with those counts rather than a bandwidth quota?",
+   "answer": "The sample sets `num.network.threads=3` and `num.io.threads=8`. Their combined capacity is `1100%` in the quota's units. `request_percentage=200` permits request processing time equivalent to two threads per broker, not 200% of all eleven threads and not a byte rate.",
+   "key_facts": [
+    "The combined-node sample sets num.network.threads=3 and num.io.threads=8.",
+    "request_percentage=200 represents two threads' worth of time out of 1100% total thread capacity per broker."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "num.network.threads=3",
+    "num.io.threads=8",
+    "request_percentage=200"
+   ],
+   "evidence_pages": [
+    "configuration/broker-configuration.md"
+   ],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "num.network.threads=3",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "num.io.threads=8",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`n%` means `n%` of one thread, out of a total of `((num.io.threads + num.network.threads) * 100)%`.",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "The percentage of time a group may use request handler I/O threads and network threads **of each broker** within a quota window.",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The combined-node sample sets **3 network threads** and **8 I/O threads**. `request_percentage=200` is a request-processing quota equivalent to **two thread-equivalents of processing time**—not a bandwidth limit such as MB/s.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "code",
+   "question": "Give me the localhost:9092 command to set both current bandwidth budgets on our current pair identity, and say whether I need to schedule a rolling restart.",
+   "asks": [
+    "Reconstruct the current pair quota command",
+    "Determine restart requirements"
+   ],
+   "standalone_question": "What localhost:9092 command sets both currently chosen tenant bandwidth budgets on the currently chosen user/client pair, and does it require a rolling restart?",
+   "answer": "```bash\nbin/kafka-configs.sh --bootstrap-server localhost:9092 --alter --add-config 'producer_byte_rate=9437184,consumer_byte_rate=11534336' --entity-type users --entity-name analytics-ibis --entity-type clients --entity-name scan-ibis-92\n```\nNo rolling restart is required; quota changes are effective immediately.",
+   "key_facts": [
+    "The command targets analytics-ibis / scan-ibis-92 and sets producer_byte_rate=9437184 and consumer_byte_rate=11534336.",
+    "The quota change needs no rolling restart and is effective immediately."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "analytics-ibis",
+    "scan-ibis-92",
+    "9437184",
+    "11534336",
+    "producer_byte_rate",
+    "consumer_byte_rate"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Our authenticated principal is analytics-ibis, client.id is scan-ibis-47, producer budget is 7340032 bytes/sec, and consumer budget is 11534336 bytes/sec.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "change our producer budget from 7340032 to 9437184 bytes/sec, leaving the consumer budget and identity unchanged.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "We're replacing client.id scan-ibis-47 with scan-ibis-92 for the tenant rollout; keep the principal and current budgets unchanged.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Quota overrides and defaults are stored in the **metadata log**, read by all brokers and **effective immediately** — no rolling restart needed.",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "```bash\nkafka-configs.sh --bootstrap-server localhost:9092 --alter \\\n  --add-config 'producer_byte_rate=<producer-budget>,consumer_byte_rate=<consumer-budget>' \\\n  --entity-type users --entity-name '<user>' \\\n  --entity-type clients --entity-name '<client-id>'\n```\n\nNo rolling restart is required; Kafka applies the quota dynamically.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "If we later move to a user-only quota to cover all of this tenant's applications, which principal did we choose, and would changing topic names escape that user quota?",
+   "asks": [
+    "Recall the tenant principal",
+    "Determine whether topic changes escape a user quota"
+   ],
+   "standalone_question": "For a possible user-only quota covering the analytics tenant's applications, which principal did the team choose, and would changing topic names escape that user quota?",
+   "answer": "The principal is `analytics-ibis`. No: client quotas per user principal apply regardless of topic, so changing topic names does not escape that user quota.",
+   "key_facts": [
+    "The chosen tenant principal is analytics-ibis.",
+    "A per-user client quota applies regardless of topic."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "analytics-ibis"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Our authenticated principal is analytics-ibis, client.id is scan-ibis-47, producer budget is 7340032 bytes/sec, and consumer budget is 11534336 bytes/sec.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Client quotas** (per user principal) apply regardless of topic, so they are an effective way to allocate resources.",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "They chose the `User:analytics` principal. No—changing topic names wouldn’t escape a user quota, which is applied to the authenticated user, not the topic name.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the incident note, state our current quota pair and both bandwidth budgets; state what a quota-violating fetch response contains and what happens to its channel; and state the sample producer's blocking limit if throttling fills its buffer.",
+   "asks": [
+    "State the current tenant quota entity and budgets",
+    "State fetch throttling response and channel behavior",
+    "State the sample producer buffer-blocking limit"
+   ],
+   "standalone_question": "For an incident note about the analytics tenant, what are its currently chosen quota pair and bandwidth budgets, what does a quota-violating fetch response contain and what happens to its channel, and what is the sample producer's blocking limit when its buffer fills?",
+   "answer": "The current pair is `analytics-ibis` / `scan-ibis-92`, with producer `9437184` and consumer `11534336` bytes/sec per broker. On a quota violation, the broker immediately returns a response carrying the throttle delay; fetch responses contain no data, and the channel is muted until the delay expires. The sample producer has `max.block.ms=60000`, so buffer-pressure blocking is bounded by 60 seconds before failure.",
+   "key_facts": [
+    "The current quota pair is analytics-ibis / scan-ibis-92 with producer budget 9437184 and consumer budget 11534336 bytes/sec.",
+    "A quota-violating fetch returns no data and a throttle delay immediately, then the broker mutes the channel until that delay ends.",
+    "The sample producer's max.block.ms is 60000, bounding send blocking under buffer pressure before failure."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "analytics-ibis",
+    "scan-ibis-92",
+    "9437184",
+    "11534336",
+    "max.block.ms",
+    "60000"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4,
+    10,
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "Our authenticated principal is analytics-ibis, client.id is scan-ibis-47, producer budget is 7340032 bytes/sec, and consumer budget is 11534336 bytes/sec.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "change our producer budget from 7340032 to 9437184 bytes/sec, leaving the consumer budget and identity unchanged.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "We're replacing client.id scan-ibis-47 with scan-ibis-92 for the tenant rollout; keep the principal and current budgets unchanged.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**immediately returns a response with that delay** (fetch responses contain no data), then **mutes the client's channel** until the delay is over.",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "max.block.ms=60000",
+     "page": "clients/producer.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "If records are produced faster than they can be delivered, `send()` blocks up to `max.block.ms` (default `60000`) and then fails.",
+     "page": "clients/producer.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 17,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  }
+ ],
+ "edits": [
+  {
+   "at": "2026-11-29T09:44:27+00:00",
+   "by": "장우진",
+   "turn": 4,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "쿼터 키 이름(턴 0 이력)을 setup 에서 분리"
+  },
+  {
+   "at": "2026-11-29T10:18:34+00:00",
+   "by": "장우진",
+   "turn": 0,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)"
+  }
+ ]
+}

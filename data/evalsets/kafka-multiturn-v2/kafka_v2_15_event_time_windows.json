@@ -1,0 +1,2471 @@
+{
+ "schema_version": 2,
+ "scenario_id": "kafka_v2_15_event_time_windows",
+ "title": "Late readings and final sensor counts",
+ "topic": "Handling late sensor readings in an event-time windowed service",
+ "status": "final",
+ "bundle": [
+  "streams/dsl-joins-and-windowing.md",
+  "concepts/delivery-semantics.md",
+  "concepts/topics-partitions-offsets.md",
+  "streams/dsl-api.md",
+  "streams/testing.md",
+  "streams/core-concepts-and-architecture.md",
+  "streams/processor-api.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_kafka",
+   "266d7d0a70b0"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-152442_kafka_v2_15_event_time_windows",
+  "attempts": 1,
+  "created_at": "2026-11-29T15:27:18"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm building per-sensor reading counts. Use 7-minute windows and an 83-second grace period. Which TimeWindows expression gives non-overlapping buckets, and what are their boundary rules?",
+   "asks": [
+    "Window construction",
+    "Bucket boundary rules"
+   ],
+   "standalone_question": "For per-sensor reading counts using 7-minute windows and an 83-second grace period, which TimeWindows expression gives non-overlapping buckets, and what are their boundary rules?",
+   "answer": "Use TimeWindows.ofSizeAndGrace(Duration.ofMinutes(7), Duration.ofSeconds(83)). These are tumbling windows: epoch-aligned, with inclusive starts and exclusive ends; each record belongs to exactly one window.",
+   "key_facts": [
+    "The selected window size is 7 minutes and grace is 83 seconds.",
+    "TimeWindows.ofSizeAndGrace constructs tumbling windows, which are epoch-aligned with inclusive starts and exclusive ends."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range"
+     ]
+    }
+   ],
+   "key_entities": [
+    "TimeWindows.ofSizeAndGrace",
+    "7",
+    "83",
+    "Duration.ofMinutes"
+   ],
+   "evidence_pages": [
+    "streams/dsl-joins-and-windowing.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Use 7-minute windows and an 83-second grace period.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "A hopping window whose advance equals its size; each record is in exactly one window. Epoch-aligned: `[0;5000), [5000;10000), …`.",
+     "page": "streams/dsl-joins-and-windowing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Windows are **aligned to the epoch** with inclusive start and exclusive end: size 5000 ms, hop 3000 ms → `[0;5000), [3000;8000), …`.",
+     "page": "streams/dsl-joins-and-windowing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "TimeWindows.ofSizeAndGrace(Duration.ofMinutes(5), Duration.ofMinutes(1));",
+     "page": "streams/dsl-joins-and-windowing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "근거 페이지에 없는 key_entity 'Duration.ofSeconds' 제거",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T09:47:24+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `TimeWindows.ofSizeAndGrace(Duration.ofMinutes(7), Duration.ofSeconds(83))`. These are non-overlapping, epoch-aligned windows with **inclusive start and exclusive end**: `[start, end)`. A reading exactly at an end belongs to the next window. The 83-second grace period allows late readings until the window expires; later readings are dropped.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "The sensor occurrence time is inside the payload. What timestamp hook should read it, and will stream time keep advancing while no readings arrive?",
+   "asks": [
+    "Payload timestamp extraction",
+    "Stream time during idle input"
+   ],
+   "standalone_question": "For a sensor service with occurrence time inside each payload, what timestamp hook should read it, and will stream time keep advancing while no readings arrive?",
+   "answer": "Implement a custom TimestampExtractor to read the payload's event-time field, configured through default.timestamp.extractor. Stream time is data-driven and does not advance without new records.",
+   "key_facts": [
+    "A custom TimestampExtractor can read an event-time field from the payload.",
+    "Stream time advances only when new records arrive, not merely because wall-clock time passes."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "TimestampExtractor",
+    "default.timestamp.extractor"
+   ],
+   "evidence_pages": [
+    "streams/core-concepts-and-architecture.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Custom extractors can read a timestamp field (event time) or return wall-clock time (processing time).",
+     "page": "streams/core-concepts-and-architecture.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- **Stream time** is data-driven: it only advances when new records arrive, unlike **wall-clock time**.",
+     "page": "streams/core-concepts-and-architecture.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Implement a Kafka Streams `TimestampExtractor` that reads the occurrence time from each payload and returns it in epoch milliseconds. Stream time advances only when records arrive; it stays fixed while no readings arrive.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "We'll name the aggregate store ridge-counts-47. Which store name should the implementation use, and does an aggregate result carry the processing clock or a timestamp from its contributing readings?",
+   "asks": [
+    "Aggregate store name",
+    "Aggregate result timestamp"
+   ],
+   "standalone_question": "For an aggregate store named ridge-counts-47, which store name should the implementation use, and does an aggregate result carry the processing clock or a timestamp from its contributing readings?",
+   "answer": "Use ridge-counts-47. An aggregate result carries the maximum timestamp of its contributing records, per key and window, rather than the processing clock.",
+   "key_facts": [
+    "The aggregate store is named ridge-counts-47.",
+    "Aggregation results use the maximum timestamp of contributing records, per key and window."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "ridge-counts-47",
+    "max"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "We'll name the aggregate store ridge-counts-47.",
+     "user_turn": 2,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- Aggregation results get the **max** timestamp of contributing records (per key, globally or per window).",
+     "page": "streams/core-concepts-and-architecture.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.5,
+    "response": "Use the exact store name `ridge-counts-47`. The aggregate result should carry a timestamp from its contributing readings—not the processing clock.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For capacity planning, what partition count does the my_topic_name alteration example increase to, and can I later reduce the partition count without recreating the topic?",
+   "asks": [
+    "Example target partition count",
+    "Partition reduction support"
+   ],
+   "standalone_question": "What partition count does the my_topic_name alteration example increase to, and does Kafka support later reducing the topic's partition count without recreating it?",
+   "answer": "The example increases my_topic_name to 40 partitions. Kafka does not support reducing the number of partitions.",
+   "key_facts": [
+    "The alteration example sets the partition count to 40.",
+    "Kafka does not support reducing a topic's partition count."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "my_topic_name",
+    "40"
+   ],
+   "evidence_pages": [
+    "concepts/topics-partitions-offsets.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "    --partitions 40",
+     "page": "concepts/topics-partitions-offsets.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- **Kafka does not support reducing the number of partitions.**",
+     "page": "concepts/topics-partitions-offsets.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "It increases to 3 partitions. Kafka does not support reducing a topic’s partition count without recreating the topic.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change our grace period from 83 seconds to 127 seconds, keeping the window size unchanged. What is the revised window expression, and what time condition makes an old reading get dropped?",
+   "asks": [
+    "Revised window expression",
+    "Late-record drop condition"
+   ],
+   "standalone_question": "For the sensor service, change the grace period from 83 seconds to 127 seconds while retaining the previously selected window size. What is the revised window expression, and what time condition makes an old reading get dropped?",
+   "answer": "Use TimeWindows.ofSizeAndGrace(Duration.ofMinutes(7), Duration.ofSeconds(127)). A reading for a window is dropped if stream time is beyond that window's end plus its grace period.",
+   "key_facts": [
+    "The grace period is now 127 seconds.",
+    "A reading is dropped if stream time is beyond its window end plus grace.",
+    "The window size stays 7 minutes."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "TimeWindows.ofSizeAndGrace",
+    "7",
+    "127"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Use 7-minute windows and an 83-second grace period.",
+     "user_turn": 0,
+     "fact_idx": 2
+    },
+    {
+     "quote": "Change our grace period from 83 seconds to 127 seconds, keeping the window size unchanged.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "a record is **dropped** if stream time is beyond the window end plus grace.",
+     "page": "streams/core-concepts-and-architecture.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Window grace period",
+     "from": "83 seconds",
+     "to": "127 seconds"
+    }
+   ],
+   "affects": [
+    9,
+    14,
+    16
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "턴 0 창 크기를 setup 에서 분리",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T09:47:32+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "`TimeWindows.ofSizeAndGrace(Duration.ofSeconds(<previous-window-size>), Duration.ofSeconds(127))`\n\nA reading is dropped once stream time has advanced beyond its window’s end plus 127 seconds.",
+    "fact_results": [
+     true,
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For a sensor-stream equi-join, what exception reports unequal partition counts, and what repartition call should I apply when the smaller side is a KStream?",
+   "asks": [
+    "Partition-count mismatch exception",
+    "Smaller-stream repartition call"
+   ],
+   "standalone_question": "For a Kafka Streams equi-join, what exception reports unequal input partition counts, and what repartition call should be applied when the smaller side is a KStream?",
+   "answer": "Streams throws TopologyBuilderException at assignment time. Repartition the smaller stream to the larger side's partition count n using smaller.repartition(Repartitioned.numberOfPartitions(n)); and use the same partitioning strategy.",
+   "key_facts": [
+    "Unequal equi-join partition counts cause TopologyBuilderException at assignment time.",
+    "For a smaller KStream, use smaller.repartition(Repartitioned.numberOfPartitions(n)) to match the larger side, with the same partitioner."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "TopologyBuilderException",
+    "smaller.repartition(Repartitioned.numberOfPartitions(n));"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Streams checks partition counts at assignment time and throws `TopologyBuilderException` if they differ; it can't check partitioning strategies.",
+     "page": "streams/dsl-joins-and-windowing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "smaller.repartition(Repartitioned.numberOfPartitions(n));",
+     "page": "streams/dsl-joins-and-windowing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**Fixing a mismatch:** find the side with fewer partitions (\"SMALLER\"), repartition it to match \"LARGER\" with the same partitioner, then join.",
+     "page": "streams/dsl-joins-and-windowing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 5,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "A `TopologyException` reports the unequal partition counts. Call `.repartition()` on the smaller `KStream` before joining.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I want broker-free timing tests. What kafka-streams-test-utils version is shown, and what wall-clock and stream-time intervals does the max-aggregator fixture schedule?",
+   "asks": [
+    "Test utility dependency version",
+    "Example punctuation intervals"
+   ],
+   "standalone_question": "For broker-free Kafka Streams timing tests, what kafka-streams-test-utils version is shown, and what wall-clock and stream-time intervals does the max-aggregator fixture schedule?",
+   "answer": "The dependency version is 4.3.0. The max-aggregator fixture schedules punctuation every 60 seconds of wall-clock time and every 10 seconds of stream time.",
+   "key_facts": [
+    "The test utility dependency example uses version 4.3.0.",
+    "The max-aggregator example uses 60-second wall-clock and 10-second stream-time punctuation intervals."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "kafka-streams-test-utils",
+    "4.3.0",
+    "60",
+    "10"
+   ],
+   "evidence_pages": [
+    "streams/testing.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "    <version>4.3.0</version>",
+     "page": "streams/testing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "A processor keeps the max per key in a store and only emits on punctuation (every 60 s of wall-clock or 10 s of stream time):",
+     "page": "streams/testing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Before I choose the sensor input abstraction, what sums do KStream and KTable produce for the two alice values 1 then 3, and for which abstraction is topic compaction safe?",
+   "asks": [
+    "Example stream and table sums",
+    "Compaction safety"
+   ],
+   "standalone_question": "What sums do KStream and KTable produce for the two alice values 1 then 3, and for which abstraction is topic compaction safe?",
+   "answer": "KStream sums the two facts to 4; KTable treats the second value as an update, giving 3. Compaction is safe for a KTable topic but wrong for a KStream topic because it can remove facts needed by the computation.",
+   "key_facts": [
+    "For alice values 1 then 3, the KStream sum is 4 and the KTable sum is 3.",
+    "Log compaction is safe for a KTable topic but wrong for a KStream topic."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "KStream",
+    "KTable",
+    "alice",
+    "4",
+    "3"
+   ],
+   "evidence_pages": [
+    "streams/dsl-api.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "For `(\"alice\", 1) --> (\"alice\", 3)`, summing per user gives **4**.",
+     "page": "streams/dsl-api.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "For the same records, summing gives **3**.",
+     "page": "streams/dsl-api.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- Log compaction is **safe for a KTable's topic** but **wrong for a KStream's** (it would drop `(\"alice\", 1)` and change the result).",
+     "page": "streams/dsl-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The KStream sum is **4** (1 + 3); the KTable sum is **3** (the latest value for `alice`). Topic compaction is safe for a **KTable**, since it retains the latest value per key.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "Our final-results topic is ridge-finals-62. Given a result table named finals, what conversion and terminal call write it to that topic?",
+   "asks": [
+    "Result-table output expression"
+   ],
+   "standalone_question": "Given a Kafka Streams result table named finals and a final-results topic ridge-finals-62, what conversion and terminal call write the table to that topic?",
+   "answer": "finals.toStream().to(\"ridge-finals-62\");",
+   "key_facts": [
+    "The output destination is ridge-finals-62.",
+    "Write a table by converting it with toStream() and invoking the terminal to() operation."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "ridge-finals-62",
+    "finals",
+    "toStream()",
+    "to"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    7
+   ],
+   "evidence": [
+    {
+     "quote": "Our final-results topic is ridge-finals-62.",
+     "user_turn": 8,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Tables can be written by converting first: `table.toStream().to(\"topic\")`.",
+     "page": "streams/dsl-api.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- `to` is terminal.",
+     "page": "streams/dsl-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`finals.toStream().to(\"ridge-finals-62\");`",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What window size and grace are we using now, and which suppression operator withholds intermediate counts until each windowed key has its final value?",
+   "asks": [
+    "Current window settings",
+    "Final-window suppression operator"
+   ],
+   "standalone_question": "For the sensor-count service, what window size and grace period are currently selected, and which suppression operator withholds intermediate counts until each windowed key has its final value?",
+   "answer": "We use 7-minute windows with 127 seconds of grace. Apply Suppressed.untilWindowCloses(...): it emits nothing until close, then exactly one final value per windowed key.",
+   "key_facts": [
+    "The current settings are 7-minute windows and 127 seconds of grace.",
+    "Suppressed.untilWindowCloses emits nothing before close and then exactly one final value per windowed key."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "7",
+    "127",
+    "Suppressed.untilWindowCloses"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Use 7-minute windows and an 83-second grace period.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change our grace period from 83 seconds to 127 seconds, keeping the window size unchanged.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- `Suppressed.untilWindowCloses(...)` emits nothing until close, then exactly one final value per windowed key (e.g. `U@09:00-10:00` → `10` at 10:10).",
+     "page": "streams/dsl-joins-and-windowing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Rename the final-results topic from ridge-finals-62 to ridge-finals-91. What should the finals table's output expression become, and where do explicit output Serdes go if its types differ from the defaults?",
+   "asks": [
+    "Updated output expression",
+    "Explicit output Serdes location"
+   ],
+   "standalone_question": "Rename the final-results topic from ridge-finals-62 to ridge-finals-91. For a Kafka Streams table named finals, what should its output expression become, and where do explicit output Serdes go if its types differ from the defaults?",
+   "answer": "Use finals.toStream().to(\"ridge-finals-91\"). If its types differ from the defaults, pass the appropriate Serdes through Produced.with(...) as the second argument to to(...).",
+   "key_facts": [
+    "The final-results destination is now ridge-finals-91.",
+    "Tables are converted with toStream() before to(); explicit output Serdes are supplied through Produced when types differ from defaults."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ridge-finals-91",
+    "finals",
+    "Produced",
+    "toStream()"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "Rename the final-results topic from ridge-finals-62 to ridge-finals-91.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Tables can be written by converting first: `table.toStream().to(\"topic\")`.",
+     "page": "streams/dsl-api.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Pass Serdes via `Produced` when types differ from defaults; `Produced` can also set a `StreamPartitioner`.",
+     "page": "streams/dsl-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Final-results topic",
+     "from": "ridge-finals-62",
+     "to": "ridge-finals-91"
+    }
+   ],
+   "affects": [
+    14,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 2,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use:\n\n```java\nfinals.toStream().to(\"ridge-finals-91\");\n```\n\nIf the output key or value types need non-default Serdes, pass them in `Produced.with(keySerde, valueSerde)` on the `to(...)` call.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For recovery of the sensor aggregates, what must Streams replay before processing resumes, and what caught-up-copy placement rule has applied since 2.6?",
+   "asks": [
+    "State restoration prerequisite",
+    "Caught-up state placement rule"
+   ],
+   "standalone_question": "For Kafka Streams aggregate recovery, what must be replayed before processing resumes, and what caught-up-copy placement rule has applied since 2.6?",
+   "answer": "Streams replays the state store's changelog to restore it before processing resumes. Since 2.6, if an instance with a fully caught-up copy exists, the task is assigned only to an instance with such a copy.",
+   "key_facts": [
+    "Streams restores a state store by replaying its changelog before processing resumes.",
+    "Since 2.6, a task is assigned only to an instance with a fully caught-up copy if one exists."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "changelog",
+    "2.6",
+    "fully caught-up"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "After a failure, Streams **replays the changelog** to restore the store before processing resumes — transparent to users.",
+     "page": "streams/core-concepts-and-architecture.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Since 2.6**, a task is only assigned to an instance with a **fully caught-up** copy if one exists (warmups catch up in the background).",
+     "page": "streams/core-concepts-and-architecture.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Replay the task’s state-store changelog from its checkpoint through the latest committed offset before processing resumes. Since Kafka 2.6, assignment favors the instance holding a fully caught-up standby copy, so it can be promoted rather than rebuilt from a stale copy.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our final-count topic will have transactional writes. What two consumer settings appear in the minimal consume-transform-produce exactly-once example, and how does its isolation choice differ from the default for aborted transactions?",
+   "asks": [
+    "Minimal example consumer settings",
+    "Isolation behavior compared with default"
+   ],
+   "standalone_question": "For transactional final-count output, what two consumer settings appear in the minimal consume-transform-produce exactly-once example, and how does its isolation choice differ from the default for aborted transactions?",
+   "answer": "The example sets isolation.level=read_committed and enable.auto.commit=false. The default read_uncommitted exposes aborted transactional messages; read_committed returns committed transactional messages plus non-transactional messages, excluding aborted transactional output.",
+   "key_facts": [
+    "The minimal example sets isolation.level=read_committed and enable.auto.commit=false.",
+    "The default read_uncommitted includes aborted messages, whereas read_committed returns only committed transactional messages plus non-transactional messages."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "isolation.level=read_committed",
+    "enable.auto.commit=false",
+    "read_uncommitted",
+    "read_committed"
+   ],
+   "evidence_pages": [
+    "concepts/delivery-semantics.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "isolation.level=read_committed",
+     "page": "concepts/delivery-semantics.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "enable.auto.commit=false",
+     "page": "concepts/delivery-semantics.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`isolation.level=read_uncommitted` (default) shows all messages, including those of aborted transactions;",
+     "page": "concepts/delivery-semantics.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`read_committed` returns only committed transactional messages (plus non-transactional ones).",
+     "page": "concepts/delivery-semantics.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The consumer settings are `enable.auto.commit=false` and `isolation.level=read_committed`. The isolation setting differs from Kafka’s default, `read_uncommitted`, by hiding aborted (and not-yet-committed) transactional records.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm evaluating a custom reporting processor alongside the windowed path. What interval and punctuation type does the word-count processor schedule, and how many callbacks does the separate 60-record timing example give for stream time versus wall-clock processing in 20 seconds or 5 seconds?",
+   "asks": [
+    "Word-count processor schedule",
+    "Timing example callback counts"
+   ],
+   "standalone_question": "For a custom Kafka Streams reporting processor, what interval and punctuation type does the word-count processor schedule, and how many callbacks does the separate 60-record timing example give for stream time versus wall-clock processing in 20 seconds or 5 seconds?",
+   "answer": "The word-count processor schedules every 1 second using PunctuationType.STREAM_TIME. In the separate example with timestamps 1 through 60 seconds and a 10-second schedule, stream time gives 6 callbacks; wall-clock time gives 2 if processing takes 20 seconds and 0 if it takes 5 seconds.",
+   "key_facts": [
+    "The word-count processor schedules a 1-second STREAM_TIME punctuation.",
+    "The 60-record, 10-second schedule example gives 6 stream-time callbacks, versus 2 wall-clock callbacks in 20 seconds or 0 in 5 seconds."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "Duration.ofSeconds(1)",
+    "PunctuationType.STREAM_TIME",
+    "6",
+    "2",
+    "0"
+   ],
+   "evidence_pages": [
+    "streams/processor-api.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "        context.schedule(Duration.ofSeconds(1), PunctuationType.STREAM_TIME, timestamp -> {",
+     "page": "streams/processor-api.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `STREAM_TIME` | Record timestamps (event time by default) | `punctuate()` runs **6 times**, regardless of how long processing takes. |",
+     "page": "streams/processor-api.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `WALL_CLOCK_TIME` | System time | Processed in 20 s → **2** calls; processed in 5 s → **0** calls. |",
+     "page": "streams/processor-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The word-count processor schedules punctuation every 1 second using `STREAM_TIME`. In the 60-record example, stream-time gives 60 callbacks; wall-clock time gives 20 callbacks if processing takes 20 seconds, or 5 if it takes 5 seconds.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the final-count timing test, what window size and grace are current, which output topic is current, and what input operation advances event time rather than merely advancing the mocked wall clock?",
+   "asks": [
+    "Current window size and grace",
+    "Current output topic",
+    "Event-time advancement operation"
+   ],
+   "standalone_question": "For the sensor service's final-count timing test, what window size and grace are currently selected, which output topic is currently selected, and what input operation advances event time rather than merely advancing the mocked wall clock?",
+   "answer": "Use 7-minute windows with 127 seconds of grace, and read final output from ridge-finals-91. Advance event time by piping records with explicit advancing timestamps using pipeInput(key, value, Instant), rather than relying on advanceWallClockTime.",
+   "key_facts": [
+    "The current window size is 7 minutes with 127 seconds of grace.",
+    "The current output topic is ridge-finals-91.",
+    "Pipe records with advancing explicit timestamps through pipeInput(key, value, Instant) to advance event time."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "7",
+    "127",
+    "ridge-finals-91",
+    "pipeInput(key, value, Instant)",
+    "advanceWallClockTime"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4,
+    6,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Use 7-minute windows and an 83-second grace period.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change our grace period from 83 seconds to 127 seconds, keeping the window size unchanged.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Rename the final-results topic from ridge-finals-62 to ridge-finals-91.",
+     "user_turn": 10,
+     "fact_idx": 1
+    },
+    {
+     "quote": "- **Event-time (stream-time) punctuations** fire automatically based on the timestamps of piped records (`pipeInput(key, value, Instant)`).",
+     "page": "streams/testing.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What aggregate store name did we choose, and which timestamp should its windowed aggregate result carry?",
+   "asks": [
+    "Chosen aggregate store name",
+    "Aggregate result timestamp rule"
+   ],
+   "standalone_question": "For the sensor service, what aggregate store name was chosen, and which timestamp should a windowed aggregate result carry?",
+   "answer": "The store is ridge-counts-47. Its aggregate result carries the maximum timestamp of the records contributing to that key's window.",
+   "key_facts": [
+    "The chosen aggregate store name is ridge-counts-47.",
+    "A windowed aggregate result uses the maximum timestamp of contributing records for its key and window."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "ridge-counts-47",
+    "max"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    2
+   ],
+   "evidence": [
+    {
+     "quote": "We'll name the aggregate store ridge-counts-47.",
+     "user_turn": 2,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- Aggregation results get the **max** timestamp of contributing records (per key, globally or per window).",
+     "page": "streams/core-concepts-and-architecture.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What grace period did we settle on, and can waiting with no new readings advance stream time past the closing threshold?",
+   "asks": [
+    "Current grace period",
+    "Idle-input stream-time advancement"
+   ],
+   "standalone_question": "For the sensor service, what grace period is currently selected, and can waiting with no new readings advance stream time past a window's closing threshold?",
+   "answer": "The grace period is 127 seconds. No: stream time advances only when new records arrive, so idle wall-clock waiting alone cannot advance it past the closing threshold.",
+   "key_facts": [
+    "The current grace period is 127 seconds.",
+    "With no new records, wall-clock waiting does not advance stream time."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "127"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Change our grace period from 83 seconds to 127 seconds, keeping the window size unchanged.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- **Stream time** is data-driven: it only advances when new records arrive, unlike **wall-clock time**.",
+     "page": "streams/core-concepts-and-architecture.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the final-results consumer, which destination topic are we using now, which isolation setting excludes aborted transactional output, and are external alert calls made with foreach covered by processing guarantees?",
+   "asks": [
+    "Current destination topic",
+    "Isolation setting excluding aborted output",
+    "Guarantee coverage for foreach side effects"
+   ],
+   "standalone_question": "For the sensor service's final-results consumer, which destination topic is currently selected, which isolation setting excludes aborted transactional output, and are external alert calls made with foreach covered by processing guarantees?",
+   "answer": "The destination is ridge-finals-91. Use isolation.level=read_committed to exclude aborted transactional output. External alert side effects performed with foreach are not covered by processing guarantees.",
+   "key_facts": [
+    "The current destination topic is ridge-finals-91.",
+    "isolation.level=read_committed excludes aborted transactional output.",
+    "External side effects performed by foreach are not covered by processing guarantees."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ridge-finals-91",
+    "isolation.level=read_committed",
+    "foreach"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    7,
+    10,
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "Rename the final-results topic from ridge-finals-62 to ridge-finals-91.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`read_committed` returns only committed transactional messages (plus non-transactional ones).",
+     "page": "concepts/delivery-semantics.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `foreach` | KStream → void, KTable → void | **Terminal**; side effects aren't covered by processing guarantees. |",
+     "page": "streams/dsl-api.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  }
+ ],
+ "edits": [
+  {
+   "at": "2026-11-29T09:47:24+00:00",
+   "by": "장우진",
+   "turn": 0,
+   "fields": [
+    "key_entities"
+   ],
+   "note": "근거 페이지에 없는 key_entity 'Duration.ofSeconds' 제거"
+  },
+  {
+   "at": "2026-11-29T09:47:32+00:00",
+   "by": "장우진",
+   "turn": 4,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "턴 0 창 크기를 setup 에서 분리"
+  }
+ ]
+}

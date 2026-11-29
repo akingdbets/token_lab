@@ -46,9 +46,10 @@ def is_empty(row: dict) -> bool:
     return row.get("empty", not row["response"].strip())
 
 
-def check_item(item: dict, llm: LLM, judge: LLM | None) -> dict:
+def check_item(item: dict, llm: LLM, judge: LLM | None, prompt: str = CLOSED_BOOK_PROMPT) -> dict:
+    """prompt: {q} 하나를 받는 지시문. 기본은 CLOSED_BOOK_PROMPT (multiturn-v2 는 도메인 줄을 붙여 넘긴다)."""
     q, a = item["question"], item["answer"]
-    res = llm.ask(CLOSED_BOOK_PROMPT.format(q=q))
+    res = llm.ask(prompt.format(q=q))
     resp = res.text.strip()
     unknown = is_unknown(resp)
     # dataset_builder 는 문서에 나오는 핵심 개체만 쓴다 (kept_ents). 평가셋의 key_entities 가 그 결과
