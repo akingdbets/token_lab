@@ -1,7 +1,7 @@
 # DuckDB 멀티턴 v2 데이터셋
 
 DuckDB 2.0 영어 OpenWiki(`data/openwiki/duckdb-en`, PR #64)에 근거한 멀티턴 평가 데이터셋이다.
-시나리오 20개, 18~19턴, 총 367턴이며 모두 `draft` 다. closed-book 검사와 1차 검수(Claude)까지 마쳤고 사람 확인은 진행 중이다.
+시나리오 20개, 18~19턴, 총 367턴이며 모두 `draft` 다. closed-book 검사, 1차 검수(Claude, 367턴), 사람 확인(수정·판단 확인 25턴)까지 마쳤다.
 
 ## 생성 방법 (2026-11-29 재생성)
 
@@ -33,12 +33,12 @@ $env:OPENWIKI_DIR = "data/openwiki/duckdb-en"; python src/multiturn/scenario_gen
 
 - 스키마 검사 오류 0, 근거 확인 실패 0 (생성 직후 4건은 검수 수정으로 해소).
 - closed-book (setup 제외 기준, 채점 deepseek-flash · fact_judge_v3):
-  knowledge 139/367 (38%), grounded 2/367 (1%). 맞힌 턴은 제외하지 않고 분석에서 따로 집계한다.
+  knowledge 139/367 (38%), grounded 1/367 (0.3%). 맞힌 턴은 제외하지 않고 분석에서 따로 집계한다.
   - knowledge 는 지시문 앞에 "The question is about DuckDB." 를 붙여 잰 값이다 (`--kinds knowledge --domain DuckDB`, 2026-11-29).
     도메인 줄 없이 쟀을 때는 118/367 (32%), UNKNOWN 113 이었다. standalone_question 250턴에 "DuckDB" 가 없어
     모델이 Spark·PostgreSQL 등 다른 시스템 기준으로 답한 행이 있었다. 도메인 줄을 붙인 뒤 UNKNOWN 79, 새로 맞힘 33, 못 맞히게 됨 11.
   - FastAPI v2 의 45%, 5% 는 knowledge 를 도메인 줄 없이 잰 값이라 바로 비교하지 않는다 (FastAPI README 주의 참고).
-  grounded 정답 2턴 중 18 턴 12 는 기억으로 답함, 17 턴 7 은 채점기 관대함으로 보인다 (아래 채점 한계).
+  grounded 정답 1턴 (18 턴 12) 은 기억으로 답함. 17 턴 7 도 맞힘으로 나왔으나 key_fact 문제로 확인돼 고친 뒤 못 맞힘 (아래 채점 한계).
 - grounded 검사와 이후 replay 의 답변 지시문은 `mt_answer_v2_duckdb` 다 (`mt_answer_v2` 에서 system 첫 줄의 도메인만 DuckDB 로).
   `closed_book_v2.py --answer-prompt v2_duckdb`, `replay.py --prompt v2_duckdb`.
 - 점검 보고: `docs/experiments/duckdb_multiturn_v2/scenarios_report.md`
@@ -46,8 +46,8 @@ $env:OPENWIKI_DIR = "data/openwiki/duckdb-en"; python src/multiturn/scenario_gen
 ## 검수 기록 (2026-11-29, 1차 전수)
 
 - 1차 판정은 Claude 가 367턴 전부를 원문과 대조해 채웠다 (`review.reviewer` = "Claude 1차 (사람 확인 전)"). 사람 확인이 남았다.
-- 결과: OK 346, 수정 필요 21 (모두 반영, 시나리오 `edits` 에 기록). 문서 사실 오류는 없었다.
-  21 중 2 (02 턴 4, 09 턴 11) 는 사람 확인 중 기준이 어긋난다는 지적으로 OK 에서 바꿨다 (아래 세 번째 표).
+- 결과: OK 345, 수정 필요 22 (모두 반영, 시나리오 `edits` 에 기록). 문서 사실 오류는 없었다.
+  22 중 3 (02 턴 4, 09 턴 11, 17 턴 7) 은 사람 확인 중에 OK 에서 바꿨다 (아래 세 번째 표).
 - 1단계, 검수 대상 72턴 (`review_targets.py`, 메모 `[1차]`): 대안 판정 2, 남은 의심 31 (간접 의존, 기억 답, 짧은 인용, 근거 확인 실패),
   시나리오별 무작위 10% 40 (시드 20261128). 수정 필요 6 (아래 첫 표).
   무작위 표본 40턴 중 2턴이 수정 필요였고 자동 검사로는 안 잡히는 종류라, 나머지도 검토했다.
@@ -72,11 +72,12 @@ $env:OPENWIKI_DIR = "data/openwiki/duckdb-en"; python src/multiturn/scenario_gen
 |---|---|
 | 02 턴 4 | update 턴. 질문이 묻는 filename 옵션이 setup 에만 있어 source=doc 항목으로 분리. 1차의 OK 이유("턴 0 에서 이미 채점")는 02 턴 10·08 턴 11 에도 똑같이 해당해 모순이었다 |
 | 09 턴 11 | update 턴. 질문("Show the new setting")이 묻는 SET threads 를 채점하는 항목이 없어 source=doc 항목을 더함 |
+| 17 턴 7 | F0 가 질문에 이미 있는 매핑을 다시 말하는 문장이라, grounded 한 문장 응답도 질문 맥락만으로 충족 판정됐다 (같은 응답 5회 재채점에서 F0 5/5 충족, 우연이 아님). F0 를 UNPIVOT 문법을 요구하도록 바꿈 |
 
 - 기준: update 턴도 질문이 묻는 옵션·설정·명령 이름이 setup 항목 안에만 있으면 분리한다. 앞 턴에서 같은 이름을 채점했다는 것은 남겨 둘 이유가 아니다.
   15 턴 0·4 는 질문이 묻는 RANGE 프레임이 이미 doc 항목에서 채점돼 그대로 둔다.
 
-- 바뀐 턴만 자동 검사를 다시 했고 (스키마 오류 0, 근거 확인 실패 0), key_fact·질문이 바뀐 19턴은 closed-book 을 다시 돌렸다.
+- 바뀐 턴만 자동 검사를 다시 했고 (스키마 오류 0, 근거 확인 실패 0), key_fact·질문이 바뀐 20턴은 closed-book 을 다시 돌렸다.
   08 턴 6 은 1단계에서 범위를 줄이면서 knowledge 로 맞히게 됐다 (0 → 1.0).
 - key_fact 총수는 791 → 801 (문서 항목 분리로 늘어남, setup 항목은 102 그대로).
 - 턴 메모의 "closed-book knowledge 로 맞힘" 은 도메인 줄 재측정 결과로 다시 달았다 (139턴).
@@ -84,9 +85,21 @@ $env:OPENWIKI_DIR = "data/openwiki/duckdb-en"; python src/multiturn/scenario_gen
   (`review_sheet.py --only docs/review/duckdb_multiturn_v2_focus_turns.json`).
 - 대안 판정 2턴 (07 턴 5, 10 턴 1): 대안이 원문에 명시돼 정당, 채점기 판정도 맞음.
 
+## 사람 확인 (2026-11-29, ungdeong)
+
+- 대상: 수정 필요 22턴 전부 (대화로 묶음별 확인)와 판단 확인 턴. 22턴 모두 수정 확정 (`review.human_check`).
+- 판단 확인:
+  - 18 턴 11 (recall 인데 문서 사실만 묻고 사전 지식으로 풀림): 그대로 둔다. 모델 성능을 보고 문항을 바꾸지 않는 원칙대로 분석에서 따로 집계.
+  - 15 턴 0·4 (프레임 문법이 setup 에만 있음): 그대로 둔다. 질문의 핵심인 RANGE 는 doc 항목이 채점하고, INTERVAL 프레임 문법은 그대로 인용할 원문 줄이 없다.
+  - 17 턴 7: 재채점 결과로 수정 (위 표).
+- 사이드 세션 검토에서 나온 지적 두 가지 (knowledge 도메인 줄, update 턴 setup 분리 기준) 를 반영했다.
+- 나머지 OK 345턴 중 판단 확인 외의 턴은 Claude 1차 판정 그대로다 (사람이 턴마다 보지는 않음).
+
 ## 채점 한계
 
-- 17 턴 7: grounded 응답이 "세 열이어야 한다" 한 문장인데 예시 매핑 key_fact 까지 충족으로 판정됐다 (fact_judge_v3 관대함). 실험 해석 때 주의.
+- 17 턴 7 (고침): grounded 응답이 "세 열이어야 한다" 한 문장인데 예시 매핑 key_fact 까지 충족으로 판정됐다. 5회 재채점에서 F0 는 5/5 충족, F1 은 4/5 충족.
+  채점기 잡음이 아니라 key_fact 가 질문을 다시 말한 탓이라 key_fact 를 고쳤다. 질문에 이미 있는 내용을 다시 말하는 key_fact 는 질문 맥락만으로 충족 판정될 수 있다.
+- 17 턴 7 고친 뒤 knowledge 응답(VALUE month1, month2, month3)도 F0 충족으로 판정됐다. 값 열 이름 차이에 관대할 수 있다.
 
 ## 다른 데이터셋에도 적용할 점검 (2026-11-29)
 

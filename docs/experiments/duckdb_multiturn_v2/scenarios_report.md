@@ -24,11 +24,11 @@
 | duckdb_v2_14_list_features | 18 | 7/2/3/2/2/2 | 9, 15, 10 | 21,080 | 5/12 (42%) | 6/40 | 9/18 (50%) | 0/18 (0%) | 1 |  |
 | duckdb_v2_15_window_metrics | 18 | 7/2/3/2/2/2 | 8, 14, 9 | 19,256 | 5/12 (42%) | 6/35 | 13/18 (72%) | 0/18 (0%) | 2 | 예 |
 | duckdb_v2_16_relational_merge | 18 | 7/2/3/2/2/2 | 4, 11, 6 | 20,947 | 6/12 (50%) | 5/38 | 10/18 (56%) | 0/18 (0%) | 2 | 예 |
-| duckdb_v2_17_pivot_dashboard | 19 | 8/2/3/2/2/2 | 9, 11, 7 | 21,731 | 5/12 (42%) | 6/43 | 8/19 (42%) | 1/19 (5%) | 1 | 예 |
+| duckdb_v2_17_pivot_dashboard | 19 | 8/2/3/2/2/2 | 9, 11, 7 | 21,731 | 5/12 (42%) | 6/43 | 8/19 (42%) | 0/19 (0%) | 1 | 예 |
 | duckdb_v2_18_reusable_sql | 18 | 7/2/3/2/2/2 | 9, 8, 15 | 21,116 | 4/12 (33%) | 4/37 | 11/18 (61%) | 1/18 (6%) | 1 |  |
 | duckdb_v2_19_maintenance | 19 | 7/3/3/2/2/2 | 9, 16, 11 | 20,254 | 5/12 (42%) | 5/41 | 3/19 (16%) | 0/19 (0%) | 2 |  |
 | duckdb_v2_20_extension_rollout | 19 | 8/2/3/2/2/2 | 8, 16, 14 | 19,559 | 6/12 (50%) | 5/39 | 9/19 (47%) | 0/19 (0%) | 1 | 예 |
-| **전체** | 367 | | | | | 102/801 | **139/367 (38%)** | **2/367 (1%)** | | |
+| **전체** | 367 | | | | | 102/801 | **139/367 (38%)** | **1/367 (0%)** | | |
 
 knowledge·grounded 맞힘은 setup 을 뺀 key_fact 가 모두 충족된 턴 (accuracy_main = 1.0).
 
@@ -36,7 +36,6 @@ knowledge·grounded 맞힘은 setup 을 뺀 key_fact 가 모두 충족된 턴 (a
 
 | 시나리오 | 턴 | 유형 | 정확도 (setup 제외) |
 |---|---|---|---|
-| duckdb_v2_17_pivot_dashboard | 7 | same_doc_new_topic | 1.00 |
 | duckdb_v2_18_reusable_sql | 12 | new | 1.00 |
 
 ## 검수 때 먼저 볼 의심 턴 (자동 점검)
@@ -63,7 +62,6 @@ knowledge·grounded 맞힘은 setup 을 뺀 key_fact 가 모두 충족된 턴 (a
 | duckdb_v2_12_lazy_queries | 17 | synthesis | 턴 5 의존은 간접 채점 (턴 5 가 인용한 페이지만 같음) |
 | duckdb_v2_13_nested_events | 5 | followup | 턴 4 의존은 간접 채점 (턴 4 가 인용한 페이지만 같음) |
 | duckdb_v2_15_window_metrics | 5 | followup | 턴 4 의존은 간접 채점 (턴 4 가 인용한 페이지만 같음) |
-| duckdb_v2_17_pivot_dashboard | 7 | same_doc_new_topic | grounded 에서 기억으로 답함 (정확도 1.00) |
 | duckdb_v2_18_reusable_sql | 8 | new | 근거 인용이 짧음: fact 0 'ELSE col' |
 | duckdb_v2_18_reusable_sql | 11 | recall | recall·synthesis 인데 knowledge 로 맞힘 |
 | duckdb_v2_18_reusable_sql | 12 | new | grounded 에서 기억으로 답함 (정확도 1.00) |
@@ -259,10 +257,10 @@ asks 는 생성 모델이 적은 '묻는 사항' 목록, 물음표 수는 질문
 | duckdb_v2_17_pivot_dashboard | new | 8 | 5 | 0 |
 | duckdb_v2_17_pivot_dashboard | followup | 2 | 1 | 0 |
 | duckdb_v2_17_pivot_dashboard | update | 2 | 2 | 0 |
-| duckdb_v2_17_pivot_dashboard | same_doc_new_topic | 2 | 0 | 1 |
+| duckdb_v2_17_pivot_dashboard | same_doc_new_topic | 2 | 0 | 0 |
 | duckdb_v2_17_pivot_dashboard | recall | 3 | 0 | 0 |
 | duckdb_v2_17_pivot_dashboard | synthesis | 2 | 0 | 0 |
-| duckdb_v2_17_pivot_dashboard | **전체** | 19 | **8/19 (42%)** | **1/19 (5%)** |
+| duckdb_v2_17_pivot_dashboard | **전체** | 19 | **8/19 (42%)** | **0/19 (0%)** |
 | duckdb_v2_18_reusable_sql | new | 7 | 5 | 1 |
 | duckdb_v2_18_reusable_sql | followup | 2 | 1 | 0 |
 | duckdb_v2_18_reusable_sql | update | 2 | 2 | 0 |
@@ -345,7 +343,7 @@ key_fact 단위 충족률 (출처별):
 | duckdb_v2_16_relational_merge | knowledge | 18/26 (69%) | 5/12 (42%) |
 | duckdb_v2_16_relational_merge | grounded | 0/26 (0%) | 0/12 (0%) |
 | duckdb_v2_17_pivot_dashboard | knowledge | 19/31 (61%) | 5/12 (42%) |
-| duckdb_v2_17_pivot_dashboard | grounded | 2/31 (6%) | 0/12 (0%) |
+| duckdb_v2_17_pivot_dashboard | grounded | 0/31 (0%) | 0/12 (0%) |
 | duckdb_v2_18_reusable_sql | knowledge | 20/28 (71%) | 3/9 (33%) |
 | duckdb_v2_18_reusable_sql | grounded | 2/28 (7%) | 0/9 (0%) |
 | duckdb_v2_19_maintenance | knowledge | 9/28 (32%) | 3/13 (23%) |
