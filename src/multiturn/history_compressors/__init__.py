@@ -19,6 +19,8 @@
     query_select_hybrid_keep_user(<B>)  과거 사용자 질문 줄은 항상 남기고 문서·답변 조각만 hybrid 로 (질문·답변 조각 분리도 함께 바뀜)
     query_select_hybrid_lingua(<B>)     남은 예산 1.4배로 hybrid 선택 → 문서 조각만 llmlingua2 로 예산까지
     query_select_hybrid_qexp1(<B>)      검색 질의 = 현재 질문 + 직전 1턴 사용자 질문
+    summary_keep_user(<B>)        실무형 compaction: 과거 사용자 질문 줄은 원문, 나머지(문서·답변)는 매 턴 누적 요약 하나
+                                  (compact_summary_v1, 목표 상한 없음, sample 끼리 같은 요약). 보통 per_message(rule)>summary_keep_user
     rolling_summary(<B>)          넘치면 오래된 턴을 요약 하나로 다시 씀 (상태형, summarizer 필요)
     frozen_summary(<B>)           넘치면 새 블록만 덧붙임, 쌓여 넘칠 때만 재압축 (상태형, summarizer 필요)
     replay 의 --history-budget 1000,2000,r=0.5 를 주면 예산 없이 쓴 이름(window_budget 등)을 예산마다 펼친다 (expand_budgets)
@@ -62,14 +64,15 @@ from multiturn.history_compressors.simple import (
 from multiturn.history_compressors.notes import (
     FactNotes, MissingPresummaryError, NotesExtractor, NotesFailedError, PreSummary, PresummaryStore,
 )
-from multiturn.history_compressors.summary import FrozenSummary, RollingSummary, Summarizer
+from multiturn.history_compressors.summary import FrozenSummary, RollingSummary, Summarizer, SummaryKeepUser
 
 BUDGET_FAMILIES = {"window_budget": WindowBudget, "query_select": QuerySelect, "query_select_hybrid": QuerySelectHybrid,
                    "query_select_hybrid_keep_user": QuerySelectHybridKeepUser,
                    "query_select_hybrid_lingua": QuerySelectHybridLingua,
                    "query_select_hybrid_qexp1": QuerySelectHybridQexp1,
+                   "summary_keep_user": SummaryKeepUser,
                    "rolling_summary": RollingSummary, "frozen_summary": FrozenSummary}
-STATEFUL_FAMILIES = ("rolling_summary", "frozen_summary")
+STATEFUL_FAMILIES = ("rolling_summary", "frozen_summary", "summary_keep_user")
 COMPRESSOR_SETS = {
     "v2": ["none", "window_budget", "query_select", "rolling_summary", "per_message(rule)", "per_message(llmlingua2)",
            "on_arrival(rule)", "presummary", "fact_notes"],
