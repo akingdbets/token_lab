@@ -47,8 +47,9 @@ class SummaryPrompt:
     user: str
 
 
-def load_summary_prompt(version: str = "v1") -> SummaryPrompt:
-    path = PROMPTS_DIR / f"mt_summary_{version}.md"
+def load_summary_prompt(version: str = "v1", stem: str = "mt_summary") -> SummaryPrompt:
+    """src/prompts/<stem>_<version>.md (기본 mt_summary_v1). summary_keep_user 는 stem="compact_summary"."""
+    path = PROMPTS_DIR / f"{stem}_{version}.md"
     text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
     sections, cur = {}, None
     for line in text.split("\n"):
@@ -90,6 +91,8 @@ class SummaryOutcome:
     cache_hits: list = field(default_factory=list)
     failed: bool = False
     reason: str | None = None
+    target_requested: int | None = None             # 예산에서 남은 몫
+    target_used: int | None = None                  # 상한(max_target) 적용 뒤 실제 목표
 
     @property
     def prompt_tokens(self):
@@ -103,10 +106,19 @@ class SummaryOutcome:
 class Summarizer:
     """요약 LLM 호출. cached 는 multiturn.response_cache.CachedLLM (요약 모델을 감쌈)."""
 
-    def __init__(self, cached, prompt: SummaryPrompt | None = None, max_attempts: int = 3):
+    def __init__(self, cached, prompt: SummaryPrompt | None = None, max_attempts: int = 3,
+                 max_target: int | None = None):
+        """max_target: 요약 목표 길이 상한 (토큰). 목표 = min(예산에서 최근 원문 턴을 뺀 값, max_target).
+        실서비스의 요약은 짧다는 가정이고, 비율 예산이 커져 요약이 출력 한도에 걸려 실패하는 것을 막는다. None 이면 상한 없음."""
         self.cached = cached
         self.prompt = prompt or load_summary_prompt("v1")
         self.max_attempts = max_attempts
+        if max_target is not None and (not isinstance(max_target, int) or max_target < MIN_TARGET_TOKENS):
+            raise ValueError(f"max_target 은 {MIN_TARGET_TOKENS} 이상의 정수")
+        self.max_target = max_target
+
+    def cap_target(self, target: int) -> int:
+        return int(target) if self.max_target is None else min(int(target), self.max_target)
 
     def build_messages(self, turns: list[tuple[int, list[dict]]], previous: str | None, target_tokens: int) -> list[dict]:
         prev = self.prompt.previous_block.format(summary=previous.strip()) + "\n\n" if previous else ""
@@ -132,6 +144,7 @@ class Summarizer:
     def config(self) -> dict:
         llm = self.cached.llm
         return {"prompt": [self.prompt.version, self.prompt.sha256], "max_attempts": self.max_attempts,
+                "max_target": self.max_target,
                 "sampling": llm.sampling_info(), "backend": llm.backend, "base_url": llm.base_url}
 
 
@@ -156,13 +169,26 @@ class SummaryCompressor(BudgetCompressor):
     def _fail(self, outcome, info):
         return HistoryResult(messages=[], llm_prompt_tokens=outcome.prompt_tokens,
                              llm_completion_tokens=outcome.completion_tokens, state=None,
-                             info={**info, "summary_failed": True, "summary_fail_reason": outcome.reason,
+                             info={**info, **self._target_info([outcome]), "summary_failed": True,
+                                   "summary_fail_reason": outcome.reason,
                                    "summary_attempts": len(outcome.results), "_llm_results": outcome.results})
 
     def _call(self, state, calls, turns, previous, target):
-        o = self.summarizer.summarize(turns, previous, target, state["sample_idx"])
+        """target: 예산에서 남은 몫 (요청 목표). 요약기의 상한(max_target)을 적용한 값을 실제 목표로 쓴다."""
+        used = self.summarizer.cap_target(target)
+        o = self.summarizer.summarize(turns, previous, used, state["sample_idx"])
+        o.target_requested, o.target_used = int(target), used
         calls.append(o)
         return o
+
+    @staticmethod
+    def _target_info(calls) -> dict:
+        if not calls:
+            return {}
+        last = calls[-1]
+        return {"summary_target_requested": getattr(last, "target_requested", None),
+                "summary_target": getattr(last, "target_used", None),
+                "summary_target_capped": getattr(last, "target_used", None) != getattr(last, "target_requested", None)}
 
     def _finish(self, state, msgs, calls, budget=None, **extra):
         budget = self.budget if budget is None else budget
@@ -170,7 +196,8 @@ class SummaryCompressor(BudgetCompressor):
             extra["history_budget_ratio"] = self.ratio
         info = budget_info(msgs, budget, self.count, summary_calls=sum(len(c.results) for c in calls),
                            summary_cache_hits=sum(sum(c.cache_hits) for c in calls),
-                           summary_blocks=len(state["blocks"]), summarized_through=state["through"], **extra)
+                           summary_blocks=len(state["blocks"]), summarized_through=state["through"],
+                           summary_max_target=self.summarizer.max_target, **self._target_info(calls), **extra)
         info["_llm_results"] = [r for c in calls for r in c.results]
         return HistoryResult(messages=msgs, llm_prompt_tokens=sum(c.prompt_tokens for c in calls),
                              llm_completion_tokens=sum(c.completion_tokens for c in calls), state=state, info=info)
@@ -244,3 +271,92 @@ class FrozenSummary(SummaryCompressor):
                 msgs = self._block_msgs(state) + recent_msgs
         return self._finish(state, msgs, calls, budget, recompressed=recompressed,
                             recompress_turns=list(state["recompress_turns"]))
+
+
+# ---------------- summary_keep_user (실무형 compaction) ----------------
+
+COMPACT_MIN_TARGET = 200        # 남은 예산이 이보다 작으면 요약하지 않고 overflow (밀려난 내용은 다음 요약으로 미룬다)
+COMPACT_SAMPLE_IDX = 0          # 요약 호출의 sample 번호 고정: sample 끼리 같은 요약을 쓴다 (결과를 sample 사이에 재사용)
+
+
+def compact_block(text: str, first: int, last: int) -> str:
+    return f'<conversation_summary turns="{first}-{last}">\n{text.strip()}\n</conversation_summary>'
+
+
+class SummaryKeepUser(SummaryCompressor):
+    """rolling_summary 를 실무형으로 바꾼 압축기 (rule>keep_user 와 "나머지를 고르느냐, 요약하느냐" 만 다르다).
+
+    매 턴 보내는 과거 기록 = [요약 블록 + 과거 사용자 질문 줄 전부 (원래 순서)] + 최근 1턴 원문.
+    - 과거 사용자 질문 줄: query_select_hybrid_keep_user 와 같은 코드(_split_units, render_selected). 예산에 포함하고,
+      최근 1턴만으로 예산을 넘어도 남긴다 (overflow).
+    - 나머지(과거 첨부 문서·assistant 답변): 요약 하나. 목표 = 비율 예산 − 질문 줄 − 최근 1턴 (상한 없음).
+      목표가 COMPACT_MIN_TARGET 미만이면 요약을 만들지도 보내지도 않고 overflow 로 둔다. 밀려난 내용은 상태에 남아 다음 요약에 들어간다.
+    - 누적 방식: 직전 요약 + 이번에 새로 밀려난 턴(사용자 메시지·문서·답변)을 다시 요약한다 (기존 rolling 과 같은 누적).
+      다른 점: rolling 은 예산을 넘을 때만 접고 sample 마다 따로 요약한다. 이것은 과거 턴이 있으면 매 턴 요약하고 sample 끼리 같은 요약을 쓴다.
+    - 요약 지시문 src/prompts/compact_summary_v1.md (4항목 구조화, 과거 사용자 질문은 반복하지 않고 사용자 값은 변경 이력으로만,
+      목표 토큰 수 명시). 현재 질문·정답·key_facts 는 요약기에 주지 않는다.
+    - 요약기의 목표 상한(max_target, rolling 의 3000)은 쓰지 않는다. 모델·추론·출력 한도는 rolling 과 같은 요약기 설정을 쓴다.
+    """
+    family = "summary_keep_user"
+
+    def __init__(self, budget, summarizer, keep_recent: int = 1, token_counter=None, ratio=None):
+        super().__init__(budget, summarizer, keep_recent, token_counter, ratio=ratio)
+        # 같은 요약 LLM·설정, 지시문만 compact_summary_v1, 목표 상한 없음
+        self.summarizer = Summarizer(summarizer.cached, load_summary_prompt("v1", stem="compact_summary"),
+                                     summarizer.max_attempts, max_target=None) \
+            if isinstance(summarizer, Summarizer) and type(summarizer) is Summarizer else summarizer
+        if self.summarizer is not summarizer:
+            pass
+        elif hasattr(summarizer, "prompt"):           # 추정용(EstimateSummarizer) 등: 지시문만 바꾼다
+            summarizer.prompt = load_summary_prompt("v1", stem="compact_summary")
+
+    def initial_state(self, sample_idx: int) -> dict:
+        return {"sample_idx": sample_idx, "summary": None, "first": 0, "through": 0, "turn": 0}
+
+    def config(self):
+        return {**super().config(), "prompt": "compact_summary_v1", "min_target": COMPACT_MIN_TARGET,
+                "summary_sample_idx": COMPACT_SAMPLE_IDX}
+
+    def compress_past(self, past, current_user, budget_tokens, state):
+        from multiturn.history_compressors.budget import budget_info, render_selected
+        from multiturn.history_compressors.hybrid import _split_units
+        budget = self.effective_budget(past)
+        state = dict(state or self.initial_state(0))
+        turns = split_turns(past)
+        recent = turns[len(turns) - self.keep_recent:] if self.keep_recent else []
+        older = turns[:len(turns) - len(recent)]
+        recent_msgs = [m for t in recent for m in t]
+        questions = [_split_units(i, t)[0] for i, t in enumerate(older)]
+        q_text = render_selected(questions) if questions else ""
+        used = history_tokens(recent_msgs, self.count) + (self.count(q_text) if q_text else 0)
+        target = budget - used - 20                       # 20: 요약 블록 머리줄·닫는 줄 몫
+        calls = []
+        pending = [(state["through"] + i, t) for i, t in enumerate(older[state["through"]:])]
+        extra = {"kept_user_turns": len(questions), "kept_user_tokens": self.count(q_text) if q_text else 0,
+                 "summary_target_requested": int(target), "summary_pending_turns": len(pending)}
+        if pending and target >= COMPACT_MIN_TARGET:
+            o = self.summarizer.summarize(pending, state["summary"], int(target), COMPACT_SAMPLE_IDX)
+            o.target_requested, o.target_used = int(target), int(target)
+            calls.append(o)
+            if o.failed:
+                return self._fail(o, budget_info([], budget, self.count, **extra))
+            state["summary"] = o.text
+            state["through"] = len(older)
+            extra["summary_tokens"] = self.count(o.text)
+            extra["summary_over_target"] = extra["summary_tokens"] > target
+        parts = []
+        if state["summary"] and target >= COMPACT_MIN_TARGET:
+            parts.append(compact_block(state["summary"], state["first"], state["through"] - 1))
+        else:
+            extra["summary_skipped"] = bool(state["summary"] or pending)   # 예산이 모자라 요약을 보내지 않음
+            if extra["summary_skipped"]:
+                # rule>keep_user 의 overflow 턴과 조건을 맞춘다: 과거 문서·답변(요약)을 남기지 못한 턴은 overflow
+                extra["overflow"] = True
+        if q_text:
+            parts.append(q_text)
+        msgs = ([{"role": "user", "content": "\n\n".join(parts)}] if parts else []) + recent_msgs
+        state["turn"] = len(turns)
+        state["blocks"] = []
+        if calls:                                   # 요약했으면 목표 기록은 _finish 가 넣는다 (_target_info)
+            extra.pop("summary_target_requested", None)
+        return self._finish(state, msgs, calls, budget, **extra)
