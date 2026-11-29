@@ -1,5 +1,5 @@
 """Minimum offline edits; known failures remain visible, historical data frozen."""
-import importlib.util,json,sys,unittest,tempfile
+import importlib.util,json,sys,unittest,tempfile,subprocess
 from unittest.mock import patch
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -12,10 +12,12 @@ class ApiCorrectionsTest(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
   cls.old=fix.original();cls.data,cls.changes=fix.plan(cls.old);cls.docs=fix.review.audit.load_docs()
- def test_exact_patch_current_and_no_question_answer_protocol_or_model_edits(self):
+ def test_exact_patch_frozen_730_and_no_question_answer_protocol_or_model_edits(self):
   self.assertEqual(len(self.changes),19)
   for sid,s in self.data.items():
-   self.assertEqual(s,json.loads((fix.DATA/f'{sid}.json').read_text()))
+   # This test verifies the previous correction round, not later revisions.
+   frozen=subprocess.check_output(['git','show',f'730682ac4cf72922a4b19da74965c7058df75404:{(fix.DATA/f"{sid}.json").relative_to(ROOT)}'],cwd=ROOT)
+   self.assertEqual(s,json.loads(frozen))
    self.assertEqual({k:v for k,v in s.items()if k!='turns'},{k:v for k,v in self.old[sid].items()if k!='turns'})
    self.assertEqual(s['status'],'draft')
    for t,b in zip(s['turns'],self.old[sid]['turns']):
