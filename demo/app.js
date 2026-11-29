@@ -1,4 +1,4 @@
-/* Token Lab 시연 화면. 데이터는 data.js (window.DEMO_DATA, build_data.py 가 만듦) 만 읽는다. */
+/* 토큰 위고비 시연 화면. 데이터는 data.js (window.DEMO_DATA, build_data.py 가 만듦) 만 읽는다. */
 (() => {
   "use strict";
   const D = window.DEMO_DATA;
@@ -7,7 +7,7 @@
 
   const TURN_TYPE = {
     new: "새 질문", followup: "이어지는 질문", update: "설정 변경", recall: "이전 내용 회상",
-    synthesis: "종합", same_doc_new_topic: "같은 문서 · 새 주제",
+    synthesis: "종합", same_doc_new_topic: "같은 문서, 새 주제",
   };
   const ICON = {
     check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -17,11 +17,10 @@
     gauge: '<svg viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg>',
     file: '<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>',
     chev: '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
-    star: '<svg class="star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>',
     book: '<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
     db: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>',
   };
-  const MARK = '<svg class="avatar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M4.2 7l15.6 10M4.2 17L19.8 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const MARK = '<svg class="avatar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="br-l" d="M8 4c-2 0-2 1.5-2 3.5S5.5 11 4 12c1.5 1 2 2.5 2 4.5S6 20 8 20"/><path class="br-r" d="M16 4c2 0 2 1.5 2 3.5s.5 3.5 2 4.5c-1.5 1-2 2.5-2 4.5S18 20 16 20"/><circle cx="10" cy="11" r="1.1" fill="currentColor" stroke="none"/><circle cx="14" cy="11" r="1.1" fill="currentColor" stroke="none"/><path d="M10.5 14q1.5 1.2 3 0"/></svg>';
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmt = (n) => Math.round(n).toLocaleString("ko-KR");
@@ -138,20 +137,22 @@
   function renderScenarios() {
     const list = S.dom.scenarios;
     $("#scenarioCount").textContent = `${list.length}개`;
+    $("#domainHint").textContent = S.dom.name;
+    $("#scenarioHint").textContent = S.scen ? S.scen.topic || S.scen.title : "";
     $("#scenarioList").innerHTML = list.map((s) => {
       const sum = scenarioSummary(s);
       const meta = sum
-        ? `<span class="good">−${sum.cut.toFixed(0)}%</span><span>최적 정답 ${sum.ok}/${sum.n}</span>`
+        ? `<span class="good">입력 −${sum.cut.toFixed(0)}%</span><span>정답 ${sum.ok}/${sum.n}</span>`
         : "";
       return `<button class="scenario ${s === S.scen ? "active" : ""}" role="option" aria-selected="${s === S.scen}" data-scen="${s.id}" title="${esc(s.title)}">
         <div class="s-topic">${esc(s.topic || s.title)}</div>
-        <div class="s-meta">${meta}<span>${s.turns.length}턴</span></div>
+        <div class="s-meta">${meta || `<span>${s.turns.length}턴</span>`}</div>
       </button>`;
     }).join("");
     const run = S.dom.run;
     $("#runMeta").innerHTML = run
-      ? `run <b>${esc(run.run_id)}</b><br>답변 모델 ${esc(run.answer_model)} · 채점 ${esc([].concat(run.judge || []).join(", "))}<br>trial ${fmt(run.n_trials)}개 중 sample 0 표시`
-      : `이 도메인은 아직 실험 결과가 없습니다.<br>build_data.py 의 DOMAINS 에 run 을 넣으면 채워집니다.`;
+      ? `run ${esc(run.run_id)}<br>답변 ${esc(run.answer_model)}, 채점 ${esc([].concat(run.judge || []).join(", "))}<br>trial ${fmt(run.n_trials)}개, 표시는 sample 0`
+      : `실험 결과 없음`;
   }
 
   function selectDomain(id) {
@@ -169,7 +170,7 @@
     streamToken++;
     renderScenarios();
     $("#chatTitle").textContent = S.scen.topic || S.scen.title;
-    $("#chatSub").textContent = `${S.dom.name} · ${S.scen.title}`;
+    $("#chatSub").textContent = `${S.dom.name}  ${S.scen.title}`;
     renderChat();
     renderComposer();
     renderRight();
@@ -179,23 +180,12 @@
 
   /* ------------------------------------------------------------------ 채팅 */
   function renderEmpty() {
-    const s = S.scen, st = S.dom.stats || {};
-    const best = st[D.best];
-    const sum = scenarioSummary(s);
-    const cards = best
-      ? `<div class="empty-cards">
-          <div class="empty-card"><div class="k">질문 수</div><div class="v">${s.turns.length}<small> 턴</small></div></div>
-          <div class="empty-card"><div class="k">이 시나리오 · 최적 기법 입력 절감</div><div class="v">−${sum.cut.toFixed(1)}<small>%</small></div></div>
-          <div class="empty-card"><div class="k">전체 실험 · 정확도 유지율</div><div class="v">${best.retention_pct.toFixed(1)}<small>%</small></div></div>
-        </div>`
-      : `<div class="empty-cards"><div class="empty-card"><div class="k">질문 수</div><div class="v">${s.turns.length}<small> 턴</small></div></div>
-          <div class="empty-card"><div class="k">첨부 문서</div><div class="v">${s.bundle.length}<small> 쪽</small></div></div>
-          <div class="empty-card"><div class="k">실험 결과</div><div class="v"><small>대기 중</small></div></div></div>`;
+    const s = S.scen;
     return `<div class="empty">
-      <h1>대화가 길어져도<br><em>필요한 문맥만</em> 보냅니다</h1>
-      <p>${esc(s.topic || "")} — 질문을 하나씩 보내면 기본으로 <b>원본(압축 없음)</b> 답변이 나오고, 답변 위 칩으로 다른 압축 기법의 답변과 토큰 사용량을 비교할 수 있습니다.</p>
-      <div class="scen-en">${esc(s.title)} · 첨부 문서 ${s.bundle.length}쪽</div>
-      ${cards}
+      <div class="empty-k">${esc(S.dom.name)} 시나리오</div>
+      <h1>${esc(s.topic || s.title)}</h1>
+      ${s.topic ? `<p class="scen-en">${esc(s.title)}</p>` : ""}
+      <p>질문 ${s.turns.length}개, 첨부 문서 ${s.bundle.length}쪽. 답변은 원본으로 먼저 나오고, 위쪽 칩으로 압축 기법을 바꿔 봅니다.</p>
     </div>`;
   }
 
@@ -211,7 +201,7 @@
     const el = document.createElement("div");
     el.className = "msg-user"; el.dataset.turn = t;
     el.innerHTML = `<div class="bubble">${esc(turn.question)}</div>
-      <div class="u-meta"><span>턴 ${t + 1}</span><span>·</span><span>${esc(TURN_TYPE[turn.turn_type] || turn.turn_type)}</span></div>`;
+      <div class="u-meta"><span>턴 ${t + 1}</span><span>${esc(TURN_TYPE[turn.turn_type] || turn.turn_type)}</span></div>`;
     return el;
   }
 
@@ -219,8 +209,8 @@
     return D.methods.map((m, i) => {
       const v = verdictOf(t, m.id);
       const isBest = m.id === D.best;
-      return `<button class="chip ${S.shown[t] === m.id ? "active" : ""} ${isBest ? "best" : ""}" data-turn="${t}" data-method="${esc(m.id)}" title="${esc(m.desc)} · ${v.text}">
-        <span class="dot ${v.cls}"></span>${isBest ? ICON.star : ""}${esc(m.label)}<span class="key">${i + 1}</span></button>`;
+      return `<button class="chip ${S.shown[t] === m.id ? "active" : ""}" data-turn="${t}" data-method="${esc(m.id)}" title="${i + 1}  ${esc(m.desc)}${isBest ? " (최적)" : ""}, ${v.text}" aria-label="${esc(m.label)}, ${v.text}">
+        <span class="dot ${v.cls}" aria-hidden="true"></span>${esc(m.label)}</button>`;
     }).join("");
   }
 
@@ -263,7 +253,11 @@
     const m = S.shown[t];
     const v = verdictOf(t, m);
     const r = res(t, m);
-    $(".method-bar", el).innerHTML = chipsHtml(t);
+    const bar = $(".method-bar", el);
+    bar.innerHTML = chipsHtml(t);
+    const act = $(".chip.active", bar);
+    if (act) bar.scrollLeft = Math.max(0, act.offsetLeft - bar.clientWidth / 2 + act.offsetWidth / 2);
+    edgeFade(bar);
     $(".verdict-row", el).innerHTML = `<span class="verdict ${v.cls}">${v.icon}${v.text}</span><span class="verdict-note">${esc(v.note)}</span>`;
     $(".method-name", el).textContent = labelOf(m);
     $(".tok-panel", el).innerHTML = tokPanelHtml(t, m);
@@ -273,6 +267,14 @@
     ans.classList.add("swap");
     setTimeout(() => { ans.innerHTML = html; ans.classList.remove("swap"); }, 160);
   }
+
+  // 칩 줄이 넘칠 때만 가려진 쪽 끝을 흐리게
+  function edgeFade(bar) {
+    const max = bar.scrollWidth - bar.clientWidth;
+    bar.classList.toggle("more-left", bar.scrollLeft > 2);
+    bar.classList.toggle("more-right", max - bar.scrollLeft > 2);
+  }
+  document.addEventListener("scroll", (e) => { if (e.target.classList?.contains("method-bar")) edgeFade(e.target); }, true);
 
   let streamToken = 0;
   function streamInto(el, text, done) {
@@ -345,9 +347,9 @@
     $("#progress").textContent = `${Math.min(t, total)} / ${total}`;
     $("#composer").classList.toggle("done", done);
     const next = S.scen.turns[t];
-    $("#nextTag").textContent = done ? "시나리오 끝" : `다음 · 턴 ${t + 1} · ${TURN_TYPE[next.turn_type] || next.turn_type}`;
-    $("#nextQuestion").textContent = done ? "모든 질문을 보냈습니다. 답변 위 칩으로 기법별 결과를 비교하거나, 오른쪽 위 버튼으로 처음부터 다시 시작하세요." : next.question;
-    $("#defaultMethodNote").textContent = "새 답변은 원본(압축 없음)으로 먼저 표시";
+    $("#nextTag").textContent = done ? "끝" : `턴 ${t + 1}`;
+    $("#nextType").textContent = done ? "" : TURN_TYPE[next.turn_type] || next.turn_type;
+    $("#nextQuestion").textContent = done ? `질문 ${total}개를 모두 보냈습니다.` : next.question;
     $("#sendBtn").disabled = done || S.busy;
   }
 
@@ -365,31 +367,25 @@
     const st = (S.dom.stats || {})[m];
     const parts = [];
 
-    // 보고 있는 기법
-    let fs = "";
-    if (f && res(f.turn, m) && res(f.turn, "none")) {
+    // 보고 있는 기법: 이름, 설명, 수치 한 줄
+    const line = [];
+    if (f && res(f.turn, m) && res(f.turn, "none") && m !== "none") {
       const c = cumulative(f.turn, m);
-      fs = `<div class="focus-stats">
-        <div class="fs"><div class="k">턴 ${f.turn + 1}까지 누적 입력 절감</div><div class="v">${m === "none" ? "0" : "−" + cutPct(c.ci, c.bi).toFixed(1)}<small>%</small></div></div>
-        <div class="fs"><div class="k">전체 실험 정확도 유지율</div><div class="v">${st ? st.retention_pct.toFixed(1) : "–"}<small>%</small></div></div>
-      </div>`;
-    } else if (st) {
-      fs = `<div class="focus-stats">
-        <div class="fs"><div class="k">전체 실험 입력 절감</div><div class="v">−${st.input_reduction_pct.toFixed(1)}<small>%</small></div></div>
-        <div class="fs"><div class="k">정확도 유지율</div><div class="v">${st.retention_pct.toFixed(1)}<small>%</small></div></div>
-      </div>`;
-    }
+      line.push(`<span>누적 입력 <b>−${cutPct(c.ci, c.bi).toFixed(1)}%</b></span>`);
+    } else if (st && m !== "none") line.push(`<span>입력 <b>−${st.input_reduction_pct.toFixed(1)}%</b></span>`);
+    if (st && m !== "none") line.push(`<span>유지율 <b>${st.retention_pct.toFixed(1)}%</b></span>`);
     parts.push(`<div class="focus-card">
-      <div class="f-k">${f ? `턴 ${f.turn + 1} 답변 · 보고 있는 기법` : "최적 기법"}</div>
-      <div class="f-name">${esc(meth?.label ?? m)}${m === D.best ? '<span class="badge-best">BEST</span>' : ""}</div>
-      <div class="f-desc">${esc(meth?.desc ?? "")}</div>${fs}</div>`);
+      <div class="f-k">${f ? `턴 ${f.turn + 1} 답변` : "최적 기법"}</div>
+      <div class="f-name">${esc(meth?.label ?? m)}${m === D.best && f ? '<span class="tag-best">최적</span>' : ""}</div>
+      <div class="f-desc">${esc(meth?.desc ?? "")}</div>
+      ${line.length ? `<div class="f-line">${line.join("")}</div>` : ""}</div>`);
 
     if (f) {
       parts.push(card("컨텍스트 사용량", `턴 ${f.turn + 1}`, contextUsage(f)));
       parts.push(card("턴별 입력 토큰", `원본 대비`, turnChart(f)));
       parts.push(card("답변 채점", verdictOf(f.turn, m).text, grading(f)));
     }
-    parts.push(card("기법 비교 · 전체 실험", S.dom.run ? `${S.dom.scenarios.length}개 시나리오` : "결과 대기", compare(m), true));
+    parts.push(card("기법 비교", S.dom.run ? `전체 실험, 시나리오 ${S.dom.scenarios.length}개` : "결과 없음", compare(m), true));
     parts.push(card("근거 문서", `${S.scen.bundle.length}쪽`, pages(f), false));
     body.innerHTML = parts.join("");
     // 사용자가 접어 둔 카드는 다시 그려도 접힌 채로
@@ -412,7 +408,7 @@
     return `<div class="ctx-big"><span class="n">${fmt(r.in)}</span><span class="of">/ 원본 ${fmt(b.in)} tok</span>
         <span class="cut">${f.method === "none" ? "기준선" : (cp >= 0 ? "−" : "+") + Math.abs(cp).toFixed(1) + "%"}</span></div>
       <div class="meter"><i style="width:${Math.min(100, (r.in / b.in) * 100)}%"></i></div>
-      <div class="legend"><span><i class="l-comp"></i>${esc(labelOf(f.method))}</span><span><i class="l-none"></i>원본</span></div>
+      <div class="legend">${f.method !== "none" ? `<span><i class="l-comp"></i>${esc(labelOf(f.method))}</span>` : ""}<span><i class="l-none"></i>원본</span></div>
       <div class="tok-grid" style="margin-top:10px">
         <span class="lbl">대화 기록</span><span></span><span class="num">${fmt(r.hc)} <span class="muted">/ ${fmt(r.hraw)}</span></span>
         <span class="lbl">출력 (추론 포함)</span><span></span><span class="num">${fmt(r.out)} <span class="muted">/ ${fmt(b.out)}</span></span>
@@ -440,18 +436,18 @@
       const b = res(i, "none")?.in || 0, c = res(i, m)?.in || 0;
       const x = pl + slot * i + (slot - bw) / 2;
       const on = i === f.turn;
-      const rb = (h, top, w, xx, fill, stroke) => {
+      const rb = (h, top, w, xx, cls) => {
         const r = Math.min(4, w / 2, h);
-        return `<path d="M${xx},${H - pb} V${top + r} q0,-${r} ${r},-${r} H${xx + w - r} q${r},0 ${r},${r} V${H - pb} Z" fill="${fill}" ${stroke ? `stroke="${stroke}" stroke-width="1"` : ""}/>`;
+        return `<path class="${cls}" d="M${xx},${H - pb} V${top + r} q0,-${r} ${r},-${r} H${xx + w - r} q${r},0 ${r},${r} V${H - pb} Z"/>`;
       };
-      bars += rb(H - pb - y(b), y(b), bw, x, "#efe9de", on ? "#6c6a64" : "#b5ada0");
-      if (m !== "none") bars += rb(H - pb - y(c), y(c), Math.max(2, bw - 6), x + 3, on ? "#a9583e" : "#cc785c");
+      bars += rb(H - pb - y(b), y(b), bw, x, on ? "bar-base on" : "bar-base");
+      if (m !== "none") bars += rb(H - pb - y(c), y(c), Math.max(2, bw - 6), x + 3, on ? "bar-comp on" : "bar-comp");
       bars += `<rect class="hit" data-turn="${i}" data-tip="${esc(`<b>턴 ${i + 1}</b><br>원본 ${fmt(b)} tok${m !== "none" ? `<br>${labelOf(m)} ${fmt(c)} tok <span class='t-dim'>(−${cutPct(c, b).toFixed(1)}%)</span>` : ""}`)}" x="${pl + slot * i}" y="${pt}" width="${slot}" height="${H - pt}" fill="transparent"/>`;
-      if (n <= 12 || i % 2 === 0 || on) g += `<text x="${x + bw / 2}" y="${H - 5}" text-anchor="middle" ${on ? 'style="fill:#141413;font-weight:500"' : ""}>${i + 1}</text>`;
+      if (n <= 12 || i % 2 === 0 || on) g += `<text x="${x + bw / 2}" y="${H - 5}" text-anchor="middle" ${on ? 'class="on"' : ""}>${i + 1}</text>`;
     }
     g += `</g>`;
     return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="턴별 입력 토큰 막대 그래프">${g}${bars}</svg></div>
-      <div class="legend"><span><i class="l-none"></i>원본 입력</span>${m !== "none" ? `<span><i class="l-comp"></i>${esc(labelOf(m))}</span>` : ""}</div><div class="cmp-note">막대를 누르면 그 턴의 답변으로 이동합니다. 원본 막대(테두리) 안의 색 막대가 압축 후 입력입니다.</div>`;
+      <div class="legend"><span><i class="l-none"></i>원본 입력</span>${m !== "none" ? `<span><i class="l-comp"></i>${esc(labelOf(m))}</span>` : ""}</div>`;
   }
 
   function grading(f) {
@@ -461,18 +457,17 @@
     const facts = turn.facts.map((fact, i) => {
       const ok = r ? !!r.facts[i] : null;
       const ev = turn.evidence.filter((e) => e.fact_idx === i);
-      const quotes = ok === false ? ev.map((e) => `<div class="quote">“${esc(e.quote)}”<span class="src">${e.page ? esc(e.page) : `사용자 발화 · 턴 ${(e.user_turn ?? 0) + 1}`}</span></div>`).join("") : "";
+      const quotes = ok === false ? ev.map((e) => `<div class="quote">“${esc(e.quote)}”<span class="src">${e.page ? esc(e.page) : `사용자 발화, 턴 ${(e.user_turn ?? 0) + 1}`}</span></div>`).join("") : "";
       const tags = [
         fact.source === "user" ? '<span class="tag user">사용자 값</span>' : '<span class="tag">문서</span>',
-        fact.setup ? '<span class="tag">설정 확인 · 점수 제외</span>' : "",
+        fact.setup ? '<span class="tag">점수 제외</span>' : "",
       ].join("");
       return `<li class="fact ${ok === false ? "bad" : "ok"}">${ok === false ? ICON.x : ok ? ICON.check : ICON.q}
         <div><div class="ft">${esc(fact.text)}</div><div class="tags">${tags}</div>${quotes}</div></li>`;
     }).join("");
     return `<div class="verdict-row"><span class="verdict ${v.cls}">${v.icon}${v.text}</span><span class="verdict-note">${esc(v.note)}</span></div>
       <ul class="facts">${facts}</ul>
-      <div class="gold"><div class="k">기준 답안</div>${esc(turn.answer || "")}</div>
-      <div class="cmp-note">빨간 인용은 놓친 사실의 근거입니다. 압축 과정에서 이 문장이 빠지거나 다른 조각에 밀리면 답변에서도 사라집니다.</div>`;
+      <div class="gold"><div class="k">기준 답안</div>${esc(turn.answer || "")}</div>`;
   }
 
   function compare(m) {
@@ -480,17 +475,17 @@
     if (!Object.keys(st).length) return `<div class="empty-right">이 도메인은 실험 결과가 없습니다.</div>`;
     const G = D.goals;
     // 산점도: x = 입력 절감률, y = 정확도 유지율
-    const W = chartW(), H = 220, pl = 34, pr = 10, pt = 10, pb = 28;
+    const W = chartW(), H = 230, pl = 34, pr = 10, pt = 22, pb = 28;
     const xMin = 0, xMax = 80, yMin = 50, yMax = 105;
     const X = (v) => pl + ((v - xMin) / (xMax - xMin)) * (W - pl - pr);
     const Y = (v) => pt + (1 - (Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * (H - pt - pb);
-    let s = `<rect x="${X(G.input_reduction_pct)}" y="${Y(yMax)}" width="${X(xMax) - X(G.input_reduction_pct)}" height="${Y(G.retention_pct) - Y(yMax)}" fill="#f3e1d8" rx="4"/>`;
-    s += `<text class="lbl" x="${X(xMax) - 4}" y="${Y(G.retention_pct) - 5}" text-anchor="end" style="fill:#a9583e">목표 영역</text>`;
+    let s = `<rect class="goal" x="${X(G.input_reduction_pct)}" y="${Y(yMax)}" width="${X(xMax) - X(G.input_reduction_pct)}" height="${Y(G.retention_pct) - Y(yMax)}" rx="4"/>`;
+    s += `<text class="lbl goal-lbl" x="${X(xMax) - 5}" y="${Y(G.retention_pct) - 6}" text-anchor="end">목표</text>`;
     s += `<g class="grid">${[50, 60, 70, 80, 90, 100].map((v) => `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/>`).join("")}</g>`;
     s += `<g class="axis">${[50, 70, 90, 100].map((v) => `<text x="${pl - 5}" y="${Y(v) + 3}" text-anchor="end">${v}</text>`).join("")}
       ${[0, 20, 40, 60, 80].map((v) => `<text x="${X(v)}" y="${H - 14}" text-anchor="middle">${v}</text>`).join("")}
       <text x="${(pl + W - pr) / 2}" y="${H - 1}" text-anchor="middle">입력 토큰 절감률 (%) →</text>
-      <text x="${pl + 4}" y="${pt + 8}" text-anchor="start">↑ 정확도 유지율 (%)</text></g>`;
+      <text x="${pl - 30}" y="10" text-anchor="start">정확도 유지율 (%)</text></g>`;
     const shownIds = new Set(D.methods.map((x) => x.id));
     const dots = Object.entries(st).sort(([a], [b]) => (shownIds.has(a) ? 1 : 0) - (shownIds.has(b) ? 1 : 0) || (a === D.best) - (b === D.best));
     for (const [id, v] of dots) {
@@ -498,37 +493,36 @@
       const cx = X(v.input_reduction_pct), cy = Y(v.retention_pct);
       const shown = shownIds.has(id), best = id === D.best, sel = id === m;
       const r = best ? 7 : shown ? 5 : 3.5;
-      const fill = best ? "#cc785c" : shown ? "#3d3d3a" : "#c9c2b6";
+      const fill = best ? "pt-best" : shown ? "pt-shown" : "pt-other";
       const tip = `<b>${esc(labelOf(id))}</b>${shown ? "" : `<br><span class='t-dim'>${esc(id)}</span>`}<br>입력 절감 ${v.input_reduction_pct.toFixed(1)}% · 유지율 ${v.retention_pct.toFixed(1)}%`;
-      s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="#faf9f5" stroke-width="2"/>`;
-      if (sel) s += `<circle cx="${cx}" cy="${cy}" r="${r + 4}" fill="none" stroke="#141413" stroke-width="1.5"/>`;
-      if (best || sel) s += `<text class="lbl" x="${cx + (cx > W - 110 ? -(r + 6) : r + 6)}" y="${cy + (cy < pt + 40 ? r + 14 : -r - 3)}" text-anchor="${cx > W - 110 ? "end" : "start"}">${esc(labelOf(id))}</text>`;
+      s += `<circle class="pt ${fill}" cx="${cx}" cy="${cy}" r="${r}"/>`;
+      if (sel) s += `<circle class="pt-ring" cx="${cx}" cy="${cy}" r="${r + 4}"/>`;
       s += `<circle class="hit" cx="${cx}" cy="${cy}" r="${Math.max(10, r + 4)}" fill="transparent" data-tip="${esc(tip)}" ${shown ? `data-method="${esc(id)}"` : ""}/>`;
     }
     const rows = D.methods.map((x) => {
       const v = st[x.id];
       if (!v) return "";
       const passR = v.input_reduction_pct >= G.input_reduction_pct, passA = v.retention_pct >= G.retention_pct;
-      const goal = x.id === "none" ? '<span class="muted-soft">기준</span>' : passR && passA ? '<span class="pass">달성</span>' : `<span class="fail">${!passR ? "절감 부족" : "정확도 하락"}</span>`;
+      const goal = x.id === "none" ? '<span class="muted-soft">기준</span>' : x.id === D.best ? '<span class="pass best">최적</span>' : passR && passA ? '<span class="pass">달성</span>' : `<span class="fail">${!passR ? "절감 부족" : "정확도 하락"}</span>`;
       return `<tr class="${x.id === m ? "sel" : ""}" data-method="${esc(x.id)}">
-        <td class="m-name">${x.id === D.best ? "★ " : ""}${esc(x.label)}</td>
+        <td class="m-name">${esc(x.label)}</td>
         <td>${x.id === "none" ? "–" : pct(v.input_reduction_pct)}</td>
         <td>${pct(v.accuracy * 100)}</td>
         <td>${pct(v.retention_pct)}</td>
         <td>${goal}</td></tr>`;
     }).join("");
     return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="기법별 입력 토큰 절감률과 정확도 유지율 산점도">${s}</svg></div>
-      <div class="legend"><span><i style="background:#cc785c;border-radius:50%"></i>최적</span><span><i style="background:#3d3d3a;border-radius:50%"></i>시연 기법</span><span><i style="background:#c9c2b6;border-radius:50%"></i>그 밖의 ${Object.keys(st).length - D.methods.length}종</span></div>
+      <div class="legend"><span><i class="l-dot pt-best"></i>최적</span><span><i class="l-dot pt-shown"></i>시연 기법</span><span><i class="l-dot pt-other"></i>그 밖의 ${Object.keys(st).length - D.methods.length}종</span></div>
       <table class="cmp-table">
         <thead><tr><th>기법</th><th>입력 절감</th><th>정확도</th><th>유지율</th><th>목표</th></tr></thead>
         <tbody>${rows}</tbody></table>
-      <div class="cmp-note">목표: 입력 토큰 절감률 ${G.input_reduction_pct}% 이상 · 정확도 유지율 ${G.retention_pct}% 이상. 유지율 = 압축 정확도 / 원본 정확도 (같은 턴끼리 짝지음). 행을 누르면 마지막 답변을 그 기법으로 바꿉니다.</div>`;
+      <div class="cmp-note">목표는 입력 절감 ${G.input_reduction_pct}% 이상, 유지율 ${G.retention_pct}% 이상. 유지율은 같은 턴의 원본 정확도 대비 비율.</div>`;
   }
 
   function pages(f) {
     const hit = new Set(f ? S.scen.turns[f.turn].pages : []);
     return `<ul class="pages">${S.scen.bundle.map((p) => `<li class="${hit.has(p) ? "hit" : ""}">${ICON.file}<span>${esc(p)}</span></li>`).join("")}</ul>
-      <div class="cmp-note">${f ? "강조된 문서가 이번 질문의 정답 근거입니다. " : ""}위키: ${esc(S.dom.wiki)}</div>`;
+      <div class="cmp-note">${esc(S.dom.wiki)}</div>`;
   }
 
   /* ------------------------------------------------------------------ 툴팁 */
@@ -584,6 +578,18 @@
   }
 
   /* ------------------------------------------------------------------ 이벤트 */
+  // 도메인·시나리오 목록 접기 (상태는 브라우저에 저장)
+  function setSection(sec, open) {
+    const btn = $(`.sec-toggle[data-sec="${sec}"]`);
+    btn.setAttribute("aria-expanded", open);
+    $("#" + btn.getAttribute("aria-controls")).hidden = !open;
+    store.set(`sec.${sec}`, open);
+  }
+  document.querySelectorAll(".sec-toggle").forEach((btn) => {
+    setSection(btn.dataset.sec, store.get(`sec.${btn.dataset.sec}`, true));
+    btn.addEventListener("click", () => setSection(btn.dataset.sec, btn.getAttribute("aria-expanded") !== "true"));
+  });
+
   $("#domainList").addEventListener("click", (e) => { const b = e.target.closest("[data-dom]"); if (b) selectDomain(b.dataset.dom); });
   $("#scenarioList").addEventListener("click", (e) => { const b = e.target.closest("[data-scen]"); if (b) selectScenario(b.dataset.scen); });
   $("#sendBtn").addEventListener("click", send);
