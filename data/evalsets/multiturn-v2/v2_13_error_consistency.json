@@ -118,7 +118,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nfrom fastapi import FastAPI, Request\nfrom fastapi.exceptions import RequestValidationError\nfrom starlette.exceptions import HTTPException as StarletteHTTPException\nfrom fastapi.responses import JSONResponse\n\napp = FastAPI()\n\n@app.exception_handler(StarletteHTTPException)\nasync def http_error_handler(request: Request, exc: StarletteHTTPException):\n    # Also handles unknown routes (404).\n    return JSONResponse(\n        status_code=exc.status_code,\n        content={\"fault\": {\"message\": exc.detail}},\n        headers=exc.headers,\n    )\n\n@app.exception_handler(RequestValidationError)\nasync def validation_error_handler(request: Request, exc: RequestValidationError):\n    return JSONResponse(\n        status_code=409,\n        content={\"fault\": {\"message\": \"Request validation failed\",\n                           \"details\": exc.errors()}},\n    )\n```",
+    "response": "```python\nfrom fastapi import FastAPI, Request\nfrom fastapi.exceptions import RequestValidationError\nfrom fastapi.responses import JSONResponse\nfrom starlette.exceptions import HTTPException as StarletteHTTPException\n\napp = FastAPI()\n\n@app.exception_handler(StarletteHTTPException)\nasync def http_error_handler(request: Request, exc: StarletteHTTPException):\n    return JSONResponse(\n        status_code=exc.status_code,\n        content={\"fault\": exc.detail},\n        headers=exc.headers,\n    )\n\n@app.exception_handler(RequestValidationError)\nasync def validation_error_handler(request: Request, exc: RequestValidationError):\n    return JSONResponse(\n        status_code=409,\n        content={\"fault\": {\"errors\": exc.errors()}},\n    )\n```\n\nThe HTTP handler also handles unknown routes, which FastAPI raises as a 404 `StarletteHTTPException`.",
     "fact_results": [
      true,
      true,
@@ -126,6 +126,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -143,7 +147,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -262,7 +266,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Use `Body(embed=True)` on a parameter named `parcel`:\n\n```python\nfrom fastapi import Body\n\n@app.post(\"/parcels\")\nasync def create_parcel(parcel: Parcel = Body(embed=True)):\n    ...\n```\n\nThis expects a JSON body shaped like `{\"parcel\": {...}}`.",
+    "response": "Use `Body(embed=True)` and name the parameter `parcel`:\n\n```python\nfrom fastapi import Body\n\n@app.post(\"/items\")\nasync def create_item(parcel: Item = Body(embed=True)):\n    ...\n```\n\nThe request body should be `{\"parcel\": { ... }}`.",
     "fact_results": [
      true,
      true,
@@ -270,6 +274,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -287,7 +295,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-103340"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -387,13 +395,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nfrom pydantic import Field\n\nprice: float = Field(gt=0, description=\"The price must be greater than zero\")\n```",
+    "response": "```python\nfrom pydantic import BaseModel, Field\n\nclass RequestModel(BaseModel):\n    price: float = Field(..., gt=0, description=\"The price must be greater than zero\")\n```",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -411,7 +423,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -517,13 +529,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "The login example returns **400** with detail **“Incorrect username or password.”** A protected endpoint with no bearer header returns **401** with the **`WWW-Authenticate: Bearer`** challenge.",
+    "response": "Wrong username or password: **400 Bad Request**, detail `\"Incorrect username or password\"`. A missing bearer header: **401 Unauthorized**, with `WWW-Authenticate: Bearer`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -541,7 +557,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -660,16 +676,20 @@
    "recall_distance": 4,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "```python\nfrom fastapi.exceptions import RequestValidationError\nfrom fastapi.encoders import jsonable_encoder\nfrom fastapi.responses import JSONResponse\n\n@app.exception_handler(RequestValidationError)\nasync def validation_exception_handler(request, exc: RequestValidationError):\n    return JSONResponse(\n        status_code=400,\n        content={\"errors\": jsonable_encoder(exc.errors())},\n    )\n```",
     "fact_results": [
+     true,
      false,
-     false,
-     false
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -685,9 +705,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -794,13 +814,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\ndef install_fault_trace(app: FastAPI, trace_id: str) -> None:\n    @app.middleware(\"http\")\n    async def add_fault_trace(request, call_next):\n        response = await call_next(request)\n        response.headers[\"X-Fault-Trace\"] = trace_id\n        return response\n\ninstall_fault_trace(app, trace_id=\"trace-123\")\n```\n\nThe middleware sees responses produced by registered exception handlers, such as handlers for `HTTPException`. It generally does **not** see the 500 response created for an unhandled exception: that response is generated by outer server-error middleware after this middleware has unwound.",
+    "response": "```python\n@app.middleware(\"http\")\nasync def add_fault_trace(request, call_next):\n    trace_id = request.state.trace_id  # supplied by your app\n    response = await call_next(request)\n    response.headers[\"X-Fault-Trace\"] = trace_id\n    return response\n```\n\nYes: the middleware sees responses produced by downstream exception handlers, so it can add the header to them. An unhandled exception may propagate past this middleware instead of returning a response to it.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -818,7 +842,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -907,15 +931,19 @@
    "source_turn": null,
    "recall_distance": 1,
    "closed_book_knowledge": {
-    "correct": true,
-    "accuracy_main": 1.0,
-    "accuracy": 1.0,
-    "response": "It uses `time.perf_counter()` and sets the `X-Process-Time` response header.",
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "It uses `time.time()` and adds the `X-Process-Time` response header.",
     "fact_results": [
-     true
+     false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -933,7 +961,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1023,12 +1051,16 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nimport logging\n\nfrom fastapi import FastAPI, Request\nfrom fastapi.exception_handlers import http_exception_handler\nfrom starlette.exceptions import HTTPException as StarletteHTTPException\n\nlogger = logging.getLogger(__name__)\napp = FastAPI()\n\n@app.exception_handler(StarletteHTTPException)\nasync def log_http_error(request: Request, exc: StarletteHTTPException):\n    logger.warning(\"HTTP %s on %s: %s\", exc.status_code, request.url.path, exc.detail)\n    return await http_exception_handler(request, exc)\n```\n\nThis logs HTTP errors and delegates response creation to FastAPI’s default handler.",
+    "response": "```python\nimport logging\n\nfrom fastapi import FastAPI, HTTPException, Request\nfrom fastapi.exception_handlers import http_exception_handler\n\nlogger = logging.getLogger(__name__)\napp = FastAPI()\n\n@app.exception_handler(HTTPException)\nasync def log_http_error(request: Request, exc: HTTPException):\n    logger.warning(\"HTTP %s on %s: %s\", exc.status_code, request.url.path, exc.detail)\n    return await http_exception_handler(request, exc)\n```\n\nDelegating to FastAPI’s built-in handler preserves its default error response.",
     "fact_results": [
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1046,7 +1078,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1146,15 +1178,19 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Inject `Response` and set `response.status_code = 201` on the create path; returning the value normally still applies `response_model` processing. In the task example, `foo` initially stores `\"Foo\"` as its task name.",
     "fact_results": [
-     false,
+     true,
      false
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1170,9 +1206,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1283,7 +1319,7 @@
     "correct": false,
     "accuracy_main": 0.3333333333333333,
     "accuracy": 0.3333333333333333,
-    "response": "The selected envelope key is `errors`, with HTTP status `422`; the structured errors come from the exception’s `errors()` method.",
+    "response": "The default FastAPI envelope key is `detail`, with status **422**; structured errors come from `exc.errors()`.",
     "fact_results": [
      false,
      false,
@@ -1291,6 +1327,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1308,7 +1348,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1414,15 +1454,19 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "The dependency swallows the `InternalError`, so the client may get a normal success response even though the operation failed; the server only prints the message. Re-raise it after logging (`raise`), or let it propagate uncaught.",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The exception is swallowed, so the client typically gets a 500, and the server may log that the ASGI app returned without starting a response. After printing, re-raise it with `raise` (or deliberately translate it into an HTTP response).",
     "fact_results": [
-     false,
+     true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1440,7 +1484,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1549,13 +1593,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "For example, in FastAPI/Starlette, change the envelope key in both handlers. Preserve the HTTP exception’s status and headers:\n\n```python\n@app.exception_handler(HTTPException)\nasync def http_error_handler(request, exc):\n    return JSONResponse(\n        status_code=exc.status_code,\n        headers=exc.headers,\n        content={\"problem\": exc.detail},\n    )\n\n@app.exception_handler(Exception)\nasync def unexpected_error_handler(request, exc):\n    return JSONResponse(\n        status_code=500,\n        content={\"problem\": \"Internal Server Error\"},\n    )\n```",
+    "response": "```python\nfrom fastapi.encoders import jsonable_encoder\nfrom fastapi.exceptions import RequestValidationError\nfrom starlette.exceptions import HTTPException as StarletteHTTPException\nfrom fastapi.responses import JSONResponse\n\n@app.exception_handler(StarletteHTTPException)\nasync def http_exception_handler(request, exc):\n    return JSONResponse(\n        status_code=exc.status_code,\n        content={\"problem\": exc.detail},\n        headers=exc.headers,\n    )\n\n@app.exception_handler(RequestValidationError)\nasync def validation_exception_handler(request, exc):\n    return JSONResponse(\n        status_code=422,\n        content={\"problem\": jsonable_encoder(exc.errors())},\n    )\n```",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1573,7 +1621,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1675,13 +1723,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "No. Returning `JSONResponse` directly bypasses FastAPI’s response-model filtering. The timestamped-item example uses `jsonable_encoder` first, converting the timestamp (`datetime`) to a JSON-compatible ISO-formatted string.",
+    "response": "No. Returning a `JSONResponse` directly bypasses `response_model` validation and filtering. The timestamped-item example runs the item through `jsonable_encoder` first, converting its `datetime` timestamp into a JSON-compatible value (an ISO-formatted string), then passes that to `JSONResponse`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1699,7 +1751,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1825,6 +1877,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1842,7 +1898,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1956,13 +2012,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "Override `HTTPBearer.__call__`. Yes—raise `HTTPException(status_code=403, ...)` yourself when authentication should fail.",
+    "response": "Override `HTTPBearer.__call__`. Yes—raise an `HTTPException` with status 403 yourself (or catch the parent’s 401 and re-raise it as 403).",
     "fact_results": [
      false,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1980,7 +2040,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2084,13 +2144,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "FastAPI wraps invalid JSON in a `RequestValidationError` (underlying `JSONDecodeError`), with error type `json_invalid`; the default response is **422**. Adding a `responses` entry documents the operation but does not change runtime behavior.",
+    "response": "Invalid JSON raises FastAPI’s `RequestValidationError`; the error type is `json_invalid`, and the default response status is **422**. A path operation’s `responses` entry documents possible responses—it does not change runtime exception handling. (Older FastAPI/Pydantic versions may report the error type as `value_error.jsondecode`.)",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2108,7 +2172,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2211,13 +2275,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "The required wrapper was `{\"inventory\": {...}}`. Declare the model parameter with `Body(..., embed=True)`—for example, `inventory: Inventory = Body(..., embed=True)`—to require that wrapper.",
+    "response": "The required body wrapper was `{\"inventory\": {...}}`. Declare the parameter as `inventory: Inventory = Body(embed=True)` to require that wrapper.",
     "fact_results": [
      false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2235,7 +2303,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2326,12 +2394,16 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Add a bare `raise` after printing. It re-raises the original exception with its traceback intact.",
+    "response": "Add a bare `raise` after printing in the `except` block. It re-raises the original exception with its traceback intact.",
     "fact_results": [
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2349,7 +2421,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2473,16 +2545,20 @@
    "recall_distance": 18,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.3333333333333333,
+    "accuracy": 0.3333333333333333,
+    "response": "The envelope key is `detail`, and request-validation errors use **422 Unprocessable Entity**. A response-model mismatch is a server error, so its default status is **500 Internal Server Error**.",
     "fact_results": [
      false,
      false,
-     false
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2498,9 +2574,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,

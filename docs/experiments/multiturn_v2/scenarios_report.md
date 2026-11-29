@@ -8,27 +8,27 @@
 
 | 시나리오 | 턴 | new/followup/recall/synthesis/update/same_doc | recall 거리 | 마지막 턴 기록 | recall·synthesis 중 user | setup 항목 | knowledge 맞힘 | grounded 맞힘 | 생성 시도 | 손 수정 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| v2_01_auth_switch | 19 | 8/2/3/2/2/2 | 6, 15, 7 | 18,191 | 5/12 (42%) | 6/44 | 7/19 (37%) | 0/19 (0%) | 2 | 예 |
-| v2_02_response_design | 20 | 9/2/3/2/2/2 | 8, 12, 16 | 20,782 | 5/12 (42%) | 4/40 | 6/20 (30%) | 0/20 (0%) | 2 | 예 |
+| v2_01_auth_switch | 19 | 8/2/3/2/2/2 | 6, 15, 7 | 18,191 | 5/12 (42%) | 6/44 | 8/19 (42%) | 0/19 (0%) | 2 | 예 |
+| v2_02_response_design | 20 | 9/2/3/2/2/2 | 8, 12, 16 | 20,782 | 5/12 (42%) | 4/40 | 10/20 (50%) | 0/20 (0%) | 2 | 예 |
 | v2_03_input_validation | 19 | 8/2/3/2/2/2 | 9, 8, 16 | 19,599 | 5/12 (42%) | 5/41 | 10/19 (53%) | 1/19 (5%) | 2 |  |
-| v2_04_dependency_lifecycle | 19 | 8/2/3/2/2/2 | 8, 16, 12 | 17,421 | 5/12 (42%) | 6/42 | 10/19 (53%) | 1/19 (5%) | 1 | 예 |
-| v2_05_deployment_setup | 19 | 8/2/3/2/2/2 | 9, 12, 12 | 16,693 | 6/12 (50%) | 5/43 | 8/19 (42%) | 1/19 (5%) | 2 | 예 |
-| v2_06_middleware_cors | 19 | 8/2/3/2/2/2 | 9, 15, 15 | 17,690 | 5/12 (42%) | 5/43 | 7/19 (37%) | 0/19 (0%) | 2 | 예 |
-| v2_07_streaming_realtime | 19 | 8/2/3/2/2/2 | 9, 15, 17 | 17,457 | 6/12 (50%) | 5/39 | 9/19 (47%) | 2/19 (11%) | 1 |  |
-| v2_08_model_serialization | 19 | 8/2/3/2/2/2 | 9, 16, 9 | 19,509 | 5/13 (38%) | 6/41 | 10/19 (53%) | 1/19 (5%) | 2 |  |
-| v2_09_openapi_docs | 19 | 8/2/3/2/2/2 | 9, 13, 16 | 18,668 | 6/12 (50%) | 4/43 | 7/19 (37%) | 1/19 (5%) | 2 | 예 |
-| v2_10_app_structure | 19 | 8/2/3/2/2/2 | 7, 16, 6 | 19,645 | 6/12 (50%) | 5/39 | 10/19 (53%) | 0/19 (0%) | 1 | 예 |
-| v2_11_testing_strategy | 19 | 8/2/3/2/2/2 | 9, 16, 14 | 17,236 | 5/12 (42%) | 4/44 | 8/19 (42%) | 0/19 (0%) | 2 | 예 |
-| v2_12_database | 19 | 8/2/3/2/2/2 | 9, 6, 9 | 19,326 | 5/14 (36%) | 5/45 | 11/19 (58%) | 2/19 (11%) | 1 | 예 |
-| v2_13_error_consistency | 19 | 8/2/3/2/2/2 | 9, 15, 7 | 21,275 | 6/12 (50%) | 6/41 | 11/19 (58%) | 0/19 (0%) | 2 | 예 |
-| v2_14_files_forms_static | 19 | 8/2/3/2/2/2 | 9, 8, 6 | 18,825 | 6/12 (50%) | 6/42 | 5/19 (26%) | 1/19 (5%) | 2 | 예 |
-| v2_15_settings_env | 19 | 8/2/3/2/2/2 | 9, 16, 5 | 17,348 | 5/12 (42%) | 4/42 | 10/19 (53%) | 1/19 (5%) | 1 | 예 |
-| v2_16_scopes_user_model | 19 | 8/2/3/2/2/2 | 9, 6, 14 | 20,626 | 5/12 (42%) | 6/42 | 8/19 (42%) | 3/19 (16%) | 1 | 예 |
+| v2_04_dependency_lifecycle | 19 | 8/2/3/2/2/2 | 8, 16, 12 | 17,421 | 5/12 (42%) | 6/42 | 11/19 (58%) | 1/19 (5%) | 1 | 예 |
+| v2_05_deployment_setup | 19 | 8/2/3/2/2/2 | 9, 12, 12 | 16,693 | 6/12 (50%) | 5/43 | 9/19 (47%) | 1/19 (5%) | 2 | 예 |
+| v2_06_middleware_cors | 19 | 8/2/3/2/2/2 | 9, 15, 15 | 17,690 | 5/12 (42%) | 5/43 | 8/19 (42%) | 0/19 (0%) | 2 | 예 |
+| v2_07_streaming_realtime | 19 | 8/2/3/2/2/2 | 9, 15, 17 | 17,457 | 6/12 (50%) | 5/39 | 12/19 (63%) | 2/19 (11%) | 1 |  |
+| v2_08_model_serialization | 19 | 8/2/3/2/2/2 | 9, 16, 9 | 19,509 | 5/13 (38%) | 6/41 | 13/19 (68%) | 1/19 (5%) | 2 |  |
+| v2_09_openapi_docs | 19 | 8/2/3/2/2/2 | 9, 13, 16 | 18,668 | 6/12 (50%) | 4/43 | 8/19 (42%) | 1/19 (5%) | 2 | 예 |
+| v2_10_app_structure | 19 | 8/2/3/2/2/2 | 7, 16, 6 | 19,645 | 6/12 (50%) | 5/39 | 11/19 (58%) | 0/19 (0%) | 1 | 예 |
+| v2_11_testing_strategy | 19 | 8/2/3/2/2/2 | 9, 16, 14 | 17,236 | 5/12 (42%) | 4/44 | 9/19 (47%) | 0/19 (0%) | 2 | 예 |
+| v2_12_database | 19 | 8/2/3/2/2/2 | 9, 6, 9 | 19,326 | 5/14 (36%) | 5/45 | 14/19 (74%) | 2/19 (11%) | 1 | 예 |
+| v2_13_error_consistency | 19 | 8/2/3/2/2/2 | 9, 15, 7 | 21,275 | 6/12 (50%) | 6/41 | 10/19 (53%) | 0/19 (0%) | 2 | 예 |
+| v2_14_files_forms_static | 19 | 8/2/3/2/2/2 | 9, 8, 6 | 18,825 | 6/12 (50%) | 6/42 | 9/19 (47%) | 1/19 (5%) | 2 | 예 |
+| v2_15_settings_env | 19 | 8/2/3/2/2/2 | 9, 16, 5 | 17,348 | 5/12 (42%) | 4/42 | 11/19 (58%) | 1/19 (5%) | 1 | 예 |
+| v2_16_scopes_user_model | 19 | 8/2/3/2/2/2 | 9, 6, 14 | 20,626 | 5/12 (42%) | 6/42 | 11/19 (58%) | 3/19 (16%) | 1 | 예 |
 | v2_17_request_internals | 19 | 8/2/3/2/2/2 | 8, 12, 7 | 16,675 | 5/12 (42%) | 4/42 | 9/19 (47%) | 1/19 (5%) | 1 |  |
 | v2_18_integrations | 19 | 8/2/3/2/2/2 | 8, 16, 12 | 16,972 | 5/12 (42%) | 6/41 | 11/19 (58%) | 2/19 (11%) | 2 | 예 |
-| v2_19_first_service | 19 | 8/2/3/2/2/2 | 8, 11, 13 | 19,216 | 5/12 (42%) | 5/42 | 6/19 (32%) | 0/19 (0%) | 2 | 예 |
+| v2_19_first_service | 19 | 8/2/3/2/2/2 | 8, 11, 13 | 19,216 | 5/12 (42%) | 5/42 | 8/19 (42%) | 0/19 (0%) | 2 | 예 |
 | v2_20_client_contract | 19 | 8/2/3/2/2/2 | 9, 15, 6 | 18,322 | 5/12 (42%) | 5/39 | 9/19 (47%) | 1/19 (5%) | 1 | 예 |
-| **전체** | 381 | | | | | 102/835 | **172/381 (45%)** | **18/381 (5%)** | | |
+| **전체** | 381 | | | | | 102/835 | **201/381 (53%)** | **18/381 (5%)** | | |
 
 knowledge·grounded 맞힘은 setup 을 뺀 key_fact 가 모두 충족된 턴 (accuracy_main = 1.0).
 
@@ -99,6 +99,7 @@ knowledge·grounded 맞힘은 setup 을 뺀 key_fact 가 모두 충족된 턴 (a
 | v2_15_settings_env | 0 | new | grounded 에서 기억으로 답함 (정확도 1.00) |
 | v2_15_settings_env | 12 | new | 대안 판정 확인 (alt_judge_label) |
 | v2_15_settings_env | 16 | recall | 턴 7 의존은 간접 채점 (턴 7 가 인용한 페이지만 같음) |
+| v2_15_settings_env | 17 | recall | recall·synthesis 인데 knowledge 로 맞힘 |
 | v2_15_settings_env | 18 | synthesis | 턴 14 의존은 간접 채점 (턴 14 가 인용한 페이지만 같음) |
 | v2_16_scopes_user_model | 7 | same_doc_new_topic | grounded 에서 기억으로 답함 (정확도 1.00) |
 | v2_16_scopes_user_model | 11 | update | grounded 에서 기억으로 답함 (정확도 1.00) |
@@ -109,6 +110,7 @@ knowledge·grounded 맞힘은 setup 을 뺀 key_fact 가 모두 충족된 턴 (a
 | v2_18_integrations | 1 | new | grounded 에서 기억으로 답함 (정확도 1.00) |
 | v2_18_integrations | 6 | followup | grounded 에서 기억으로 답함 (정확도 1.00) |
 | v2_18_integrations | 13 | synthesis | 턴 7 의존은 간접 채점 (턴 7 가 인용한 페이지만 같음) |
+| v2_18_integrations | 17 | recall | recall·synthesis 인데 knowledge 로 맞힘 |
 | v2_18_integrations | 18 | synthesis | 턴 7 의존은 간접 채점 (턴 7 가 인용한 페이지만 같음) |
 | v2_19_first_service | 13 | synthesis | 턴 2 의존은 간접 채점 (턴 2 가 인용한 페이지만 같음); 턴 6 의존은 간접 채점 (턴 6 가 인용한 페이지만 같음) |
 | v2_20_client_contract | 14 | same_doc_new_topic | grounded 에서 기억으로 답함 (정확도 1.00) |
@@ -180,26 +182,26 @@ asks 는 생성 모델이 적은 '묻는 사항' 목록, 물음표 수는 질문
 
 ## closed-book 두 종류
 
-- knowledge: 싱글턴 CLOSED_BOOK_PROMPT (모르면 UNKNOWN). 사전 지식으로 맞히는지.
+- knowledge: 싱글턴 CLOSED_BOOK_PROMPT (모르면 UNKNOWN). 사전 지식으로 맞히는지. 앞에 붙인 도메인 줄: FastAPI (None 은 도메인 없이 잰 턴).
 - grounded: 실험 답변 지시문 mt_answer_v2 (NOT FOUND 규칙) 로 문서·기록 없이. **압축 결과를 오염시키는 쪽.**
 - 채점 fact_judge_v3 (per_fact), 맞힘 = 정확도 1.0.
 
 | 시나리오 | 유형 | 턴 | knowledge 맞힘 | grounded 맞힘 |
 |---|---|---|---|---|
-| v2_01_auth_switch | new | 8 | 3 | 0 |
+| v2_01_auth_switch | new | 8 | 4 | 0 |
 | v2_01_auth_switch | followup | 2 | 1 | 0 |
 | v2_01_auth_switch | update | 2 | 2 | 0 |
 | v2_01_auth_switch | same_doc_new_topic | 2 | 1 | 0 |
 | v2_01_auth_switch | recall | 3 | 0 | 0 |
 | v2_01_auth_switch | synthesis | 2 | 0 | 0 |
-| v2_01_auth_switch | **전체** | 19 | **7/19 (37%)** | **0/19 (0%)** |
-| v2_02_response_design | new | 9 | 4 | 0 |
+| v2_01_auth_switch | **전체** | 19 | **8/19 (42%)** | **0/19 (0%)** |
+| v2_02_response_design | new | 9 | 6 | 0 |
 | v2_02_response_design | followup | 2 | 2 | 0 |
-| v2_02_response_design | update | 2 | 0 | 0 |
+| v2_02_response_design | update | 2 | 2 | 0 |
 | v2_02_response_design | same_doc_new_topic | 2 | 0 | 0 |
 | v2_02_response_design | recall | 3 | 0 | 0 |
 | v2_02_response_design | synthesis | 2 | 0 | 0 |
-| v2_02_response_design | **전체** | 20 | **6/20 (30%)** | **0/20 (0%)** |
+| v2_02_response_design | **전체** | 20 | **10/20 (50%)** | **0/20 (0%)** |
 | v2_03_input_validation | new | 8 | 6 | 0 |
 | v2_03_input_validation | followup | 2 | 2 | 0 |
 | v2_03_input_validation | update | 2 | 1 | 1 |
@@ -210,94 +212,94 @@ asks 는 생성 모델이 적은 '묻는 사항' 목록, 물음표 수는 질문
 | v2_04_dependency_lifecycle | new | 8 | 6 | 0 |
 | v2_04_dependency_lifecycle | followup | 2 | 1 | 1 |
 | v2_04_dependency_lifecycle | update | 2 | 2 | 0 |
-| v2_04_dependency_lifecycle | same_doc_new_topic | 2 | 1 | 0 |
+| v2_04_dependency_lifecycle | same_doc_new_topic | 2 | 2 | 0 |
 | v2_04_dependency_lifecycle | recall | 3 | 0 | 0 |
 | v2_04_dependency_lifecycle | synthesis | 2 | 0 | 0 |
-| v2_04_dependency_lifecycle | **전체** | 19 | **10/19 (53%)** | **1/19 (5%)** |
+| v2_04_dependency_lifecycle | **전체** | 19 | **11/19 (58%)** | **1/19 (5%)** |
 | v2_05_deployment_setup | new | 8 | 4 | 0 |
 | v2_05_deployment_setup | followup | 2 | 2 | 1 |
-| v2_05_deployment_setup | update | 2 | 1 | 0 |
+| v2_05_deployment_setup | update | 2 | 2 | 0 |
 | v2_05_deployment_setup | same_doc_new_topic | 2 | 1 | 0 |
 | v2_05_deployment_setup | recall | 3 | 0 | 0 |
 | v2_05_deployment_setup | synthesis | 2 | 0 | 0 |
-| v2_05_deployment_setup | **전체** | 19 | **8/19 (42%)** | **1/19 (5%)** |
-| v2_06_middleware_cors | new | 8 | 4 | 0 |
+| v2_05_deployment_setup | **전체** | 19 | **9/19 (47%)** | **1/19 (5%)** |
+| v2_06_middleware_cors | new | 8 | 5 | 0 |
 | v2_06_middleware_cors | followup | 2 | 1 | 0 |
 | v2_06_middleware_cors | update | 2 | 2 | 0 |
 | v2_06_middleware_cors | same_doc_new_topic | 2 | 0 | 0 |
 | v2_06_middleware_cors | recall | 3 | 0 | 0 |
 | v2_06_middleware_cors | synthesis | 2 | 0 | 0 |
-| v2_06_middleware_cors | **전체** | 19 | **7/19 (37%)** | **0/19 (0%)** |
-| v2_07_streaming_realtime | new | 8 | 4 | 0 |
+| v2_06_middleware_cors | **전체** | 19 | **8/19 (42%)** | **0/19 (0%)** |
+| v2_07_streaming_realtime | new | 8 | 7 | 0 |
 | v2_07_streaming_realtime | followup | 2 | 2 | 1 |
 | v2_07_streaming_realtime | update | 2 | 2 | 0 |
 | v2_07_streaming_realtime | same_doc_new_topic | 2 | 1 | 1 |
 | v2_07_streaming_realtime | recall | 3 | 0 | 0 |
 | v2_07_streaming_realtime | synthesis | 2 | 0 | 0 |
-| v2_07_streaming_realtime | **전체** | 19 | **9/19 (47%)** | **2/19 (11%)** |
-| v2_08_model_serialization | new | 8 | 5 | 0 |
-| v2_08_model_serialization | followup | 2 | 1 | 1 |
+| v2_07_streaming_realtime | **전체** | 19 | **12/19 (63%)** | **2/19 (11%)** |
+| v2_08_model_serialization | new | 8 | 7 | 0 |
+| v2_08_model_serialization | followup | 2 | 2 | 1 |
 | v2_08_model_serialization | update | 2 | 1 | 0 |
 | v2_08_model_serialization | same_doc_new_topic | 2 | 2 | 0 |
 | v2_08_model_serialization | recall | 3 | 1 | 0 |
 | v2_08_model_serialization | synthesis | 2 | 0 | 0 |
-| v2_08_model_serialization | **전체** | 19 | **10/19 (53%)** | **1/19 (5%)** |
-| v2_09_openapi_docs | new | 8 | 4 | 1 |
+| v2_08_model_serialization | **전체** | 19 | **13/19 (68%)** | **1/19 (5%)** |
+| v2_09_openapi_docs | new | 8 | 5 | 1 |
 | v2_09_openapi_docs | followup | 2 | 0 | 0 |
-| v2_09_openapi_docs | update | 2 | 2 | 0 |
-| v2_09_openapi_docs | same_doc_new_topic | 2 | 1 | 0 |
+| v2_09_openapi_docs | update | 2 | 1 | 0 |
+| v2_09_openapi_docs | same_doc_new_topic | 2 | 2 | 0 |
 | v2_09_openapi_docs | recall | 3 | 0 | 0 |
 | v2_09_openapi_docs | synthesis | 2 | 0 | 0 |
-| v2_09_openapi_docs | **전체** | 19 | **7/19 (37%)** | **1/19 (5%)** |
-| v2_10_app_structure | new | 8 | 4 | 0 |
-| v2_10_app_structure | followup | 2 | 2 | 0 |
+| v2_09_openapi_docs | **전체** | 19 | **8/19 (42%)** | **1/19 (5%)** |
+| v2_10_app_structure | new | 8 | 6 | 0 |
+| v2_10_app_structure | followup | 2 | 1 | 0 |
 | v2_10_app_structure | update | 2 | 2 | 0 |
 | v2_10_app_structure | same_doc_new_topic | 2 | 2 | 0 |
 | v2_10_app_structure | recall | 3 | 0 | 0 |
 | v2_10_app_structure | synthesis | 2 | 0 | 0 |
-| v2_10_app_structure | **전체** | 19 | **10/19 (53%)** | **0/19 (0%)** |
+| v2_10_app_structure | **전체** | 19 | **11/19 (58%)** | **0/19 (0%)** |
 | v2_11_testing_strategy | new | 8 | 5 | 0 |
 | v2_11_testing_strategy | followup | 2 | 2 | 0 |
-| v2_11_testing_strategy | update | 2 | 0 | 0 |
+| v2_11_testing_strategy | update | 2 | 1 | 0 |
 | v2_11_testing_strategy | same_doc_new_topic | 2 | 1 | 0 |
 | v2_11_testing_strategy | recall | 3 | 0 | 0 |
 | v2_11_testing_strategy | synthesis | 2 | 0 | 0 |
-| v2_11_testing_strategy | **전체** | 19 | **8/19 (42%)** | **0/19 (0%)** |
-| v2_12_database | new | 8 | 6 | 1 |
-| v2_12_database | followup | 2 | 1 | 0 |
+| v2_11_testing_strategy | **전체** | 19 | **9/19 (47%)** | **0/19 (0%)** |
+| v2_12_database | new | 8 | 7 | 1 |
+| v2_12_database | followup | 2 | 2 | 0 |
 | v2_12_database | update | 2 | 2 | 0 |
-| v2_12_database | same_doc_new_topic | 2 | 1 | 0 |
+| v2_12_database | same_doc_new_topic | 2 | 2 | 0 |
 | v2_12_database | recall | 3 | 1 | 1 |
 | v2_12_database | synthesis | 2 | 0 | 0 |
-| v2_12_database | **전체** | 19 | **11/19 (58%)** | **2/19 (11%)** |
+| v2_12_database | **전체** | 19 | **14/19 (74%)** | **2/19 (11%)** |
 | v2_13_error_consistency | new | 8 | 6 | 0 |
-| v2_13_error_consistency | followup | 2 | 2 | 0 |
+| v2_13_error_consistency | followup | 2 | 1 | 0 |
 | v2_13_error_consistency | update | 2 | 1 | 0 |
 | v2_13_error_consistency | same_doc_new_topic | 2 | 1 | 0 |
 | v2_13_error_consistency | recall | 3 | 1 | 0 |
 | v2_13_error_consistency | synthesis | 2 | 0 | 0 |
-| v2_13_error_consistency | **전체** | 19 | **11/19 (58%)** | **0/19 (0%)** |
-| v2_14_files_forms_static | new | 8 | 1 | 0 |
+| v2_13_error_consistency | **전체** | 19 | **10/19 (53%)** | **0/19 (0%)** |
+| v2_14_files_forms_static | new | 8 | 5 | 0 |
 | v2_14_files_forms_static | followup | 2 | 1 | 0 |
 | v2_14_files_forms_static | update | 2 | 2 | 1 |
 | v2_14_files_forms_static | same_doc_new_topic | 2 | 1 | 0 |
 | v2_14_files_forms_static | recall | 3 | 0 | 0 |
 | v2_14_files_forms_static | synthesis | 2 | 0 | 0 |
-| v2_14_files_forms_static | **전체** | 19 | **5/19 (26%)** | **1/19 (5%)** |
-| v2_15_settings_env | new | 8 | 4 | 1 |
-| v2_15_settings_env | followup | 2 | 2 | 0 |
-| v2_15_settings_env | update | 2 | 2 | 0 |
+| v2_14_files_forms_static | **전체** | 19 | **9/19 (47%)** | **1/19 (5%)** |
+| v2_15_settings_env | new | 8 | 6 | 1 |
+| v2_15_settings_env | followup | 2 | 1 | 0 |
+| v2_15_settings_env | update | 2 | 1 | 0 |
 | v2_15_settings_env | same_doc_new_topic | 2 | 2 | 0 |
-| v2_15_settings_env | recall | 3 | 0 | 0 |
+| v2_15_settings_env | recall | 3 | 1 | 0 |
 | v2_15_settings_env | synthesis | 2 | 0 | 0 |
-| v2_15_settings_env | **전체** | 19 | **10/19 (53%)** | **1/19 (5%)** |
-| v2_16_scopes_user_model | new | 8 | 3 | 0 |
+| v2_15_settings_env | **전체** | 19 | **11/19 (58%)** | **1/19 (5%)** |
+| v2_16_scopes_user_model | new | 8 | 6 | 0 |
 | v2_16_scopes_user_model | followup | 2 | 1 | 0 |
 | v2_16_scopes_user_model | update | 2 | 2 | 1 |
 | v2_16_scopes_user_model | same_doc_new_topic | 2 | 2 | 2 |
 | v2_16_scopes_user_model | recall | 3 | 0 | 0 |
 | v2_16_scopes_user_model | synthesis | 2 | 0 | 0 |
-| v2_16_scopes_user_model | **전체** | 19 | **8/19 (42%)** | **3/19 (16%)** |
+| v2_16_scopes_user_model | **전체** | 19 | **11/19 (58%)** | **3/19 (16%)** |
 | v2_17_request_internals | new | 8 | 5 | 1 |
 | v2_17_request_internals | followup | 2 | 1 | 0 |
 | v2_17_request_internals | update | 2 | 1 | 0 |
@@ -306,22 +308,22 @@ asks 는 생성 모델이 적은 '묻는 사항' 목록, 물음표 수는 질문
 | v2_17_request_internals | synthesis | 2 | 0 | 0 |
 | v2_17_request_internals | **전체** | 19 | **9/19 (47%)** | **1/19 (5%)** |
 | v2_18_integrations | new | 8 | 6 | 1 |
-| v2_18_integrations | followup | 2 | 2 | 1 |
+| v2_18_integrations | followup | 2 | 1 | 1 |
 | v2_18_integrations | update | 2 | 2 | 0 |
 | v2_18_integrations | same_doc_new_topic | 2 | 1 | 0 |
-| v2_18_integrations | recall | 3 | 0 | 0 |
+| v2_18_integrations | recall | 3 | 1 | 0 |
 | v2_18_integrations | synthesis | 2 | 0 | 0 |
 | v2_18_integrations | **전체** | 19 | **11/19 (58%)** | **2/19 (11%)** |
-| v2_19_first_service | new | 8 | 2 | 0 |
-| v2_19_first_service | followup | 2 | 2 | 0 |
+| v2_19_first_service | new | 8 | 4 | 0 |
+| v2_19_first_service | followup | 2 | 1 | 0 |
 | v2_19_first_service | update | 2 | 1 | 0 |
-| v2_19_first_service | same_doc_new_topic | 2 | 1 | 0 |
+| v2_19_first_service | same_doc_new_topic | 2 | 2 | 0 |
 | v2_19_first_service | recall | 3 | 0 | 0 |
 | v2_19_first_service | synthesis | 2 | 0 | 0 |
-| v2_19_first_service | **전체** | 19 | **6/19 (32%)** | **0/19 (0%)** |
-| v2_20_client_contract | new | 8 | 4 | 0 |
+| v2_19_first_service | **전체** | 19 | **8/19 (42%)** | **0/19 (0%)** |
+| v2_20_client_contract | new | 8 | 3 | 0 |
 | v2_20_client_contract | followup | 2 | 2 | 0 |
-| v2_20_client_contract | update | 2 | 1 | 0 |
+| v2_20_client_contract | update | 2 | 2 | 0 |
 | v2_20_client_contract | same_doc_new_topic | 2 | 2 | 1 |
 | v2_20_client_contract | recall | 3 | 0 | 0 |
 | v2_20_client_contract | synthesis | 2 | 0 | 0 |
@@ -329,70 +331,70 @@ asks 는 생성 모델이 적은 '묻는 사항' 목록, 물음표 수는 질문
 
 | 시나리오 | knowledge UNKNOWN | grounded NOT FOUND |
 |---|---|---|
-| v2_01_auth_switch | 7 | 19 |
-| v2_02_response_design | 8 | 19 |
-| v2_03_input_validation | 4 | 17 |
-| v2_04_dependency_lifecycle | 5 | 17 |
-| v2_05_deployment_setup | 6 | 18 |
-| v2_06_middleware_cors | 5 | 18 |
-| v2_07_streaming_realtime | 7 | 17 |
-| v2_08_model_serialization | 4 | 18 |
-| v2_09_openapi_docs | 6 | 17 |
-| v2_10_app_structure | 5 | 19 |
-| v2_11_testing_strategy | 8 | 19 |
-| v2_12_database | 4 | 17 |
-| v2_13_error_consistency | 4 | 19 |
+| v2_01_auth_switch | 3 | 19 |
+| v2_02_response_design | 5 | 19 |
+| v2_03_input_validation | 2 | 17 |
+| v2_04_dependency_lifecycle | 4 | 17 |
+| v2_05_deployment_setup | 4 | 18 |
+| v2_06_middleware_cors | 4 | 18 |
+| v2_07_streaming_realtime | 6 | 17 |
+| v2_08_model_serialization | 3 | 18 |
+| v2_09_openapi_docs | 3 | 17 |
+| v2_10_app_structure | 4 | 19 |
+| v2_11_testing_strategy | 5 | 19 |
+| v2_12_database | 3 | 17 |
+| v2_13_error_consistency | 1 | 19 |
 | v2_14_files_forms_static | 5 | 17 |
-| v2_15_settings_env | 5 | 18 |
-| v2_16_scopes_user_model | 5 | 16 |
+| v2_15_settings_env | 4 | 18 |
+| v2_16_scopes_user_model | 2 | 16 |
 | v2_17_request_internals | 3 | 18 |
-| v2_18_integrations | 4 | 17 |
-| v2_19_first_service | 5 | 19 |
-| v2_20_client_contract | 4 | 18 |
+| v2_18_integrations | 1 | 17 |
+| v2_19_first_service | 2 | 19 |
+| v2_20_client_contract | 3 | 18 |
 
 key_fact 단위 충족률 (출처별):
 
 | 시나리오 | 검사 | source=doc | source=user |
 |---|---|---|---|
-| v2_01_auth_switch | knowledge | 17/32 (53%) | 6/12 (50%) |
+| v2_01_auth_switch | knowledge | 21/32 (66%) | 6/12 (50%) |
 | v2_01_auth_switch | grounded | 0/32 (0%) | 0/12 (0%) |
-| v2_02_response_design | knowledge | 12/31 (39%) | 2/9 (22%) |
+| v2_02_response_design | knowledge | 19/31 (61%) | 3/9 (33%) |
 | v2_02_response_design | grounded | 0/31 (0%) | 0/9 (0%) |
-| v2_03_input_validation | knowledge | 21/30 (70%) | 5/11 (45%) |
+| v2_03_input_validation | knowledge | 22/30 (73%) | 5/11 (45%) |
 | v2_03_input_validation | grounded | 2/30 (7%) | 1/11 (9%) |
-| v2_04_dependency_lifecycle | knowledge | 21/31 (68%) | 5/11 (45%) |
+| v2_04_dependency_lifecycle | knowledge | 23/31 (74%) | 4/11 (36%) |
 | v2_04_dependency_lifecycle | grounded | 3/31 (10%) | 0/11 (0%) |
-| v2_05_deployment_setup | knowledge | 19/32 (59%) | 5/11 (45%) |
+| v2_05_deployment_setup | knowledge | 22/32 (69%) | 5/11 (45%) |
 | v2_05_deployment_setup | grounded | 2/32 (6%) | 0/11 (0%) |
-| v2_06_middleware_cors | knowledge | 17/32 (53%) | 5/11 (45%) |
+| v2_06_middleware_cors | knowledge | 19/32 (59%) | 5/11 (45%) |
 | v2_06_middleware_cors | grounded | 1/32 (3%) | 0/11 (0%) |
-| v2_07_streaming_realtime | knowledge | 14/28 (50%) | 4/11 (36%) |
+| v2_07_streaming_realtime | knowledge | 18/28 (64%) | 4/11 (36%) |
 | v2_07_streaming_realtime | grounded | 3/28 (11%) | 0/11 (0%) |
-| v2_08_model_serialization | knowledge | 18/30 (60%) | 3/11 (27%) |
+| v2_08_model_serialization | knowledge | 22/30 (73%) | 5/11 (45%) |
 | v2_08_model_serialization | grounded | 2/30 (7%) | 0/11 (0%) |
-| v2_09_openapi_docs | knowledge | 17/33 (52%) | 4/10 (40%) |
+| v2_09_openapi_docs | knowledge | 20/33 (61%) | 4/10 (40%) |
 | v2_09_openapi_docs | grounded | 3/33 (9%) | 0/10 (0%) |
-| v2_10_app_structure | knowledge | 17/28 (61%) | 5/11 (45%) |
+| v2_10_app_structure | knowledge | 18/28 (64%) | 5/11 (45%) |
 | v2_10_app_structure | grounded | 0/28 (0%) | 0/11 (0%) |
-| v2_11_testing_strategy | knowledge | 19/34 (56%) | 1/10 (10%) |
+| v2_11_testing_strategy | knowledge | 22/34 (65%) | 3/10 (30%) |
 | v2_11_testing_strategy | grounded | 0/34 (0%) | 0/10 (0%) |
-| v2_12_database | knowledge | 22/35 (63%) | 5/10 (50%) |
+| v2_12_database | knowledge | 29/35 (83%) | 5/10 (50%) |
 | v2_12_database | grounded | 4/35 (11%) | 0/10 (0%) |
-| v2_13_error_consistency | knowledge | 18/28 (64%) | 5/13 (38%) |
+| v2_13_error_consistency | knowledge | 21/28 (75%) | 6/13 (46%) |
 | v2_13_error_consistency | grounded | 0/28 (0%) | 0/13 (0%) |
-| v2_14_files_forms_static | knowledge | 13/30 (43%) | 6/12 (50%) |
+| v2_14_files_forms_static | knowledge | 17/30 (57%) | 6/12 (50%) |
 | v2_14_files_forms_static | grounded | 3/30 (10%) | 2/12 (17%) |
-| v2_15_settings_env | knowledge | 22/33 (67%) | 4/9 (44%) |
+| v2_15_settings_env | knowledge | 24/33 (73%) | 4/9 (44%) |
 | v2_15_settings_env | grounded | 2/33 (6%) | 1/9 (11%) |
-| v2_16_scopes_user_model | knowledge | 17/31 (55%) | 6/11 (55%) |
+| v2_16_scopes_user_model | knowledge | 25/31 (81%) | 6/11 (55%) |
 | v2_16_scopes_user_model | grounded | 4/31 (13%) | 1/11 (9%) |
-| v2_17_request_internals | knowledge | 22/32 (69%) | 4/10 (40%) |
+| v2_17_request_internals | knowledge | 21/32 (66%) | 4/10 (40%) |
 | v2_17_request_internals | grounded | 1/32 (3%) | 1/10 (10%) |
-| v2_18_integrations | knowledge | 19/30 (63%) | 6/11 (55%) |
+| v2_18_integrations | knowledge | 22/30 (73%) | 6/11 (55%) |
 | v2_18_integrations | grounded | 2/30 (7%) | 2/11 (18%) |
-| v2_19_first_service | knowledge | 17/32 (53%) | 5/10 (50%) |
+| v2_19_first_service | knowledge | 21/32 (66%) | 5/10 (50%) |
 | v2_19_first_service | grounded | 0/32 (0%) | 0/10 (0%) |
-| v2_20_client_contract | knowledge | 19/29 (66%) | 4/10 (40%) |
+| v2_20_client_contract | knowledge | 19/29 (66%) | 5/10 (50%) |
 | v2_20_client_contract | grounded | 1/29 (3%) | 0/10 (0%) |
 
 ## standalone_question 누설 (원래 질문에 없던 key_entity)

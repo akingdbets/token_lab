@@ -116,7 +116,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nimport time\n\n@app.middleware(\"http\")\nasync def trace_lag(request, call_next):\n    start = time.perf_counter()\n    response = await call_next(request)\n    response.headers[\"X-Trace-Lag\"] = f\"{time.perf_counter() - start:.6f}\"\n    return response\n\n# Add CORS after the timing middleware so it wraps it (and can add CORS\n# headers to its responses). Expose the timing header to browser code.\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"https://example.com\"],\n    expose_headers=[\"X-Trace-Lag\"],\n)\n```\n\nIn FastAPI/Starlette, the last-added middleware is outermost. CORS must expose `X-Trace-Lag` for browser JavaScript to read it.",
+    "response": "```python\nimport time\n\nfrom fastapi import FastAPI, Request\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\n@app.middleware(\"http\")\nasync def add_trace_lag(request: Request, call_next):\n    start = time.perf_counter()\n    response = await call_next(request)\n    response.headers[\"X-Trace-Lag\"] = str(time.perf_counter() - start)\n    return response\n\n# Register CORS after the timing middleware so it wraps it.\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"https://example.com\"],\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n    expose_headers=[\"X-Trace-Lag\"],\n)\n```\n\nStarlette/FastAPI make the last-added middleware outermost. `expose_headers` lets browser JavaScript read the custom header.",
     "fact_results": [
      true,
      true,
@@ -124,6 +124,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -141,7 +145,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -265,7 +269,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nfrom fastapi import FastAPI, Response\n\napp = FastAPI()\n\n@app.get(\"/login\", response_model=UserOut)\ndef login(response: Response):\n    response.set_cookie(\n        key=\"orbit_session\",\n        value=\"session-token\",\n        secure=True,\n        httponly=True,\n    )\n    return {\"id\": 1, \"name\": \"Orbit\", \"internal_field\": \"filtered out\"}\n```\n\nFastAPI applies `response_model` filtering to the returned data while adding the cookie to the response.",
+    "response": "```python\nfrom fastapi import FastAPI, Response\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Result(BaseModel):\n    message: str\n\n@app.post(\"/login\", response_model=Result)\ndef login(response: Response):\n    response.set_cookie(\n        key=\"orbit_session\",\n        value=\"session-token\",\n        secure=True,    # HTTPS only\n        httponly=True,  # Not accessible to JavaScript\n    )\n    return {\"message\": \"Logged in\", \"extra\": \"filtered out\"}\n```\n\nReturning ordinary data keeps `response_model` filtering in effect. Omitting `max_age` and `expires` makes it a session cookie.",
     "fact_results": [
      true,
      true,
@@ -273,6 +277,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -290,7 +298,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -435,7 +443,7 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.6666666666666666,
-    "response": "```http\nAccess-Control-Allow-Origin: https://console.aster-lab.net:5447\nAccess-Control-Allow-Credentials: true\nAccess-Control-Allow-Methods: GET, POST\nAccess-Control-Allow-Headers: Content-Type, Authorization\nAccess-Control-Max-Age: 731\nAccess-Control-Expose-Headers: Server-Timing\nVary: Origin\n```\n\nFor cookie-based requests, send them with `credentials: \"include}`.",
+    "response": "```python\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"https://console.aster-lab.net:5447\"],\n    allow_credentials=True,\n    allow_methods=[\"GET\", \"POST\"],\n    allow_headers=[\"Content-Type\", \"Authorization\"],\n    expose_headers=[\"X-Process-Time\"],\n    max_age=731,\n)\n```",
     "fact_results": [
      true,
      false,
@@ -443,6 +451,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -460,7 +472,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-103340"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -571,13 +583,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "Use `x_token: Annotated[list[str] | None, Header()] = None`. With duplicate `X-Token` headers `foo` and `bar`, the result is `{\"X-Token\": [\"foo\", \"bar\"]}`. Keep underscore conversion enabled so Python’s `x_token` maps to the HTTP header name `X-Token`.",
+    "response": "Declare `x_token: Annotated[list[str] | None, Header()] = None`. With `X-Token: foo` and `X-Token: bar`, the response includes `{\"X-Token values\": [\"foo\", \"bar\"]}`.\n\nLeave underscore conversion enabled so FastAPI maps the Python name `x_token` to the conventional hyphenated header name `x-token`.",
     "fact_results": [
      false,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -595,7 +611,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -703,13 +719,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Replace the middleware argument with `maxAge: 947`. This sets how long browsers may cache CORS preflight results; it does not cache endpoint response bodies.",
+    "response": "Replace the middleware argument with `max_age=947` (instead of `max_age=731`). It controls how long browsers cache CORS preflight responses, not caching of endpoint response bodies.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -727,7 +747,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -840,13 +860,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "The default handler returns **422**. The plain-text override uses **400** and prefixes the message with **“Validation error: ”**.",
+    "response": "The default request-validation handler returns **422**. The plain-text override returns **400** and uses `str(exc)` as its body, with no added message prefix.",
     "fact_results": [
      true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -864,7 +888,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -966,13 +990,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "The header is `X-Error: There goes my error`, and the `foo` entry stores `The Foo Wrestlers`.",
+    "response": "The header is `X-Error: There goes my error`, and the `foo` entry stores `\"The Foo Wrestlers\"`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -990,7 +1018,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1112,15 +1140,19 @@
    "recall_distance": 7,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The example sets `minimum_size=1000` bytes and `compresslevel=5`; the defaults are `500` bytes and level `9`. Compression is enabled by the request’s `Accept-Encoding: gzip` header.",
     "fact_results": [
-     false,
+     true,
      false
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1136,9 +1168,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1252,16 +1284,20 @@
     "reviewed_at": "2026-11-28"
    },
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "The example uses the prefix `/api/v1` and the direct backend URL `http://127.0.0.1:8000`. Trusting all forwarding clients (`*`) is safe only when untrusted clients cannot reach the backend directly and requests can reach it only through the trusted proxy.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The example uses the prefix `/api/v1`; the proxy strips it, so the backend URL is `http://127.0.0.1:8000/app`.\n\nTrusting all forwarding clients (`*`) is safe only when untrusted clients cannot reach the app directly—for example, when network rules ensure requests can come only through your trusted proxy.",
     "fact_results": [
-     false,
+     true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1279,7 +1315,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-101331"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1374,13 +1410,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "`Server-Timing`; include it in the CORS `exposedHeaders` option (the `Access-Control-Expose-Headers` response header).",
+    "response": "The header is `X-Process-Time`; add it to `expose_headers` in `CORSMiddleware`.",
     "fact_results": [
      false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1398,7 +1438,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1516,15 +1556,19 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "The timing-safe Basic example uses username `stanley` and password `thegreat`. A missing API key returns **403 Forbidden** by default, with no `WWW-Authenticate` challenge.",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The timing-safe Basic example uses username `stanleyjobson` and password `swordfish`. A missing API key returns **403 Forbidden** by default, with no `WWW-Authenticate` challenge.",
     "fact_results": [
-     false,
+     true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1542,7 +1586,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1655,13 +1699,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nfrom fastapi.security import APIKeyCookie\n\nsession_cookie = APIKeyCookie(name=\"orbit_session_v2\")\n```\n\nThis extracts the renamed cookie; it does **not** verify the session. Session validity must be checked separately.",
+    "response": "```python\nfrom fastapi import Depends\nfrom fastapi.security import APIKeyCookie\n\nsession_cookie = APIKeyCookie(name=\"orbit_session_v2\")\n\nasync def get_session_cookie(\n    cookie: str = Depends(session_cookie),\n):\n    return cookie\n```\n\nThis extracts the cookie value only; it does **not** verify the session. Validate the value separately against your session store or token verifier.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1679,7 +1727,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1795,13 +1843,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "No. Starlette’s order is **ServerErrorMiddleware → user middleware (including CORS) → ExceptionMiddleware**. Adding CORS last only affects its order among user middleware; it remains inside the outer server-error layer.\n\nA handled validation error is converted to a response by ExceptionMiddleware, which CORS can decorate. An unhandled exception reaches ServerErrorMiddleware, which creates the 500 response outside CORS, so CORS headers aren’t guaranteed.",
+    "response": "No. The stack is **ServerErrorMiddleware → user middleware (including CORS) → ExceptionMiddleware → router**. Even if CORS is added last, it remains inside `ServerErrorMiddleware`. An unhandled exception escapes CORS, and the outer server-error layer creates the 500 response, so CORS headers aren’t guaranteed.\n\nA handled validation error (typically a 422) is converted into a response by the exception-handling layer. That response passes back through CORS, which can add the appropriate CORS headers.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1819,7 +1871,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1957,6 +2009,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1974,7 +2030,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2076,15 +2132,19 @@
    "recall_distance": 13,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "The headers are `X-Custom-Header: some-value` and `Content-Language: en-US`. Returning `JSONResponse` directly bypasses `response_model` filtering.",
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "It uses `X-Custom-Header: some-value` and `Content-Language: en-US`. Returning a `JSONResponse` directly bypasses `response_model` filtering.",
     "fact_results": [
      false,
-     true
+     false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2102,7 +2162,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2208,13 +2268,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "The TLS handshake is handled on port **443**; the app typically receives **plain HTTP**. Trust the proxy’s **`X-Forwarded-Proto`**, **`X-Forwarded-Host`**, and **`X-Forwarded-For`** headers for the original scheme, host, and client IP.",
+    "response": "The reverse proxy handles the TLS handshake on port **443**; the app typically receives plain **HTTP** (for example, on port 8000).\n\nTrust the proxy’s `X-Forwarded-Proto` (scheme), `X-Forwarded-Host` (host), and `X-Forwarded-For` (client IP) headers—and only when they come from a trusted proxy.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2232,7 +2296,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2344,6 +2408,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2361,7 +2429,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2465,6 +2533,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2482,7 +2554,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2613,6 +2685,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2630,7 +2706,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,

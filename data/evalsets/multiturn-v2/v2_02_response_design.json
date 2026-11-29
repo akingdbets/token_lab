@@ -104,13 +104,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\n@app.put(\"/artifacts/{artifact_id}\", response_model=ArtifactOut)\ndef upsert_artifact(artifact_id: str, response: Response):\n    record, created = save_artifact(artifact_id)\n    response.status_code = 201 if created else 200\n    return record\n```\n\nSetting the injected `Response` status preserves `response_model` filtering.",
+    "response": "```python\nfrom fastapi import Response, status\n\n@app.put(\"/artifacts/{artifact_id}\", response_model=ArtifactOut)\ndef upsert_artifact(artifact_id: str, response: Response):\n    record, created = save_artifact(artifact_id)\n    response.status_code = (\n        status.HTTP_201_CREATED if created else status.HTTP_200_OK\n    )\n    return record\n```\n\nReturning `record` normally preserves `ArtifactOut` response-model filtering.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -128,7 +132,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -231,16 +235,20 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Captured for later code: header `X-Forge-Stamp`, cookie `forge_ticket`, lifetime `1380` seconds. The simple injected-response example uses cookie key `fakesession` and value `fake-cookie-session-value`.",
     "fact_results": [
-     false,
-     false
+     true,
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -256,9 +264,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -366,13 +374,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Yes. With FastAPI, returning a database record normally lets the response-model filtering run, and headers/cookies set on the injected `Response` are copied to the final response. Returning a `JSONResponse` directly bypasses that filtering.",
+    "response": "Yes. If you set headers or cookies on the injected `Response` and return ordinary data, FastAPI copies them to the final response, and normal response-model filtering still runs.\n\nIf you return a `JSONResponse` directly, FastAPI skips that filtering. Set headers and cookies on that `JSONResponse` itself; they aren’t automatically copied from the injected `Response`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -390,7 +402,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -503,15 +515,19 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The XML response is rooted at `<message>` and uses `application/xml`. Before constructing the JSON response, `jsonable_encoder` converts the timestamp (`datetime`) into a JSON-compatible string.",
     "fact_results": [
      false,
-     false
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -527,9 +543,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -658,16 +674,20 @@
    "source_turn": null,
    "recall_distance": 3,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "```python\nresponse.set_cookie(key=\"ticket\", value=ticket_value, max_age=2460)\n```",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 0.5,
+    "response": "```python\nresponse.set_cookie(key=\"ticket\", value=ticket_value, max_age=2460)\n```\n\nUse FastAPI’s injected `Response` object so response-model filtering remains in effect.",
     "fact_results": [
      false,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -685,7 +705,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -798,13 +818,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "The `foo` response is `{\"name\":\"Foo\",\"price\":50.2}`. Yes—`baz`’s explicitly supplied `\"tax\":10.5` survives; `exclude_unset` omits only fields that weren’t supplied.",
+    "response": "The `foo` response is `{\"name\":\"Foo\",\"price\":50.2}`. Yes—`baz`’s explicitly supplied `tax` survives, so its JSON includes `\"tax\":10.5`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -822,7 +846,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -928,13 +952,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "No. `response_model_include` and `response_model_exclude` filter the runtime response but don’t narrow the generated schema. Use a dedicated response model containing exactly the public fields and set it as `response_model`.",
+    "response": "No. `response_model_include` and `response_model_exclude` filter the response at runtime, but the generated OpenAPI schema still describes the full model. Define a separate response model with exactly the public fields and use it as `response_model` so generated clients see the correct shape.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -952,7 +980,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1043,12 +1071,16 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "FastAPI treats all status codes below 200, plus 204 and 304, as forbidding a response body.",
+    "response": "FastAPI treats all **1xx status codes (100–199), 204, and 304** as forbidding a response body.",
     "fact_results": [
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1066,7 +1098,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1187,13 +1219,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "For `yolo`, the handler returns **418** with `{\"message\":\"Oops! yolo did something. There goes a rainbow...\"}`. A missing required field in the returned artifact is a **server-side response validation error**, not a client validation error.",
+    "response": "The unicorn handler returns **HTTP 418** with `{\"message\":\"Oops! yolo did something. There goes a rainbow...\"}`.\n\nA missing required field in your returned artifact is a **response validation error**, not a client validation error.",
     "fact_results": [
      true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1211,7 +1247,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1342,6 +1378,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1359,7 +1399,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1474,13 +1514,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Use a form-feed character (`\\f`) in the docstring to stop the portion included in OpenAPI; notes after it stay out of the generated description. The create-item example sets `response_description=\"The created item\"`.",
+    "response": "Put a form-feed character (`\\f`) in the docstring before the internal notes; FastAPI excludes everything after it from the OpenAPI description.\n\nThe create-item example sets `response_description=\"The created item\"`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1498,7 +1542,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1620,16 +1664,20 @@
    "source_turn": null,
    "recall_distance": 10,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.5,
-    "response": "```js\nresponse.headers[\"X-Forge-Receipt\"] = stamp_value;\n```\n\nTo let JavaScript on another origin read it, expose it via CORS:\n\n```http\nAccess-Control-Expose-Headers: X-Forge-Receipt\n```",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```python\nresponse.headers[\"X-Forge-Receipt\"] = stamp_value\n```\n\nTo let JavaScript on another origin read it, add the header to `CORSMiddleware`’s `expose_headers`:\n\n```python\napp.add_middleware(CORSMiddleware, expose_headers=[\"X-Forge-Receipt\"], ...)\n```",
     "fact_results": [
      true,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1647,7 +1695,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1764,13 +1812,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "It sends `{\"message\": \"Item not found\"}` and attaches the `Message` model to the 404 entry. No—`responses` documents the error schema in OpenAPI; it doesn’t automatically validate that body at runtime.",
+    "response": "It sends `{\"message\": \"Item not found\"}` and attaches the `Message` model to the 404 response. No—adding a model under `responses` documents the response in OpenAPI; it does not automatically validate the error body at runtime.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1788,7 +1840,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1944,6 +1996,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1961,7 +2017,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2070,15 +2126,19 @@
    "recall_distance": 11,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "`RedirectResponse` defaults to **307**. The example overrides it with **302** and returns the URL string `https://www.example.com`.",
     "fact_results": [
-     false,
+     true,
      false
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2094,9 +2154,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2200,12 +2260,16 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "The stored tax of 20.2 is removed; replacement doesn’t preserve fields omitted from the incoming item.",
+    "response": "It is replaced with the default value, `None`; the stored `20.2` is not preserved.",
     "fact_results": [
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2223,7 +2287,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2329,16 +2393,20 @@
     "standalone_same_fact": "예"
    },
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "A Pydantic v2 model serialized with `model_dump_json()` and returned in a plain `Response` (`application/json`) can send JSON directly. That bypasses FastAPI’s normal response validation and `jsonable_encoder` path.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use a Pydantic v2 `response_model` with `JSONResponse`. FastAPI can serialize directly to JSON bytes, skipping the intermediate Python-object conversion (`jsonable_encoder`) and a second JSON encoding by the response class.",
     "fact_results": [
-     false,
-     false
+     true,
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2356,7 +2424,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2463,6 +2531,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2480,7 +2552,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2597,6 +2669,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2614,7 +2690,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2792,6 +2868,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2809,7 +2889,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,

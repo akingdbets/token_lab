@@ -37,7 +37,7 @@ $env:OPENWIKI_DIR = "data/openwiki/duckdb-en"; python src/multiturn/scenario_gen
   - knowledge 는 지시문 앞에 "The question is about DuckDB." 를 붙여 잰 값이다 (`--kinds knowledge --domain DuckDB`, 2026-11-29).
     도메인 줄 없이 쟀을 때는 118/367 (32%), UNKNOWN 113 이었다. standalone_question 250턴에 "DuckDB" 가 없어
     모델이 Spark·PostgreSQL 등 다른 시스템 기준으로 답한 행이 있었다. 도메인 줄을 붙인 뒤 UNKNOWN 79, 새로 맞힘 33, 못 맞히게 됨 11.
-  - FastAPI v2 의 45%, 5% 는 knowledge 를 도메인 줄 없이 잰 값이라 바로 비교하지 않는다 (FastAPI README 주의 참고).
+  - FastAPI v2 를 같은 방식(도메인 줄)으로 다시 잰 값은 knowledge 53%, grounded 5% 다 (도메인 없이 쟀을 때 45%).
   grounded 정답 1턴 (18 턴 12) 은 기억으로 답함. 17 턴 7 도 맞힘으로 나왔으나 key_fact 문제로 확인돼 고친 뒤 못 맞힘 (아래 채점 한계).
 - grounded 검사와 이후 replay 의 답변 지시문은 `mt_answer_v2_duckdb` 다 (`mt_answer_v2` 에서 system 첫 줄의 도메인만 DuckDB 로).
   `closed_book_v2.py --answer-prompt v2_duckdb`, `replay.py --prompt v2_duckdb`.

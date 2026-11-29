@@ -98,13 +98,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\n@app.post(\"/crew-47/\", response_model=UserOut)\nasync def create_user(user: UserIn):\n    return user\n```\n\nFastAPI filters the response through `UserOut`, so the password is not exposed.",
+    "response": "```python\n@app.post(\"/crew-47/\", response_model=UserOut)\nasync def create_crew_member(user: UserIn):\n    return user\n```\n\nFastAPI filters the response through `UserOut`, so the password is not exposed.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -122,7 +126,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -222,16 +226,20 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "The saved tax is `None`; the replacement-style PUT uses the Item model’s default for the omitted field.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "It saves the model’s default tax: **10.5**. The replacement-style PUT replaces the stored item, so the previous value of 23.7 is not retained.",
     "fact_results": [
-     false,
-     false
+     true,
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -249,7 +257,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -350,13 +358,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 0.5,
-    "response": "Select PATCH fields by whether they were **explicitly supplied**, not whether they differ from the default. In Pydantic, use `model_dump(exclude_unset=True)` (or `model_fields_set`). That omits an absent `tax` but includes `tax=6.25` when explicitly sent.",
+    "response": "Use `patch_item.model_dump(exclude_unset=True)` (or `patch_item.dict(exclude_unset=True)` in Pydantic v1). It includes fields explicitly supplied—even `tax=6.25`—but omits `tax` when absent, preserving the stored value. Avoid `exclude_defaults=True`.",
     "fact_results": [
      false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -374,7 +386,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -476,13 +488,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Declare `importance: Annotated[int, Body()]`. The request’s outer keys are `item`, `user`, and `importance`.",
+    "response": "Declare `importance: int = Body(...)`. The request uses the outer keys `item`, `user`, and `importance`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -500,7 +516,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -614,13 +630,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Omitting `tax` in a replacement-style PUT resets it to the new default: **8.75**.",
+    "response": "With replacement-style `PUT`, an omitted `tax` uses the `Item` default, so it becomes **8.75**—it does not preserve the existing tax.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -638,7 +658,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -745,13 +765,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "The input schema allows `description` to be omitted because it has a default of `None`. The output schema treats it as required because serialization includes the field, using `None` when no value was provided. “Required” here means the key must appear; it doesn’t necessarily mean its value can’t be null.",
+    "response": "The input schema allows clients to omit `description`, since the model supplies the default `None`. The output schema marks it required because FastAPI normally includes the field in serialized responses—even when its value is `null`. Required here means the field is present, not that it must be non-null.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -769,7 +793,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -865,16 +889,20 @@
    "source_turn": null,
    "recall_distance": 1,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "Initialize the app with a single shared `schema` instead of separate input and output schemas. The schema’s `description` is optional.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Initialize the app with `app = FastAPI(separate_input_output_schemas=False)`. In the shared schema, `description` is not required if it has a default such as `None`.",
     "fact_results": [
-     false,
+     true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -892,7 +920,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": true,
@@ -1007,13 +1035,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "`foo` produces `{\"name\":\"Foo\",\"price\":50.2}`. Yes—`baz` retains `\"tax\":10.5` because it was explicitly supplied, even though it equals the default.",
+    "response": "The `foo` record produces `{\"name\":\"Foo\",\"price\":50.2}`. Yes—`baz` retains its explicitly supplied `tax`, even though it equals the default; `response_model_exclude_unset` excludes only fields that weren’t set.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1031,7 +1063,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1139,13 +1171,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nfrom pydantic import BaseModel, Base64Bytes\n\nclass BinaryEcho(BaseModel):\n    description: str = \"Copper moth\"\n    data: Base64Bytes\n```\n\n`data` is decoded from base64 on input and encoded as base64 on JSON output.",
+    "response": "```python\nfrom pydantic import BaseModel, Base64Bytes\n\nclass BinaryEcho(BaseModel):\n    description: str = \"Copper moth\"\n    data: Base64Bytes\n```\n\n`Base64Bytes` decodes incoming base64 to `bytes` and serializes the bytes back to base64.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1163,7 +1199,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1270,6 +1306,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1287,7 +1327,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1390,13 +1430,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "The `id` field becomes required, while `secret_name` is omitted. The PATCH handler applies the update dictionary with `sqlmodel_update()`.",
+    "response": "`id` becomes required, while the private `secret_name` field is omitted. The PATCH handler applies the update dictionary with `sqlmodel_update()`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1414,7 +1458,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1523,14 +1567,18 @@
    "closed_book_knowledge": {
     "correct": false,
     "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy": 0.5,
+    "response": "```python\n@app.post(\"/crew-83/\", response_model=PublicCrew)\nasync def create_crew(crew: CrewCreate):\n    return crew\n```\n\n`response_model=PublicCrew` keeps FastAPI’s public-field filtering when returning the input object.",
     "fact_results": [
-     false,
+     true,
      false
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1546,9 +1594,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1645,16 +1693,20 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "`npx @hey-api/openapi-ts -i http://127.0.0.1:8000/openapi.json -o src/client` — the generator must support OpenAPI 3.1.0.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```bash\nnpx @hey-api/openapi-ts -i http://127.0.0.1:8000/openapi.json -o ./src/client\n```\n\nThe generator must support OpenAPI **3.1.0**.",
     "fact_results": [
-     false,
+     true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1672,7 +1724,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1795,6 +1847,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1812,7 +1868,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1913,13 +1969,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Put `PlaneItem` first; OpenAPI uses `anyOf` to describe the alternatives.",
+    "response": "Put `PlaneItem` first, followed by `CarItem`; OpenAPI uses `anyOf` to describe the alternatives.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1937,7 +1997,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2049,13 +2109,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "Use a normal `response_model` with no custom include/exclude filters for the fastest Pydantic serialization path. Setting `response_class=JSONResponse` does **not** disable response-model validation or filtering; returning a `JSONResponse` instance yourself does.",
+    "response": "The fastest path is `response_model=None` (or no response model): FastAPI skips response validation and filtering. If you need filtering, keep a `response_model`.\n\nSetting `response_class=JSONResponse` on the route does **not** disable filtering; FastAPI still applies the response model to ordinary returned data. Returning a `JSONResponse` instance directly bypasses that processing.",
     "fact_results": [
      false,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2073,7 +2137,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2198,6 +2262,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2215,7 +2283,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2319,13 +2387,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "The input-decoding key is `val_json_bytes` (rather than the output-encoding key `ser_json_bytes`). In the hello example, `\"aGVsbG8=\"` decodes to `b\"hello\"`.",
+    "response": "`val_json_bytes` performs input decoding. In the hello example, `\"aGVsbG8=\"` decodes to `b\"hello\"`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2343,7 +2415,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2469,16 +2541,20 @@
    "recall_distance": 14,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "Omitting `tax` in a replacement-style PUT saves the default **10.5**. The SQLModel PATCH applies the dictionary with `db_hero.sqlmodel_update(hero_data)`. For the fastest JSON responses, keep FastAPI’s model response handling and set `default_response_class=ORJSONResponse`.",
+    "accuracy_main": 0.3333333333333333,
+    "accuracy": 0.3333333333333333,
+    "response": "- An omitted `tax` is reset to the model default: **10.5**; PUT doesn’t preserve the old value.\n- Apply the SQLModel PATCH dictionary with **`hero.sqlmodel_update(hero_data)`**.\n- Keep the normal **Pydantic `response_model`** path with FastAPI’s default JSON response; avoid manually encoding the model or returning a custom `Response`.",
     "fact_results": [
      false,
      false,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2496,7 +2572,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,

@@ -124,7 +124,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nfrom sqlmodel import Session, create_engine\n\nsqlite_url = \"sqlite:///basalt-ledger.db\"\nengine = create_engine(\n    sqlite_url,\n    connect_args={\"check_same_thread\": False},\n)\n\nDEFAULT_LIST_SIZE = 37\n\ndef get_session():\n    with Session(engine) as session:\n        yield session\n```",
+    "response": "```python\nfrom fastapi import Depends, FastAPI\nfrom sqlmodel import Session, SQLModel, create_engine, select\n\napp = FastAPI()\n\nengine = create_engine(\n    \"sqlite:///basalt-ledger.db\",\n    connect_args={\"check_same_thread\": False},\n)\n\ndef get_session():\n    with Session(engine) as session:\n        yield session\n\n@app.get(\"/heroes/\")\ndef list_heroes(\n    offset: int = 0,\n    limit: int = 37,\n    session: Session = Depends(get_session),\n):\n    return session.exec(select(Hero).offset(offset).limit(limit)).all()\n```",
     "fact_results": [
      true,
      true,
@@ -132,6 +132,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -149,7 +153,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-103340"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -248,13 +252,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "By default, a yielded session is cleaned up after the response is sent. With `scope=\"function\"`, cleanup happens after the endpoint returns but before the response is sent.",
+    "response": "By default, a yielded session is cleaned up **after the response is sent**. With `scope=\"function\"`, cleanup happens **after the endpoint finishes but before the response is sent**.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -272,7 +280,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": true,
@@ -387,13 +395,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "The client gets a generic **500 Internal Server Error**; the exception is swallowed, so there’s no traceback—only the message printed by the dependency. Re-raise it with `raise` so FastAPI can handle and log it.",
+    "response": "The client gets a **500 Internal Server Error**. The logs show your printed message, but FastAPI won’t log the exception/traceback. Add a bare `raise` after printing to propagate it.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -411,7 +423,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -516,13 +528,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nfrom contextlib import asynccontextmanager\nfrom fastapi import FastAPI\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    create_db_and_tables()  # runs before requests are served\n    yield\n\napp = FastAPI(lifespan=lifespan)\n```\n\nWhen you provide a lifespan handler, existing `@app.on_event(\"startup\")` handlers will **not** run. Move their startup work into the lifespan handler.",
+    "response": "```python\nfrom contextlib import asynccontextmanager\nfrom fastapi import FastAPI\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    create_db_and_tables()  # runs before the app starts serving requests\n    yield\n\napp = FastAPI(lifespan=lifespan)\n```\n\nWhen you provide a lifespan handler, FastAPI does **not** run retained `@app.on_event(\"startup\")` or shutdown handlers. Move their logic into the lifespan handler if needed.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -540,7 +556,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -669,7 +685,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nengine = create_engine(\n    \"sqlite:///basalt-rehearsal.db\",\n    connect_args={\"check_same_thread\": False},\n)\n```",
+    "response": "```python\nSQLALCHEMY_DATABASE_URL = \"sqlite:///./basalt-rehearsal.db\"\nengine = create_engine(\n    SQLALCHEMY_DATABASE_URL,\n    connect_args={\"check_same_thread\": False},\n)\n```",
     "fact_results": [
      true,
      true,
@@ -677,6 +693,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -694,7 +714,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-103340"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -799,13 +819,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Yes. FastAPI uses `response_model=HeroPublic` to filter fields such as `secret_name` when you return a `Hero` object. Returning a `JSONResponse` directly bypasses that filtering, so you must remove the secret yourself.",
+    "response": "Yes. `response_model=HeroPublic` filters out fields like `secret_name` when FastAPI serializes a returned `Hero` object. But returning a `JSONResponse` directly bypasses that filtering, so the response content must exclude the secret field itself.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -823,7 +847,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -922,16 +946,20 @@
    "source_turn": null,
    "recall_distance": 1,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.5,
-    "response": "```python\n@app.post(\"/vault-heroes/\", response_model=HeroPublic)\n```\n\n`HeroPublic` makes the response contract explicitly allowlisted. Using the full table model with `response_model_exclude={\"secret_name\"}` is a denylist: new sensitive fields could be exposed unless added to the exclusions, and the documented schema may not accurately reflect the filtered response.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```python\n@app.post(\"/vault-heroes/\", response_model=HeroPublic)\n```\n\nAn explicit public model makes the response contract—and its OpenAPI schema—describe only public fields. Using the full table model with `response_model_exclude={\"secret_name\"}` hides that field at serialization time but leaves the full model as the declared schema, making the documented contract misleading and easier to expose accidentally later.",
     "fact_results": [
      true,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -949,7 +977,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1055,16 +1083,20 @@
    "source_turn": 0,
    "recall_distance": 7,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "`HeroEntity` defines the database table. Its ID can be nullable because a new, unsaved hero has no database-generated ID yet; the public `Hero` model requires an ID because it represents a persisted hero.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`Hero` defines the database table with `table=True`. Its `id` is nullable because the database assigns it when a new hero is inserted; `HeroPublic` requires an `id` because returned heroes already have one.",
     "fact_results": [
-     false,
-     false
+     true,
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1082,7 +1114,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1187,13 +1219,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "For PUT, the replacement model applies its default, so the stored tax becomes 10.5. For PATCH, use `model_dump(exclude_unset=True)` so omitted fields aren’t included.",
+    "response": "With PUT, omitted `tax` takes the model default (`10.5`), overwriting the stored `20.2`. For PATCH, use `model_dump(exclude_unset=True)` so omitted fields aren’t included in the update.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1211,7 +1247,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1332,6 +1368,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1349,7 +1389,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1471,7 +1511,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "The unchanged `items_per_user` value is **50**.\n\n```python\nfrom functools import lru_cache\nfrom pydantic_settings import BaseSettings\n\nclass Settings(BaseSettings):\n    app_name: str = \"Basalt Registry\"\n    items_per_user: int = 50\n\n@lru_cache\ndef get_settings() -> Settings:\n    return Settings()\n```",
+    "response": "`items_per_user` remains `50`.\n\n```python\nfrom functools import lru_cache\nfrom pydantic_settings import BaseSettings\n\nclass Settings(BaseSettings):\n    app_name: str = \"Basalt Registry\"\n    items_per_user: int = 50\n\n@lru_cache\ndef get_settings() -> Settings:\n    return Settings()\n```",
     "fact_results": [
      true,
      true,
@@ -1479,6 +1519,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1496,7 +1540,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1614,6 +1658,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1631,7 +1679,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1761,16 +1809,20 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.3333333333333333,
-    "accuracy": 0.3333333333333333,
-    "response": "Create a separate in-memory SQLite engine for tests, typically with `StaticPool`, create the test schema, and override the app’s database-session dependency to yield a session from that engine and close it afterward. For async HTTP tests, wrap the app in `LifespanManager` so startup and shutdown run.",
+    "accuracy_main": 0.6666666666666666,
+    "accuracy": 0.6666666666666666,
+    "response": "Create a separate in-memory SQLite engine for tests, typically with `StaticPool`, create the test schema, and override the app’s database dependency to yield a session from that engine. Clean up the session, schema, and override afterward. For async HTTP tests, wrap the app with `LifespanManager` so startup and shutdown run; `ASGITransport` alone doesn’t trigger them.",
     "fact_results": [
      false,
-     false,
+     true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1788,7 +1840,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1915,6 +1967,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1932,7 +1988,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2020,12 +2076,16 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Use a separate resource boundary: pass the hero’s ID, then have the task open its own session and reload the hero. Don’t pass the request’s session or ORM object.",
+    "response": "Use a separate resource boundary. Pass the hero’s ID (or needed data), then have the background task create and close its own database session and reload the hero. Don’t pass the request’s yielded session or ORM object.",
     "fact_results": [
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2043,7 +2103,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2152,16 +2212,20 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "An `int` annotation converts the query value to an integer (or returns a validation error if it’s invalid). Put a blocking database call in plain `def`; calling it directly inside `async def` blocks the event loop.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "An `int` annotation makes FastAPI parse and validate the query value as an integer; invalid values get a 422 response. Put a blocking database call in a plain `def` endpoint so FastAPI can run it in a thread pool—not directly inside `async def`, which would block the event loop.",
     "fact_results": [
      true,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2179,7 +2243,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2297,16 +2361,20 @@
    "recall_distance": 6,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.6666666666666666,
+    "accuracy": 0.6666666666666666,
+    "response": "The settings use the app name **“Awesome API”** and **50 items per user**. The cached settings provider does **not** rebuild its instance for every request.",
     "fact_results": [
      false,
-     false,
-     false
+     true,
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2322,9 +2390,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2426,13 +2494,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "No. An explicitly sent `null` is retained; only omitted fields are excluded. The copy-with-updates step does not revalidate the update data.",
+    "response": "No. An explicitly supplied `null` is included; only omitted fields are excluded. The copy-with-updates step does not validate the update data.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2450,7 +2522,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": true,
@@ -2589,6 +2661,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2606,7 +2682,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,

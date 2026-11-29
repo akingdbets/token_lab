@@ -137,7 +137,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nfrom functools import lru_cache\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\nclass Settings(BaseSettings):\n    app_name: str = \"Copper Finch Console\"\n    admin_email: str = \"ops@finch.example\"\n    items_per_user: int = 73\n\n    model_config = SettingsConfigDict(env_file=\".env\")\n\n@lru_cache\ndef get_settings() -> Settings:\n    return Settings()\n\napp = FastAPI()\n\n@app.get(\"/\")\ndef read_root(settings: Annotated[Settings, Depends(get_settings)]):\n    return {\"app_name\": settings.app_name}\n```\n\nThe cached dependency creates settings on first use, rather than at import time.",
+    "response": "```python\nfrom functools import lru_cache\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\nclass Settings(BaseSettings):\n    app_name: str = \"Copper Finch Console\"\n    admin_email: str = \"ops@finch.example\"\n    items_per_user: int = 73\n\n    model_config = SettingsConfigDict(env_file=\".env\")\n\n@lru_cache\ndef get_settings() -> Settings:\n    return Settings()\n\nSettingsDep = Annotated[Settings, Depends(get_settings)]\n\napp = FastAPI()\n\n@app.get(\"/\")\ndef read_root(settings: SettingsDep):\n    return {\"app_name\": settings.app_name}\n```\n\n`get_settings()` creates settings on first use and reuses the cached instance; there’s no settings singleton created at import time.",
     "fact_results": [
      true,
      true,
@@ -145,6 +145,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -162,7 +166,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-103340"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": true,
@@ -265,13 +269,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "`fastapi dev` sets `FASTAPI_ENV` to `development`. If the default frontend build directory is missing, the check skips mounting it rather than failing.",
+    "response": "`fastapi dev` sets `FASTAPI_ENV` to `\"development\"`. If the default frontend build directory is missing, the check skips mounting it, so the API can still run.",
     "fact_results": [
      true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -289,7 +297,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -395,16 +403,20 @@
    "source_turn": null,
    "recall_distance": 1,
    "closed_book_knowledge": {
-    "correct": true,
-    "accuracy_main": 1.0,
-    "accuracy": 1.0,
-    "response": "No. `fastapi run` doesn’t reset an environment flag already set in your shell, and it doesn’t automatically reject a missing frontend directory. Your app or its configuration would need to enforce that check.",
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "No. `fastapi run` doesn’t reset an environment flag inherited from your shell. It also doesn’t itself reject a missing frontend directory; that would depend on your app’s own directory-checking code.",
     "fact_results": [
      true,
-     true
+     false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -422,7 +434,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -546,17 +558,21 @@
     "reviewed_at": "2026-11-28"
    },
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.6666666666666666,
-    "response": "Pass the URL through the app’s constructor, using nullish coalescing so an empty value stays empty:\n\n```js\nconst app = new Finch({\n  schemaUrl: process.env.FINCH_SCHEMA_URL ?? \"/schema/finch.json\",\n});\n```\n\nIf `FINCH_SCHEMA_URL` is empty, the schema endpoint and built-in documentation UIs are disabled. Avoid `||` if you want an empty value to disable them rather than fall back to the default.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```python\nimport os\nfrom fastapi import FastAPI\n\napp = FastAPI(\n    openapi_url=os.getenv(\"OPENAPI_URL\", \"/schema/finch.json\")\n)\n```\n\nIf `OPENAPI_URL` is unset, the schema is served at `/schema/finch.json`. If it is set to an empty string, FastAPI disables the OpenAPI schema endpoint and the built-in Swagger UI and ReDoc pages. Avoid `os.getenv(\"OPENAPI_URL\") or \"/schema/finch.json\"` if an empty value should disable them.",
     "fact_results": [
      true,
      true,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -574,7 +590,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-103340"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -678,16 +694,20 @@
    "source_turn": null,
    "recall_distance": 4,
    "closed_book_knowledge": {
-    "correct": true,
-    "accuracy_main": 1.0,
-    "accuracy": 1.0,
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.5,
     "response": "It should expose `91` as an `int`.",
     "fact_results": [
      true,
-     true
+     false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -705,7 +725,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -813,13 +833,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "`Depends(use_cache=False)` disables FastAPI’s per-request reuse of that dependency. It does **not** bypass a provider’s `functools.lru_cache`; calls still use that cache unless you clear or remove it.",
+    "response": "`Depends(..., use_cache=False)` disables FastAPI’s reuse of that dependency’s result within a request, so it may run again each time it’s requested.\n\nIt does **not** bypass Python’s `@lru_cache` on the provider. That cache is separate; clear it with `cache_clear()` if you need a fresh result.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -837,7 +861,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -941,13 +965,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "The fixed substring is `\"bar\"`, and `Depends` should receive the configured instance, `checker`, not the class.",
+    "response": "The fixed substring is `\"bar\"`. Pass the configured instance to `Depends`—for example, `Depends(checker)`—not the class.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -965,7 +993,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1065,13 +1093,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "It constructs `testing_admin@example.com`. Yes—explicit constructor values take precedence over environment variables.",
+    "response": "It constructs the settings with `admin_email=\"testing_admin@example.com\"`. Yes—explicit constructor values take precedence over environment variables.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1089,7 +1121,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1202,13 +1234,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "The model is stored under the `\"model\"` key and multiplies its input by 2. On shutdown, the dictionary is cleared.",
+    "response": "The model is stored under `\"answer_to_everything\"` and multiplies its input by 2. On shutdown, the dictionary is cleared with `ml_models.clear()`.",
     "fact_results": [
      false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1226,7 +1262,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1350,6 +1386,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1367,7 +1407,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1469,16 +1509,20 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "`fastapi run --workers 4`. No—each worker is a separate process with its own application memory.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`fastapi run --workers 4 main.py`. The workers do **not** share application memory; each runs in a separate process.",
     "fact_results": [
-     false,
+     true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1496,7 +1540,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1606,13 +1650,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Set the app’s schema URL to `/internal/finch-schema.json`. Disabling schema publication only hides the schema; it does not secure the API endpoints.",
+    "response": "Set `openapi_url=\"/internal/finch-schema.json\"` when constructing the app, e.g. `app = FastAPI(openapi_url=\"/internal/finch-schema.json\")`.\n\nSetting `openapi_url=None` disables OpenAPI schema publication (and the built-in docs that depend on it); it does **not** secure API endpoints. Protect those with authentication and authorization.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1630,7 +1678,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1750,13 +1798,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "The override receives `q=\"foo\"`; it ignores `skip=100` and `limit=200` if its signature only accepts `q`, and returns its own values—e.g. `{\"q\": \"foo\", \"skip\": 5, \"limit\": 10}`. Reset overrides with `app.dependency_overrides = {}`.",
+    "response": "The overridden dependency returns `{\"q\": \"foo\", \"skip\": 5, \"limit\": 10}`—the request’s `skip=100` and `limit=200` are ignored by that override. Reset overrides with:\n\n```python\napp.dependency_overrides = {}\n```",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1774,7 +1826,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1907,6 +1959,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1924,7 +1980,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2028,13 +2084,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "`model_config = SettingsConfigDict(env_file=\".env\")`. If both define a value, the real environment variable takes precedence.",
+    "response": "```python\nmodel_config = SettingsConfigDict(env_file=\".env\")\n```\n\nIf a value is set in both `.env` and the real environment, the real environment value wins.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2052,7 +2112,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2164,13 +2224,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "`CMD [\"fastapi\", \"run\", \"app/main.py\", \"--port\", \"80\"]`\n\nExec form lets the server receive the container’s stop signal directly, so it can shut down gracefully and run lifespan cleanup. Shell form inserts a shell that may not forward the signal.",
+    "response": "`CMD [\"fastapi\", \"run\", \"app/main.py\", \"--port\", \"80\"]`\n\nExec form makes FastAPI the container’s main process, so it receives the stop signal and can shut down gracefully, running lifespan cleanup. Shell form runs it under a shell that may not forward the signal.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2188,7 +2252,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2292,6 +2356,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2309,7 +2377,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2426,16 +2494,20 @@
    "source_turn": null,
    "recall_distance": 5,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The seeded entries are `foo: {\"name\": \"Fighters\"}` and `bar: {\"name\": \"Tenders\"}`. Startup runs when the client enters its `with` block; shutdown runs when it exits.",
     "fact_results": [
-     false,
-     false
+     true,
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2451,9 +2523,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2585,6 +2657,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2602,7 +2678,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,

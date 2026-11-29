@@ -116,16 +116,20 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "```python\nresponse = client.get(\n    \"/items/foo\",\n    headers={\"X-Experiment-Seal\": \"violet-62\"},\n)\n```\n\nFor a bad token, the sample endpoint returns **401** with `{\"detail\": \"Invalid token\"}`.",
     "fact_results": [
-     false,
-     false,
+     true,
+     true,
      false
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -141,9 +145,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -250,13 +254,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "It returns `{\"q\": \"foo\", \"skip\": 5, \"limit\": 10}`. No—the original dependency (and its dependency tree) is skipped; the override runs instead.",
+    "response": "It returns `{\"q\": \"foo\", \"skip\": 5, \"limit\": 10}`. The original `common_parameters` dependency tree does not run; FastAPI calls the override instead.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -274,7 +282,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -383,13 +391,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "For a FastAPI dependency override, register it for the test and restore the previous value afterward:\n\n```python\nimport pytest\n\n@pytest.fixture\ndef dependency_override(app):\n    key = original_dependency\n    previous = app.dependency_overrides.get(key)\n\n    app.dependency_overrides[key] = replacement_dependency\n    yield\n\n    if previous is None:\n        app.dependency_overrides.pop(key, None)\n    else:\n        app.dependency_overrides[key] = previous\n```\n\nThis removes the override after the test without disturbing other overrides.",
+    "response": "```python\nfrom fastapi.testclient import TestClient\n\ndef test_endpoint():\n    app.dependency_overrides[original_dependency] = replacement_dependency\n    try:\n        with TestClient(app) as client:\n            response = client.get(\"/endpoint\")\n            assert response.status_code == 200\n    finally:\n        app.dependency_overrides.pop(original_dependency, None)\n```\n\nThe `finally` block removes the override even if the test fails, so it won’t leak into other tests.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -407,7 +419,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -529,7 +541,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\napp.dependency_overrides[get_settings] = lambda: Settings(\n    admin_email=\"qa-orbit@sample.net\"\n)\n```",
+    "response": "```python\nfrom fastapi.testclient import TestClient\nfrom myapp import app, get_settings, Settings\n\napp.dependency_overrides[get_settings] = lambda: Settings(\n    admin_email=\"qa-orbit@sample.net\"\n)\n\nclient = TestClient(app)\n```",
     "fact_results": [
      true,
      true,
@@ -537,6 +549,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -554,7 +570,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-103340"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -681,17 +697,21 @@
     "standalone_same_fact": "예"
    },
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.3333333333333333,
-    "response": "The replacement should return `qa-comet@sample.net`. Yes—an explicitly supplied value takes precedence over the environment variable.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The override should return a `Settings` instance with `admin_email=\"qa-comet@sample.net\"`. That explicit value takes precedence over an environment variable.",
     "fact_results": [
-     false,
      true,
-     false
+     true,
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -709,7 +729,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-103340"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -819,13 +839,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "The fixture creates an in-memory SQLite engine with `connect_args={\"check_same_thread\": False}` and `poolclass=StaticPool`, so all threads share the same connection. It overrides the app’s `get_session` dependency to yield sessions from that test’s engine.",
+    "response": "The fixture creates a fresh in-memory SQLite engine with `create_engine(\"sqlite://\", connect_args={\"check_same_thread\": False}, poolclass=StaticPool)`. It routes endpoint database access to the test session by overriding `get_session` in `app.dependency_overrides`.",
     "fact_results": [
      true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -843,7 +867,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -951,13 +975,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nimport pytest\nfrom asgi_lifespan import LifespanManager\nfrom httpx import ASGITransport, AsyncClient\n\n@pytest.mark.anyio\nasync def test_request_persists_data():\n    async with LifespanManager(app):  # startup resources are available\n        async with AsyncClient(\n            transport=ASGITransport(app=app),\n            base_url=\"http://test\",\n        ) as client:\n            response = await client.post(\"/items\", json={\"name\": \"example\"})\n\n        assert response.status_code == 201\n        assert await database_check()  # check after the HTTP request\n```",
+    "response": "```python\nimport pytest\nfrom asgi_lifespan import LifespanManager\nfrom httpx import ASGITransport, AsyncClient\n\n@pytest.mark.anyio\nasync def test_endpoint():\n    async with LifespanManager(app) as manager:\n        async with AsyncClient(\n            transport=ASGITransport(app=manager.app),\n            base_url=\"http://test\",\n        ) as client:\n            response = await client.get(\"/items\")\n            assert response.status_code == 200\n            assert await check_database()\n```\n\nThe lifespan manager starts the app’s startup resources; the client and database check run before shutdown.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -975,7 +1003,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1087,13 +1115,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "No. Test functions can be regular `def` functions; the first sample asserts `{\"msg\": \"Hello World\"}`.",
+    "response": "No. Test functions can be regular `def` when using `TestClient`, even if the endpoints are `async def`. The first sample asserts `{\"msg\": \"Hello World\"}`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1111,7 +1143,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-101331"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1216,13 +1248,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "`HeroPublic` keeps `secret_name` out of the create response; the list endpoint permits a maximum limit of 100.",
+    "response": "The create endpoint uses `HeroPublic`, which omits `secret_name`. The hero list endpoint permits a maximum `limit` of **100**.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1240,7 +1276,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1344,6 +1380,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1361,7 +1401,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1460,15 +1500,19 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "The key is `\"model\"`, and loading happens before `yield`.",
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "The model is stored under the `\"model\"` key, and it’s loaded before `yield`, so requests don’t arrive until loading finishes.",
     "fact_results": [
      false,
-     true
+     false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1486,7 +1530,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1612,6 +1656,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1629,7 +1677,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1742,13 +1790,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "A function-scoped yield dependency is cleaned up after the endpoint returns but before the response is sent. A request-scoped one is cleaned up after the response is sent.\n\nIf a request-scoped yield dependency depends on a function-scoped sub-dependency, FastAPI raises an error during route setup because the parent would outlive its sub-dependency.",
+    "response": "A function-scoped yield dependency is cleaned up after the path operation finishes but before the response is sent. A request-scoped one is cleaned up after the response is sent.\n\nA request-scoped yield dependency cannot depend on a function-scoped sub-dependency: FastAPI raises an error when the route is set up, because the sub-dependency would be cleaned up before its parent.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1766,7 +1818,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1889,6 +1941,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1906,7 +1962,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2009,15 +2065,19 @@
    "recall_distance": 13,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The greeting test receives `{\"message\": \"Hello WebSocket\"}`. Assert that the rejected connection raises `WebSocketDisconnect` (and, if checking the code, that `exc.value.code == 1008`).",
     "fact_results": [
      false,
-     false
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2033,9 +2093,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2143,13 +2203,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "With neither cookie nor token, the WebSocket is rejected with code **1008** (policy violation). An expired JWT yields **401 Unauthorized** with `WWW-Authenticate: Bearer`.",
+    "response": "If both WebSocket credentials are absent, it raises a `WebSocketException` with close code **1008 (Policy Violation)**. An expired JWT yields **401 Unauthorized** with `WWW-Authenticate: Bearer`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2167,7 +2231,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2276,15 +2340,19 @@
    "recall_distance": 16,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The header pair is `X-Token: coneofsilence`. Use `data=` to send form data; `json=` sends JSON.",
     "fact_results": [
      false,
-     false
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2300,9 +2368,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2410,6 +2478,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2427,7 +2499,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2557,6 +2629,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2574,7 +2650,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,

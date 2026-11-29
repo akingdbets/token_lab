@@ -315,7 +315,7 @@ DuckDB multiturn-v2 사람 검수 중에 나온 문제 두 가지다. FastAPI v2
    그래서 모델이 다른 시스템(Spark, PostgreSQL 등) 기준으로 답해 knowledge 를 낮게 잰다.
    `closed_book_v2.py --kinds knowledge --domain <도메인>` 으로 잰다. 쓴 지시문은 턴 필드 `closed_book_knowledge.knowledge_prompt`
    (`["closed_book", <도메인>]`) 에 남고, 값이 `null` 이면 도메인 없이 잰 결과다. grounded 는 답변 지시문 system 줄에 도메인이 있어 해당 없다.
-   - FastAPI v2 의 knowledge 45% 는 도메인 없이 잰 값이다. 다시 재기 전까지 보고에 그렇게 적는다.
+   - FastAPI v2 는 2026-11-29 에 다시 쟀다: 45% (도메인 없음) → 53% (`--domain FastAPI`). DuckDB 는 32% → 38%.
 2. **update 턴도 setup 혼합 분리를 똑같이 적용한다.** 질문이 묻는 옵션·설정·명령 이름이 setup 항목 안에만 있으면
    (사용자가 바꾼 값과 그것을 적용하는 옵션 이름이 한 항목에 섞여 있으면), 사용자 값만 setup 으로 두고 이름은 source=doc 항목으로 뺀다.
    "같은 이름이 앞 턴에서 이미 채점됐다" 는 남겨 둘 이유가 아니다. 질문이 그 이름을 묻는다면 이번 턴에서도 채점한다.

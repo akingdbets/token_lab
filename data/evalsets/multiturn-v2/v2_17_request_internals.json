@@ -110,7 +110,7 @@
     "correct": false,
     "accuracy_main": 0.3333333333333333,
     "accuracy": 0.3333333333333333,
-    "response": "```python\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n@app.get(\"/items/{item_id}\")\nasync def read_item(item_id: str, request: Request):\n    return {\n        \"client_host\": request.client.host if request.client else None,\n        \"item_id\": item_id,\n    }\n```\n\nAdding `Request` does not change validation of declared parameters such as `item_id`. Data you read manually from `request` is not automatically validated; validate it yourself if needed.",
+    "response": "```python\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n@app.get(\"/items/{item_id}\")\nasync def read_item(item_id: str, request: Request):\n    return {\n        \"client_host\": request.client.host if request.client else None,\n        \"item_id\": item_id,\n    }\n```\n\nAdding `Request` does not change validation of declared parameters such as `item_id`. Data you read directly from `Request` is not automatically validated by FastAPI.",
     "fact_results": [
      true,
      false,
@@ -118,6 +118,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -135,7 +139,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -239,13 +243,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nimport time\nfrom starlette.middleware.base import BaseHTTPMiddleware\n\nclass QuartzLatencyMiddleware(BaseHTTPMiddleware):\n    async def dispatch(self, request, call_next):\n        start = time.perf_counter()\n        response = await call_next(request)\n        elapsed_ms = (time.perf_counter() - start) * 1000\n        response.headers[\"X-Quartz-Latency\"] = f\"{elapsed_ms:.2f}ms\"\n        return response\n```",
+    "response": "```python\nimport time\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n@app.middleware(\"http\")\nasync def add_latency_header(request: Request, call_next):\n    started = time.perf_counter()\n    response = await call_next(request)\n    elapsed_ms = (time.perf_counter() - started) * 1000\n    response.headers[\"X-Quartz-Latency\"] = f\"{elapsed_ms:.2f}ms\"\n    return response\n```",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -263,7 +271,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": true,
@@ -371,13 +379,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "Use `time.monotonic()` for duration measurement. Configure CORS to expose the custom header with `Access-Control-Expose-Headers`.",
+    "response": "Use `time.perf_counter()` for duration measurements. Configure CORS `expose_headers` to include the custom response header.",
     "fact_results": [
      false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -395,7 +407,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -501,13 +513,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\n@app.get(\"/endpoint\", response_model=MyData)\ndef handler(response: Response, session_value: str):\n    response.set_cookie(\n        key=\"ember_session\",\n        value=session_value,\n        max_age=1380,\n    )\n    return {\"field\": \"value\"}  # Filtered by MyData\n```",
+    "response": "```python\n@app.get(\"/example\", response_model=DataOut)\ndef example(response: Response, session_value: str):\n    response.set_cookie(\n        key=\"ember_session\",\n        value=session_value,\n        max_age=1380,\n    )\n    return {\"message\": \"ok\"}\n```\n\nReturning ordinary data lets FastAPI apply `response_model` filtering.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -525,7 +541,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -645,7 +661,7 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.6666666666666666,
-    "response": "```python\nresponse.set_cookie(key=\"session\", value=token, max_age=2460)\n```\n\nYes. FastAPI’s injected `Response` can also be used in a dependency.",
+    "response": "```python\nresponse.set_cookie(key=\"session\", value=session_value, max_age=2460)\n```\n\nYes. You can inject `Response` in a dependency and set cookies there; FastAPI carries those changes into the final response.",
     "fact_results": [
      true,
      false,
@@ -653,6 +669,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -670,7 +690,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -770,16 +790,20 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "```python\nfrom typing import Annotated\nfrom fastapi import Header\n\nx_token: Annotated[list[str] | None, Header()] = None\n```\n\nFor separate `X-Token: foo` and `X-Token: bar` headers, the value is `[\"foo\", \"bar\"]`.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```python\nfrom typing import Annotated\nfrom fastapi import Header\n\n@app.get(\"/\")\nasync def read_items(x_token: Annotated[list[str] | None, Header()] = None):\n    return {\"X-Token\": x_token}\n```\n\nIf the client sends `foo` and `bar` as separate `X-Token` values, `x_token` contains `[\"foo\", \"bar\"]`.",
     "fact_results": [
      true,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -797,7 +821,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -898,13 +922,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "`save_data` reads the `save-data` wire header. A list field named `x_tag` maps to `x-tag` and collects repeated `x-tag` headers into a list.",
+    "response": "`save_data` reads the `save-data` header. The `x_tag` list maps to `x-tag` and collects repeated `x-tag` headers as separate list items.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -922,7 +950,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1030,13 +1058,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "No. With strict checking, an omitted `Content-Type` means the body isn’t parsed as JSON. Setting `strict_content_type=False` allows parsing when the header is absent, but doesn’t make `text/plain` parse as JSON.",
+    "response": "With strict content-type checking, an omitted `Content-Type` does **not** trigger JSON parsing. Setting `strict_content_type=False` allows JSON parsing when the header is missing, but does **not** make `text/plain` parse as JSON.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1054,7 +1086,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1171,13 +1203,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "The fallback is the `last_query` cookie parameter. Two branches can reuse a dependency result when they depend on the same dependency with the same cache key in a request; FastAPI caches it by default. `use_cache=False` disables that reuse.",
+    "response": "When `q` is empty, the `last_query` cookie supplies the fallback. FastAPI reuses a dependency’s result within the same request when the same dependency is used in both branches; this is the default unless caching is disabled with `use_cache=False`.",
     "fact_results": [
      true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1195,7 +1231,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1291,13 +1327,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "The header is `Server-Timing`; the middleware should use Python’s monotonic high-resolution clock, `time.perf_counter()`.",
+    "response": "Use the `X-Process-Time` response header and measure elapsed time with `time.perf_counter()`.",
     "fact_results": [
      false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1315,7 +1355,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1420,13 +1460,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "`/items/foo` returns **422 Unprocessable Entity**, with error type `int_parsing` at `[\"path\", \"item_id\"]`. `/items/4.2` is not accepted as an integer.",
+    "response": "`/items/foo` returns **422 Unprocessable Entity**, with error type `int_parsing` at `[\"path\", \"item_id\"]` (Pydantic v2). `/items/4.2` is not accepted as an integer either; it also returns 422.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1444,7 +1488,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1568,6 +1612,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1585,7 +1633,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1693,16 +1741,20 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": true,
-    "accuracy_main": 1.0,
-    "accuracy": 1.0,
-    "response": "Malformed JSON becomes a `RequestValidationError` (`json_invalid`) and returns **422 Unprocessable Entity**. Another body-parsing failure becomes an `HTTPException` with status **400 Bad Request** (“There was an error parsing the body”).",
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Malformed JSON raises a `RequestValidationError` (from `json.JSONDecodeError`) and normally returns **422 Unprocessable Entity**. Another body-parsing failure raises an `HTTPException` with status **400 Bad Request**.",
     "fact_results": [
-     true,
-     true
+     false,
+     false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1720,7 +1772,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1843,6 +1895,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1860,7 +1916,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1971,13 +2027,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "`minimum_size` defaults to 500 bytes and `compresslevel` to 9. It compresses outgoing responses; it does not decompress incoming request bodies.",
+    "response": "`minimum_size` defaults to **500 bytes** and `compresslevel` to **9**. GZipMiddleware compresses outgoing responses; it does not decompress incoming request bodies.",
     "fact_results": [
      true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1995,7 +2055,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2102,13 +2162,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "No. A blocking plain `def` helper called directly from an `async def` endpoint runs on the event loop and can block it. A plain `def` endpoint is run in a threadpool by FastAPI.",
+    "response": "No. A plain `def` helper called directly inside an `async def` endpoint runs on the event-loop thread and can block it. FastAPI only automatically runs a plain `def` endpoint (and sync dependencies) in a threadpool.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2126,7 +2190,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2243,6 +2307,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2260,7 +2328,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2365,13 +2433,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "The error type is `int_parsing`, and the location is `[\"path\", \"<parameter_name>\"]` (for example, `[\"path\", \"item_id\"]`). A decimal-looking value such as `\"1.5\"` is not accepted as an integer.",
+    "response": "For `item_id: int`, the error is `type: \"int_parsing\"` at `loc: [\"path\", \"item_id\"]`. A decimal-looking value such as `\"1.5\"` is rejected.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2389,7 +2461,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2531,6 +2603,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2548,7 +2624,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,

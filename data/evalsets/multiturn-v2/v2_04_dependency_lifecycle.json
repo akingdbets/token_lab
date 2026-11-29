@@ -103,14 +103,18 @@
    "closed_book_knowledge": {
     "correct": true,
     "accuracy_main": 1.0,
-    "accuracy": 1.0,
-    "response": "Use `scope=\"request\"`. The session remains available while `/vault-feed` is streamed, and dependency cleanup runs after the response has finished streaming.",
+    "accuracy": 0.5,
+    "response": "Use `scope=\"request\"`. Its cleanup runs after the response is sent—so the database session remains available until streaming finishes.",
     "fact_results": [
-     true,
+     false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -128,7 +132,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -237,13 +241,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nfrom typing import Annotated\nfrom fastapi import Depends\n\ndef common_parameters(q: str | None = None, skip: int = 0, limit: int = 100):\n    return {\"q\": q, \"skip\": skip, \"limit\": limit}\n\nSliceDep83 = Annotated[dict, Depends(common_parameters)]\n```",
+    "response": "```python\nfrom typing import Annotated\nfrom fastapi import Depends\n\ndef common_parameters(\n    q: str | None = None,\n    skip: int = 0,\n    limit: int = 100,\n) -> dict:\n    return {\"q\": q, \"skip\": skip, \"limit\": limit}\n\nSliceDep83 = Annotated[dict, Depends(common_parameters)]\n```",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -261,7 +269,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -359,13 +367,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "No. FastAPI caches the same dependency callable once per request by default. Set `use_cache=False` in `Depends(...)` to force it to be called again.",
+    "response": "No. FastAPI caches dependency results per request by default, so the callable is normally run once. Use `Depends(pagination, use_cache=False)` to force a fresh call.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -383,7 +395,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": true,
@@ -496,13 +508,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nfrom contextlib import asynccontextmanager\n\nimport httpx\nfrom fastapi import FastAPI, Request\n\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    async with httpx.AsyncClient() as client:\n        yield {\"relay_client_83\": client}\n\n\napp = FastAPI(lifespan=lifespan)\n\n\n@app.get(\"/\")\nasync def endpoint(request: Request):\n    client: httpx.AsyncClient = request.state.relay_client_83\n    response = await client.get(\"https://example.com\")\n    return {\"status\": response.status_code}\n```",
+    "response": "```python\nfrom contextlib import asynccontextmanager\n\nimport httpx\nfrom fastapi import FastAPI, Request\n\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    async with httpx.AsyncClient() as client:\n        yield {\"relay_client_83\": client}\n\n\napp = FastAPI(lifespan=lifespan)\n\n\n@app.get(\"/proxy\")\nasync def proxy(request: Request):\n    client: httpx.AsyncClient = request.state.relay_client_83\n    response = await client.get(\"https://example.com\")\n    return {\"status_code\": response.status_code}\n```\n\nFastAPI exposes the lifespan state on each request as `request.state`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -520,7 +536,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -636,13 +652,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 0.5,
-    "response": "No. The route name doesn’t matter: because the iterator needs the session while streaming, it must use request scope, not function scope.",
+    "response": "No. Renaming the route doesn’t change this: if the streaming iterator needs the session while sending chunks, use request scope. Function-scoped dependencies are cleaned up before the response body is streamed.",
     "fact_results": [
      false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -660,7 +680,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -786,7 +806,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nasync def verify_token(x_token: str = Header()):\n    if x_token != \"fake-super-secret-token\":\n        raise HTTPException(status_code=400, detail=\"Seal missing 83\")\n    return x_token\n\n@app.get(\"/items/\", dependencies=[Depends(verify_token)])\nasync def read_items():\n    return [{\"item\": \"Foo\"}]\n```\n\nThe dependency runs, but its return value is **not injected** into `read_items`; declaring it in the route’s `dependencies` list discards the value.",
+    "response": "```python\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\n\nasync def verify_token(x_token: Annotated[str, Header()]):\n    if x_token != \"fake-super-secret-token\":\n        raise HTTPException(status_code=400, detail=\"Seal missing 83\")\n\n@app.get(\"/items/\", dependencies=[Depends(verify_token)])\nasync def read_items():\n    return [{\"item\": \"Foo\"}]\n```\n\nUsing `dependencies=[Depends(verify_token)]` runs the check without an unused endpoint parameter. Its return value is **not** injected into `read_items`; this form is for dependencies whose result isn’t needed by the endpoint.",
     "fact_results": [
      true,
      true,
@@ -794,6 +814,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -811,7 +835,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -915,13 +939,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "No. FastAPI caches dependencies by default, so the same gate runs only once. The `/items/` example returns **Foo** and **Bar**.",
+    "response": "No. FastAPI caches dependencies per request by default, so the same header gate runs once. The `/items/` example returns **Foo** and **Bar**.",
     "fact_results": [
      true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -939,7 +967,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1051,13 +1079,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "The fixed substring is `\"bar\"`. `Depends` receives the checker **instance**, and FastAPI inspects its `__call__` method for request inputs.",
+    "response": "The fixed substring is `\"bar\"`. `Depends` receives the **instance** (`checker`), and FastAPI inspects its `__call__` method for request inputs.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1075,7 +1107,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1179,15 +1211,19 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The endpoint schedules `write_notification(email, message=\"some notification\")`.\n\nA task can receive the yielded session and ORM object if they remain alive until it runs. With a request-scoped `yield` dependency in current FastAPI, that’s possible, but opening a fresh session inside the task is generally safer—especially for long-running or separately queued work.",
     "fact_results": [
-     false,
+     true,
      false
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1203,9 +1239,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1313,6 +1349,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1330,7 +1370,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1455,13 +1495,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "`override_dependency` returns `skip=5` and `limit=10`. With `q=foo&skip=100&limit=200`, the response still uses `q=\"foo\"`, `skip=5`, and `limit=10`; the requested skip and limit are ignored by the override.",
+    "response": "`override_dependency` returns `skip=5` and `limit=10`. With `q=foo&skip=100&limit=200`, the override uses `q=\"foo\"` but ignores the supplied `skip` and `limit`, so the response still has `skip=5` and `limit=10`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1479,7 +1523,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-101331"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1607,7 +1651,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Replace the endpoint access with `request.state.relay_client_94`. Create the test client in a context manager—`with TestClient(app) as client:`—so lifespan initialization runs.",
+    "response": "Use `request.state.relay_client_94` instead of the old key. Create the test client with a context manager—`with TestClient(app) as client:`—so lifespan initialization runs.",
     "fact_results": [
      true,
      true,
@@ -1615,6 +1659,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1632,7 +1680,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-103340"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1736,13 +1784,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "Create one engine for the app and a new session per request. For a missing record, `read_hero` raises HTTP 404 with detail `\"Hero not found\"`.",
+    "response": "Create one engine for the app and a new session per request. If `read_hero` can’t find the record, it raises **404** with detail **\"Hero not found\"**.",
     "fact_results": [
      false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1760,7 +1812,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1886,6 +1938,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1903,7 +1959,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1999,16 +2055,20 @@
    "source_turn": 3,
    "recall_distance": 11,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "The parent lifespan enters first, then the included router’s lifespan. On shutdown, the router exits first, then the parent. If their yielded state dictionaries share a key, the router’s value wins.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The parent lifespan enters first, then the included router’s lifespan. Cleanup runs in reverse: the router first, then the parent. If both yield the same key, the parent’s value wins.",
     "fact_results": [
      true,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2026,7 +2086,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2140,13 +2200,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "For `/unicorns/yolo`, it returns **418** with `{\"message\": \"Oops! yolo did something. There goes a rainbow...\"}`. To catch internally generated HTTP errors too, target `starlette.exceptions.HTTPException`.",
+    "response": "`/unicorns/yolo` returns **418** with `{\"message\": \"Oops! yolo did something. There goes a rainbow...\"}`. For a general handler, target Starlette’s `HTTPException` (`starlette.exceptions.HTTPException`) to include internally generated HTTP errors.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2164,7 +2228,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2285,6 +2349,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2302,7 +2370,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2410,6 +2478,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2427,7 +2499,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2552,7 +2624,7 @@
     "correct": false,
     "accuracy_main": 0.6666666666666666,
     "accuracy": 0.6666666666666666,
-    "response": "The defaults are `skip=0` and `limit=100`. A missing hero returns **404** with detail **\"Hero not found\"**. The background notification should open its own database session rather than reuse the request’s session.",
+    "response": "The pagination defaults are `skip=0` and `limit=100`. A missing hero returns **404** with detail `\"Hero not found\"`. The background notification should open its **own database session**; don’t pass it the request-scoped session.",
     "fact_results": [
      true,
      true,
@@ -2560,6 +2632,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2577,7 +2653,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
