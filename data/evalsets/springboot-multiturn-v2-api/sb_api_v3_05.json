@@ -1,0 +1,1282 @@
+{
+ "schema_version": 2,
+ "scenario_id": "sb_api_v3_05",
+ "title": "Explicit bean ownership for a harbor service",
+ "topic": "Bean ownership and application configuration",
+ "status": "draft",
+ "bundle": [
+  "using/project-structure.md",
+  "using/configuration-classes.md",
+  "using/auto-configuration.md",
+  "using/dependency-injection.md",
+  "using/application-annotation.md",
+  "configuration/java-bean-binding.md",
+  "configuration/constructor-binding.md",
+  "configuration/enabling-properties.md",
+  "configuration/properties-validation.md",
+  "configuration/profiles.md",
+  "data/datasources.md",
+  "data/jpa-and-repositories.md",
+  "testing/detecting-configuration.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_springboot_api_v3",
+   "66bb34953844"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-143524_sb_api_v3_05",
+  "attempts": 1,
+  "created_at": "2026-11-29T14:37:57",
+  "prompt_sha256": "66bb349538449f2617714389fdb5d9c11c760f7db23eea1ed1b0003f16e5d3dd",
+  "bundles_sha256": "9e442e34db4cece21f72839d626d8691d9a9a752efe2e84f9855b136cf1de413"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm building our harbor service with application root package com.copper.kestrel. Where should its main class sit relative to the components, and how does the sample account service keep its injected risk assessor immutable?",
+   "asks": [
+    "Main-class placement for our root package",
+    "Immutable dependency in the sample service"
+   ],
+   "standalone_question": "For a harbor service with application root package com.copper.kestrel, where should the main class sit relative to components, and how does the sample account service keep its injected risk assessor immutable?",
+   "answer": "Put the main application class in com.copper.kestrel, above its component subpackages. The sample MyAccountService receives RiskAssessor through its constructor and stores it in a final field.",
+   "key_facts": [
+    "The chosen application root package is com.copper.kestrel.",
+    "The main application class should be in a root package above the other classes.",
+    "The sample MyAccountService uses constructor injection and a final RiskAssessor field."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "com.copper.kestrel",
+    "MyAccountService",
+    "RiskAssessor",
+    "final"
+   ],
+   "evidence_pages": [
+    "using/project-structure.md",
+    "using/dependency-injection.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "I'm building our harbor service with application root package com.copper.kestrel.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "We generally recommend that you locate your main application class in a root package above other classes.",
+     "page": "using/project-structure.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "private final RiskAssessor riskAssessor;",
+     "page": "using/dependency-injection.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "public MyAccountService(RiskAssessor riskAssessor) {",
+     "page": "using/dependency-injection.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "code",
+   "question": "Our explicitly owned wiring class will be HarborConfiguration. I want auto-configuration but no component scanning. What annotations should the application class use to import that wiring explicitly?",
+   "asks": [
+    "Application annotations for explicit wiring without component scanning"
+   ],
+   "standalone_question": "With an explicitly owned wiring class called HarborConfiguration, what annotations should an application class use to retain auto-configuration, omit component scanning, and import that wiring explicitly?",
+   "answer": "@SpringBootConfiguration(proxyBeanMethods = false)\n@EnableAutoConfiguration\n@Import(HarborConfiguration.class)\npublic class HarborApplication {\n}",
+   "key_facts": [
+    "The explicitly owned wiring class is HarborConfiguration.",
+    "Use @SpringBootConfiguration, @EnableAutoConfiguration, and @Import without @ComponentScan."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "HarborConfiguration",
+    "@SpringBootConfiguration",
+    "@EnableAutoConfiguration",
+    "@Import",
+    "@ComponentScan"
+   ],
+   "evidence_pages": [
+    "using/application-annotation.md",
+    "using/configuration-classes.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our explicitly owned wiring class will be HarborConfiguration.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "@SpringBootConfiguration(proxyBeanMethods = false)",
+     "page": "using/application-annotation.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "@EnableAutoConfiguration",
+     "page": "using/application-annotation.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "The `@Import` annotation can be used to import additional configuration classes.",
+     "page": "using/configuration-classes.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "fact",
+   "question": "With that explicit-import arrangement, will simply annotating another class with @Component make it appear automatically?",
+   "asks": [
+    "Automatic component detection with explicit imports"
+   ],
+   "standalone_question": "In an application configured with explicit imports and no component scanning, does annotating another class with @Component automatically register it?",
+   "answer": "No. That arrangement does not automatically detect @Component-annotated classes; user-defined beans must be imported explicitly.",
+   "key_facts": [
+    "Without component scanning in this arrangement, @Component classes are not detected automatically."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "@Component"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "`@Component`\\-annotated classes and `@ConfigurationProperties`\\-annotated classes are not detected automatically",
+     "page": "using/application-annotation.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "The immutable client settings will use prefix harbor.client. For a record with only its canonical constructor, how should I register it for binding, and what happens to the sample nested security object when none of its properties is supplied?",
+   "asks": [
+    "Registration and constructor annotation for the settings record",
+    "Absent nested security binding"
+   ],
+   "standalone_question": "For an immutable client-settings record using prefix harbor.client and only its canonical constructor, how should it be registered for binding, and what happens to the sample nested security object when none of its properties is supplied?",
+   "answer": "Annotate the record with @ConfigurationProperties(\"harbor.client\") and register it using @EnableConfigurationProperties or configuration property scanning. A record with only one constructor does not need @ConstructorBinding. In the sample, absent security properties leave security null.",
+   "key_facts": [
+    "The selected settings prefix is harbor.client.",
+    "Constructor-bound records must be enabled with @EnableConfigurationProperties or configuration property scanning; a single-constructor record needs no @ConstructorBinding.",
+    "In the sample, security is null if the security property is entirely absent."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "harbor.client",
+    "@ConfigurationProperties",
+    "@EnableConfigurationProperties",
+    "@ConstructorBinding",
+    "security",
+    "null"
+   ],
+   "evidence_pages": [
+    "configuration/constructor-binding.md",
+    "configuration/enabling-properties.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "The immutable client settings will use prefix harbor.client.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "To use constructor binding the class must be enabled using `@EnableConfigurationProperties` or configuration property scanning.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Unless your record has multiple constructors, there is no need to use `@ConstructorBinding`.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "If the `security` property is not present at all, then the `Security` instance will be `null`.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change the settings prefix from harbor.client to harbor.gateway. What annotation value should I use now, and can I register the immutable record as a regular @Component while keeping constructor binding?",
+   "asks": [
+    "Updated settings annotation value",
+    "Component registration compatibility with constructor binding"
+   ],
+   "standalone_question": "After changing the settings prefix from harbor.client to harbor.gateway, what annotation value should be used, and can the immutable record be registered as a regular @Component while retaining constructor binding?",
+   "answer": "Use @ConfigurationProperties(\"harbor.gateway\"). No: constructor binding cannot be used for beans created through regular Spring mechanisms such as @Component. Use the dedicated configuration-properties registration infrastructure.",
+   "key_facts": [
+    "The settings prefix is now harbor.gateway.",
+    "Constructor binding cannot be used with regular @Component-created beans."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "harbor.gateway",
+    "@ConfigurationProperties",
+    "@Component"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Change the settings prefix from harbor.client to harbor.gateway.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "You cannot use constructor binding with beans that are created by the regular Spring mechanisms",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "for example `@Component` beans",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Settings property prefix",
+     "from": "harbor.client",
+     "to": "harbor.gateway"
+    }
+   ],
+   "affects": [
+    9
+   ],
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 5,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "The settings should load only under profile blue-quay. If I register them with @EnableConfigurationProperties, where does @Profile belong, and what enables validation of a nested settings object?",
+   "asks": [
+    "Profile restriction placement for explicitly enabled properties",
+    "Nested settings validation requirements"
+   ],
+   "standalone_question": "For settings that should load only under profile blue-quay and are registered with @EnableConfigurationProperties, where does @Profile belong, and what enables validation of a nested settings object?",
+   "answer": "Put @Profile(\"blue-quay\") on the configuration class carrying @EnableConfigurationProperties. For validation, use @Validated on the properties class, have a compliant JSR-303 implementation available, and mark the nested field @Valid to cascade constraints.",
+   "key_facts": [
+    "The selected settings profile is blue-quay.",
+    "With @EnableConfigurationProperties registration, @Profile belongs on the enabling configuration class.",
+    "Nested validation requires @Valid on the associated field, with @Validated on the properties class and a compliant validation implementation."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "blue-quay",
+    "@EnableConfigurationProperties",
+    "@Profile",
+    "@Validated",
+    "@Valid",
+    "JSR-303"
+   ],
+   "evidence_pages": [
+    "configuration/profiles.md",
+    "configuration/properties-validation.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "The settings should load only under profile blue-quay.",
+     "user_turn": 5,
+     "fact_idx": 0
+    },
+    {
+     "quote": "the `@Profile` annotation needs to be specified on the `@Configuration` class that has the `@EnableConfigurationProperties` annotation.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Spring Boot attempts to validate `@ConfigurationProperties` classes whenever they are annotated with Spring’s `@Validated` annotation.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "ensure that a compliant JSR-303 implementation is on your classpath",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "To cascade validation to nested properties the associated field must be annotated with `@Valid`.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 6,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "If I add a custom properties validator to that setup, what exact bean name should it have, and why should its factory method be static?",
+   "asks": [
+    "Custom validator bean name",
+    "Reason for a static factory method"
+   ],
+   "standalone_question": "For a custom configuration-properties validator, what exact bean name should be used, and why should its factory method be static?",
+   "answer": "Name the bean configurationPropertiesValidator and declare its @Bean method static. It is created very early; a static method avoids instantiating the enclosing configuration class prematurely.",
+   "key_facts": [
+    "The custom validator bean must be named configurationPropertiesValidator.",
+    "Its @Bean method should be static so early validator creation does not require instantiating the configuration class."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "configurationPropertiesValidator",
+    "@Bean",
+    "static"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "You can also add a custom Spring `Validator` by creating a bean definition called `configurationPropertiesValidator`.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The `@Bean` method should be declared `static`.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "declaring the `@Bean` method as static lets the bean be created without having to instantiate the `@Configuration` class.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "fact",
+   "question": "A teammate removed the package declaration from a small launcher. Why is that risky if we later enable component or entity scanning?",
+   "asks": [
+    "Default-package scanning risk"
+   ],
+   "standalone_question": "Why is removing a launcher's package declaration risky for a Spring Boot application that may enable component or entity scanning?",
+   "answer": "That puts the launcher in the default package, which is discouraged: scanning annotations can cause every class from every jar to be read.",
+   "key_facts": [
+    "Using the default package with these scanning annotations can cause every class from every jar to be read."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "default package"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "When a class does not include a `package` declaration, it is considered to be in the “default package”.",
+     "page": "using/project-structure.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "since every class from every jar is read.",
+     "page": "using/project-structure.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For local database ownership, suppose HSQLDB and the JDBC infrastructure are present and I define no connection beans. What does Boot provide, what changes if I supply my own DataSource bean, and which startup switch explains the decision?",
+   "asks": [
+    "Database ownership before and after a custom bean",
+    "Diagnostic startup switch"
+   ],
+   "standalone_question": "With HSQLDB and JDBC infrastructure present but no connection beans defined, what does Boot provide, how does defining a custom DataSource bean change that, and which startup switch explains the decision?",
+   "answer": "Boot can auto-configure an in-memory database. Defining your own DataSource bean makes the default embedded database support back away. Start with --debug to get a conditions report explaining applied auto-configuration.",
+   "key_facts": [
+    "With HSQLDB available and no manually configured connection beans, Boot auto-configures an in-memory database.",
+    "A user-defined DataSource bean causes default embedded database support to back away.",
+    "--debug logs a conditions report to the console."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "HSQLDB",
+    "DataSource",
+    "--debug"
+   ],
+   "evidence_pages": [
+    "data/datasources.md",
+    "using/auto-configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "if `HSQLDB` is on your classpath, and you have not manually configured any database connection beans, then Spring Boot auto-configures an in-memory database.",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "For example, if you add your own `DataSource` bean, the default embedded database support backs away.",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "start your application with the `--debug` switch.",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "Doing so enables debug logs for a selection of core loggers and logs a conditions report to the console.",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For the immutable settings, which prefix did we settle on, and would the sample security object exist if its entire property subtree were omitted?",
+   "asks": [
+    "Current immutable-settings prefix",
+    "Absent nested security result"
+   ],
+   "standalone_question": "What is the project's current immutable-settings prefix, and does the constructor-binding sample create its nested security object when that entire property subtree is omitted?",
+   "answer": "The prefix is harbor.gateway. Without any security property, the sample security object is null.",
+   "key_facts": [
+    "The current settings prefix is harbor.gateway.",
+    "The constructor-binding sample leaves security null when the entire security property is absent."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "harbor.gateway",
+    "security",
+    "null"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Change the settings prefix from harbor.client to harbor.gateway.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "If the `security` property is not present at all, then the `Security` instance will be `null`.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 6
+  },
+  {
+   "turn": 10,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm adding city persistence. Which exact sample repository method finds a city by name and state ignoring case, and which packages does auto-configuration search for repository interfaces?",
+   "asks": [
+    "Sample case-insensitive city lookup method",
+    "Default repository search packages"
+   ],
+   "standalone_question": "Which exact sample repository method finds a city by name and state ignoring case, and which packages does Spring Boot auto-configuration search for repository interfaces?",
+   "answer": "The sample declares City findByNameAndStateAllIgnoringCase(String name, String state). Auto-configuration searches the auto-configuration packages for repositories.",
+   "key_facts": [
+    "The sample lookup method is findByNameAndStateAllIgnoringCase(String name, String state).",
+    "Auto-configured repository discovery searches the auto-configuration packages."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "City",
+    "findByNameAndStateAllIgnoringCase",
+    "String name",
+    "String state",
+    "auto-configuration packages"
+   ],
+   "evidence_pages": [
+    "data/jpa-and-repositories.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "City findByNameAndStateAllIgnoringCase(String name, String state);",
+     "page": "data/jpa-and-repositories.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "If you use auto-configuration, the [auto-configuration packages](https://docs.spring.io/spring-boot/4.2.0/reference/using/auto-configuration.html#using.auto-configuration.packages) are searched for repositories.",
+     "page": "data/jpa-and-repositories.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change the settings profile from blue-quay to amber-quay. We're still using @EnableConfigurationProperties: what profile annotation should I apply, and where?",
+   "asks": [
+    "Updated profile annotation and placement"
+   ],
+   "standalone_question": "After changing the settings profile from blue-quay to amber-quay while retaining @EnableConfigurationProperties registration, what profile annotation should be applied, and where?",
+   "answer": "Apply @Profile(\"amber-quay\") to the configuration class that carries @EnableConfigurationProperties, not just to the properties type.",
+   "key_facts": [
+    "The settings profile is now amber-quay.",
+    "For @EnableConfigurationProperties registration, the profile restriction belongs on the enabling configuration class."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "amber-quay",
+    "@Profile",
+    "@EnableConfigurationProperties"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "Change the settings profile from blue-quay to amber-quay.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "the `@Profile` annotation needs to be specified on the `@Configuration` class that has the `@EnableConfigurationProperties` annotation.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Settings activation profile",
+     "from": "blue-quay",
+     "to": "amber-quay"
+    }
+   ],
+   "affects": [
+    13
+   ],
+   "source_turn": null,
+   "recall_distance": 6
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For comparison with immutable settings, what are the mutable sample's initial enabled flag and security roles, and when may a pre-initialized collection omit its setter?",
+   "asks": [
+    "Mutable sample initial flag and roles",
+    "Condition for omitting a collection setter"
+   ],
+   "standalone_question": "In the mutable configuration-properties sample, what are the initial enabled flag and security roles, and when may a pre-initialized collection omit its setter?",
+   "answer": "enabled defaults to false and security.roles defaults to USER. A pre-initialized collection may omit its setter if it uses a mutable implementation.",
+   "key_facts": [
+    "The mutable sample's enabled property defaults to false and its security.roles collection defaults to USER.",
+    "A pre-initialized collection may omit its setter only if its implementation is mutable."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "enabled",
+    "false",
+    "security.roles",
+    "USER"
+   ],
+   "evidence_pages": [
+    "configuration/java-bean-binding.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "`my.service.enabled`, with a value of `false` by default.",
+     "page": "configuration/java-bean-binding.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`my.service.security.roles`, with a collection of `String` that defaults to `USER`.",
+     "page": "configuration/java-bean-binding.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Pre-initialized Maps and Collections, as long as they are initialized with a mutable implementation (like the `roles` field in the preceding example).",
+     "page": "configuration/java-bean-binding.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the settings review, which profile name are we using now, which registration mechanisms support the immutable record's constructor binding, and which annotation cascades validation into its nested field?",
+   "asks": [
+    "Current settings profile name",
+    "Constructor-binding registration mechanisms",
+    "Nested validation cascade annotation"
+   ],
+   "standalone_question": "What is the project's current settings profile name, which registration mechanisms support constructor binding for its immutable settings record, and which annotation cascades validation into a nested field?",
+   "answer": "The profile is amber-quay. Register the record through @EnableConfigurationProperties or configuration property scanning. Put @Valid on the nested field to cascade validation.",
+   "key_facts": [
+    "The current settings profile is amber-quay.",
+    "Constructor binding requires registration through @EnableConfigurationProperties or configuration property scanning.",
+    "@Valid on the associated nested field enables cascaded validation."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "amber-quay",
+    "@EnableConfigurationProperties",
+    "@Valid"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3,
+    5,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Change the settings profile from blue-quay to amber-quay.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "To use constructor binding the class must be enabled using `@EnableConfigurationProperties` or configuration property scanning.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "To cascade validation to nested properties the associated field must be annotated with `@Valid`.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "If we choose the Tomcat pool, what exact wait limit and maximum connection count does the sample customization use?",
+   "asks": [
+    "Sample Tomcat pool wait limit and connection count"
+   ],
+   "standalone_question": "What exact wait limit and maximum connection count does the sample Tomcat connection-pool customization use?",
+   "answer": "It uses spring.datasource.tomcat.max-wait=10000, meaning 10000 ms, and spring.datasource.tomcat.max-active=50.",
+   "key_facts": [
+    "The Tomcat pool example sets max-wait to 10000 ms and max-active to 50."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "spring.datasource.tomcat",
+    "max-wait",
+    "10000",
+    "max-active",
+    "50"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "max-wait: 10000",
+     "page": "data/datasources.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "max-active: 50",
+     "page": "data/datasources.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "This will set the pool to wait 10000ms before throwing an exception if no connection is available",
+     "page": "data/datasources.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 8,
+   "recall_distance": 6
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For integration tests without explicitly supplied configuration, how is the primary application configuration found, and should an extra nested test wiring class use @Configuration or @TestConfiguration if it must augment rather than replace the application?",
+   "asks": [
+    "Automatic primary test configuration discovery",
+    "Nested annotation that augments application configuration"
+   ],
+   "standalone_question": "For Spring Boot integration tests without explicitly supplied configuration, how is primary application configuration found, and should extra nested wiring use @Configuration or @TestConfiguration to augment rather than replace the application?",
+   "answer": "The search walks up from the test's package until it finds @SpringBootApplication or @SpringBootConfiguration. Use nested @TestConfiguration to add wiring; nested @Configuration would replace the primary configuration.",
+   "key_facts": [
+    "Automatic discovery searches upward from the test package for @SpringBootApplication or @SpringBootConfiguration.",
+    "Nested @TestConfiguration augments primary configuration, whereas nested @Configuration replaces it."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "@SpringBootApplication",
+    "@SpringBootConfiguration",
+    "@TestConfiguration",
+    "@Configuration"
+   ],
+   "evidence_pages": [
+    "testing/detecting-configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "The search algorithm works up from the package that contains the test until it finds a class annotated with `@SpringBootApplication` or `@SpringBootConfiguration`.",
+     "page": "testing/detecting-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "a nested `@TestConfiguration` class is used in addition to your application’s primary configuration.",
+     "page": "testing/detecting-configuration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Unlike a nested `@Configuration` class, which would be used instead of your application’s primary configuration",
+     "page": "testing/detecting-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "If we eventually restore the combined application annotation, which root package did we choose for the main class, and how should that class be positioned relative to the rest of our code?",
+   "asks": [
+    "Previously chosen application root package",
+    "Main-class position relative to application code"
+   ],
+   "standalone_question": "If the project restores the combined application annotation, what root package did the team choose for the main class, and how should that class be positioned relative to other application code?",
+   "answer": "Use com.copper.kestrel for the main class, with the other application classes in packages below it.",
+   "key_facts": [
+    "The project's chosen root package is com.copper.kestrel.",
+    "The main application class should be in a root package above the other classes."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "com.copper.kestrel"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "I'm building our harbor service with application root package com.copper.kestrel.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "We generally recommend that you locate your main application class in a root package above other classes.",
+     "page": "using/project-structure.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "In the mutable settings example we compared, what were the initial enabled value and role, and could an immutable pre-initialized collection omit its setter under the stated exception?",
+   "asks": [
+    "Mutable example defaults",
+    "Setter exception for an immutable collection"
+   ],
+   "standalone_question": "What are the mutable configuration-properties example's initial enabled value and role, and does the stated setter-omission exception cover an immutable pre-initialized collection?",
+   "answer": "enabled starts false and the role is USER. No: the setter-omission exception requires a mutable collection implementation.",
+   "key_facts": [
+    "The mutable example defaults enabled to false and security.roles to USER.",
+    "An immutable collection does not satisfy the mutable-implementation condition for omitting a setter."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "enabled",
+    "false",
+    "security.roles",
+    "USER"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "`my.service.enabled`, with a value of `false` by default.",
+     "page": "configuration/java-bean-binding.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`my.service.security.roles`, with a collection of `String` that defaults to `USER`.",
+     "page": "configuration/java-bean-binding.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Pre-initialized Maps and Collections, as long as they are initialized with a mutable implementation (like the `roles` field in the preceding example).",
+     "page": "configuration/java-bean-binding.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 5
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the ownership sign-off, what is our explicit wiring class called, what happens to default embedded database support when we supply our own DataSource bean, and which nested test annotation adds wiring without replacing the application?",
+   "asks": [
+    "Chosen explicit wiring class name",
+    "Embedded database support with a custom bean",
+    "Additive nested test configuration annotation"
+   ],
+   "standalone_question": "What explicit wiring class name did the project choose, what happens to default embedded database support when a custom DataSource bean is supplied, and which nested test annotation adds wiring without replacing primary application configuration?",
+   "answer": "The wiring class is HarborConfiguration. A custom DataSource bean makes default embedded database support back away. Use nested @TestConfiguration for additive test wiring.",
+   "key_facts": [
+    "The explicitly owned wiring class is HarborConfiguration.",
+    "Supplying a DataSource bean makes default embedded database support back away.",
+    "Nested @TestConfiguration is added to, rather than substituted for, the application's primary configuration."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "HarborConfiguration",
+    "DataSource",
+    "@TestConfiguration"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    8,
+    15
+   ],
+   "evidence": [
+    {
+     "quote": "Our explicitly owned wiring class will be HarborConfiguration.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "For example, if you add your own `DataSource` bean, the default embedded database support backs away.",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "a nested `@TestConfiguration` class is used in addition to your application’s primary configuration.",
+     "page": "testing/detecting-configuration.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 17
+  }
+ ]
+}

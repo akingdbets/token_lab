@@ -1,0 +1,1299 @@
+{
+ "schema_version": 2,
+ "scenario_id": "sb_api_v3_16",
+ "title": "Beacon service startup and layered deployment",
+ "topic": "Production service startup and container deployment",
+ "status": "draft",
+ "bundle": [
+  "using/running-applications.md",
+  "using/production-packaging.md",
+  "deployment/efficient-packaging.md",
+  "deployment/dockerfiles.md",
+  "deployment/buildpacks.md",
+  "using/project-structure.md",
+  "using/application-annotation.md",
+  "using/auto-configuration.md",
+  "web/embedded-server-customization.md",
+  "web/graceful-shutdown.md",
+  "configuration/profiles.md",
+  "configuration/config-files.md",
+  "configuration/property-precedence.md",
+  "operations/actuator-enabling.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_springboot_api_v3",
+   "66bb34953844"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-144843_sb_api_v3_16",
+  "attempts": 1,
+  "created_at": "2026-11-29T14:51:44",
+  "prompt_sha256": "66bb349538449f2617714389fdb5d9c11c760f7db23eea1ed1b0003f16e5d3dd",
+  "bundles_sha256": "9e442e34db4cece21f72839d626d8691d9a9a752efe2e84f9855b136cf1de413"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our executable artifact is ledger-beacon-2.7.4.jar. What commands should we use to extract it and launch the extracted application for production, and should we expect faster execution after startup?",
+   "asks": [
+    "Commands to extract and launch the chosen artifact",
+    "Expected execution-time difference after startup"
+   ],
+   "standalone_question": "For an executable artifact named ledger-beacon-2.7.4.jar, what commands extract it and launch the extracted application for production, and should execution be faster after startup?",
+   "answer": "Run:\n```shell\njava -Djarmode=tools -jar ledger-beacon-2.7.4.jar extract\njava -jar ledger-beacon-2.7.4/ledger-beacon-2.7.4.jar\n```\nExtraction can improve startup by avoiding the small nested-jar loading cost. After startup, do not expect an execution-time difference.",
+   "key_facts": [
+    "The project's executable artifact is ledger-beacon-2.7.4.jar.",
+    "Use tools mode with extract, then run the extracted jar inside the artifact's extracted directory.",
+    "After startup, extracted and executable jars should not differ in execution time."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ledger-beacon-2.7.4.jar",
+    "-Djarmode=tools",
+    "extract",
+    "java -jar"
+   ],
+   "evidence_pages": [
+    "using/running-applications.md",
+    "deployment/efficient-packaging.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our executable artifact is ledger-beacon-2.7.4.jar.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "$ java -Djarmode=tools -jar my-app.jar extract",
+     "page": "deployment/efficient-packaging.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "$ java -jar my-app/my-app.jar",
+     "page": "deployment/efficient-packaging.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "After startup, you should not expect any differences in execution time between running an executable jar and running an extracted jar.",
+     "page": "deployment/efficient-packaging.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm organizing the bootstrap class before we deploy. Which three annotations does the combined application annotation stand for, and where should that class sit relative to our other classes?",
+   "asks": [
+    "Three constituent annotations",
+    "Recommended placement of the main class"
+   ],
+   "standalone_question": "Which three annotations does Spring Boot's combined application annotation stand for, and where should the main application class sit relative to the application's other classes?",
+   "answer": "`@SpringBootApplication` combines `@SpringBootConfiguration`, `@EnableAutoConfiguration`, and `@ComponentScan`. Put the main application class in a root package above the other classes so its search scope covers the application rather than unrelated code.",
+   "key_facts": [
+    "The combined annotation enables @SpringBootConfiguration, @EnableAutoConfiguration, and @ComponentScan.",
+    "The main application class should generally be in a root package above the application's other classes."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "@SpringBootApplication",
+    "@SpringBootConfiguration",
+    "@EnableAutoConfiguration",
+    "@ComponentScan"
+   ],
+   "evidence_pages": [
+    "using/project-structure.md",
+    "using/application-annotation.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "// Same as @SpringBootConfiguration @EnableAutoConfiguration @ComponentScan",
+     "page": "using/application-annotation.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "We generally recommend that you locate your main application class in a root package above other classes.",
+     "page": "using/project-structure.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "Why is leaving that class in the default package risky, and what exact explicit-import annotation does the no-scanning example use instead?",
+   "asks": [
+    "Risk of the default package",
+    "Explicit-import annotation in the example"
+   ],
+   "standalone_question": "Why is putting a Spring Boot application class in the default package risky, and what exact explicit-import annotation does the no-scanning application example use?",
+   "answer": "With the relevant scanning annotations, the default package causes every class from every jar to be read. The explicit-import example uses `@Import({ SomeConfiguration.class, AnotherConfiguration.class })` rather than automatically detecting component and configuration-properties classes.",
+   "key_facts": [
+    "Using the default package with the listed scanning annotations can cause every class from every jar to be read.",
+    "The no-scanning example explicitly imports SomeConfiguration.class and AnotherConfiguration.class."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "default package",
+    "@Import({ SomeConfiguration.class, AnotherConfiguration.class })"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "since every class from every jar is read.",
+     "page": "using/project-structure.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "@Import({ SomeConfiguration.class, AnotherConfiguration.class })",
+     "page": "using/application-annotation.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Use /srv/beacon-config/ as our optional external settings directory, and always add the auditmesh profile even when operators select active profiles. How do I add that directory without losing packaged defaults, and how do I configure that always-added profile?",
+   "asks": [
+    "Add an optional directory while retaining default locations",
+    "Always add the chosen profile"
+   ],
+   "standalone_question": "How can a Spring Boot application add /srv/beacon-config/ as an optional external settings directory without losing packaged defaults, and always add auditmesh even when operators select active profiles?",
+   "answer": "Launch with `--spring.config.additional-location=optional:file:/srv/beacon-config/`. In a non-profile-specific configuration document, set:\n```yaml\nspring:\n  profiles:\n    include:\n      - \"auditmesh\"\n```\nAdditional locations retain the defaults; included profiles are added before profiles selected through `spring.profiles.active`.",
+   "key_facts": [
+    "The project chooses /srv/beacon-config/ as its optional external directory and auditmesh as its always-added profile.",
+    "spring.config.additional-location adds locations rather than replacing the defaults; optional: permits a missing location.",
+    "spring.profiles.include adds profiles even with explicit active-profile selection and belongs in non-profile-specific documents."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/srv/beacon-config/",
+    "auditmesh",
+    "spring.config.additional-location",
+    "optional:",
+    "spring.profiles.include",
+    "spring.profiles.active"
+   ],
+   "evidence_pages": [
+    "configuration/profiles.md",
+    "configuration/config-files.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Use /srv/beacon-config/ as our optional external settings directory, and always add the auditmesh profile even when operators select active profiles.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "If you prefer to add additional locations, rather than replacing them, you can use `spring.config.additional-location`.",
+     "page": "configuration/config-files.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Use the prefix `optional:` if the [locations are optional](https://docs.spring.io/spring-boot/4.2.0/reference/features/external-config.html#features.external-config.files.optional-prefix) and you do not mind if they do not exist.",
+     "page": "configuration/config-files.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "The `spring.profiles.include` property can be used to add active profiles on top of those activated by the `spring.profiles.active` property.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "Similar to `spring.profiles.active`, `spring.profiles.include` can only be used in non-profile-specific documents.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change our optional external settings directory to /opt/beacon-overrides/ instead. What launch argument preserves the default search locations with that new directory?",
+   "asks": [
+    "Revised additive external-settings launch argument"
+   ],
+   "standalone_question": "After changing the optional external settings directory to /opt/beacon-overrides/, what Spring Boot launch argument adds it while preserving the default search locations?",
+   "answer": "`--spring.config.additional-location=optional:file:/opt/beacon-overrides/`",
+   "key_facts": [
+    "The optional external settings directory is now /opt/beacon-overrides/.",
+    "Use spring.config.additional-location rather than spring.config.location to preserve default locations."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/opt/beacon-overrides/",
+    "spring.config.additional-location",
+    "spring.config.location"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Change our optional external settings directory to /opt/beacon-overrides/ instead.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "If you prefer to add additional locations, rather than replacing them, you can use `spring.config.additional-location`.",
+     "page": "configuration/config-files.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Locations configured by using `spring.config.location` replace the default locations.",
+     "page": "configuration/config-files.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Optional external settings directory",
+     "from": "/srv/beacon-config/",
+     "to": "/opt/beacon-overrides/"
+    }
+   ],
+   "affects": [
+    13,
+    18
+   ],
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 5,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For the servlet service, which customizer interface and port does the generic programmatic example use? Separately, our shutdown grace period should be 37s; show the configuration for that duration.",
+   "asks": [
+    "Generic programmatic server customizer and example port",
+    "Configuration for the chosen shutdown grace duration"
+   ],
+   "standalone_question": "Which customizer interface and port does the generic programmatic servlet-server example use, and how should a Spring Boot service configure a shutdown grace duration of 37s?",
+   "answer": "The generic example implements `WebServerFactoryCustomizer<ConfigurableServletWebServerFactory>` and calls `server.setPort(9000)`.\n```yaml\nspring:\n  lifecycle:\n    timeout-per-shutdown-phase: \"37s\"\n```\nGraceful shutdown is enabled by default; this property configures its timeout.",
+   "key_facts": [
+    "The generic customizer example implements WebServerFactoryCustomizer<ConfigurableServletWebServerFactory> and sets port 9000.",
+    "The project's shutdown grace duration is 37s.",
+    "spring.lifecycle.timeout-per-shutdown-phase configures the graceful-shutdown timeout."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "WebServerFactoryCustomizer<ConfigurableServletWebServerFactory>",
+    "9000",
+    "37s",
+    "spring.lifecycle.timeout-per-shutdown-phase"
+   ],
+   "evidence_pages": [
+    "web/embedded-server-customization.md",
+    "web/graceful-shutdown.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "public class MyWebServerFactoryCustomizer implements WebServerFactoryCustomizer<ConfigurableServletWebServerFactory> {",
+     "page": "web/embedded-server-customization.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "server.setPort(9000);",
+     "page": "web/embedded-server-customization.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "our shutdown grace period should be 37s",
+     "user_turn": 5,
+     "fact_idx": 1
+    },
+    {
+     "quote": "To configure the timeout period, configure the `spring.lifecycle.timeout-per-shutdown-phase` property, as shown in the following example:",
+     "page": "web/graceful-shutdown.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 6,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "What setting would disable that graceful behavior, and why might stopping the service from my IDE fail to test graceful shutdown properly?",
+   "asks": [
+    "Setting that disables graceful shutdown",
+    "IDE shutdown testing caveat"
+   ],
+   "standalone_question": "What setting disables Spring Boot graceful shutdown, and why might stopping an application from an IDE fail to test graceful shutdown properly?",
+   "answer": "Set `server.shutdown=immediate` to disable graceful shutdown. An IDE may stop the application immediately if it does not send a proper `SIGTERM` signal.",
+   "key_facts": [
+    "Setting server.shutdown to immediate disables graceful shutdown.",
+    "IDE shutdown may be immediate if the IDE does not send a proper SIGTERM signal."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "server.shutdown",
+    "immediate",
+    "SIGTERM"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "To disable graceful shutdown, configure the `server.shutdown` property, as shown in the following example:",
+     "page": "web/graceful-shutdown.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "shutdown: \"immediate\"",
+     "page": "web/graceful-shutdown.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Shutdown in your IDE may be immediate rather than graceful if it does not send a proper `SIGTERM` signal.",
+     "page": "web/graceful-shutdown.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "If we want a logical profile to activate database and messaging profiles together, what exact group name and member names does the example use, and which profiles become active when that group is selected?",
+   "asks": [
+    "Example group and member profile names",
+    "Profiles activated by selecting the example group"
+   ],
+   "standalone_question": "What exact logical profile-group name and database and messaging member names does the Spring Boot example use, and which profiles become active when that group is selected?",
+   "answer": "The group is `production`, containing `proddb` and `prodmq`. Selecting `--spring.profiles.active=production` activates all three: `production`, `proddb`, and `prodmq`.",
+   "key_facts": [
+    "The example production group contains proddb and prodmq.",
+    "Activating production activates the group profile itself as well as proddb and prodmq."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "production",
+    "proddb",
+    "prodmq",
+    "--spring.profiles.active=production"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "For example, we can create a `production` group that consists of our `proddb` and `prodmq` profiles.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Our application can now be started using `--spring.profiles.active=production` to activate the `production`, `proddb` and `prodmq` profiles in one hit.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 3,
+   "recall_distance": 4
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "We need production operations support. Which starter dependency is recommended for our Maven service, and what kinds of production endpoints are mentioned as reasons to add this support?",
+   "asks": [
+    "Recommended Maven starter dependency",
+    "Mentioned production endpoint capabilities"
+   ],
+   "standalone_question": "Which Maven starter dependency is recommended to enable Spring Boot production operations support, and what production endpoint capabilities are mentioned as reasons to add it?",
+   "answer": "Add `org.springframework.boot:spring-boot-starter-actuator`. The production-packaging discussion mentions health, auditing, and metric REST or JMX endpoints.",
+   "key_facts": [
+    "The recommended dependency is org.springframework.boot:spring-boot-starter-actuator.",
+    "The mentioned production features include health, auditing, and metric REST or JMX endpoints."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "org.springframework.boot",
+    "spring-boot-starter-actuator",
+    "health",
+    "auditing",
+    "JMX"
+   ],
+   "evidence_pages": [
+    "using/production-packaging.md",
+    "operations/actuator-enabling.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "The recommended way to enable the features is to add a dependency on the `spring-boot-starter-actuator` starter.",
+     "page": "operations/actuator-enabling.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "<groupId>org.springframework.boot</groupId>",
+     "page": "operations/actuator-enabling.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "For additional \"production ready\" features, such as health, auditing, and metric REST or JMX end-points, consider adding `spring-boot-actuator`.",
+     "page": "using/production-packaging.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "code",
+   "question": "For the artifact name we chose at the start, repeat the two-command sequence that extracts it and starts the extracted application.",
+   "asks": [
+    "Extraction and startup commands using the chosen artifact name"
+   ],
+   "standalone_question": "What two-command sequence extracts and starts the extracted Spring Boot application using the executable artifact name the project chose earlier?",
+   "answer": "```shell\njava -Djarmode=tools -jar ledger-beacon-2.7.4.jar extract\njava -jar ledger-beacon-2.7.4/ledger-beacon-2.7.4.jar\n```",
+   "key_facts": [
+    "Use the chosen artifact name ledger-beacon-2.7.4.jar.",
+    "Extract using tools mode, then launch the extracted jar from its extracted directory."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ledger-beacon-2.7.4.jar",
+    "-Djarmode=tools",
+    "extract",
+    "java -jar"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Our executable artifact is ledger-beacon-2.7.4.jar.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "$ java -Djarmode=tools -jar my-app.jar extract",
+     "page": "deployment/efficient-packaging.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "$ java -jar my-app/my-app.jar",
+     "page": "deployment/efficient-packaging.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9
+  },
+  {
+   "turn": 10,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For our hand-written container build, what exact command extracts the renamed application jar into layers under the example destination, and in what order are the four extracted layer directories copied into the runtime stage?",
+   "asks": [
+    "Exact layered extraction command",
+    "Runtime layer copy order"
+   ],
+   "standalone_question": "What exact command does the Spring Boot container-build example use to extract its renamed application jar into layers under its destination, and in what order are the four extracted layer directories copied into the runtime stage?",
+   "answer": "The builder runs:\n```dockerfile\nRUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted\n```\nThe runtime stage copies `dependencies/`, `spring-boot-loader/`, `snapshot-dependencies/`, then `application/`, each from `/builder/extracted/` into `./`.",
+   "key_facts": [
+    "The example extracts application.jar with extract --layers --destination extracted in tools mode.",
+    "The copy order is dependencies, spring-boot-loader, snapshot-dependencies, application."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "application.jar",
+    "extract --layers --destination extracted",
+    "dependencies",
+    "spring-boot-loader",
+    "snapshot-dependencies",
+    "application"
+   ],
+   "evidence_pages": [
+    "deployment/dockerfiles.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted",
+     "page": "deployment/dockerfiles.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "COPY --from=builder /builder/extracted/dependencies/ ./",
+     "page": "deployment/dockerfiles.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "COPY --from=builder /builder/extracted/spring-boot-loader/ ./",
+     "page": "deployment/dockerfiles.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "COPY --from=builder /builder/extracted/snapshot-dependencies/ ./",
+     "page": "deployment/dockerfiles.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "COPY --from=builder /builder/extracted/application/ ./",
+     "page": "deployment/dockerfiles.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change our shutdown grace duration from 37s to 53s. Show the revised configuration using the timeout property we selected.",
+   "asks": [
+    "Revised graceful-shutdown timeout configuration"
+   ],
+   "standalone_question": "After changing the project's shutdown grace duration from 37s to 53s, what configuration uses the previously selected graceful-shutdown timeout property?",
+   "answer": "```yaml\nspring:\n  lifecycle:\n    timeout-per-shutdown-phase: \"53s\"\n```",
+   "key_facts": [
+    "The project's shutdown grace duration is now 53s rather than 37s.",
+    "Configure that duration with spring.lifecycle.timeout-per-shutdown-phase."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "53s",
+    "37s",
+    "spring.lifecycle.timeout-per-shutdown-phase"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "Change our shutdown grace duration from 37s to 53s.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "To configure the timeout period, configure the `spring.lifecycle.timeout-per-shutdown-phase` property, as shown in the following example:",
+     "page": "web/graceful-shutdown.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Shutdown grace duration",
+     "from": "37s",
+     "to": "53s"
+    }
+   ],
+   "affects": [
+    16,
+    18
+   ],
+   "source_turn": null,
+   "recall_distance": 6
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "If we switch image creation to the Paketo Spring Boot buildpack, will our layer customizations survive, and which setting disables static-resource last-modified handling if build-time metadata changes make it unsuitable?",
+   "asks": [
+    "Whether layer customizations are reflected in the image",
+    "Setting to disable static-resource last-modified handling"
+   ],
+   "standalone_question": "Does the Paketo Spring Boot buildpack reflect application layer customizations in its image, and which setting disables static-resource last-modified handling when build-time metadata changes make it unsuitable?",
+   "answer": "Yes. Paketo supports `layers.idx`, so customizations applied to that index are reflected in the image. Buildpacks may change resource metadata for reproducibility and caching; disable Spring Boot's use of last-modified metadata with `spring.web.resources.cache.use-last-modified=false`.",
+   "key_facts": [
+    "Paketo supports layers.idx and reflects its layer customizations in the generated image.",
+    "Buildpacks can change resource metadata; spring.web.resources.cache.use-last-modified can disable its use for static resources."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "Paketo",
+    "layers.idx",
+    "spring.web.resources.cache.use-last-modified"
+   ],
+   "evidence_pages": [
+    "deployment/buildpacks.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "supports the `layers.idx` file",
+     "page": "deployment/buildpacks.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "will be reflected in the image created by the buildpacks.",
+     "page": "deployment/buildpacks.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Spring Boot can use that information when serving static resources, but this can be disabled with `spring.web.resources.cache.use-last-modified`.",
+     "page": "deployment/buildpacks.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the release handoff, which optional external directory are we using now, which profile did we choose to always add, and what exact layered-extraction command did we choose for the container builder?",
+   "asks": [
+    "Current optional external directory",
+    "Chosen always-added profile",
+    "Container builder layered-extraction command"
+   ],
+   "standalone_question": "What are the project's current optional external settings directory, its chosen always-added profile, and the exact layered-extraction command selected for the container builder?",
+   "answer": "Directory: `/opt/beacon-overrides/`.\nAlways-added profile: `auditmesh`.\nBuilder command:\n```dockerfile\nRUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted\n```",
+   "key_facts": [
+    "The current optional external directory is /opt/beacon-overrides/.",
+    "The always-added profile is auditmesh.",
+    "The builder command uses tools mode to extract application.jar with --layers --destination extracted."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/opt/beacon-overrides/",
+    "auditmesh",
+    "application.jar",
+    "extract --layers --destination extracted"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3,
+    4,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Change our optional external settings directory to /opt/beacon-overrides/ instead.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Use /srv/beacon-config/ as our optional external settings directory, and always add the auditmesh profile even when operators select active profiles.",
+     "user_turn": 3,
+     "fact_idx": 1
+    },
+    {
+     "quote": "RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted",
+     "page": "deployment/dockerfiles.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For cookie behavior, what session-cookie setting gives the example's cross-site policy, and what supplier expression applies the example's policy to other cookies matching its name pattern?",
+   "asks": [
+    "Example session-cookie SameSite setting",
+    "Example supplier expression for other matching cookies"
+   ],
+   "standalone_question": "What session-cookie setting gives the embedded servlet-container example's cross-site policy, and what supplier expression applies the other-cookie example's policy to cookies matching its name pattern?",
+   "answer": "For the session cookie, use `server.servlet.session.cookie.same-site=none`. For other response cookies, the example returns `CookieSameSiteSupplier.ofLax().whenHasNameMatching(\"myapp.*\")`, applying `Lax` to matching names.",
+   "key_facts": [
+    "The session-cookie example sets server.servlet.session.cookie.same-site to none.",
+    "The other-cookie example uses CookieSameSiteSupplier.ofLax().whenHasNameMatching(\"myapp.*\")."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "server.servlet.session.cookie.same-site",
+    "none",
+    "CookieSameSiteSupplier.ofLax().whenHasNameMatching(\"myapp.*\")",
+    "Lax"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "If you want to change the `SameSite` attribute of your session cookie, you can use the `server.servlet.session.cookie.same-site` property.",
+     "page": "web/embedded-server-customization.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "same-site: \"none\"",
+     "page": "web/embedded-server-customization.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "return CookieSameSiteSupplier.ofLax().whenHasNameMatching(\"myapp.*\");",
+     "page": "web/embedded-server-customization.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 5,
+   "recall_distance": 9
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "A deployment is starting with unexpected configuration. Which launch switch explains why auto-configuration was applied, and which two diagnostic endpoints help explain why a property has its current value?",
+   "asks": [
+    "Launch switch for auto-configuration diagnostics",
+    "Endpoints for unexpected property values"
+   ],
+   "standalone_question": "Which Spring Boot launch switch explains why auto-configuration was applied, and which two diagnostic endpoints help explain unexpected property values?",
+   "answer": "Start with `--debug` to log the auto-configuration conditions report. The `env` and `configprops` endpoints can help diagnose unexpected property values.",
+   "key_facts": [
+    "The --debug switch enables selected core debug logs and logs a conditions report to the console.",
+    "The env and configprops endpoints help diagnose why properties have particular values."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "--debug",
+    "env",
+    "configprops"
+   ],
+   "evidence_pages": [
+    "using/auto-configuration.md",
+    "configuration/property-precedence.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "If you need to find out what auto-configuration is currently being applied, and why, start your application with the `--debug` switch.",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Doing so enables debug logs for a selection of core loggers and logs a conditions report to the console.",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The `env` and `configprops` endpoints can be useful in determining why a property has a particular value.",
+     "page": "configuration/property-precedence.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What grace duration did we settle on after the change, and does Tomcat reject new work during graceful shutdown at the network layer or by promising a particular HTTP response?",
+   "asks": [
+    "Current chosen shutdown grace duration",
+    "Tomcat's mechanism for rejecting new requests"
+   ],
+   "standalone_question": "What shutdown grace duration did the project settle on after its change, and does Tomcat reject new requests during graceful shutdown at the network layer or through a promised HTTP response?",
+   "answer": "The current duration is `53s`. Tomcat stops accepting new requests at the network layer; do not assume a particular HTTP response for rejected work.",
+   "key_facts": [
+    "The chosen shutdown grace duration is now 53s.",
+    "Tomcat stops accepting new requests at the network layer during graceful shutdown."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "53s",
+    "Tomcat"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Change our shutdown grace duration from 37s to 53s.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Jetty, Reactor Netty, and Tomcat will stop accepting new requests at the network layer.",
+     "page": "web/graceful-shutdown.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 11
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For the explicit-import bootstrap alternative we discussed, which two example classes were imported, and which two annotation-marked kinds of classes stopped being detected automatically?",
+   "asks": [
+    "Two explicitly imported example classes",
+    "Two kinds of classes not detected automatically"
+   ],
+   "standalone_question": "In the explicit-import Spring Boot bootstrap alternative discussed earlier, which two example classes are imported, and which two annotation-marked kinds of classes are not detected automatically?",
+   "answer": "It imports `SomeConfiguration.class` and `AnotherConfiguration.class`. Classes annotated with `@Component` and `@ConfigurationProperties` are not automatically detected in that alternative.",
+   "key_facts": [
+    "The example explicitly imports SomeConfiguration.class and AnotherConfiguration.class.",
+    "The explicit-import alternative does not automatically detect @Component-annotated or @ConfigurationProperties-annotated classes."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "SomeConfiguration.class",
+    "AnotherConfiguration.class",
+    "@Component",
+    "@ConfigurationProperties"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    2
+   ],
+   "evidence": [
+    {
+     "quote": "@Import({ SomeConfiguration.class, AnotherConfiguration.class })",
+     "page": "using/application-annotation.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`@Component`\\-annotated classes and `@ConfigurationProperties`\\-annotated classes are not detected automatically",
+     "page": "using/application-annotation.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the final deployment record, which optional external directory is current, which shutdown grace duration is current, and should the extracted application have a steady-state execution-time advantage over the executable archive?",
+   "asks": [
+    "Current optional external settings directory",
+    "Current shutdown grace duration",
+    "Expected steady-state execution-time advantage from extraction"
+   ],
+   "standalone_question": "What are the project's current optional external settings directory and current shutdown grace duration, and should its extracted Spring Boot application have a steady-state execution-time advantage over the executable archive?",
+   "answer": "The directory is `/opt/beacon-overrides/`, and the shutdown grace duration is `53s`. Extraction can help startup, but after startup no execution-time difference should be expected.",
+   "key_facts": [
+    "The current optional external directory is /opt/beacon-overrides/.",
+    "The current shutdown grace duration is 53s.",
+    "After startup, no execution-time difference should be expected between executable and extracted jars."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/opt/beacon-overrides/",
+    "53s"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Change our optional external settings directory to /opt/beacon-overrides/ instead.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change our shutdown grace duration from 37s to 53s.",
+     "user_turn": 11,
+     "fact_idx": 1
+    },
+    {
+     "quote": "After startup, you should not expect any differences in execution time between running an executable jar and running an extracted jar.",
+     "page": "deployment/efficient-packaging.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 18
+  }
+ ]
+}

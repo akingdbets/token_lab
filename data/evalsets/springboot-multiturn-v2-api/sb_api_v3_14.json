@@ -1,0 +1,1265 @@
+{
+ "schema_version": 2,
+ "scenario_id": "sb_api_v3_14",
+ "title": "Profile-gated dispatch settings and mounted secrets",
+ "topic": "Profile activation and typed property binding",
+ "status": "draft",
+ "bundle": [
+  "configuration/profiles.md",
+  "configuration/property-precedence.md",
+  "configuration/config-files.md",
+  "configuration/imports-and-configtrees.md",
+  "configuration/placeholders.md",
+  "configuration/yaml.md",
+  "configuration/constructor-binding.md",
+  "configuration/java-bean-binding.md",
+  "configuration/enabling-properties.md",
+  "configuration/relaxed-binding.md",
+  "configuration/properties-validation.md",
+  "data/datasources.md",
+  "using/auto-configuration.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_springboot_api_v3",
+   "66bb34953844"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-144602_sb_api_v3_14",
+  "attempts": 1,
+  "created_at": "2026-11-29T14:48:53",
+  "prompt_sha256": "66bb349538449f2617714389fdb5d9c11c760f7db23eea1ed1b0003f16e5d3dd",
+  "bundles_sha256": "9e442e34db4cece21f72839d626d8691d9a9a752efe2e84f9855b136cf1de413"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm building dispatch settings with the prefix relay.dispatch, enabled only for the cobalt-live profile. I want explicit registration rather than scanning. What annotations should the settings type and its enabling configuration carry?",
+   "asks": [
+    "Show profile-gated explicit registration of the settings type"
+   ],
+   "standalone_question": "I'm building dispatch settings with the prefix relay.dispatch, enabled only for the cobalt-live profile. I want explicit registration rather than scanning. What annotations should the settings type and its enabling configuration carry?",
+   "answer": "Use `@ConfigurationProperties(\"relay.dispatch\")` on the settings type. Put `@Configuration(proxyBeanMethods = false)`, `@Profile(\"cobalt-live\")`, and `@EnableConfigurationProperties(DispatchProperties.class)` on its enabling configuration. With explicit registration, the profile belongs on the enabling configuration, not just the properties type.",
+   "key_facts": [
+    "The chosen properties prefix is relay.dispatch and the initial activation profile is cobalt-live.",
+    "For explicit registration, put @Profile on the @Configuration class carrying @EnableConfigurationProperties."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "relay.dispatch",
+    "cobalt-live",
+    "@ConfigurationProperties",
+    "@EnableConfigurationProperties",
+    "@Profile",
+    "@Configuration"
+   ],
+   "evidence_pages": [
+    "configuration/profiles.md",
+    "configuration/enabling-properties.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "I'm building dispatch settings with the prefix relay.dispatch, enabled only for the cobalt-live profile.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "the `@Profile` annotation needs to be specified on the `@Configuration` class that has the `@EnableConfigurationProperties` annotation.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm comparing immutable settings with mutable JavaBean settings. In the supplied immutable example, what happens to security when it is entirely absent? In the mutable example, what roles does the pre-initialized security object start with?",
+   "asks": [
+    "State the immutable example's absent-security result",
+    "State the mutable example's initial roles"
+   ],
+   "standalone_question": "When comparing immutable constructor-bound settings with mutable JavaBean settings, what happens to security when it is entirely absent in the supplied immutable example, and what roles does the mutable example's pre-initialized security object start with?",
+   "answer": "In the immutable example, completely absent `security` produces a null `Security` reference. In the mutable example, the pre-initialized security object's roles default to a collection containing `USER`.",
+   "key_facts": [
+    "The constructor-bound example has null Security when the security property is entirely absent.",
+    "The JavaBean example initializes security.roles with USER."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "security",
+    "Security",
+    "null",
+    "USER"
+   ],
+   "evidence_pages": [
+    "configuration/constructor-binding.md",
+    "configuration/java-bean-binding.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "If the `security` property is not present at all, then the `Security` instance will be `null`.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "private List<String> roles = new ArrayList<>(Collections.singleton(\"USER\"));",
+     "page": "configuration/java-bean-binding.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For the immutable variant, can I register it as an ordinary component and still use constructor binding? Also, if the type has exactly one parameterized constructor, do I need an explicit constructor-binding annotation?",
+   "asks": [
+    "Determine whether ordinary component registration supports constructor binding",
+    "Determine whether a single parameterized constructor needs an explicit annotation"
+   ],
+   "standalone_question": "For an immutable configuration-properties type, can ordinary component registration support constructor binding, and does exactly one parameterized constructor require an explicit constructor-binding annotation?",
+   "answer": "No: constructor-bound properties must be enabled through configuration-property scanning or `@EnableConfigurationProperties`, not ordinary `@Component` registration. A single parameterized constructor implies constructor binding, so no explicit `@ConstructorBinding` is needed in that case.",
+   "key_facts": [
+    "Constructor binding cannot be used with ordinary @Component beans; use scanning or @EnableConfigurationProperties.",
+    "A single parameterized constructor implies constructor binding."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "@Component",
+    "@EnableConfigurationProperties",
+    "@ConstructorBinding"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "To use constructor binding the class must be enabled using `@EnableConfigurationProperties` or configuration property scanning.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "In this setup, the presence of a single parameterized constructor implies that constructor binding should be used.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For deployment overrides, which early configuration property adds search locations without losing the defaults? If both properties-format and YAML-format configuration exist in the same location, which format wins?",
+   "asks": [
+    "Identify the additive search-location property",
+    "Identify the winning format in the same location"
+   ],
+   "standalone_question": "For deployment overrides, which early configuration property adds search locations without losing the defaults, and which format wins when properties-format and YAML-format configuration coexist in the same location?",
+   "answer": "Use `spring.config.additional-location`; unlike `spring.config.location`, it preserves the default locations and adds locations whose properties can override them. In the same location, `.properties` takes precedence over YAML.",
+   "key_facts": [
+    "spring.config.additional-location adds locations rather than replacing the defaults.",
+    ".properties takes precedence over YAML when both formats are in the same location."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "spring.config.additional-location",
+    "spring.config.location",
+    ".properties"
+   ],
+   "evidence_pages": [
+    "configuration/config-files.md",
+    "configuration/property-precedence.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "If you prefer to add additional locations, rather than replacing them, you can use `spring.config.additional-location`.",
+     "page": "configuration/config-files.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "If you have configuration files with both `.properties` and YAML format in the same location, `.properties` takes precedence.",
+     "page": "configuration/property-precedence.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change the dispatch activation profile from cobalt-live to amber-live; keep explicit registration. What should the enabling configuration's profile annotation be now, and does that annotation move onto the settings type?",
+   "asks": [
+    "Give the updated profile annotation and its placement"
+   ],
+   "standalone_question": "Change the dispatch activation profile from cobalt-live to amber-live while keeping explicit configuration-properties registration. What should the enabling configuration's profile annotation be now, and does that annotation move onto the settings type?",
+   "answer": "Use `@Profile(\"amber-live\")` on the enabling configuration. It does not move onto the settings type: with `@EnableConfigurationProperties`, the profile annotation belongs on the configuration carrying that annotation.",
+   "key_facts": [
+    "The dispatch activation profile is now amber-live.",
+    "Explicit registration still requires @Profile on the enabling @Configuration class."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "amber-live",
+    "@Profile",
+    "@EnableConfigurationProperties",
+    "@Configuration"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change the dispatch activation profile from cobalt-live to amber-live; keep explicit registration.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "the `@Profile` annotation needs to be specified on the `@Configuration` class that has the `@EnableConfigurationProperties` annotation.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Dispatch activation profile",
+     "from": "cobalt-live",
+     "to": "amber-live"
+    }
+   ],
+   "affects": [
+    9,
+    13,
+    18
+   ],
+   "source_turn": null,
+   "recall_distance": 4
+  },
+  {
+   "turn": 5,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our secret files will be mounted under /opt/relay-secrets/. How do I import that directory optionally as filename-to-property entries? Separately, for the supplied item-price placeholder example, which spelling also finds the kebab-case property rather than missing it?",
+   "asks": [
+    "Give the optional configuration-tree import for the chosen mount",
+    "Give the canonical item-price placeholder spelling"
+   ],
+   "standalone_question": "Our secret files will be mounted under /opt/relay-secrets/. How do I import that directory optionally as filename-to-property entries, and which spelling in the supplied item-price placeholder example also finds the kebab-case property rather than missing it?",
+   "answer": "Set `spring.config.import=optional:configtree:/opt/relay-secrets/`. For the placeholder example, use `${demo.item-price}`, not `${demo.itemPrice}`; the canonical spelling considers the kebab-case property as well.",
+   "key_facts": [
+    "The selected secret mount is /opt/relay-secrets/.",
+    "An optional filename-to-property directory import uses optional:configtree: with spring.config.import.",
+    "The example's canonical placeholder is ${demo.item-price}; the camel-case placeholder does not consider demo.item-price."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/opt/relay-secrets/",
+    "spring.config.import",
+    "optional:configtree:",
+    "${demo.item-price}",
+    "${demo.itemPrice}",
+    "demo.item-price"
+   ],
+   "evidence_pages": [
+    "configuration/imports-and-configtrees.md",
+    "configuration/placeholders.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our secret files will be mounted under /opt/relay-secrets/.",
+     "user_turn": 5,
+     "fact_idx": 0
+    },
+    {
+     "quote": "import: \"optional:configtree:/etc/config/\"",
+     "page": "configuration/imports-and-configtrees.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "For the second case, you need to use the `configtree:` prefix so that Spring Boot knows it needs to expose all the files as properties.",
+     "page": "configuration/imports-and-configtrees.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "but `demo.item-price` would not be considered.",
+     "page": "configuration/placeholders.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "For example, `${demo.item-price}` will pick up `demo.item-price` and `demo.itemPrice` forms from the `application.properties` file, as well as `DEMO_ITEMPRICE` from the system environment.",
+     "page": "configuration/placeholders.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 6,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For comparison with our mount, what optional import does the supplied Docker-secret example use, and what two Java target types can configuration-tree values bind to?",
+   "asks": [
+    "Give the Docker-secret example's optional import",
+    "Name the two supported configuration-tree value types"
+   ],
+   "standalone_question": "What optional import does the supplied Docker-secret configuration-tree example use, and what two Java target types can configuration-tree values bind to?",
+   "answer": "The Docker-secret example uses `spring.config.import=optional:configtree:/run/secrets/`. Configuration-tree values can bind to `String` and `byte[]`.",
+   "key_facts": [
+    "The Docker-secret example imports optional:configtree:/run/secrets/.",
+    "Configuration-tree values can bind to String and byte[]."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "spring.config.import",
+    "optional:configtree:/run/secrets/",
+    "String",
+    "byte[]"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "import: \"optional:configtree:/run/secrets/\"",
+     "page": "configuration/imports-and-configtrees.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Configuration tree values can be bound to both string `String` and `byte[]` types depending on the contents expected.",
+     "page": "configuration/imports-and-configtrees.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "fact",
+   "question": "If I use the supplied production profile-group example, exactly which profiles become active when I activate the group name?",
+   "asks": [
+    "List the profiles activated by the example group"
+   ],
+   "standalone_question": "In the supplied production profile-group example, exactly which profiles become active when the group name is activated?",
+   "answer": "`production`, `proddb`, and `prodmq` all become active.",
+   "key_facts": [
+    "Activating production in the example activates production, proddb, and prodmq."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "production",
+    "proddb",
+    "prodmq"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Our application can now be started using `--spring.profiles.active=production` to activate the `production`, `proddb` and `prodmq` profiles in one hit.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm checking indexed settings before exposing deployment overrides. What are the two flattened entries in the supplied YAML server-list example, and what environment-variable name represents the supplied indexed other-property example?",
+   "asks": [
+    "Give the flattened server-list example entries",
+    "Give the indexed other-property environment variable"
+   ],
+   "standalone_question": "What are the two flattened entries in the supplied YAML server-list example, and what environment-variable name represents the supplied indexed other-property example?",
+   "answer": "The YAML list becomes `my.servers[0]=dev.example.com` and `my.servers[1]=another.example.com`. The indexed property `my.service[0].other` uses `MY_SERVICE_0_OTHER`.",
+   "key_facts": [
+    "The YAML example flattens to my.servers[0]=dev.example.com and my.servers[1]=another.example.com.",
+    "The environment-variable example for my.service[0].other is MY_SERVICE_0_OTHER."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "my.servers[0]=dev.example.com",
+    "my.servers[1]=another.example.com",
+    "my.service[0].other",
+    "MY_SERVICE_0_OTHER"
+   ],
+   "evidence_pages": [
+    "configuration/yaml.md",
+    "configuration/relaxed-binding.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "my.servers[0]=dev.example.com",
+     "page": "configuration/yaml.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "my.servers[1]=another.example.com",
+     "page": "configuration/yaml.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "For example, the configuration property `my.service[0].other` would use an environment variable named `MY_SERVICE_0_OTHER`.",
+     "page": "configuration/relaxed-binding.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For our dispatch settings, which prefix and activation profile are we using now, and where must the profile annotation remain with our registration approach?",
+   "asks": [
+    "Recall the current dispatch prefix and profile",
+    "Recall the profile annotation placement"
+   ],
+   "standalone_question": "For the project's dispatch configuration-properties settings, which prefix and activation profile are currently selected, and where must the profile annotation remain with the team's chosen registration approach?",
+   "answer": "The prefix is `relay.dispatch` and the current activation profile is `amber-live`. Because registration is explicit, `@Profile` remains on the configuration class carrying `@EnableConfigurationProperties`.",
+   "key_facts": [
+    "The project uses relay.dispatch with the updated amber-live activation profile.",
+    "With explicit registration, @Profile belongs on the configuration carrying @EnableConfigurationProperties."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "relay.dispatch",
+    "amber-live",
+    "@Profile",
+    "@EnableConfigurationProperties"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "I'm building dispatch settings with the prefix relay.dispatch, enabled only for the cobalt-live profile.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change the dispatch activation profile from cobalt-live to amber-live; keep explicit registration.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "the `@Profile` annotation needs to be specified on the `@Configuration` class that has the `@EnableConfigurationProperties` annotation.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9
+  },
+  {
+   "turn": 10,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For validating nested settings, which annotations mark the security field and its username in the supplied example? Also, what exact bean name and method modifier are required for a custom configuration-properties validator?",
+   "asks": [
+    "Identify the nested validation example's annotations",
+    "Identify the custom validator bean name and method modifier"
+   ],
+   "standalone_question": "Which annotations mark the security field and its username in the supplied nested configuration-properties validation example, and what exact bean name and method modifier are required for a custom configuration-properties validator?",
+   "answer": "The security field has `@Valid`, and its username has `@NotEmpty`. A custom validator bean is named `configurationPropertiesValidator`, and its `@Bean` method should be `static` to avoid instantiating the configuration class during very early validator creation.",
+   "key_facts": [
+    "The nested example uses @Valid on security and @NotEmpty on username.",
+    "The custom validator bean is named configurationPropertiesValidator and its @Bean method should be static."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "@Valid",
+    "@NotEmpty",
+    "security",
+    "username",
+    "configurationPropertiesValidator",
+    "@Bean",
+    "static"
+   ],
+   "evidence_pages": [
+    "configuration/properties-validation.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "To cascade validation to nested properties the associated field must be annotated with `@Valid`.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "@NotEmpty\n\t\tprivate String username;",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "You can also add a custom Spring `Validator` by creating a bean definition called `configurationPropertiesValidator`.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "The `@Bean` method should be declared `static`.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Operations changed our secret mount from /opt/relay-secrets/ to /run/relay-keys/. Keep the import optional. What import assignment should replace the old one?",
+   "asks": [
+    "Give the optional import using the replacement mount"
+   ],
+   "standalone_question": "Operations changed the project's filename-to-property secret mount from /opt/relay-secrets/ to /run/relay-keys/. Keeping the import optional, what import assignment should replace the old one?",
+   "answer": "`spring.config.import=optional:configtree:/run/relay-keys/`",
+   "key_facts": [
+    "The current project secret mount is /run/relay-keys/.",
+    "The replacement assignment uses spring.config.import with optional:configtree:."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "/run/relay-keys/",
+    "spring.config.import",
+    "optional:configtree:"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "Operations changed our secret mount from /opt/relay-secrets/ to /run/relay-keys/.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "import: \"optional:configtree:/etc/config/\"",
+     "page": "configuration/imports-and-configtrees.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "For the second case, you need to use the `configtree:` prefix so that Spring Boot knows it needs to expose all the files as properties.",
+     "page": "configuration/imports-and-configtrees.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Project secret mount",
+     "from": "/opt/relay-secrets/",
+     "to": "/run/relay-keys/"
+    }
+   ],
+   "affects": [
+    18
+   ],
+   "source_turn": null,
+   "recall_distance": 6
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm checking database pool settings next. What wait limit, active-connection limit, and borrow-validation flag does the supplied Tomcat pool example set? If both HikariCP and Tomcat pooling are available without an explicit pool type, which is preferred?",
+   "asks": [
+    "State the Tomcat pool example's three settings",
+    "Identify the preferred pool when both are available"
+   ],
+   "standalone_question": "What wait limit, active-connection limit, and borrow-validation flag does the supplied Tomcat pool example set, and which pool is preferred when both HikariCP and Tomcat pooling are available without an explicit pool type?",
+   "answer": "The Tomcat example sets `max-wait: 10000` (milliseconds), `max-active: 50`, and `test-on-borrow: true`. HikariCP is preferred when available.",
+   "key_facts": [
+    "The Tomcat example uses a 10000ms wait, 50 active connections, and test-on-borrow=true.",
+    "HikariCP is selected ahead of Tomcat pooling when both are available."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "max-wait",
+    "10000",
+    "max-active",
+    "50",
+    "test-on-borrow",
+    "true",
+    "HikariCP"
+   ],
+   "evidence_pages": [
+    "data/datasources.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "max-wait: 10000\n      max-active: 50\n      test-on-borrow: true",
+     "page": "data/datasources.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "If HikariCP is available, we always choose it.",
+     "page": "data/datasources.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "Before implementing the immutable settings, which activation profile are we using now, what does the unmodified immutable example produce when security is entirely absent, and which annotation enables cascading validation into a nested security field?",
+   "asks": [
+    "Recall the current activation profile",
+    "State the immutable example's absent-security result",
+    "Identify the nested cascade-validation annotation"
+   ],
+   "standalone_question": "For the project's immutable configuration-properties implementation, which activation profile is currently selected, what does the unmodified immutable example produce when security is entirely absent, and which annotation enables cascading validation into a nested security field?",
+   "answer": "The current profile is `amber-live`. In the unmodified immutable example, entirely absent `security` yields a null `Security` reference. Use `@Valid` on the nested field to cascade validation.",
+   "key_facts": [
+    "The current project activation profile is amber-live.",
+    "The unmodified constructor-bound example yields null Security when security is entirely absent.",
+    "Cascading validation into the nested field requires @Valid."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "amber-live",
+    "security",
+    "Security",
+    "null",
+    "@Valid"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    1,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Change the dispatch activation profile from cobalt-live to amber-live; keep explicit registration.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "If the `security` property is not present at all, then the `Security` instance will be `null`.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "To cascade validation to nested properties the associated field must be annotated with `@Valid`.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 12
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "fact",
+   "question": "For map-valued settings, what exact map entry does the supplied uppercase environment-variable example with an uppercase value produce?",
+   "asks": [
+    "Give the environment-map example's resulting entry"
+   ],
+   "standalone_question": "When binding map-valued configuration properties, what exact map entry does the supplied uppercase environment-variable example with an uppercase value produce?",
+   "answer": "`MY_PROPS_VALUES_KEY=VALUE` produces `{\"key\"=\"VALUE\"}`: the key is lowercased, but the value stays uppercase.",
+   "key_facts": [
+    "MY_PROPS_VALUES_KEY=VALUE binds a lowercase key with the unchanged uppercase value, producing {\"key\"=\"VALUE\"}."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "MY_PROPS_VALUES_KEY=VALUE",
+    "{\"key\"=\"VALUE\"}"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "When setting `MY_PROPS_VALUES_KEY=VALUE`, the `values` `Map` contains a `{\"key\"=\"VALUE\"}` entry.",
+     "page": "configuration/relaxed-binding.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 8,
+   "recall_distance": 6
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "If database auto-configuration surprises us, which startup switch prints the conditions report? Also, what exact class and package does the supplied annotation-based database auto-configuration exclusion example use?",
+   "asks": [
+    "Identify the conditions-report startup switch",
+    "Identify the exclusion example's exact class and package"
+   ],
+   "standalone_question": "Which startup switch prints the auto-configuration conditions report, and what exact class and package does the supplied annotation-based database auto-configuration exclusion example use?",
+   "answer": "Start with `--debug` to log the conditions report. The exclusion example uses `DataSourceAutoConfiguration` from `org.springframework.boot.jdbc.autoconfigure`, as in `@SpringBootApplication(exclude = { DataSourceAutoConfiguration.class })`.",
+   "key_facts": [
+    "--debug logs a conditions report to the console.",
+    "The example excludes org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "--debug",
+    "DataSourceAutoConfiguration",
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration",
+    "@SpringBootApplication"
+   ],
+   "evidence_pages": [
+    "using/auto-configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "If you need to find out what auto-configuration is currently being applied, and why, start your application with the `--debug` switch.",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Doing so enables debug logs for a selection of core loggers and logs a conditions report to the console.",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "@SpringBootApplication(exclude = { DataSourceAutoConfiguration.class })",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "I need to finish the settings declaration and a price label: what prefix did we choose for the dispatch settings, and which spelling of that item-price placeholder avoids missing a kebab-case property?",
+   "asks": [
+    "Recall the dispatch settings prefix",
+    "Recall the canonical item-price placeholder"
+   ],
+   "standalone_question": "What prefix did the team choose for its dispatch configuration-properties settings, and which spelling of the previously discussed item-price placeholder avoids missing a kebab-case property?",
+   "answer": "The settings prefix is `relay.dispatch`. Use `${demo.item-price}` for the discussed placeholder example; `${demo.itemPrice}` would not consider `demo.item-price`.",
+   "key_facts": [
+    "The dispatch settings prefix is relay.dispatch.",
+    "The canonical example placeholder is ${demo.item-price}, not the camel-case spelling that misses demo.item-price."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "relay.dispatch",
+    "${demo.item-price}",
+    "${demo.itemPrice}",
+    "demo.item-price"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "I'm building dispatch settings with the prefix relay.dispatch, enabled only for the cobalt-live profile.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "For example, `${demo.item-price}` will pick up `demo.item-price` and `demo.itemPrice` forms from the `application.properties` file, as well as `DEMO_ITEMPRICE` from the system environment.",
+     "page": "configuration/placeholders.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "but `demo.item-price` would not be considered.",
+     "page": "configuration/placeholders.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "fact",
+   "question": "What were the exact three Tomcat pool settings we checked, including the wait unit?",
+   "asks": [
+    "Recall the three Tomcat pool example settings and wait unit"
+   ],
+   "standalone_question": "What were the exact three settings in the previously discussed Tomcat pool example, including the wait unit?",
+   "answer": "`max-wait: 10000` means 10000 milliseconds; `max-active: 50`; `test-on-borrow: true`.",
+   "key_facts": [
+    "The Tomcat example sets max-wait to 10000 milliseconds, max-active to 50, and test-on-borrow to true."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "max-wait",
+    "10000",
+    "max-active",
+    "50",
+    "test-on-borrow",
+    "true"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "max-wait: 10000\n      max-active: 50\n      test-on-borrow: true",
+     "page": "data/datasources.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "This will set the pool to wait 10000ms before throwing an exception if no connection is available, limit the maximum number of connections to 50 and validate the connection before borrowing it from the pool.",
+     "page": "data/datasources.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 5
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the deployment command and configuration, what optional secret import assignment are we using now, which dispatch activation profile is current, and which startup switch will print the auto-configuration conditions report?",
+   "asks": [
+    "Give the current optional secret import assignment",
+    "Give the current dispatch activation profile",
+    "Give the conditions-report startup switch"
+   ],
+   "standalone_question": "For the project's deployment command and configuration, what optional secret import assignment reflects the team's latest mount choice, which dispatch activation profile is current, and which startup switch prints the auto-configuration conditions report?",
+   "answer": "Use `spring.config.import=optional:configtree:/run/relay-keys/`. The current dispatch profile is `amber-live`. Add `--debug` to print the auto-configuration conditions report.",
+   "key_facts": [
+    "The current optional secret import is spring.config.import=optional:configtree:/run/relay-keys/.",
+    "The current dispatch activation profile is amber-live.",
+    "--debug prints the auto-configuration conditions report."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "spring.config.import",
+    "optional:configtree:",
+    "/run/relay-keys/",
+    "amber-live",
+    "--debug"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    11,
+    4,
+    15
+   ],
+   "evidence": [
+    {
+     "quote": "Operations changed our secret mount from /opt/relay-secrets/ to /run/relay-keys/.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Keep the import optional.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "import: \"optional:configtree:/etc/config/\"",
+     "page": "configuration/imports-and-configtrees.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change the dispatch activation profile from cobalt-live to amber-live; keep explicit registration.",
+     "user_turn": 4,
+     "fact_idx": 1
+    },
+    {
+     "quote": "If you need to find out what auto-configuration is currently being applied, and why, start your application with the `--debug` switch.",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "Doing so enables debug logs for a selection of core loggers and logs a conditions report to the console.",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14
+  }
+ ]
+}
