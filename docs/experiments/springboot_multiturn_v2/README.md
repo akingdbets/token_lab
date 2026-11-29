@@ -1,3 +1,13 @@
+# 최신 API 후보 상태 (2026-11-30 KST)
+
+사용자가 API 후보 **20개·382턴·859 facts(setup 102)** 전체를 직접 확인하고 모든 항목을 OK로 판정했음을 확인했다. 사람 검수 수행·완료 및 팀 요구사항 충족을 **사용자 직접 확인**에 근거해 기록한다. Codex는 해당 확인을 전사했으며 사람 검수자가 아니다. 데이터셋은 별도 final 승인 없이 계속 `draft`다.
+
+최신 기록: [최종 보고서](FINAL_DATASET_REPORT.md), [검수 상태](finalization/human_review_status.json), [사용자 확인과 데이터 해시](finalization/human_review_confirmation.json), [382턴 OK 전사](finalization/human_review_verdicts.json). Closed-book knowledge 49.39%, grounded 2.88%는 유지된다.
+
+**아래 본문 및 기존 `status.json`은 최초 API 인증 실패 시점의 역사적 준비 기록이다. 최신 데이터셋·검수 상태를 뜻하지 않는다.** 원래 파일은 finalization/human_review_history/에 바이트 그대로 보존했다.
+
+---
+
 # Spring Boot multiturn-v2 pipeline reproduction
 
 **Incomplete: OpenAI API authentication failed before generation. 0/20 actual

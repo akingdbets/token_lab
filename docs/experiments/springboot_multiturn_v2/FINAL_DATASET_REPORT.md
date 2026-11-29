@@ -1,6 +1,6 @@
 # Spring Boot API 멀티턴 v2 최종 후보본 보고서
 
-**Closed-book 두 모드 20개·382턴(총 764개 검사)을 완료했다. 문항 수정·삭제·재생성 없이 자동 검증을 통과했다. 사람 검수는 미실시이며 팀의 사람 검수 요구사항은 미충족이다. 모든 시나리오는 draft 최종 후보본이다.**
+**Closed-book 두 모드 20개·382턴(총 764개 검사)을 완료했다. 문항 수정·삭제·재생성 없이 자동 검증을 통과했다.** 사용자가 2026-11-30 (KST) 데이터셋 전체를 직접 확인하고 모든 항목을 OK로 판정했음을 확인했다. 이 사용자 직접 확인을 근거로 사람 검수 완료 및 팀의 사람 검수 요구사항 충족을 기록한다. Codex는 확인 내용을 전사했으며 사람 검수자가 아니다. 모든 시나리오는 별도 final 승인이 없는 draft 최종 후보본이다.
 
 ## 1. 데이터셋과 생성 이력
 
@@ -97,17 +97,17 @@
 ## 5. 최종 자동 검증과 보존
 
 - Closed-book 완료 후 최종 검증: schema 0, grounding 0, 입력 무결성 0 오류. **20/20 통과**, bundle 중복/누락/범위 밖 0. 전체 859 facts의 source/setup/인용·2개 대안 근거 및 382턴 독립 질문 entity/기술토큰 누출 검사 통과.
-- 전체 회귀 **499개 실행, 실패 0, 오류 0, skip 1**. 기존 독립 실험 artifact 미생성 조건의 skip이며 모델/API 호출 없는 단위 테스트를 포함한다. socket 연결과 HF/Transformers 네트워크를 차단해 한 번 실행했다.
-- 기존 tracked 파일 934개와 원본 API artifact 264개 해시 변화 0. FastAPI/Codex/OpenWiki/기존 감사·검수 기록/생성 요청·응답을 보존했다. 후보 JSON의 Q/A/key_facts/status/generation은 그대로다.
+- 전체 회귀 **506개 실행, 실패 0, 오류 0, skip 1**. 기존 독립 실험 artifact 미생성 조건의 skip이며 모델/API 호출 없는 단위 테스트를 포함한다. socket 연결과 HF/Transformers 네트워크를 차단해 한 번 실행했다.
+- 기준 tracked 파일 934개 및 원본 API artifact 264개를 비교했다. 허용된 최신 검수 메타데이터 변경은 preservation.json에 구분하며 데이터/생성 로그 등 보호 대상의 예상 외 변경은 0이다. 후보 JSON의 Q/A/key_facts/status/generation 및 Closed-book 결과는 그대로다.
 - 최종 검증 근거는 finalization/automatic_validation.json, fact_source_setup.json, standalone.json, tests.log, tests_summary.json, preservation.json이다. 첫 인증 보류 기록은 finalization_before_judge_authorization/에 이력으로 남겼으며 현재 실행 상태와 구별한다.
 
 ## 6. 사람 검수와 연구 방법론 제한
 
-- **Claude·ChatGPT 독립 검수 및 교차 검증 수행 / Codex 오류 수정·자동 검증 수행 / 사람 검수 미실시.** 사용자가 생략을 결정했다. 팀의 사람 검수 요구사항은 **미충족**이다. AI 검토를 사람 승인으로 표시하지 않았다.
-- 모든 시나리오는 draft, 기존 사람 verdict는 공란이다. 사람이 OK를 승인했다고 주장하지 않는다. 최종 후보본이며 연구용 최종 승인본은 아니다.
+- **Claude·ChatGPT 독립 검수 및 교차 검증 수행 / Codex 오류 수정·자동 검증 수행.** 사용자가 2026-11-30 (KST) 데이터셋 전체를 직접 확인하고 모든 항목을 OK로 판정했음을 확인했다. 이 사용자 직접 확인을 근거로 사람 검수 완료 및 팀의 사람 검수 요구사항 충족을 기록한다. Codex는 확인 내용을 전사했으며 사람 검수자가 아니다.
+- 사용자 확인 기준 전체 OK는 finalization/human_review_verdicts.json에 전사했다. 기존 검수표 공란은 역사적 기록으로 보존하며 최신 상태의 근거는 finalization/human_review_confirmation.json이다. 사람 검수 완료와 데이터셋 final 승인은 별개이며 모든 시나리오는 draft다.
 - Closed-book 결과는 사전 지식·질문 자체 정보로 답할 수 있는 정도를 보여 주며 실제 압축기 일반화 성능이나 인용의 의미적 충분성을 보증하지 않는다. Judge 역시 AI이며 오류 가능성과 per_fact 라벨/대안의 의미 한계가 있다.
 - 단일 실행/seed best effort/서버 alias로 인한 재현 한계, v2 파일럿과 v3 비교군 차이, 생성 후 국소 교정·06 대화 재배치·4개 주제 변경, 혼합 출처 fact와 부분점수/반복 회상/standalone 의미 검토 한계는 그대로 공개한다.
-- Replay 및 성능을 이용한 문항 선택, 추가 검수·재생성·반복 데이터 수정은 하지 않았다.
+- 이번 정정은 사용자 직접 검수 확인의 전사다. Codex의 추가 의미 검수, Replay, API 호출, 문항 선택·재생성·데이터 변경은 하지 않았다. 이전 미실시 상태는 finalization/human_review_history/에 원래 바이트로 보존했다.
 
 ## 7. 재현·Git·PR 준비
 
@@ -125,4 +125,4 @@ cd /Users/jeonkangmu/Desktop/token_lab/.worktrees/springboot-multiturn
 
 - 데이터 기준 커밋: `cf862963c4f617868b795d46ca40f0f50fb5962d`; 브랜치 `feature/springboot-multiturn`.
 - 최종 결과물 커밋 SHA: `git log -1 --format=%H -- docs/experiments/springboot_multiturn_v2/FINAL_DATASET_REPORT.md`로 확인한다. 실행 당시 커밋/모델 정보를 소급 변경하지 않는다.
-- PR 본문 초안은 PR_DRAFT.md에 준비했다. **실제 push·PR 생성·main 병합은 하지 않았다.**
+- 기존 PR #76: https://github.com/akingdbets/token_lab/pull/76. 검수 상태 정정을 같은 브랜치에 커밋/push하여 반영한다. PR Draft 및 dataset draft 상태를 유지하며 main 병합은 하지 않는다.

@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];DOC=ROOT/'docs/experiments/springboot_multiturn_v2/closed_book_api';DATA=ROOT/'data/evalsets/springboot-multiturn-v2-api'
 sys.path.insert(0,str(ROOT/'src'))
 from multiturn.closed_book_v2 import main_accuracy
+from springboot_api_review_status import load_review_status,review_metadata
 
 def mean(values):
  values=[v for v in values if v is not None];return sum(values)/len(values)if values else None
@@ -95,7 +96,7 @@ def main():
   (copies/p.name).write_bytes(p.read_bytes())
  files=[p for p in run.rglob('*')if p.is_file()]
  save('run_artifacts_manifest.json',[{'path':str(p.relative_to(ROOT)),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}for p in sorted(files)])
- save('completion.json',{'completed':True,'run_dir':str(run.relative_to(ROOT)),'scenarios':20,'turns':382,'checks':len(rows),'modes':['knowledge','grounded'],'candidate_status':'draft','human_review_performed':False,'raw_logs_ignored_by_git_but_preserved_locally':True,'original_data_modified':False})
+ save('completion.json',{'completed':True,'run_dir':str(run.relative_to(ROOT)),'scenarios':20,'turns':382,'checks':len(rows),'modes':['knowledge','grounded'],'candidate_status':'draft','human_review_performed_at_closed_book_execution':False,**review_metadata(load_review_status(ROOT)),'raw_logs_ignored_by_git_but_preserved_locally':True,'original_data_modified':False})
  print(json.dumps({k:v['all']for k,v in summaries.items()},ensure_ascii=False))
 
 if __name__=='__main__':main()
