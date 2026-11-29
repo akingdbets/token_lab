@@ -104,13 +104,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nq: Annotated[str | None, Query(alias=\"catalog-needle\", max_length=43)] = None\n```",
+    "response": "```python\nfrom typing import Annotated\nfrom fastapi import Query\n\nq: Annotated[str | None, Query(alias=\"catalog-needle\", max_length=43)] = None\n```",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -128,7 +132,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -259,7 +263,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nfrom typing import Annotated\nfrom fastapi import Path\n\nitem_id: Annotated[int, Path(ge=1, le=730)]\n```\n\nIf `item_id` is `foo`, FastAPI returns **422**, with error type **`int_parsing`** and location **`[\"path\", \"item_id\"]`**.",
+    "response": "```python\nfrom typing import Annotated\nfrom fastapi import Path\n\nitem_id: Annotated[int, Path(gt=0, le=730)]\n```\n\nFor `foo`, FastAPI returns **422** with error type `int_parsing` and location `[\"path\", \"item_id\"]` (Pydantic v2).",
     "fact_results": [
      true,
      true,
@@ -267,6 +271,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -284,7 +292,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -388,13 +396,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Declare `/users/me` before `/users/{user_id}` so the fixed path isn’t matched as a user ID. If the same path and method are registered twice, the first matching declaration handles requests; the second is effectively unreachable.",
+    "response": "Declare `/users/me` before `/users/{user_id}`; otherwise `\"me\"` may be captured as `user_id`. If the same path and method are registered twice, the first matching route handles requests, so the second is effectively unreachable.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -412,7 +424,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -526,13 +538,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nfrom pydantic import Field\n\ndescription: str | None = Field(default=None, max_length=300)\nprice: float = Field(..., gt=0)\n```\n\n`Field` comes from `pydantic`.",
+    "response": "```python\ndescription: str | None = Field(default=None, max_length=300)\nprice: float = Field(gt=0)\n```\n\nImport `Field` from Pydantic: `from pydantic import Field`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -550,7 +566,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -671,13 +687,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "`item_id: integer, minimum 1, maximum 941`",
+    "response": "`item_id: int = Path(..., ge=1, le=941)`",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -695,7 +715,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": true,
@@ -805,16 +825,20 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "`RequestValidationError` defaults to a **422 Unprocessable Entity** response with validation details. If returned data fails the response model, FastAPI raises a response validation error and returns a **500 Internal Server Error**.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`RequestValidationError` defaults to a **422 Unprocessable Entity** response with validation details in `{\"detail\": [...]}`. If returned data fails the response model, FastAPI raises a response validation error and returns a **500 Internal Server Error**.",
     "fact_results": [
-     false,
+     true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -832,7 +856,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -928,12 +952,16 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nfrom fastapi import FastAPI, Request\nfrom fastapi.exceptions import RequestValidationError\nfrom fastapi.exception_handlers import request_validation_exception_handler\n\napp = FastAPI()\n\n@app.exception_handler(RequestValidationError)\nasync def log_validation_error(request: Request, exc: RequestValidationError):\n    print(f\"Malformed request: {exc}\")\n    return await request_validation_exception_handler(request, exc)\n```",
+    "response": "```python\nfrom fastapi import FastAPI, Request\nfrom fastapi.exceptions import RequestValidationError\nfrom fastapi.exception_handlers import request_validation_exception_handler\n\napp = FastAPI()\n\n@app.exception_handler(RequestValidationError)\nasync def log_validation_error(request: Request, exc: RequestValidationError):\n    print(\"Malformed request:\", exc)\n    return await request_validation_exception_handler(request, exc)\n```\n\nCalling FastAPI’s default handler preserves its validation response.",
     "fact_results": [
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -951,7 +979,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1066,13 +1094,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "`limit` defaults to 100 and must be greater than 0 and at most 100. `offset` defaults to 0 and must be at least 0. To reject undeclared query parameters, set `model_config = {\"extra\": \"forbid\"}` on `FilterParams`.",
+    "response": "`limit` defaults to `100` and must be greater than `0` and at most `100`. `offset` defaults to `0` and must be at least `0`.\n\nTo reject undeclared query parameters, set `model_config = {\"extra\": \"forbid\"}` on `FilterParams`.",
     "fact_results": [
      true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1090,7 +1122,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1217,17 +1249,21 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": true,
-    "accuracy_main": 1.0,
-    "accuracy": 1.0,
-    "response": "```python\nx_archive_shard: Annotated[str, Header()]  # Required; maps to X-Archive-Shard\n```\n\nTo collect repeated `X-Token` headers:\n\n```python\nx_token: Annotated[list[str] | None, Header()] = None\n```",
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "```python\nfrom typing import Annotated\nfrom fastapi import Header\n\nasync def read_items(\n    x_archive_shard: Annotated[str, Header()],  # required; maps to X-Archive-Shard\n    x_token: Annotated[list[str] | None, Header()] = None,  # collects duplicate X-Token values\n):\n    ...\n```",
     "fact_results": [
      true,
-     true,
+     false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1245,7 +1281,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1352,6 +1388,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1369,7 +1409,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1470,15 +1510,19 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "Use `UploadFile`; it uses a spooled file, so large content needn’t stay entirely in memory. With no file, the example returns `\"No file sent\"`.",
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "`UploadFile` avoids keeping the entire file in memory. If no file is sent, the example returns `{\"message\": \"No file sent\"}`.",
     "fact_results": [
-     true,
+     false,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1496,7 +1540,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1618,7 +1662,7 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.6666666666666666,
-    "response": "```python\nq: str | None = Query(default=None, alias=\"<existing alias>\", max_length=61)\n```\n\nKeep the alias value from the current declaration unchanged.",
+    "response": "```python\nq: Annotated[str | None, Query(alias=\"<existing alias>\", max_length=61)] = None\n```\n\nKeep the current alias value in place of `\"<existing alias>\"`; `= None` preserves optional behavior.",
     "fact_results": [
      true,
      false,
@@ -1626,6 +1670,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1643,7 +1691,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1768,13 +1816,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Use `openapi_examples`. The three keys are `normal`, `converted`, and `invalid`; the converted example’s `price` is `\"35.4\"` (a string).",
+    "response": "Use `openapi_examples`. The three keys are `normal`, `converted`, and `invalid`; the `converted` example’s price is `\"35.4\"` (a string that FastAPI converts to a number).",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1792,7 +1844,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1927,6 +1979,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1944,7 +2000,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2038,12 +2094,16 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Yes. JSON object keys are strings, but validation converts numeric string keys to `int` and values to `float`. The function receives, for example, `{1: 2.0}`. Non-numeric keys fail validation.",
+    "response": "Yes. JSON object keys are strings, but FastAPI/Pydantic validates and converts them: numeric string keys become `int`, and values are converted to `float`. The function receives a `dict[int, float]`; keys that can’t be parsed as integers cause validation errors.",
     "fact_results": [
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2061,7 +2121,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2169,13 +2229,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "FastAPI generates separate input and output schemas: `description = None` is optional when sending an item, but is included (possibly as `null`) when returning one, so the output schema marks it required.\n\nTo temporarily generate a single schema, set `FastAPI(separate_input_output_schemas=False)`.",
+    "response": "`description = None` makes the field optional in input: clients may omit it. In output, FastAPI treats it as present because the model supplies the default `None`; it’s therefore required in the schema, but still nullable.\n\nTo temporarily generate one schema for both directions, set `separate_input_output_schemas=False` when creating the app:\n\n```python\napp = FastAPI(separate_input_output_schemas=False)\n```",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2193,7 +2257,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2294,13 +2358,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "Declare it as `shard: str = Header(...)` to make it required. A `user_agent` parameter with default `Header()` reads the external `User-Agent` header.",
+    "response": "`shard: Annotated[str, Header()]` declares a required `shard` header. A `user_agent` parameter with `Header()` reads the external `User-Agent` header by default.",
     "fact_results": [
      false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2318,7 +2386,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2422,13 +2490,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "response": "The inclusive ceiling is **1,000** (`le=1000`). No—because it’s a path parameter, it remains required; giving `Path` a default can’t make it optional.",
     "fact_results": [
      false,
      false
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2444,9 +2516,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2567,16 +2639,20 @@
    "recall_distance": 14,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.6666666666666666,
+    "accuracy": 0.6666666666666666,
+    "response": "The inclusive item ID ceiling is **1,000**. A file upload cannot also receive ordinary JSON `Body` parameters in the same request, since the upload uses `multipart/form-data`. The missing-item example sends **404** with `{\"detail\": \"Item not found\"}`.",
     "fact_results": [
      false,
-     false,
-     false
+     true,
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2592,9 +2668,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,

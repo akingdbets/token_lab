@@ -114,7 +114,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Use `oauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"auth/issue\")`, then inject it with `Depends(oauth2_scheme)` where you need the bearer token. This declares the OAuth2 password-flow scheme for dependency handling and OpenAPI docs; it does **not** create the login endpoint. Define `POST /auth/issue` separately.",
+    "response": "Configure it with the relative token URL:\n\n```python\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"auth/issue\")\n```\n\nThis declares the bearer-token dependency and documents the security flow; it does **not** create the `auth/issue` login endpoint. You must implement that endpoint separately.",
     "fact_results": [
      true,
      true,
@@ -122,6 +122,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -139,7 +143,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-103340"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -253,7 +257,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Use FastAPI’s `APIKeyHeader(name=\"X-Orbit-Key\")` dependency. It extracts the header value but does not validate the key; your application must check it.",
+    "response": "Use `APIKeyHeader(name=\"X-Orbit-Key\")`. It extracts the key from the header but does not verify that it is valid; your application must validate it.",
     "fact_results": [
      true,
      true,
@@ -261,6 +265,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -278,7 +286,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-103340"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -385,13 +393,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nfrom fastapi.security import APIKeyCookie\n\ncookie_scheme = APIKeyCookie(name=\"orbit_session\")\n```\n\nWith `HTTPBearer`, the dependency returns an `HTTPAuthorizationCredentials` object. The token is in `.credentials` (and `.scheme` is `\"Bearer\"`).",
+    "response": "```python\nfrom fastapi import Depends\nfrom fastapi.security import APIKeyCookie, HTTPBearer\n\norbit_session = APIKeyCookie(name=\"orbit_session\")\ngateway_bearer = HTTPBearer()\n```\n\n`APIKeyCookie` extracts the cookie value as a string. `HTTPBearer` returns an `HTTPAuthorizationCredentials` object; the token is in `.credentials` (and the scheme, usually `\"Bearer\"`, is in `.scheme`).",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -409,7 +421,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -550,6 +562,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -567,7 +583,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-103340"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -674,13 +690,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\naccess_token = create_access_token(\n    data={\"sub\": user.username},\n    expires_delta=timedelta(minutes=41),\n)\n```\n\nThe helper adds the JWT `exp` claim for expiration.",
+    "response": "```python\naccess_token = create_access_token(\n    data={\"sub\": user.username},\n    expires_delta=timedelta(minutes=41),\n)\n```\n\nThe helper adds the `exp` claim to the token.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -698,7 +718,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -826,7 +846,7 @@
     "correct": false,
     "accuracy_main": 0.6666666666666666,
     "accuracy": 0.6666666666666666,
-    "response": "Inject FastAPI’s `Response`, call `response.set_cookie(...)`, then return the ordinary data. This keeps `response_model` filtering; returning a `JSONResponse` directly bypasses it.\n\nSet the cookie with `httponly=True`, `secure=True`, and an appropriate `samesite` value (often `\"lax\"`).",
+    "response": "Inject a `Response` parameter, call `response.set_cookie(...)`, then return the ordinary data. FastAPI will still apply `response_model` filtering; returning a `JSONResponse` directly bypasses it.\n\nFor the auth cookie, set `httponly=True`, `secure=True` (over HTTPS), and an appropriate `samesite` value, usually `\"lax\"`.",
     "fact_results": [
      true,
      true,
@@ -834,6 +854,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -851,7 +875,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-101331"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -950,13 +974,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "The cookie is `fakesession=fake-cookie-session-value`, and the message returned is “Come back soon!”",
+    "response": "The cookie name is `fakesession`, its value is `fake-cookie-session-value`, and the response message is `\"Come back soon\"`.",
     "fact_results": [
      true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -974,7 +1002,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1084,13 +1112,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "response": "It checks username **`stanley`** and password **`swordfish`**. It encodes the supplied strings to UTF-8 bytes so they can be compared with the hard-coded byte values using `secrets.compare_digest`, which helps prevent timing attacks.",
     "fact_results": [
      false,
      false
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1106,9 +1138,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1227,15 +1259,19 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The four origins are `http://localhost`, `http://localhost:8080`, `http://localhost:3000`, and `https://localhost`. With credentialed requests enabled, you can’t use `\"*\"` for origins, methods, or headers; specify each explicitly.",
     "fact_results": [
      false,
-     false
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1251,9 +1287,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1362,15 +1398,19 @@
    "recall_distance": 6,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The explicit access-token lifetime was **30 minutes**. If the expiry argument were omitted, the signed-token helper would use **15 minutes**.",
     "fact_results": [
      false,
-     false
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1386,9 +1426,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1491,16 +1531,20 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "`user_agent` reads the `User-Agent` header by default. The duplicate `X-Token` example declares it as a list-valued `Header` parameter, collecting the two header lines—`foo` and `bar`—as `[\"foo\", \"bar\"]`.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`user_agent` reads the `user-agent` header by default; FastAPI converts underscores in parameter names to hyphens. For duplicate `X-Token` headers, declare the parameter as a list with `Header()` and FastAPI collects both values (`foo` and `bar`) into that list.",
     "fact_results": [
      true,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1518,7 +1562,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1637,13 +1681,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```go\nhttp.SetCookie(w, &http.Cookie{\n    Name:     \"orbit_session_v2\",\n    Value:    token,\n    Path:     \"/\",\n    HttpOnly: true,\n    Secure:   true,\n    SameSite: http.SameSiteStrictMode,\n})\n```\n\nOnly the browser cookie name changes; machine authentication remains unchanged.",
+    "response": "```python\nresponse.set_cookie(\n    key=\"orbit_session_v2\",\n    value=session_token,\n    httponly=True,\n    secure=True,\n    samesite=\"lax\",\n    path=\"/\",\n)\n```\n\nThis changes only the browser cookie; machine authentication remains unchanged.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1661,7 +1709,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-101331"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1777,13 +1825,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "The items endpoint returns **403 Forbidden** with detail **“Not enough permissions.”** In FastAPI **0.122.0**, built-in missing-credential errors changed from **403** to **401 Unauthorized**.",
+    "response": "Missing the `items` scope returns **403 Forbidden** with detail **\"Not enough permissions\"**. In FastAPI **0.122.0**, built-in missing-credential errors changed from **403** to **401 Unauthorized**.",
     "fact_results": [
      false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1801,7 +1853,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-101331"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1941,6 +1993,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1958,7 +2014,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2041,12 +2097,16 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "It bypasses FastAPI’s `response_model` validation and filtering of the response data.",
+    "response": "Returning a `JSONResponse` directly bypasses `response_model` validation and filtering, so fields the model would exclude could be exposed.",
     "fact_results": [
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2064,7 +2124,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2192,7 +2252,7 @@
     "correct": false,
     "accuracy_main": 0.6666666666666666,
     "accuracy": 0.6666666666666666,
-    "response": "Use `app.dependency_overrides[get_current_user] = lambda: fixed_user`. FastAPI calls the override instead of the original dependency, so the original dependency tree doesn’t run; dependencies declared by the override can run.\n\nUse `TestClient` as a context manager to trigger lifespan startup and shutdown: `with TestClient(app) as client:`. The lifespan example populates the model entries `\"alexnet\"` and `\"resnet\"`.",
+    "response": "Use `app.dependency_overrides[get_current_user] = lambda: fixed_user`. FastAPI calls the override instead of the original dependency, so its dependency tree is skipped too.\n\nFor a startup smoke test, use `TestClient` as a context manager: `with TestClient(app) as client:`. That runs lifespan startup (and shutdown on exit). The example populates `foo: \"bar\"` and `baz: \"buz\"`.",
     "fact_results": [
      true,
      true,
@@ -2200,6 +2260,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2217,7 +2281,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2326,15 +2390,19 @@
    "recall_distance": 15,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The header is `X-API-Key`. Its extractor returns a plain string, not an `HTTPBearer` credentials object—don’t access `.credentials`.",
     "fact_results": [
      false,
-     false
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2350,9 +2418,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2469,6 +2537,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2486,7 +2558,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2642,6 +2714,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2659,7 +2735,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,

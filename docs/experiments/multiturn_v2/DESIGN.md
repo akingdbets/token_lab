@@ -224,7 +224,7 @@ grader 의 `accept_alternatives` 사용 (채점 프롬프트 새 버전 파일, 
 
 | 검사 | 지시문 | 무엇을 보나 | 턴 필드 |
 |---|---|---|---|
-| knowledge | 싱글턴 `CLOSED_BOOK_PROMPT` (모르면 UNKNOWN) | 모델이 사전 지식으로 맞히는지 | `closed_book_knowledge` |
+| knowledge | 싱글턴 `CLOSED_BOOK_PROMPT` (모르면 UNKNOWN), 앞에 `The question is about <도메인>.` 한 줄 (`--domain`, 2026-11-29) | 모델이 사전 지식으로 맞히는지 | `closed_book_knowledge` |
 | grounded | 실험 답변 지시문 `mt_answer_v2` (system + user_no_docs, NOT FOUND 규칙), 문서·기록 없이 | NOT FOUND 대신 정답을 내는지. **압축 결과를 오염시키는 쪽** (압축으로 정보를 잃어도 맞힐 수 있다) | `closed_book_grounded` |
 
 ## 7. 검수 시트
@@ -305,3 +305,18 @@ closed-book 의 `correct` 도 주 정확도와 같게 setup 을 뺀 key_fact 기
   턴당 key_fact 최대 3개를 지키려고 이미 3개인 턴은 기존 doc 항목에 합쳤다.
 - 분리 뒤 grounded closed-book 에서 기억으로 답한 턴이 3개 생겨 (v2_14 턴 3·11, v2_15 턴 0) grounded_memory 로 표시.
 - status `final` 을 schema_version 2 에만 허용 (`scenario.py` STATUSES_V2, v1 은 draft / reviewed 그대로). 20개 모두 final.
+
+### 2026-11-29 DuckDB 검수에서 나온 점검 항목 (모든 multiturn-v2 데이터셋에 적용)
+
+DuckDB multiturn-v2 사람 검수 중에 나온 문제 두 가지다. FastAPI v2 와 앞으로 만들 데이터셋도 이 두 가지를 확인한다.
+
+1. **knowledge 검사 지시문에 도메인을 넣는다.** 싱글턴 `CLOSED_BOOK_PROMPT` 에는 무엇에 대한 질문인지가 없는데,
+   standalone_question 대부분에 도메인 이름이 없다 (DuckDB 367턴 중 250, FastAPI v2 381턴 중 302).
+   그래서 모델이 다른 시스템(Spark, PostgreSQL 등) 기준으로 답해 knowledge 를 낮게 잰다.
+   `closed_book_v2.py --kinds knowledge --domain <도메인>` 으로 잰다. 쓴 지시문은 턴 필드 `closed_book_knowledge.knowledge_prompt`
+   (`["closed_book", <도메인>]`) 에 남고, 값이 `null` 이면 도메인 없이 잰 결과다. grounded 는 답변 지시문 system 줄에 도메인이 있어 해당 없다.
+   - FastAPI v2 는 2026-11-29 에 다시 쟀다: 45% (도메인 없음) → 53% (`--domain FastAPI`). DuckDB 는 32% → 38%.
+2. **update 턴도 setup 혼합 분리를 똑같이 적용한다.** 질문이 묻는 옵션·설정·명령 이름이 setup 항목 안에만 있으면
+   (사용자가 바꾼 값과 그것을 적용하는 옵션 이름이 한 항목에 섞여 있으면), 사용자 값만 setup 으로 두고 이름은 source=doc 항목으로 뺀다.
+   "같은 이름이 앞 턴에서 이미 채점됐다" 는 남겨 둘 이유가 아니다. 질문이 그 이름을 묻는다면 이번 턴에서도 채점한다.
+   질문이 그 이름을 묻지 않으면 (값만 묻거나, 이름이 다른 문서 항목에서 이미 채점되면) 그대로 둔다.

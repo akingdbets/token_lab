@@ -1,0 +1,2732 @@
+{
+ "schema_version": 2,
+ "scenario_id": "duckdb_v2_10_lookup_schema",
+ "title": "Selective lookups beside an analytical fact table",
+ "topic": "Designing indexed lookup and fact tables",
+ "status": "final",
+ "bundle": [
+  "performance/schema-indexes-and-joins.md",
+  "sql/statements/create-and-alter-tables.md",
+  "sql/statements/modifying-data.md",
+  "sql/data-types/overview-and-casting.md",
+  "sql/data-types/numeric-text-and-binary.md",
+  "sql/statements/transactions-and-maintenance.md",
+  "sql/statements/inspection-and-metadata.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_duckdb",
+   "206a6de01dcb"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-115140_duckdb_v2_10_lookup_schema",
+  "attempts": 1,
+  "created_at": "2026-11-29T11:54:45"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm building a product lookup beside a large analytical fact table. Our lookup table is called sku_lookup_73, and a typical lookup selects 0.07% of its rows. Is an explicit ART index a reasonable candidate for that workload, and what index shape is eligible for equality index scans?",
+   "asks": [
+    "ART suitability for the chosen lookup workload",
+    "index shape eligible for equality scans"
+   ],
+   "standalone_question": "A product lookup table is called sku_lookup_73, and a typical lookup selects 0.07% of its rows. Is an explicit ART index a reasonable candidate for that workload, and what index shape is eligible for equality index scans?",
+   "answer": "For sku_lookup_73 at 0.07% selectivity, an ART index is a reasonable candidate: this is below the stated 0.1% highly selective-query range. Equality index scans require a single-column index without expressions. Benchmark rather than assuming the index will be chosen.",
+   "key_facts": [
+    "The project's lookup table is sku_lookup_73 and its initial lookup selectivity is 0.07%.",
+    "ART indexes are candidates for point lookups and very selective queries below 0.1% of rows.",
+    "Equality index scans are eligible only on single-column indexes without expressions."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "sku_lookup_73",
+    "0.07%",
+    "ART",
+    "0.1%"
+   ],
+   "evidence_pages": [
+    "performance/schema-indexes-and-joins.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our lookup table is called sku_lookup_73, and a typical lookup selects 0.07% of its rows.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "They enforce constraints and speed up point lookups and very selective queries (< 0.1% of rows), but slow down inserts, updates and deletes and **do not help joins, aggregations or sorting**.",
+     "page": "performance/schema-indexes-and-joins.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "but only on **single-column indexes without expressions**",
+     "page": "performance/schema-indexes-and-joins.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.3333333333333333,
+    "response": "Yes. A lookup returning 0.07% of rows is below DuckDB’s typical 0.1% selectivity guideline for ART index scans. The eligible shape is a **single-column ART index** on the lookup key, used with an equality predicate (or `IN`); composite ART indexes aren’t eligible for these scans.",
+    "fact_results": [
+     false,
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our fact-table destination is named sales_fact_29. I want an empty schema copy of a staging table using CTAS. What clause should I use, and will that copy carry over indexes, constraints and defaults?",
+   "asks": [
+    "empty CTAS copy clause",
+    "schema metadata preserved by the copy"
+   ],
+   "standalone_question": "The fact-table destination is named sales_fact_29. For an empty schema copy of a staging table using CTAS, what clause should be used, and will that copy carry over indexes, constraints and defaults?",
+   "answer": "Use WITH NO DATA on the CTAS query that creates sales_fact_29. It copies column names and types, not indexes, constraints or defaults.",
+   "key_facts": [
+    "The destination table is sales_fact_29.",
+    "CTAS with WITH NO DATA copies column names and types but not indexes, constraints or defaults."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [
+      "Use LIMIT 0 on the CTAS source query."
+     ],
+     "tags": [
+      "example",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "sales_fact_29",
+    "WITH NO DATA"
+   ],
+   "evidence_pages": [
+    "sql/statements/create-and-alter-tables.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our fact-table destination is named sales_fact_29.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "-- copy only column names and types (no indexes, constraints or defaults)",
+     "page": "sql/statements/create-and-alter-tables.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "CREATE TABLE t1 AS FROM t2 WITH NO DATA;",
+     "page": "sql/statements/create-and-alter-tables.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [
+    {
+     "quote": "CREATE TABLE t1 AS FROM t2 LIMIT 0;",
+     "page": "sql/statements/create-and-alter-tables.md",
+     "fact_idx": 1,
+     "alt_idx": 0
+    }
+   ],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `LIMIT 0` in the CTAS query:\n\n```sql\nCREATE TABLE sales_fact_29 AS\nSELECT * FROM staging_table\nLIMIT 0;\n```\n\nIt creates the empty table’s columns and types, but does not copy indexes, constraints, or defaults.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "b: 대안 판정 (alt_judge_label)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] WITH NO DATA 와 복사 안 되는 항목 원문 일치. 대안 LIMIT 0 은 원문에서 같은 주석 아래 나란히 나와 정당. 대안 판정(충족)도 맞음. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "alt_judge_label": "맞음",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "Before choosing that loading approach, what were the three load times in the 554M-row compressed-CSV comparison for loading with a primary key, without one, and without one then adding it? Also, can CTAS declare the primary key inline?",
+   "asks": [
+    "three primary-key loading benchmark times",
+    "inline primary-key support in CTAS"
+   ],
+   "standalone_question": "What were the three load times in the 554M-row compressed-CSV comparison for loading with a primary key, without one, and without one then adding it? Can CTAS declare the primary key inline?",
+   "answer": "The times were 159.3 s with a primary key, 45.0 s without one, and 77.5 s loading without one then adding it. CTAS cannot declare constraints inline; create a constrained table first and INSERT instead, or add a supported constraint afterward.",
+   "key_facts": [
+    "The benchmark times were 159.3 s, 45.0 s and 77.5 s, respectively.",
+    "CTAS cannot declare constraints such as primary keys."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "159.3 s",
+    "45.0 s",
+    "77.5 s",
+    "CTAS"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "| Load with primary key | 159.3 s |",
+     "page": "performance/schema-indexes-and-joins.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| Load without primary key | 45.0 s |",
+     "page": "performance/schema-indexes-and-joins.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| Load without, then add primary key | 77.5 s |",
+     "page": "performance/schema-indexes-and-joins.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "CTAS cannot declare constraints (primary keys, checks, …); create the table first and `INSERT` instead.",
+     "page": "sql/statements/create-and-alter-tables.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 2,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "d: 무작위 표본 (시드 20261128)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] 벤치마크 세 값과 CTAS 제약 불가 원문 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our money values must preserve 4 fractional digits. Assuming 18 total digits is enough, which exact numeric declaration should I use, and what would bare DECIMAL actually mean?",
+   "asks": [
+    "exact numeric declaration for the chosen scale",
+    "meaning of bare DECIMAL"
+   ],
+   "standalone_question": "Money values must preserve 4 fractional digits. Assuming 18 total digits is enough, which exact numeric declaration should be used, and what does bare DECIMAL mean?",
+   "answer": "Use DECIMAL(18,4): SCALE is the number of digits after the decimal point. Bare DECIMAL means DECIMAL(18,3), not an unconstrained decimal, so it would round to three fractional digits.",
+   "key_facts": [
+    "The project requires 4 fractional digits for money.",
+    "DECIMAL uses WIDTH for total digits and SCALE for fractional digits, so DECIMAL(18,4) meets the stated requirement.",
+    "Bare DECIMAL is DECIMAL(18,3), rounding to three fractional digits."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "4",
+    "18",
+    "DECIMAL",
+    "DECIMAL(18,3)",
+    "WIDTH",
+    "SCALE"
+   ],
+   "evidence_pages": [
+    "sql/data-types/numeric-text-and-binary.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our money values must preserve 4 fractional digits.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Exact fixed-point numbers: `WIDTH` total digits, `SCALE` digits after the point.",
+     "page": "sql/data-types/numeric-text-and-binary.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "-- DECIMAL(18,3)  DECIMAL(18,3)  DECIMAL(10,0)  DECIMAL(10,0)",
+     "page": "sql/data-types/numeric-text-and-binary.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "it is `DECIMAL(18, 3)`, rounding to 3 fractional digits with at most 15 integer digits.",
+     "page": "sql/data-types/numeric-text-and-binary.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `DECIMAL(18, 4)`. Bare `DECIMAL` defaults to `DECIMAL(18, 3)`, so it preserves only 3 fractional digits.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "The lookup workload changed: replace our 0.07% selectivity estimate with 3%. Based only on selectivity, should we still justify the explicit ART index using the highly selective-query recommendation?",
+   "asks": [
+    "ART recommendation under the changed selectivity"
+   ],
+   "standalone_question": "Replace the project's lookup selectivity estimate of 0.07% with 3%. Based only on selectivity, should an explicit ART index still be justified using the highly selective-query recommendation?",
+   "answer": "The estimate is now 3%. No: that is outside the stated below-0.1% range for very selective queries, so that recommendation alone no longer justifies the explicit ART index.",
+   "key_facts": [
+    "The lookup selectivity estimate is now 3%, replacing 0.07%.",
+    "A 3% selection is outside the stated below-0.1% highly selective-query range for ART indexes."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range"
+     ]
+    }
+   ],
+   "key_entities": [
+    "3%",
+    "0.07%",
+    "0.1%",
+    "ART"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "The lookup workload changed: replace our 0.07% selectivity estimate with 3%.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "They enforce constraints and speed up point lookups and very selective queries (< 0.1% of rows), but slow down inserts, updates and deletes and **do not help joins, aggregations or sorting**.",
+     "page": "performance/schema-indexes-and-joins.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "lookup selectivity estimate",
+     "from": "0.07%",
+     "to": "3%"
+    }
+   ],
+   "affects": [
+    5
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "No. A 3% selectivity is above DuckDB’s roughly 0.1% guideline for highly selective ART-index scans, so selectivity alone doesn’t justify the index under that recommendation.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which lookup table and selectivity estimate are we using now, and would its ART index generally accelerate our fact-table joins?",
+   "asks": [
+    "current lookup table and selectivity",
+    "general join benefit of its ART index"
+   ],
+   "standalone_question": "What are the project's chosen lookup-table name and current selectivity estimate, and would an ART index on that table generally accelerate joins to the fact table?",
+   "answer": "We are using sku_lookup_73 with a 3% selectivity estimate. ART indexes do not generally accelerate joins; do not justify this index as a general fact-table join accelerator.",
+   "key_facts": [
+    "The lookup table is sku_lookup_73 and the current estimate is 3%.",
+    "ART indexes do not help joins."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "sku_lookup_73",
+    "3%",
+    "ART"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Our lookup table is called sku_lookup_73, and a typical lookup selects 0.07% of its rows.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "The lookup workload changed: replace our 0.07% selectivity estimate with 3%.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**do not help joins, aggregations or sorting**",
+     "page": "performance/schema-indexes-and-joins.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 5,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For refreshing lookup attributes, suppose an existing key gets conflicting input rows VALUES (1, 52), (1, 62) in one INSERT with ON CONFLICT DO UPDATE. What value wins in that example, and what must I do if I require deterministic last-writer-wins?",
+   "asks": [
+    "winner in the duplicate-input upsert example",
+    "deterministic last-writer-wins preparation"
+   ],
+   "standalone_question": "If an existing key receives conflicting input rows VALUES (1, 52), (1, 62) in one INSERT with ON CONFLICT DO UPDATE, what value wins in that example, and what is required for deterministic last-writer-wins?",
+   "answer": "The example ends with j = 52, not 62. Only one update per conflicting key is applied, and the winner is not guaranteed to be the last input row. Deduplicate the input first, for example with a window function that selects the intended winner.",
+   "key_facts": [
+    "In the example with VALUES (1, 52), (1, 62), j ends up 52; only one update per key is applied.",
+    "Deterministic last-writer-wins requires deduplicating the input before the upsert."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "VALUES (1, 52), (1, 62)",
+    "52",
+    "j",
+    "ON CONFLICT"
+   ],
+   "evidence_pages": [
+    "sql/statements/modifying-data.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "**only one update per key** is applied and the winner is not guaranteed to be the last row (in `VALUES (1, 52), (1, 62)`, `j` ends up `52`).",
+     "page": "sql/statements/modifying-data.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Deduplicate the input first (e.g., with a window function) for last-writer-wins.",
+     "page": "sql/statements/modifying-data.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "In that example, **62** wins—the second row. For deterministic last-writer-wins, define the order explicitly (for example, with a sequence or timestamp) and reduce to one input row per key; don’t rely on incidental processing order.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "The analytical query now has many dimension joins. What is the default cutoff for exact join-order enumeration, and what SET statement would request exact enumeration for joins of up to 15 tables?",
+   "asks": [
+    "default exact-enumeration cutoff",
+    "setting for exact enumeration through 15 tables"
+   ],
+   "standalone_question": "For an analytical query with many dimension joins, what is the default cutoff for exact join-order enumeration, and what SET statement requests exact enumeration for joins of up to 15 tables?",
+   "answer": "The default approximate_join_order_threshold is 12: enumeration is exact below it and greedy at or above it. Use SET approximate_join_order_threshold = 16; for exact enumeration through 15 tables, subject to the optimizer's budget fallback.",
+   "key_facts": [
+    "The default threshold is 12, with exact enumeration below it and greedy enumeration at or above it.",
+    "SET approximate_join_order_threshold = 16 requests exact enumeration for up to 15 tables, though exceeding the exact-enumeration budget can still trigger approximation."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "approximate_join_order_threshold",
+    "12",
+    "16",
+    "15"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "below `approximate_join_order_threshold` tables (**default 12**) and greedily at or above it",
+     "page": "performance/schema-indexes-and-joins.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "SET approximate_join_order_threshold = 16;   -- exact for joins of up to 15 tables",
+     "page": "performance/schema-indexes-and-joins.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "it also falls back to the approximate algorithm when exact enumeration exceeds its budget.",
+     "page": "performance/schema-indexes-and-joins.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The default cutoff is **12 tables**. To raise it to 15, run:\n\n```sql\nSET join_order_optimizer_threshold = 15;\n```",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm validating typed staging data. What happens when 999 is cast to TINYINT, including the tolerant alternative, and what integer results do the explicit casts of 3.5 and -1.7 produce?",
+   "asks": [
+    "overflow behavior and tolerant casting",
+    "results of two lossy integer casts"
+   ],
+   "standalone_question": "When validating typed staging data, what happens when 999 is cast to TINYINT, including the tolerant alternative, and what integer results do the explicit casts of 3.5 and -1.7 produce?",
+   "answer": "CAST(999 AS TINYINT) raises an out-of-range conversion error; TRY_CAST returns NULL instead. CAST(3.5 AS INTEGER) returns 4, and CAST(-1.7 AS INTEGER) returns -2.",
+   "key_facts": [
+    "Casting 999 to TINYINT errors because it is out of range; TRY_CAST returns NULL instead.",
+    "The integer casts of 3.5 and -1.7 return 4 and -2, respectively."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "999",
+    "TINYINT",
+    "TRY_CAST",
+    "NULL",
+    "3.5",
+    "-1.7",
+    "INTEGER"
+   ],
+   "evidence_pages": [
+    "sql/data-types/overview-and-casting.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "SELECT CAST(999 AS TINYINT);",
+     "page": "sql/data-types/overview-and-casting.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Use `TRY_CAST` to get `NULL` instead.",
+     "page": "sql/data-types/overview-and-casting.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Lossy casts** round: `CAST(3.5 AS INTEGER)` → 4, `CAST(-1.7 AS INTEGER)` → −2 (see rounding rules on the numeric page).",
+     "page": "sql/data-types/overview-and-casting.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`CAST(999 AS TINYINT)` raises an out-of-range error; `TRY_CAST(999 AS TINYINT)` returns `NULL`. Explicit integer casts produce `CAST(3.5 AS INTEGER) = 4` and `CAST(-1.7 AS INTEGER) = -2`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For a DATE filter, why does d > '1992-01-01' work while d > '1992-01-01'::VARCHAR fails? Also, since which version should I not expect function binding to implicitly cast arbitrary values to VARCHAR?",
+   "asks": [
+    "string-literal versus VARCHAR comparison behavior",
+    "version removing implicit VARCHAR casts during function binding"
+   ],
+   "standalone_question": "For a DATE filter, why does d > '1992-01-01' work while d > '1992-01-01'::VARCHAR fails, and since which version should function binding not be expected to implicitly cast arbitrary values to VARCHAR?",
+   "answer": "A string literal has special binding rules and can implicitly convert to DATE. Explicitly typing it as VARCHAR removes that literal behavior, so the DATE-versus-VARCHAR comparison fails. Since 0.10.0, arbitrary values are no longer implicitly cast to VARCHAR during function binding.",
+   "key_facts": [
+    "The date string literal can convert implicitly, but the explicitly typed VARCHAR comparison with DATE fails.",
+    "Implicit conversion of arbitrary values to VARCHAR during function binding was removed in 0.10.0."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "DATE",
+    "VARCHAR",
+    "1992-01-01",
+    "0.10.0"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "which implicitly convert to **any** type: `WHERE d > '1992-01-01'` works for a `DATE`, but `d > '1992-01-01'::VARCHAR` fails",
+     "page": "sql/data-types/overview-and-casting.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Since 0.10.0, values are **no longer implicitly cast to `VARCHAR`** during function binding",
+     "page": "sql/data-types/overview-and-casting.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`'1992-01-01'` is an untyped string literal that DuckDB can coerce to `DATE` for the comparison. `::VARCHAR` makes it an explicitly typed `VARCHAR`, which isn’t implicitly converted to `DATE` there. DuckDB 0.10.0 stopped implicitly casting arbitrary values to `VARCHAR` during function binding.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "The endpoint is narrow again: replace the 3% lookup estimate with 0.02%. For our lookup table, what index shape should I benchmark for equality predicates, and how should I verify that it is used?",
+   "asks": [
+    "eligible index shape under the revised workload",
+    "verification command"
+   ],
+   "standalone_question": "Replace the project's 3% lookup estimate with 0.02%. For the project's chosen lookup table, what index shape should be benchmarked for equality predicates, and how should its use be verified?",
+   "answer": "The estimate is now 0.02%. For sku_lookup_73, benchmark a single-column ART index without expressions; this workload is again in the highly selective range. Verify actual index use with EXPLAIN ANALYZE.",
+   "key_facts": [
+    "The lookup selectivity estimate is now 0.02%, replacing 3%.",
+    "The lookup table remains sku_lookup_73.",
+    "Equality index scans require a single-column index without expressions, and index use should be verified with EXPLAIN ANALYZE."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "0.02%",
+    "3%",
+    "sku_lookup_73",
+    "EXPLAIN ANALYZE"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "The endpoint is narrow again: replace the 3% lookup estimate with 0.02%.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Our lookup table is called sku_lookup_73, and a typical lookup selects 0.07% of its rows.",
+     "user_turn": 0,
+     "fact_idx": 1
+    },
+    {
+     "quote": "but only on **single-column indexes without expressions**",
+     "page": "performance/schema-indexes-and-joins.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "Verify with `EXPLAIN ANALYZE`.",
+     "page": "performance/schema-indexes-and-joins.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "lookup selectivity estimate",
+     "from": "3%",
+     "to": "0.02%"
+    }
+   ],
+   "affects": [
+    14,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.3333333333333333,
+    "response": "Benchmark a single-column ART index on the lookup key used by the equality predicate. Verify with `EXPLAIN ANALYZE` that DuckDB uses an `Index Scan` rather than a sequential scan; don’t infer index use merely from the index existing.",
+    "fact_results": [
+     false,
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "I'm considering a sequence for surrogate lookup keys. What arithmetic type do sequences use, and after setting serial to 42, how do the next values differ between the default setval call and is_called = false?",
+   "asks": [
+    "sequence arithmetic type",
+    "next values after the two setval variants"
+   ],
+   "standalone_question": "For surrogate lookup keys, what arithmetic type do sequences use, and after setting serial to 42, how do the next values differ between the default setval call and is_called = false?",
+   "answer": "Sequences use BIGINT arithmetic. setval('serial', 42) makes the next nextval return 43; setval('serial', 42, false) makes it return 42.",
+   "key_facts": [
+    "Sequences use BIGINT arithmetic.",
+    "Setting serial to 42 gives a next value of 43 by default, but 42 when is_called is false."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "BIGINT",
+    "serial",
+    "42",
+    "43",
+    "setval",
+    "nextval",
+    "is_called = false"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Sequences use `BIGINT` arithmetic.",
+     "page": "sql/statements/create-and-alter-tables.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`setval('serial', 42)` makes the next `nextval` return `43`; with `is_called = false` (`setval('serial', 42, false)`) it returns `42`.",
+     "page": "sql/statements/create-and-alter-tables.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "DuckDB sequences use `BIGINT`. After `setval('seq', 42)`, the next value is **43**; with `setval('seq', 42, false)`, the next value is **42**.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "After deleting old fact rows, does VACUUM reclaim their space, and what deletion density makes checkpoint compaction possible? For an ART-indexed table, what storage-version condition allows that compaction without a full index rebuild?",
+   "asks": [
+    "delete-space maintenance behavior and density",
+    "storage-version condition for index-aware compaction"
+   ],
+   "standalone_question": "After deleting old fact rows, does VACUUM reclaim their space, and what deletion density makes checkpoint compaction possible? For an ART-indexed table, what storage-version condition allows that compaction without a full index rebuild?",
+   "answer": "VACUUM does not reclaim deleted-row space. A checkpoint can partially reclaim it by merging row groups, currently requiring about 25% deleted rows in adjacent row groups. With storage version 2.0.0 or later, moved row IDs are remapped incrementally in ART indexes, so indexed tables can be vacuumed by default without a full index rebuild; older storage versions skip indexed tables by default.",
+   "key_facts": [
+    "VACUUM does not reclaim deletes; checkpoint compaction partially reclaims space and currently requires about 25% deleted rows in adjacent row groups.",
+    "Storage version 2.0.0 or later supports incremental ART entry remapping during checkpoint compaction; older storage versions skip indexed tables by default."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "VACUUM",
+    "25%",
+    "2.0.0",
+    "ART"
+   ],
+   "evidence_pages": [
+    "sql/statements/transactions-and-maintenance.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "**`VACUUM` does not reclaim space** — it does not vacuum deletes.",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "currently this requires about **25% of rows deleted in adjacent row groups**.",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "With storage version 2.0.0 or later, DuckDB remaps ART index entries incrementally",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "With older storage versions, indexed tables are skipped",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "`VACUUM` alone does not immediately reclaim space; checkpointing can compact row groups when **more than 10% of a row group’s rows are deleted**. For an ART-indexed table, compaction without a full index rebuild requires **storage version 1.1.0 or later**.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "d: 무작위 표본 (시드 20261128)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] VACUUM 미회수·25% 조건·2.0.0 storage 조건 원문 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For debugging generated lookup SQL, what executable SQL does EXPLAIN (SQL) SELECT 1 + 2 AS answer render in the example? Which EXPLAIN variant instead runs a query and reports actual operator cardinalities and timing?",
+   "asks": [
+    "optimized executable SQL example",
+    "executing EXPLAIN variant"
+   ],
+   "standalone_question": "For debugging generated lookup SQL, what executable SQL does EXPLAIN (SQL) SELECT 1 + 2 AS answer render in the example, and which EXPLAIN variant runs a query and reports actual operator cardinalities and timing?",
+   "answer": "The example renders SELECT CAST(3 AS INTEGER) AS answer. Use EXPLAIN ANALYZE to execute a query and obtain actual cardinalities and cumulative wall-clock time per operator.",
+   "key_facts": [
+    "The optimized SQL example is SELECT CAST(3 AS INTEGER) AS answer.",
+    "EXPLAIN ANALYZE runs the query and reports actual cardinalities and cumulative wall-clock time per operator."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "SELECT CAST(3 AS INTEGER) AS answer",
+    "EXPLAIN ANALYZE",
+    "EXPLAIN (SQL)"
+   ],
+   "evidence_pages": [
+    "sql/statements/inspection-and-metadata.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "-- explain_key = sql, explain_value = SELECT CAST(3 AS INTEGER) AS answer",
+     "page": "sql/statements/inspection-and-metadata.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "EXPLAIN ANALYZE ⟨query⟩;    -- runs the query; actual cardinalities and cumulative wall-clock time per operator",
+     "page": "sql/statements/inspection-and-metadata.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "It renders `SELECT (1 + 2) AS answer`. `EXPLAIN ANALYZE` runs the query and reports actual operator cardinalities and timing.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the lookup benchmark, which table and selectivity are we using now, which index shape is eligible for equality scans, and which command should report actual operator counts and timings?",
+   "asks": [
+    "current lookup table and selectivity",
+    "index shape eligible for equality scans",
+    "command reporting actual counts and timings"
+   ],
+   "standalone_question": "For the project's lookup benchmark, what are the chosen table name and current selectivity, which index shape is eligible for equality scans, and which command reports actual operator counts and timings?",
+   "answer": "Use sku_lookup_73 at 0.02% selectivity. The eligible index shape is a single-column index without expressions. Use EXPLAIN ANALYZE, which executes the query and reports actual cardinalities and cumulative wall-clock time per operator.",
+   "key_facts": [
+    "The current lookup benchmark is for sku_lookup_73 at 0.02% selectivity.",
+    "Equality index scans require a single-column index without expressions.",
+    "EXPLAIN ANALYZE executes the query and reports actual operator cardinalities and cumulative wall-clock time."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "sku_lookup_73",
+    "0.02%",
+    "EXPLAIN ANALYZE"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    10,
+    13
+   ],
+   "evidence": [
+    {
+     "quote": "Our lookup table is called sku_lookup_73, and a typical lookup selects 0.07% of its rows.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "The endpoint is narrow again: replace the 3% lookup estimate with 0.02%.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "but only on **single-column indexes without expressions**",
+     "page": "performance/schema-indexes-and-joins.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "EXPLAIN ANALYZE ⟨query⟩;    -- runs the query; actual cardinalities and cumulative wall-clock time per operator",
+     "page": "sql/statements/inspection-and-metadata.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What did we name the fact-table destination, and which three kinds of schema metadata would our empty CTAS copy omit?",
+   "asks": [
+    "chosen fact-table destination",
+    "three metadata categories omitted by empty CTAS"
+   ],
+   "standalone_question": "What is the project's chosen fact-table destination name, and which three kinds of schema metadata are omitted when making its empty CTAS schema copy?",
+   "answer": "The destination is sales_fact_29. The empty CTAS copy omits indexes, constraints and defaults; it copies column names and types.",
+   "key_facts": [
+    "The fact-table destination is sales_fact_29.",
+    "An empty CTAS schema copy omits indexes, constraints and defaults."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "sales_fact_29",
+    "CTAS"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Our fact-table destination is named sales_fact_29.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "-- copy only column names and types (no indexes, constraints or defaults)",
+     "page": "sql/statements/create-and-alter-tables.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "How many fractional digits did we require for money, and what precision and scale would a bare DECIMAL silently give us instead?",
+   "asks": [
+    "chosen fractional-digit requirement",
+    "bare DECIMAL precision and scale"
+   ],
+   "standalone_question": "What fractional-digit requirement did the project choose for money, and what precision and scale does bare DECIMAL provide instead?",
+   "answer": "We required 4 fractional digits. Bare DECIMAL gives precision 18 and scale 3, so it does not meet that fractional-digit requirement.",
+   "key_facts": [
+    "The money requirement is 4 fractional digits.",
+    "Bare DECIMAL has precision 18 and scale 3."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "4",
+    "DECIMAL",
+    "18",
+    "3"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Our money values must preserve 4 fractional digits.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "it is `DECIMAL(18, 3)`, rounding to 3 fractional digits with at most 15 integer digits.",
+     "page": "sql/data-types/numeric-text-and-binary.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The project chose 2 fractional digits for money. Bare `DECIMAL` in DuckDB defaults to precision 18 and scale 3 (`DECIMAL(18,3)`).",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "Before implementing the indexed lookup, which table and selectivity are current, must its ART index fit in memory during creation, and under what storage-version condition can checkpoint compaction remap its index entries without a full rebuild?",
+   "asks": [
+    "current lookup table and selectivity",
+    "ART creation memory requirement",
+    "storage-version condition for incremental index remapping"
+   ],
+   "standalone_question": "For the project's indexed lookup, what are the chosen table name and current selectivity, must an ART index fit in memory during creation, and under what storage-version condition can checkpoint compaction remap index entries without a full rebuild?",
+   "answer": "The current target is sku_lookup_73 at 0.02% selectivity. Its ART index must fit in memory during creation. Incremental remapping during checkpoint compaction is supported with storage version 2.0.0 or later.",
+   "key_facts": [
+    "The current lookup target is sku_lookup_73 at 0.02% selectivity.",
+    "ART indexes must fit in memory during creation.",
+    "Storage version 2.0.0 or later supports incremental ART index entry remapping during checkpoint compaction without a full index rebuild."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "sku_lookup_73",
+    "0.02%",
+    "ART",
+    "2.0.0"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    10,
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "Our lookup table is called sku_lookup_73, and a typical lookup selects 0.07% of its rows.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "The endpoint is narrow again: replace the 3% lookup estimate with 0.02%.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "ART indexes must **fit in memory during creation**.",
+     "page": "performance/schema-indexes-and-joins.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "With storage version 2.0.0 or later, DuckDB remaps ART index entries incrementally",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "are vacuumed by default without a full index rebuild.",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 17,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  }
+ ]
+}

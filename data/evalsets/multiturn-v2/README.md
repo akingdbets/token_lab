@@ -35,6 +35,15 @@
      **압축 결과를 오염시키는 쪽은 이것이다** (압축으로 정보를 잃어도 맞힐 수 있으므로)
 3. 사람 검수의 "제외" 판정 (`docs/review/` 검수 시트)
 
+> **2026-11-29 knowledge 재측정 (DuckDB 검수에서 발견한 문제):** 처음 knowledge 는 도메인 없이 쟀다.
+> standalone_question 381턴 중 302턴에 "FastAPI" 가 없어 모델이 다른 프레임워크 기준으로 답한 행이 있었다.
+> 지시문 앞에 "The question is about FastAPI." 를 붙여 다시 쟀다 (`closed_book_v2.py --kinds knowledge --domain FastAPI`,
+> 턴 필드 `closed_book_knowledge.knowledge_prompt`). knowledge 172/381 (45%) → **201/381 (53%)**, UNKNOWN 104 → 67,
+> 새로 맞힘 41, 못 맞히게 됨 12. grounded (18/381, 5%) 는 답변 지시문에 도메인이 있어 다시 재지 않았다.
+> update 턴의 setup 혼합 분리 기준은 아직 다시 확인하지 않았다.
+> 정식 실험 run `results/runs/mt_20261128-173341` 은 이 재측정 **전** 파일(커밋 `11280c1` 이전, main 의 11-28 확정본)로 돌렸다.
+> 재측정으로 JSON 의 `scenario_hash` 가 바뀌었다 (바뀐 것은 `closed_book_knowledge` 필드뿐). 같은 run 을 재현할 때는 그 이전 파일을 쓴다 (`docs/experiments/FROZEN_SET.md` 0절). 점검 항목은 `docs/experiments/multiturn_v2/DESIGN.md` 9절 2026-11-29.
+
 생성 단계의 재요청은 스키마·규칙 위반(형식 오류)일 때 1회만 한다. 정답률을 보고 다시 생성하지 않는다.
 
 | 시나리오 | 턴 | 사유 | 날짜 | 결정한 사람 |

@@ -1,0 +1,2900 @@
+{
+ "schema_version": 2,
+ "scenario_id": "duckdb_v2_17_pivot_dashboard",
+ "title": "A dimensional dashboard that changes shape",
+ "topic": "Reshaping dimensional reports",
+ "status": "final",
+ "bundle": [
+  "sql/statements/pivot-and-unpivot.md",
+  "sql/query-syntax/grouping-and-filtering.md",
+  "sql/functions/aggregate.md",
+  "sql/dialect/friendly-sql.md",
+  "sql/functions/text-and-pattern-matching.md",
+  "sql/statements/views-macros-and-types.md",
+  "sql/functions/window.md",
+  "sql/functions/timestamp.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_duckdb",
+   "206a6de01dcb"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-115615_duckdb_v2_17_pivot_dashboard",
+  "attempts": 1,
+  "created_at": "2026-11-29T11:59:18"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm building a dimensional dashboard. Our staging table is report_cells_k9, with columns region, fiscal_year, amount, note. Show a simplified pivot that dynamically sums amount into fiscal-year columns, with exactly one row per region. Why explicitly specify the row grouping?",
+   "asks": [
+    "Write the dynamic regional pivot",
+    "Explain the explicit row grouping"
+   ],
+   "standalone_question": "Our staging table is report_cells_k9, with columns region, fiscal_year, amount, note. Show a simplified pivot that dynamically sums amount into fiscal-year columns, with exactly one row per region. Why explicitly specify the row grouping?",
+   "answer": "```sql\nPIVOT report_cells_k9\nON fiscal_year\nUSING sum(amount)\nGROUP BY region;\n```\nThe simplified syntax detects the fiscal-year columns automatically. Explicit `GROUP BY region` prevents unused columns such as `note` from being retained as additional grouping columns.",
+   "key_facts": [
+    "The pivot reads the project's staging table report_cells_k9.",
+    "Simplified PIVOT automatically detects the output columns from fiscal_year.",
+    "GROUP BY region keeps only region as the row dimension; otherwise columns outside ON/USING are retained."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "report_cells_k9",
+    "fiscal_year",
+    "GROUP BY",
+    "note"
+   ],
+   "evidence_pages": [
+    "sql/statements/pivot-and-unpivot.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our staging table is report_cells_k9, with columns region, fiscal_year, amount, note.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "DuckDB supports a **simplified** syntax (with automatic detection of the columns to create) and the **SQL-standard** syntax.",
+     "page": "sql/statements/pivot-and-unpivot.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**`GROUP BY`**: by default all columns not in `ON`/`USING` are kept; `GROUP BY` keeps only the listed columns and aggregates further.",
+     "page": "sql/statements/pivot-and-unpivot.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "```sql\nPIVOT report_cells_k9\nON fiscal_year\nUSING sum(amount)\nGROUP BY region;\n```\n\nExplicitly grouping by `region` ensures one output row per region. Without it, DuckDB may group by other unused columns such as `note`, producing multiple rows per region.",
+    "fact_results": [
+     true,
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "c: 근거 확인 실패: key_entity 'sum(amount)' 가 근거 페이지·사용자 발화에 없음; 근거 확인 실패: key_entity 'GROUP BY region' 가 근거 페이지·사용자 발화에 없음"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "수정 필요",
+    "memo": "[1차] 내용은 맞음. 근거 확인 실패는 key_entities 'sum(amount)', 'GROUP BY region' 이 사용자 열 이름과 문법을 합친 표현이라 원문·발화에 그대로 없어서다. key_entities 를 'report_cells_k9', 'GROUP BY' 처럼 원문·발화에 있는 값으로 바꿀 것 → 반영함 / [사람 확인 2026-11-29] 수정 확정",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "수정 확정",
+     "by": "ungdeong",
+     "at": "2026-11-29T06:21:16+00:00"
+    }
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a fixed-year tile, why is first(CASE WHEN ...) unsafe as a conditional pivot, and what count(i) FILTER example gives a column for 2022?",
+   "asks": [
+    "Explain the conditional first pitfall",
+    "Give the filtered count example for 2022"
+   ],
+   "standalone_question": "For a fixed-year tile, why is first(CASE WHEN ...) unsafe as a conditional pivot, and what count(i) FILTER example gives a column for 2022?",
+   "answer": "`first(CASE WHEN ...)` can return `NULL` when the first evaluated row does not match the condition; use an aggregate `FILTER` to restrict the input rows instead. The count example is `count(i) FILTER (year = 2022) AS \"2022\"`.",
+   "key_facts": [
+    "first(CASE WHEN ...) returns NULL if the first evaluated row does not match; FILTER avoids feeding those nonmatching rows to first.",
+    "The static count example is count(i) FILTER (year = 2022) AS \"2022\"."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "first",
+    "FILTER",
+    "NULL",
+    "count(i)",
+    "2022"
+   ],
+   "evidence_pages": [
+    "sql/query-syntax/grouping-and-filtering.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "`first(CASE WHEN ...)` returns `NULL` whenever the first evaluated row does not match.",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Static pivots:** `count(i) FILTER (year = 2022) AS \"2022\", ...` produces one column per value.",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`first(CASE WHEN year = 2022 THEN i END)` is unsafe because DuckDB’s `first` is order-dependent and does not skip `NULL`s; an earlier non-2022 row can make the result `NULL`.\n\nFor a 2022 count column, use:\n\n```sql\ncount(i) FILTER (WHERE year = 2022) AS \"2022\"\n```",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "d: 무작위 표본 (시드 20261128)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] first(CASE WHEN) 함정과 FILTER 예시 원문 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For the main simplified pivot, our fixed fiscal-year columns are 2031 and 2034. How do I restrict column creation to that pair, and can I carry the aggregate FILTER approach into USING unchanged?",
+   "asks": [
+    "Restrict simplified pivot columns to the chosen pair",
+    "Check whether aggregate FILTER works inside USING"
+   ],
+   "standalone_question": "For a simplified pivot, our fixed fiscal-year columns are 2031 and 2034. How do I restrict column creation to that pair, and can I carry the static-pivot aggregate FILTER approach into USING unchanged?",
+   "answer": "Use `ON fiscal_year IN (2031, 2034)`. Do not carry the static aggregate-filter pattern into simplified pivot `USING`: although ordinary aggregate `FILTER` restricts input rows, `FILTER` clauses on `USING` aggregates are silently ignored.",
+   "key_facts": [
+    "The fixed fiscal-year pair is 2031 and 2034.",
+    "An ON IN filter restricts which pivot columns are created.",
+    "Unlike ordinary aggregate FILTER, FILTER on simplified PIVOT USING aggregates is silently ignored."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "2031",
+    "2034",
+    "fiscal_year",
+    "IN",
+    "FILTER",
+    "USING"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "our fixed fiscal-year columns are 2031 and 2034.",
+     "user_turn": 2,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**`IN` filter**: create columns only for specific values.",
+     "page": "sql/statements/pivot-and-unpivot.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`FILTER` clauses on `USING` aggregates are currently **silently ignored**.",
+     "page": "sql/statements/pivot-and-unpivot.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "`FILTER (WHERE ...)` after an aggregate restricts the rows fed to that aggregate only (the `WHERE` keyword is optional):",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 2,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use an `IN` list on the `ON` column to create only those fiscal-year columns:\n\n```sql\nPIVOT sales\nON fiscal_year IN (2031, 2034)\nUSING sum(amount)\nGROUP BY department;\n```\n\nNo—`FILTER` is not supported in `PIVOT ... USING` and is silently ignored. For conditional aggregation, put a `CASE` expression inside the aggregate instead.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a deterministic dashboard label, show the descending string_agg countdown example using s and explain its ordering syntax. Also, does sum return zero for an empty group?",
+   "asks": [
+    "Show the ordered string aggregation example",
+    "State the empty-group result of sum"
+   ],
+   "standalone_question": "For a deterministic dashboard label, show the descending string_agg countdown example using s and explain its ordering syntax. Also, does sum return zero for an empty group?",
+   "answer": "```sql\nSELECT string_agg(s, ', ' ORDER BY s DESC) AS countdown FROM tbl;\n```\nThe illustrated result is `3, 2, 1`. The aggregate's `ORDER BY` follows its final argument without a comma, making order-sensitive aggregation deterministic. `sum` returns `NULL`, not zero, on an empty group.",
+   "key_facts": [
+    "The descending string_agg example produces 3, 2, 1 and places ORDER BY after the separator without a comma.",
+    "sum returns NULL, not zero, on empty groups."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "string_agg",
+    "s",
+    "countdown",
+    "3, 2, 1",
+    "sum",
+    "NULL"
+   ],
+   "evidence_pages": [
+    "sql/functions/aggregate.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "SELECT string_agg(s, ', ' ORDER BY s DESC) AS countdown FROM tbl;   -- 3, 2, 1",
+     "page": "sql/functions/aggregate.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**`ORDER BY` inside the call** — written after the last argument **without a comma**:",
+     "page": "sql/functions/aggregate.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "All general aggregates **except `count` return `NULL` on empty groups** — `list` does not return `[]`, `sum` not `0`, `string_agg` not `''`.",
+     "page": "sql/functions/aggregate.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "```sql\nSELECT string_agg(s::VARCHAR, ', ' ORDER BY s DESC)\nFROM generate_series(1, 5) AS t(s);\n-- 5, 4, 3, 2, 1\n```\n\nPut `ORDER BY` inside `string_agg`, after its arguments, to control the order of values in the result. `sum` over an empty group returns `NULL`, not zero; use `coalesce(sum(x), 0)` if you want zero.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change the fixed fiscal-year pair from 2031 and 2034 to 2032 and 2035. What should the simplified pivot's ON clause be now?",
+   "asks": [
+    "Write the updated ON clause"
+   ],
+   "standalone_question": "Change the fixed fiscal-year pair from 2031 and 2034 to 2032 and 2035. What should the simplified pivot's ON clause be now?",
+   "answer": "```sql\nON fiscal_year IN (2032, 2035)\n```\nThe `IN` list limits column creation to the replacement pair.",
+   "key_facts": [
+    "The selected fiscal years are now 2032 and 2035, replacing 2031 and 2034.",
+    "Use the simplified pivot's ON IN filter to restrict column creation."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "2032",
+    "2035",
+    "fiscal_year",
+    "IN"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    2
+   ],
+   "evidence": [
+    {
+     "quote": "Change the fixed fiscal-year pair from 2031 and 2034 to 2032 and 2035.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "our fixed fiscal-year columns are 2031 and 2034.",
+     "user_turn": 2,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**`IN` filter**: create columns only for specific values.",
+     "page": "sql/statements/pivot-and-unpivot.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Fixed fiscal-year column pair",
+     "from": [
+      2031,
+      2034
+     ],
+     "to": [
+      2032,
+      2035
+     ]
+    }
+   ],
+   "affects": [
+    9,
+    13
+   ],
+   "source_turn": null,
+   "recall_distance": 2,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`ON fiscal_year IN (2032, 2035)`",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our dashboard measure multiplier is 6400. I'll apply it later. For now, how does the COLUMNS minimum example automatically name its outputs min_id and min_number rather than requiring a separate alias for each?",
+   "asks": [
+    "Explain automatic names in the COLUMNS minimum example"
+   ],
+   "standalone_question": "Our dashboard measure multiplier is 6400. I'll apply it later. For now, how does the COLUMNS minimum example automatically name its outputs min_id and min_number rather than requiring a separate alias for each?",
+   "answer": "The saved measure multiplier is `6400`. The naming example is:\n```sql\nSELECT min(COLUMNS(*)) AS \"min_\\0\" FROM numbers;\n```\nHere `\\0` is replaced by the original column name, producing `min_id` and `min_number`.",
+   "key_facts": [
+    "The project's dashboard measure multiplier is 6400.",
+    "The alias template \"min_\\0\" in the COLUMNS minimum example produces min_id and min_number using original column names."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "6400",
+    "COLUMNS",
+    "min_id",
+    "min_number",
+    "min_\\0"
+   ],
+   "evidence_pages": [
+    "sql/dialect/friendly-sql.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our dashboard measure multiplier is 6400.",
+     "user_turn": 5,
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT min(COLUMNS(*)) AS \"min_\\0\" FROM numbers;              -- min_id, min_number",
+     "page": "sql/dialect/friendly-sql.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "SELECT COLUMNS('(\\w{3}).*') AS '\\1' FROM numbers;             -- rename via capture groups (\\0 = original)",
+     "page": "sql/dialect/friendly-sql.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "`COLUMNS(*)` expands to each matching column, and DuckDB automatically names each result by combining the function and source column: `min(id)` becomes `min_id`, and `min(number)` becomes `min_number`. No separate aliases are needed.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "Apply that multiplier to every measure in the country/name pivot example without listing the year columns. Keep country and name unchanged.",
+   "asks": [
+    "Scale all pivot measures while retaining the identifiers"
+   ],
+   "standalone_question": "Using the project's chosen dashboard multiplier, scale every measure in the country/name pivot example without listing the year columns. Keep country and name unchanged.",
+   "answer": "```sql\nSELECT country, name,\n       6400 * COLUMNS(* EXCLUDE (country, name))\nFROM (PIVOT cities ON year USING sum(population));\n```\n`COLUMNS` applies the multiplication separately to each selected measure column.",
+   "key_facts": [
+    "The multiplication uses the project's saved multiplier of 6400.",
+    "COLUMNS(* EXCLUDE (country, name)) scales all pivot measures without enumerating years or changing the identifiers."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "6400",
+    "country",
+    "name",
+    "COLUMNS",
+    "cities",
+    "sum(population)"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5,
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Our dashboard measure multiplier is 6400.",
+     "user_turn": 5,
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT country, name, 1000 * COLUMNS(* EXCLUDE (country, name))",
+     "page": "sql/statements/pivot-and-unpivot.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`COLUMNS(...)` selects columns like `*` but lets you apply an expression to each:",
+     "page": "sql/dialect/friendly-sql.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 6,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "code",
+   "question": "The dashboard also needs a long quarterly export. Show the monthly_sales example that turns jan through jun into q1 and q2 rows with three separate month-value columns. What size constraint applies to each input column set?",
+   "asks": [
+    "Write the multi-value quarterly unpivot example",
+    "State the column-set size constraint"
+   ],
+   "standalone_question": "Show a monthly_sales unpivot that turns jan through jun into q1 and q2 rows with three separate month-value columns. What size constraint applies to each input column set?",
+   "answer": "```sql\nUNPIVOT monthly_sales\nON (jan, feb, mar) AS q1, (apr, may, jun) AS q2\nINTO NAME quarter\nVALUE month_1_sales, month_2_sales, month_3_sales;\n```\nEach `ON` column set must have exactly as many columns as the `VALUE` clause: three here.",
+   "key_facts": [
+    "The UNPIVOT statement uses ON (jan, feb, mar) AS q1, (apr, may, jun) AS q2 with INTO NAME quarter VALUE month_1_sales, month_2_sales, month_3_sales.",
+    "Each ON column set must contain as many columns as the VALUE clause."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "monthly_sales",
+    "jan",
+    "jun",
+    "q1",
+    "q2",
+    "month_1_sales",
+    "month_2_sales",
+    "month_3_sales"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "    ON (jan, feb, mar) AS q1, (apr, may, jun) AS q2",
+     "page": "sql/statements/pivot-and-unpivot.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "    INTO NAME quarter VALUE month_1_sales, month_2_sales, month_3_sales;",
+     "page": "sql/statements/pivot-and-unpivot.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Each column set in `ON` must have as many columns as the `VALUE` clause; the set aliases (`q1`, `q2`) are optional.",
+     "page": "sql/statements/pivot-and-unpivot.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "review": {
+    "target": [
+     "c: grounded 에서 기억으로 답함 (정확도 1.00)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "수정 필요",
+    "memo": "[1차] 데이터는 원문 일치. grounded 1.00 은 채점기 관대함으로 보임: 응답이 '세 열이어야 한다' 한 문장뿐인데 F0(unpivot 예시 매핑)도 충족으로 판정됨. 압축 실험 해석 때 이 턴의 채점을 주의 / [사람 확인 2026-11-29] OK 에서 바꿈: F0 가 질문에 이미 있는 매핑을 다시 말하는 문장이라, 한 문장 응답도 질문 맥락만으로 충족 판정됐다 (같은 응답 5회 재채점에서 F0 5/5 충족). F0 를 UNPIVOT 문법(ON … AS q1, … AS q2, INTO NAME quarter VALUE …)을 요구하도록 바꿈 → 반영함 / [사람 확인 2026-11-29] 수정 확정",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T06:12:51+00:00",
+    "human_check": {
+     "result": "수정 확정",
+     "by": "ungdeong",
+     "at": "2026-11-29T06:21:16+00:00"
+    }
+   },
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "```sql\nUNPIVOT monthly_sales\nON\n    (jan, feb, mar) AS q1,\n    (apr, may, jun) AS q2\nINTO\n    NAME quarter\n    VALUE month1, month2, month3;\n```\n\nEach input set must contain the same number of columns. Here, both sets have three.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-151252"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Each input column set must contain the same number of columns.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "not_found": false,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-151252"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm testing label cleanup before wiring it into the export. What does regexp_replace('hello', '[lo]', '-') return by default, and what does regexp_replace('abc', '(b|c)', 'X', 'g') return?",
+   "asks": [
+    "Evaluate the default replacement example",
+    "Evaluate the global replacement example"
+   ],
+   "standalone_question": "What does regexp_replace('hello', '[lo]', '-') return by default, and what does regexp_replace('abc', '(b|c)', 'X', 'g') return?",
+   "answer": "The first returns `he-lo`: replacement is first-match-only by default. The second returns `aXX`: the `'g'` option replaces all matches.",
+   "key_facts": [
+    "The hello replacement example returns he-lo because the default replaces only the first match.",
+    "The abc example with the g option returns aXX."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "he-lo",
+    "aXX",
+    "regexp_replace",
+    "'g'"
+   ],
+   "evidence_pages": [
+    "sql/functions/text-and-pattern-matching.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `regexp_replace(s, pattern, replacement[, options])` | `regexp_replace('hello', '[lo]', '-')` | `he-lo` (first match only) |",
+     "page": "sql/functions/text-and-pattern-matching.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT regexp_replace('abc', '(b|c)', 'X', 'g');              -- aXX",
+     "page": "sql/functions/text-and-pattern-matching.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`regexp_replace('hello', '[lo]', '-')` returns `'he-lo'` (first match only by default).\n\n`regexp_replace('abc', '(b|c)', 'X', 'g')` returns `'aXX'`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which fixed fiscal-year pair are we using now, and what was the silent failure to avoid when filtering the main pivot's aggregates?",
+   "asks": [
+    "Recall the current fiscal-year pair",
+    "Recall the simplified pivot filtering pitfall"
+   ],
+   "standalone_question": "Which fixed fiscal-year pair is currently selected for the dashboard, and what silent failure must be avoided when filtering aggregates in its simplified pivot?",
+   "answer": "Use `2032` and `2035`. Avoid placing `FILTER` clauses on the simplified pivot's `USING` aggregates: they are silently ignored.",
+   "key_facts": [
+    "The current fiscal-year pair is 2032 and 2035.",
+    "FILTER clauses on simplified PIVOT USING aggregates are silently ignored."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "2032",
+    "2035",
+    "FILTER",
+    "USING"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Change the fixed fiscal-year pair from 2031 and 2034 to 2032 and 2035.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`FILTER` clauses on `USING` aggregates are currently **silently ignored**.",
+     "page": "sql/statements/pivot-and-unpivot.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "We'll publish the dashboard through a view named rpt_k9_board. Does that view cache its rows, and what query retrieves its stored SQL definition?",
+   "asks": [
+    "Explain whether the view caches rows",
+    "Retrieve the named view's SQL definition"
+   ],
+   "standalone_question": "We'll publish the dashboard through a view named rpt_k9_board. Does that view cache its rows, and what query retrieves its stored SQL definition?",
+   "answer": "The view does not cache rows: it is not materialized, and its query runs whenever it is referenced.\n```sql\nSELECT sql\nFROM duckdb_views()\nWHERE view_name = 'rpt_k9_board';\n```",
+   "key_facts": [
+    "The project's published view name is rpt_k9_board.",
+    "Views are not materialized; their queries run every time they are referenced.",
+    "Retrieve a view definition by selecting sql from duckdb_views() and filtering view_name."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "rpt_k9_board",
+    "sql",
+    "duckdb_views()",
+    "view_name"
+   ],
+   "evidence_pages": [
+    "sql/statements/views-macros-and-types.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "We'll publish the dashboard through a view named rpt_k9_board.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Views are **not materialized**: the query runs every time the view is referenced.",
+     "page": "sql/statements/views-macros-and-types.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "SELECT sql FROM duckdb_views() WHERE view_name = 'view1';   -- view definition",
+     "page": "sql/statements/views-macros-and-types.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "No. A DuckDB view stores its query definition, not cached rows; the query runs when the view is used.\n\n```sql\nSELECT sql\nFROM duckdb_views()\nWHERE view_name = 'rpt_k9_board';\n```",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Rename the published view from rpt_k9_board to rpt_k9_live. What ALTER statement performs that change?",
+   "asks": [
+    "Write the view rename statement"
+   ],
+   "standalone_question": "Rename the published view from rpt_k9_board to rpt_k9_live. What ALTER statement performs that change?",
+   "answer": "```sql\nALTER VIEW rpt_k9_board RENAME TO rpt_k9_live;\n```",
+   "key_facts": [
+    "The published view is now to be named rpt_k9_live instead of rpt_k9_board.",
+    "ALTER VIEW with RENAME TO performs the rename."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "rpt_k9_board",
+    "rpt_k9_live",
+    "ALTER VIEW",
+    "RENAME TO"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Rename the published view from rpt_k9_board to rpt_k9_live.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "We'll publish the dashboard through a view named rpt_k9_board.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "ALTER VIEW view1 RENAME TO view2;",
+     "page": "sql/statements/views-macros-and-types.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Published dashboard view name",
+     "from": "rpt_k9_board",
+     "to": "rpt_k9_live"
+    }
+   ],
+   "affects": [
+    17,
+    18
+   ],
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nALTER VIEW rpt_k9_board RENAME TO rpt_k9_live;\n```",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a small function-picker panel, show the schema_name/function_name example that keeps the first two names per schema using row_number and QUALIFY. Does that window ordering also guarantee the displayed row order?",
+   "asks": [
+    "Write the first-two-per-schema example",
+    "Explain whether window ordering sorts the output"
+   ],
+   "standalone_question": "Show the schema_name/function_name example that keeps the first two names per schema using row_number and QUALIFY. Does that window ordering also guarantee the displayed row order?",
+   "answer": "```sql\nSELECT schema_name, function_name,\n       row_number() OVER (\n           PARTITION BY schema_name ORDER BY function_name\n       ) AS function_rank\nFROM duckdb_functions()\nQUALIFY function_rank < 3;\n```\nThe window ordering does not guarantee output order. Add an outer `ORDER BY` if the display needs a defined order.",
+   "key_facts": [
+    "The example partitions by schema_name, orders by function_name, and uses QUALIFY function_rank < 3 to retain the first two rows per schema.",
+    "Window ordering does not sort the output; an outer ORDER BY is needed."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "schema_name",
+    "function_name",
+    "row_number",
+    "function_rank",
+    "duckdb_functions()",
+    "QUALIFY",
+    "ORDER BY"
+   ],
+   "evidence_pages": [
+    "sql/functions/window.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "    row_number() OVER (PARTITION BY schema_name ORDER BY function_name) AS function_rank",
+     "page": "sql/functions/window.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "QUALIFY function_rank < 3;",
+     "page": "sql/functions/window.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Window ordering does **not** sort the output — add an outer `ORDER BY`.",
+     "page": "sql/functions/window.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nSELECT schema_name, function_name\nFROM duckdb_functions()\nQUALIFY row_number() OVER (\n  PARTITION BY schema_name\n  ORDER BY function_name\n) <= 2\nORDER BY schema_name, function_name;\n```\n\nThe window’s `ORDER BY` determines which names rank first within each schema; it does **not** guarantee the displayed row order. The final `ORDER BY` does.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "Before I implement the fixed tiles: which fiscal-year pair is current, why must the conditional first tile use FILTER rather than CASE, and what does sum return when a tile's group is empty?",
+   "asks": [
+    "State the current fiscal-year pair",
+    "Explain FILTER rather than CASE for conditional first",
+    "State the empty-group sum result"
+   ],
+   "standalone_question": "For the dashboard's fixed tiles, which fiscal-year pair is current, why must a conditional first aggregate use FILTER rather than CASE, and what does sum return when a tile's group is empty?",
+   "answer": "The current pair is `2032` and `2035`. In an ordinary static aggregate query, use `FILTER` with `first`: `first(CASE WHEN ...)` can return `NULL` if the first evaluated row does not match. An empty group's `sum` is `NULL`, not zero.",
+   "key_facts": [
+    "The current fixed fiscal years are 2032 and 2035.",
+    "For a static conditional first aggregate, CASE can introduce a first nonmatching NULL; FILTER restricts the input rows instead.",
+    "sum returns NULL on an empty group."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "2032",
+    "2035",
+    "first",
+    "FILTER",
+    "CASE",
+    "sum",
+    "NULL"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    1,
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Change the fixed fiscal-year pair from 2031 and 2034 to 2032 and 2035.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`first(CASE WHEN ...)` returns `NULL` whenever the first evaluated row does not match.",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`FILTER (WHERE ...)` after an aggregate restricts the rows fed to that aggregate only (the `WHERE` keyword is optional):",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "All general aggregates **except `count` return `NULL` on empty groups** — `list` does not return `[]`, `sum` not `0`, `string_agg` not `''`.",
+     "page": "sql/functions/aggregate.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 12,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.6666666666666666,
+    "accuracy": 0.6666666666666666,
+    "response": "The pair is the current fiscal year and the preceding one; assuming calendar-year fiscal years, that’s **FY2026 and FY2025**. The exact pair depends on the dashboard’s fiscal-year convention. Use `FILTER` because `first(CASE …)` can select a `NULL` from a nonmatching row; `FILTER` excludes those rows from the aggregate. `sum` over an empty group returns `NULL` (use `coalesce` if you need zero).",
+    "fact_results": [
+     false,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "I want to factor some dashboard expressions into macros. In the triple_add example, what are the defaults and the result of triple_add(40, c := 1, b := 1)? Why shouldn't I replace := with = in that call?",
+   "asks": [
+    "Explain the triple_add defaults and example result",
+    "Explain the named-argument operator pitfall"
+   ],
+   "standalone_question": "In the triple_add macro example, what are the defaults and the result of triple_add(40, c := 1, b := 1)? Why shouldn't I replace := with = in that call?",
+   "answer": "`triple_add(a, b := 5, c := 10)` defaults `b` to `5` and `c` to `10`. The call overrides both and returns `42`. Named arguments use `:=`; `=` is a comparison and silently supplies a positional boolean instead.",
+   "key_facts": [
+    "The triple_add example defaults b to 5 and c to 10; triple_add(40, c := 1, b := 1) returns 42.",
+    "Macro named arguments use :=, whereas = is a comparison that silently becomes a positional boolean argument."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "triple_add",
+    "b := 5",
+    "c := 10",
+    "42",
+    ":=",
+    "="
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "CREATE MACRO triple_add(a, b := 5, c := 10) AS a + b + c;",
+     "page": "sql/statements/views-macros-and-types.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT triple_add(40, c := 1, b := 1) AS x;              -- 42",
+     "page": "sql/statements/views-macros-and-types.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Do **not** use `=` — in a macro call it is a comparison, silently turning the argument into a positional boolean.",
+     "page": "sql/statements/views-macros-and-types.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 10,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "`triple_add` has `b := 2` and `c := 3` as defaults (`a` is required). In `triple_add(40, c := 1, b := 1)`, both defaults are overridden, so the result is **42**.\n\nUse `:=` for named arguments. `=` is the equality operator, not the named-argument syntax.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For the dashboard's time axis, compare date_diff and date_sub in hours from 1992-09-30 23:59:59 to 1992-10-01 01:58:00. Also, with the timestamp series example from 2024-01-01 to 2024-01-02 in six-hour steps, which generator includes the ending timestamp?",
+   "asks": [
+    "Compare the hour-difference example results",
+    "Identify which timestamp generator includes the endpoint"
+   ],
+   "standalone_question": "Compare date_diff and date_sub in hours from 1992-09-30 23:59:59 to 1992-10-01 01:58:00. With a timestamp series from 2024-01-01 to 2024-01-02 in six-hour steps, which generator includes the ending timestamp?",
+   "answer": "`date_diff('hour', ...)` returns `2`, counting hour boundaries; `date_sub('hour', ...)` returns `1`, counting whole elapsed hours. `generate_series` includes `2024-01-02 00:00:00`; `range` is half-open and excludes that endpoint.",
+   "key_facts": [
+    "For the illustrated timestamps, date_diff returns 2 hour boundaries while date_sub returns 1 whole elapsed hour.",
+    "In the six-hour timestamp example, generate_series is closed and includes the end, whereas range is half-open."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "range",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "date_diff",
+    "date_sub",
+    "1992-09-30 23:59:59",
+    "1992-10-01 01:58:00",
+    "generate_series",
+    "range",
+    "2024-01-02"
+   ],
+   "evidence_pages": [
+    "sql/functions/timestamp.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `date_diff(part, start, end)` | `date_diff('hour', TIMESTAMP '1992-09-30 23:59:59', TIMESTAMP '1992-10-01 01:58:00')` | `2` (boundaries) |",
+     "page": "sql/functions/timestamp.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `date_sub(part, start, end)` | same arguments | `1` (whole elapsed hours) |",
+     "page": "sql/functions/timestamp.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT * FROM generate_series(TIMESTAMP '2024-01-01', TIMESTAMP '2024-01-02', INTERVAL 6 HOUR);  -- closed range",
+     "page": "sql/functions/timestamp.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "SELECT * FROM range(TIMESTAMP '2024-01-01', TIMESTAMP '2024-01-02', INTERVAL 6 HOUR);            -- half-open",
+     "page": "sql/functions/timestamp.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`date_diff('hour', start, end)` returns **2** because two hour boundaries are crossed. `date_sub('hour', start, end)` returns **1** because only one full hour has elapsed.\n\nFor the timestamp sequence, `generate_series` includes the ending timestamp; `range` excludes it.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "d: 무작위 표본 (시드 20261128)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] date_diff 2 대 date_sub 1, generate_series 대 range 원문 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What measure multiplier did we settle on, and does coalesce(COLUMNS(['a', 'b', 'c'])) give one result column or three? I'm checking that scaling and cross-column fallback aren't confused.",
+   "asks": [
+    "Recall the measure multiplier",
+    "State the non-unpacked COLUMNS example's output width"
+   ],
+   "standalone_question": "What measure multiplier did the dashboard project choose, and does coalesce(COLUMNS(['a', 'b', 'c'])) give one result column or three?",
+   "answer": "The multiplier is `6400`. `coalesce(COLUMNS(['a', 'b', 'c']))` produces three result columns, not one cross-column fallback result. `UNPACK` is needed to expand those columns into one parent `coalesce` call.",
+   "key_facts": [
+    "The chosen measure multiplier is 6400.",
+    "The non-unpacked coalesce(COLUMNS(['a', 'b', 'c'])) example produces three columns rather than a single fallback result."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "6400",
+    "coalesce",
+    "COLUMNS",
+    "UNPACK"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "Our dashboard measure multiplier is 6400.",
+     "user_turn": 5,
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT coalesce(COLUMNS(['a', 'b', 'c'])) AS result FROM (SELECT NULL a, 42 b, true c);          -- 3 columns",
+     "page": "sql/dialect/friendly-sql.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Without `UNPACK`, operations apply per column; with it, the columns expand into the parent call (like Python's `*`):",
+     "page": "sql/dialect/friendly-sql.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 11,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What is the published view called now, and does querying it reuse materialized dashboard rows?",
+   "asks": [
+    "Recall the current published view name",
+    "Recall the view's materialization behavior"
+   ],
+   "standalone_question": "What is the dashboard's current published view name, and does querying it reuse materialized rows?",
+   "answer": "It is now `rpt_k9_live`. No: views are not materialized, so its query runs each time it is referenced.",
+   "key_facts": [
+    "The current published view name is rpt_k9_live.",
+    "The view is not materialized; its query executes whenever the view is referenced."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rpt_k9_live"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    10,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Rename the published view from rpt_k9_board to rpt_k9_live.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Views are **not materialized**: the query runs every time the view is referenced.",
+     "page": "sql/statements/views-macros-and-types.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the final wiring, which published view name should the client use, which clause keeps only the first two ranked function names per schema, and which timestamp generator excludes the ending timestamp?",
+   "asks": [
+    "State the current published view name",
+    "State the first-two ranking filter clause",
+    "Identify the endpoint-excluding timestamp generator"
+   ],
+   "standalone_question": "For the dashboard client, which published view name is current, which clause keeps only the first two ranked function names per schema in the function-picker example, and which timestamp generator excludes the ending timestamp?",
+   "answer": "Use `rpt_k9_live`. The ranking filter is `QUALIFY function_rank < 3`. Use `range` for a half-open timestamp sequence that excludes the ending timestamp.",
+   "key_facts": [
+    "The client should use the current view name rpt_k9_live.",
+    "The function-picker example keeps the first two rows per schema with QUALIFY function_rank < 3.",
+    "range generates a half-open timestamp sequence and excludes the ending timestamp."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rpt_k9_live",
+    "QUALIFY",
+    "function_rank",
+    "range"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    11,
+    12,
+    15
+   ],
+   "evidence": [
+    {
+     "quote": "Rename the published view from rpt_k9_board to rpt_k9_live.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "QUALIFY function_rank < 3;",
+     "page": "sql/functions/window.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "SELECT * FROM range(TIMESTAMP '2024-01-01', TIMESTAMP '2024-01-02', INTERVAL 6 HOUR);            -- half-open",
+     "page": "sql/functions/timestamp.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  }
+ ],
+ "edits": [
+  {
+   "date": "2026-11-29",
+   "by": "검수 결정 반영 (Claude 1차 판정, 손 수정)",
+   "items": [
+    "턴 0: key_entities 의 'sum(amount)', 'GROUP BY region' 은 원문·발화에 그대로 없는 조합이라 'GROUP BY' 로 줄임 (근거 확인 실패 해소, 질문·정답·key_fact 그대로)"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "by": "사람 확인 결정 반영 (손 수정)",
+   "items": [
+    "턴 7: F0 가 질문에 이미 있는 매핑을 다시 말하는 문장이라, 한 문장 응답도 질문 맥락만으로 충족 판정됐다 (같은 응답 5회 재채점에서 F0 5/5 충족). F0 를 UNPIVOT 문법(ON … AS q1, … AS q2, INTO NAME quarter VALUE …)을 요구하도록 바꿈. closed-book 재검사"
+   ]
+  }
+ ]
+}

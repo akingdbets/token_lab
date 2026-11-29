@@ -119,7 +119,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nfrom fastapi import APIRouter\n\nrouter = APIRouter(prefix=\"/vault/r7\", tags=[\"relics\"])\n```\n\nThe prefix must start with `/` and must not end with `/`. In the sample, `update_item` inherits the router’s `items` tag and adds its operation-level `custom` tag, so it has both.",
+    "response": "```python\nfrom fastapi import APIRouter\n\nrouter = APIRouter(\n    prefix=\"/vault/r7\",\n    tags=[\"relics\"],\n)\n```\n\nThe prefix must start with `/` and must not end with `/`.\n\nIn the sample, `update_item` inherits the router tag `\"items\"` and adds its own tag `\"custom\"`.",
     "fact_results": [
      true,
      true,
@@ -127,6 +127,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -144,7 +148,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -256,16 +260,20 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "Execution order: app-wide dependencies → router dependencies → route-level dependencies → function parameter dependencies.\n\nThe `verify_token` example accepts `fake-super-secret-token`.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Execution order is app-wide dependencies → router dependencies → path-operation decorator dependencies → dependencies declared in the function parameters.\n\nThe header check accepts `fake-super-secret-token`.",
     "fact_results": [
-     false,
+     true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -283,7 +291,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -407,17 +415,21 @@
    "source_turn": null,
    "recall_distance": 1,
    "closed_book_knowledge": {
-    "correct": true,
-    "accuracy_main": 1.0,
-    "accuracy": 1.0,
-    "response": "```python\nrouter = APIRouter(dependencies=[Depends(verify_archive_pass)])\n```\n\nBecause it’s attached to the router, `verify_archive_pass` doesn’t need an unused endpoint argument. Its return value is discarded; it runs for its side effects or to raise an error.\n\nThe `verify_key` example accepts `\"fake-super-secret-key\"`.",
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.3333333333333333,
+    "response": "```python\nrouter = APIRouter(\n    dependencies=[Depends(verify_archive_pass)]\n)\n```\n\nThe dependency runs for the router’s routes, but its return value is discarded. The `verify_key` example accepts `X-Key: fake-secret-key`.",
     "fact_results": [
      true,
-     true,
-     true
+     false,
+     false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -435,7 +447,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -548,7 +560,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Its Swagger UI will be at **`/auditbox/docs`**. The main application’s dependencies **won’t automatically protect** the mounted audit API’s endpoints; configure protection on the audit app itself.",
+    "response": "Its Swagger UI will be at `/auditbox/docs`. The main application’s dependencies do **not** automatically protect the mounted audit app’s endpoints; configure dependencies on the audit app itself.",
     "fact_results": [
      true,
      true,
@@ -556,6 +568,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -573,7 +589,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -685,13 +701,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Yes. Define the router without a fixed prefix, then include the same object wherever needed:\n\n```python\nrouter = APIRouter()\n\n# ...define operations on router...\n\napp.include_router(router, prefix=\"/vault/r9\")\n# Later, if needed:\n# app.include_router(router, prefix=\"/vault/alias\")\n```",
+    "response": "Yes. Include the same `APIRouter` again with a different prefix; you don’t need to rebuild its operations.\n\n```python\napp.include_router(vault_router, prefix=\"/vault/r9\")\n```\n\nIf `/vault/r7` is set on the router itself, remove or change that router-level prefix to avoid combining prefixes.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -709,7 +729,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -804,12 +824,16 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "The sample uses the explicit operation ID `read_items`. No—an app-wide `generate_unique_id_function` supplies IDs only when a route has no explicit `operation_id`.",
+    "response": "The declaration uses `operation_id=\"read_items\"`. No—an app-wide `generate_unique_id_function` does not override an explicitly set operation ID.",
     "fact_results": [
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -827,7 +851,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -925,13 +949,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Put a form-feed character (`\\f`) in the docstring where the public description should end; FastAPI excludes everything after it from OpenAPI. The default `response_description` is **“Successful Response.”**",
+    "response": "Put a form-feed character (`\\f`) in the docstring before your internal notes; FastAPI excludes everything after it from the generated description. The default `response_description` is **“Successful Response.”**",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -949,7 +977,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1043,12 +1071,16 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Set the FastAPI entrypoint in `pyproject.toml`:\n\n```toml\n[tool.fastapi]\nentrypoint = \"your_package.main:app\"\n```",
+    "response": "Set the application entry point in `pyproject.toml`:\n\n```toml\n[tool.fastapi]\nentrypoint = \"your_package.main:app\"\n```\n\nThen `fastapi dev` and `fastapi run` can find it without a path argument.",
     "fact_results": [
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1066,7 +1098,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1182,6 +1214,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1199,7 +1235,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1296,15 +1332,19 @@
    "recall_distance": 7,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The check is named `get_token_header`. It’s attached to the router with `dependencies=[Depends(get_token_header)]`; its return value is **not** passed to the endpoint.",
     "fact_results": [
      false,
-     false
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1320,9 +1360,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1426,16 +1466,20 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "The example mounts `directory=\"archive\"` at `/archive` with the mount name `\"archive\"`:\n\n```python\napp.mount(\"/archive\", StaticFiles(directory=\"archive\"), name=\"archive\")\n```\n\n`app.frontend()` registers the built frontend with the main app, so app-wide dependencies can protect its responses. A `StaticFiles` mount is a separate sub-app and does not run the parent app’s dependencies.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The basic example mounts `StaticFiles(directory=\"static\")` at `/static` with the mount name `\"static\"`.\n\nA `StaticFiles` mount is a separate ASGI app, so FastAPI’s app-wide dependencies don’t protect its responses. `app.frontend()` serves the built frontend through FastAPI routes, allowing those dependencies to apply.",
     "fact_results": [
-     false,
+     true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1453,7 +1497,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1566,13 +1610,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Open Swagger UI at **`/audit-hub/docs`**. The rename does **not** merge the audit API’s operations into the main schema; it remains separate.",
+    "response": "Open the audit API’s Swagger UI at `/audit-hub/docs`. Renaming the mount does not merge its operations into the main app’s OpenAPI schema; it remains a separate sub-application.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1590,7 +1638,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1710,13 +1758,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "Use `X-Token: fake-super-secret-token`. A bad token should return **400** with `{\"detail\":\"X-Token header invalid\"}`.",
+    "response": "Use `X-Token: fake-super-secret-token`. A bad token returns **400** with `{\"detail\":\"X-Token header invalid\"}`.",
     "fact_results": [
      false,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1734,7 +1786,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1867,6 +1919,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1884,7 +1940,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1976,12 +2032,16 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Use `include_in_schema=False`. It hides the endpoint from the schema and documentation UIs, but the endpoint remains callable.",
+    "response": "Use `include_in_schema=False` on the route decorator. It hides the endpoint from the OpenAPI schema and both docs UIs, but the endpoint remains callable.",
     "fact_results": [
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1999,7 +2059,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2095,12 +2155,16 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "The `version` metadata identifies the application’s version in its OpenAPI documentation; it defaults to `\"0.1.0\"` if omitted.",
+    "response": "The application’s version metadata identifies the version of your API, and is included in its OpenAPI schema. If omitted, it defaults to `\"0.1.0\"`.",
     "fact_results": [
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2118,7 +2182,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261128-103340"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2221,6 +2285,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2238,7 +2306,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2342,6 +2410,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2359,7 +2431,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2483,6 +2555,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "FastAPI"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2500,7 +2576,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261128-094550"
+    "run_id": "20261129-152341"
    },
    "closed_book_grounded": {
     "correct": false,

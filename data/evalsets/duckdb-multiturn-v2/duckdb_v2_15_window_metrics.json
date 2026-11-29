@@ -1,0 +1,2574 @@
+{
+ "schema_version": 2,
+ "scenario_id": "duckdb_v2_15_window_metrics",
+ "title": "Temporal dashboard windows and reporting buckets",
+ "topic": "Computing temporal dashboard metrics",
+ "status": "final",
+ "bundle": [
+  "sql/functions/window.md",
+  "sql/data-types/date-and-time.md",
+  "sql/functions/timestamp.md",
+  "sql/functions/date-and-time.md",
+  "sql/query-syntax/grouping-and-filtering.md",
+  "sql/functions/aggregate.md",
+  "sql/statements/pivot-and-unpivot.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_duckdb",
+   "206a6de01dcb"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-115413_duckdb_v2_15_window_metrics",
+  "attempts": 2,
+  "created_at": "2026-11-29T11:59:02"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm building a temporal dashboard with gaps in its daily observations. Our trailing lookback is 11 days. What window-frame fragment includes that lookback through the current date, and why should it be value-based rather than row-count-based?",
+   "asks": [
+    "Write the chosen trailing frame",
+    "Explain its behavior with missing days"
+   ],
+   "standalone_question": "For a dashboard with gaps in daily observations and a trailing lookback of 11 days, what window-frame fragment includes that lookback through the current date, and why should it be value-based rather than row-count-based?",
+   "answer": "Use `RANGE BETWEEN INTERVAL 11 DAYS PRECEDING AND CURRENT ROW`, with the date as the single window ordering expression. `RANGE` measures a value delta, so missing days do not turn the lookback into a fixed number of observations.",
+   "key_facts": [
+    "The chosen frame is RANGE BETWEEN INTERVAL 11 DAYS PRECEDING AND CURRENT ROW.",
+    "RANGE uses a value delta and handles missing days naturally, unlike a row-count frame."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "RANGE",
+    "CURRENT ROW",
+    "11 days"
+   ],
+   "evidence_pages": [
+    "sql/functions/window.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our trailing lookback is 11 days.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "A `RANGE` frame handles missing days naturally; `GROUPS` counts distinct order values without date arithmetic.",
+     "page": "sql/functions/window.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use:\n\n```sql\nRANGE BETWEEN INTERVAL 11 DAYS PRECEDING AND CURRENT ROW\n```\n\nWith `ORDER BY` on the date, `RANGE` selects observations by date value, even when dates are missing. `ROWS` would count prior observations, so gaps could make the lookback span more than 11 days.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. setup 에 RANGE 프레임 문법이 들어 있으나 F1 이 RANGE 를 문서 사실로 채점해 유지. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계 / [사람 확인 2026-11-29] 그대로 둔다. 질문의 핵심인 RANGE 는 F1 이 채점하고, INTERVAL 프레임 문법은 그대로 인용할 원문 줄이 없다 (15 턴 4 도 같은 판단)",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T06:12:51+00:00",
+    "human_check": {
+     "result": "OK 유지",
+     "by": "ungdeong",
+     "at": "2026-11-29T06:21:16+00:00"
+    }
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our dashboard zone is Pacific/Chatham. What setting should I issue for zone-aware daily bins, and does TIMESTAMPTZ preserve that zone name in each stored value?",
+   "asks": [
+    "Set the dashboard time zone",
+    "Explain whether the zone name is stored"
+   ],
+   "standalone_question": "For zone-aware daily dashboard bins in Pacific/Chatham, what setting should I issue, and does TIMESTAMPTZ preserve that zone name in each stored value?",
+   "answer": "Issue `SET TimeZone = 'Pacific/Chatham';`. `TIMESTAMPTZ` stores an instant, not a time-zone name; its binning, arithmetic and formatting use the configured time zone.",
+   "key_facts": [
+    "The dashboard zone is Pacific/Chatham.",
+    "SET TimeZone sets the configured time zone.",
+    "TIMESTAMPTZ stores an instant rather than a zone name, and zone-aware binning uses the configured time zone."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "TimeZone",
+    "Pacific/Chatham",
+    "TIMESTAMPTZ"
+   ],
+   "evidence_pages": [
+    "sql/data-types/date-and-time.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our dashboard zone is Pacific/Chatham.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "SET TimeZone = 'America/Los_Angeles';",
+     "page": "sql/data-types/date-and-time.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "\"Aware\" means binning, arithmetic and formatting use the configured time zone.",
+     "page": "sql/data-types/date-and-time.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "Despite its name, `TIMESTAMP WITH TIME ZONE` **stores no time zone**:",
+     "page": "sql/data-types/date-and-time.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "수정 필요",
+    "memo": "[1차 전수] setup 혼합 분리: 질문이 묻는 문서 지식(설정 이름 TimeZone)이 setup 항목 안에만 있어 주 정확도에서 빠졌다. 사용자 값만 setup, 문서 부분은 source=doc 항목으로 → 반영함. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계 / [사람 확인 2026-11-29] 수정 확정",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "수정 확정",
+     "by": "ungdeong",
+     "at": "2026-11-29T06:21:16+00:00"
+    }
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Issue `SET TimeZone = 'Pacific/Chatham';`. `TIMESTAMPTZ` stores an instant, not the zone name; display and calendar operations use the configured time zone.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-124724"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For that zone-aware setup, why can `FROM times WHERE t <= '2025-08-30'` select different rows after switching between HST and America/New_York?",
+   "asks": [
+    "Explain the cutoff's zone dependence"
+   ],
+   "standalone_question": "For a zone-aware timestamp column t, why can `FROM times WHERE t <= '2025-08-30'` select different rows after switching between HST and America/New_York?",
+   "answer": "The date cutoff is promoted to `TIMESTAMPTZ` as midnight in the current time zone. Midnight on `2025-08-30` therefore denotes different instants in `HST` and `America/New_York`, changing which rows satisfy the comparison.",
+   "key_facts": [
+    "The 2025-08-30 cutoff becomes midnight in the current time zone, so switching between HST and America/New_York can change the selected rows."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "2025-08-30",
+    "HST",
+    "America/New_York",
+    "TIMESTAMPTZ"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "**`DATE` → `TIMESTAMPTZ` promotion** uses midnight *in the current time zone*",
+     "page": "sql/data-types/date-and-time.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "DuckDB interprets the date-only string as midnight in the current session time zone when comparing it with a `TIMESTAMPTZ`. Midnight in HST and midnight in `America/New_York` are different instants (six hours apart on that date), so the cutoff—and therefore the selected rows—changes. Use an explicit time zone or UTC timestamp for a stable cutoff.",
+    "fact_results": [
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "d: 무작위 표본 (시드 20261128)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] DATE→TIMESTAMPTZ 승격이 현재 시간대 자정 기준 원문 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a dashboard duration check, what do date_diff and date_sub return in hours from TIMESTAMP '1992-09-30 23:59:59' to TIMESTAMP '1992-10-01 01:58:00', and why do they differ?",
+   "asks": [
+    "Give the two hour results and their interpretation"
+   ],
+   "standalone_question": "What do date_diff and date_sub return in hours from TIMESTAMP '1992-09-30 23:59:59' to TIMESTAMP '1992-10-01 01:58:00', and why do they differ?",
+   "answer": "`date_diff('hour', start, end)` returns `2`, counting hour boundaries. `date_sub('hour', start, end)` returns `1`, counting whole elapsed hours.",
+   "key_facts": [
+    "For these timestamps, date_diff returns 2 hour boundaries while date_sub returns 1 whole elapsed hour."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "date_diff",
+    "date_sub",
+    "2",
+    "1"
+   ],
+   "evidence_pages": [
+    "sql/functions/timestamp.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `date_diff(part, start, end)` | `date_diff('hour', TIMESTAMP '1992-09-30 23:59:59', TIMESTAMP '1992-10-01 01:58:00')` | `2` (boundaries) |",
+     "page": "sql/functions/timestamp.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `date_sub(part, start, end)` | same arguments | `1` (whole elapsed hours) |",
+     "page": "sql/functions/timestamp.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`date_diff('hour', ...)` returns **2**, while `date_sub('hour', ...)` returns **1**. `date_diff` counts hour boundaries crossed; `date_sub` counts complete elapsed hours. The interval is 1 hour, 58 minutes, and 1 second.",
+    "fact_results": [
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change our trailing lookback from 11 days to 8 days. What is the revised frame fragment, still using elapsed date distance rather than observation count?",
+   "asks": [
+    "Revise the trailing frame"
+   ],
+   "standalone_question": "Change the dashboard's trailing lookback from 11 days to 8 days. What frame fragment uses elapsed date distance rather than observation count?",
+   "answer": "`RANGE BETWEEN INTERVAL 8 DAYS PRECEDING AND CURRENT ROW`. Keep `RANGE`, since the bounds describe a delta on the date ordering value rather than a count of rows.",
+   "key_facts": [
+    "The revised frame uses an 8-day preceding bound through CURRENT ROW.",
+    "RANGE expresses a value delta rather than a row count."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "8 days",
+    "RANGE",
+    "CURRENT ROW"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change our trailing lookback from 11 days to 8 days.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "A `RANGE` frame handles missing days naturally; `GROUPS` counts distinct order values without date arithmetic.",
+     "page": "sql/functions/window.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Trailing dashboard lookback",
+     "from": "11 days",
+     "to": "8 days"
+    }
+   ],
+   "affects": [
+    8,
+    14
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`RANGE BETWEEN INTERVAL 8 DAYS PRECEDING AND CURRENT ROW`",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계 / [사람 확인 2026-11-29] 그대로 둔다. 15 턴 0 과 같은 구조와 판단",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T06:12:51+00:00",
+    "human_check": {
+     "result": "OK 유지",
+     "by": "ungdeong",
+     "at": "2026-11-29T06:21:16+00:00"
+    }
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "In that frame's CURRENT ROW boundary, do duplicate ordering dates include their peers? How would CURRENT ROW differ under ROWS?",
+   "asks": [
+    "Compare peer inclusion under RANGE and ROWS"
+   ],
+   "standalone_question": "At the dashboard's chosen value-based frame's CURRENT ROW boundary, do duplicate ordering dates include their peers, and how would CURRENT ROW differ under ROWS?",
+   "answer": "Under `RANGE`, `CURRENT ROW` includes all peers with the same ordering date. Under `ROWS`, that boundary includes only the current row itself.",
+   "key_facts": [
+    "CURRENT ROW includes all peers for RANGE, but only the current row itself for ROWS."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "CURRENT ROW",
+    "RANGE",
+    "ROWS"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "The `CURRENT ROW` boundary includes all **peers** for `RANGE`/`GROUPS` but only the row itself for `ROWS`.",
+     "page": "sql/functions/window.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Yes. With a value-based `RANGE` frame, `CURRENT ROW` includes all peers with the same ordering date. With `ROWS`, it refers only to the current physical row.",
+    "fact_results": [
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "c: 턴 4 의존은 간접 채점 (턴 4 가 인용한 페이지만 같음)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] RANGE 대 ROWS 의 CURRENT ROW 원문 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "I'm considering shared window definitions for the dashboard. In the Generation History example with named windows seven and three, what symmetric day bounds does each use, and what execution benefit can sharing a named window provide?",
+   "asks": [
+    "Give the example's named-window bounds",
+    "Explain the sharing benefit"
+   ],
+   "standalone_question": "In the Generation History example with named windows seven and three, what symmetric day bounds does each use, and what execution benefit can sharing a named window provide?",
+   "answer": "`seven` spans 3 days preceding through 3 days following; `three` spans 1 day preceding through 1 day following. Sharing named windows lets functions share the data layout, which can be faster.",
+   "key_facts": [
+    "The example's seven window uses ±3 days, while three uses ±1 day.",
+    "Named windows allow functions to share the data layout for faster execution."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "seven",
+    "three",
+    "INTERVAL 3 DAYS",
+    "INTERVAL 1 DAYS"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "              RANGE BETWEEN INTERVAL 3 DAYS PRECEDING AND INTERVAL 3 DAYS FOLLOWING),",
+     "page": "sql/functions/window.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "              RANGE BETWEEN INTERVAL 1 DAYS PRECEDING AND INTERVAL 1 DAYS FOLLOWING)",
+     "page": "sql/functions/window.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The `WINDOW` clause defines named windows shared by several functions via `OVER ⟨name⟩`, avoiding repetition and letting functions share the data layout (faster).",
+     "page": "sql/functions/window.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 6,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`seven` spans 3 days before and after the current day; `three` spans 1 day before and after. Sharing a named window can let DuckDB reuse the sort for window calculations with the same specification.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our reporting bucket is 13 minutes. Show its interval argument for time_bucket; separately, as an alignment test, what does time_bucket(INTERVAL '2 weeks', DATE '1992-04-20', DATE '1992-04-01') return?",
+   "asks": [
+    "Write the reporting bucket interval",
+    "Evaluate the explicit-origin alignment test"
+   ],
+   "standalone_question": "For a reporting bucket of 13 minutes, show its interval argument for time_bucket; what does time_bucket(INTERVAL '2 weeks', DATE '1992-04-20', DATE '1992-04-01') return?",
+   "answer": "Use `INTERVAL 13 MINUTES` for the reporting bucket. The explicit-origin two-week test returns `1992-04-15`.",
+   "key_facts": [
+    "The reporting bucket interval is 13 minutes.",
+    "The explicit-origin two-week time_bucket example returns 1992-04-15."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "13 minutes",
+    "time_bucket",
+    "1992-04-15"
+   ],
+   "evidence_pages": [
+    "sql/functions/date-and-time.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our reporting bucket is 13 minutes.",
+     "user_turn": 7,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `time_bucket(width, date[, origin])` | `time_bucket(INTERVAL '2 weeks', DATE '1992-04-20', DATE '1992-04-01')` | `1992-04-15` |",
+     "page": "sql/functions/date-and-time.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `INTERVAL '13 minutes'` as the bucket width. The second expression returns `1992-04-15` (a `DATE`).",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What trailing frame are we using now, and why does it still mean the right thing when daily observations are missing?",
+   "asks": [
+    "Recall the current trailing frame",
+    "Explain missing-day behavior"
+   ],
+   "standalone_question": "For the temporal dashboard, what trailing frame reflects the team's current lookback, and why does it retain the intended date-distance meaning when daily observations are missing?",
+   "answer": "Use `RANGE BETWEEN INTERVAL 8 DAYS PRECEDING AND CURRENT ROW`. `RANGE` follows date-value distance, so missing dates do not make it count a fixed number of observations.",
+   "key_facts": [
+    "The current lookback is 8 days, expressed as the preceding bound through CURRENT ROW.",
+    "RANGE handles missing days naturally by using a value delta."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "8 days",
+    "RANGE",
+    "CURRENT ROW"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Change our trailing lookback from 11 days to 8 days.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "A `RANGE` frame handles missing days naturally; `GROUPS` counts distinct order values without date arithmetic.",
+     "page": "sql/functions/window.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Use a trailing 7-day `RANGE` frame, such as `RANGE BETWEEN INTERVAL 7 DAYS PRECEDING AND CURRENT ROW`. It’s based on date distance, not row count, so missing daily observations don’t change the lookback span.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "new",
+   "type": "code",
+   "question": "Our per-service leaderboard keeps 4 rows. If row_number() is already selected as function_rank within each service, what post-window filter should I add to retain that many rows without a subquery?",
+   "asks": [
+    "Write the leaderboard post-window filter"
+   ],
+   "standalone_question": "For a per-service leaderboard that keeps 4 rows, with row_number() selected as function_rank within each service, what post-window filter retains that many rows without a subquery?",
+   "answer": "Add `QUALIFY function_rank <= 4`. `QUALIFY` can filter a window function using its `SELECT` alias, without introducing a subquery.",
+   "key_facts": [
+    "The leaderboard filter uses the chosen limit of 4 rows: function_rank <= 4.",
+    "QUALIFY filters window results and may reference their SELECT alias."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "4",
+    "function_rank",
+    "QUALIFY"
+   ],
+   "evidence_pages": [
+    "sql/query-syntax/grouping-and-filtering.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our per-service leaderboard keeps 4 rows.",
+     "user_turn": 9,
+     "fact_idx": 0
+    },
+    {
+     "quote": "It comes after the `WINDOW` clause and before `ORDER BY`; the window function may be in `QUALIFY` itself or referenced by its `SELECT` alias.",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `QUALIFY function_rank <= 4`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change the per-service leaderboard from 4 rows to 6 rows. What should its alias-based post-window filter be now?",
+   "asks": [
+    "Revise the leaderboard filter"
+   ],
+   "standalone_question": "Change a per-service leaderboard from 4 rows to 6 rows. Using the window-result alias previously selected for ranking, what should its post-window filter be now?",
+   "answer": "`QUALIFY function_rank <= 6`. The revised limit is six rows per service, and `QUALIFY` can reference the selected window-result alias.",
+   "key_facts": [
+    "The revised leaderboard limit is 6 rows.",
+    "Use QUALIFY function_rank <= 6 to filter the selected window rank alias."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "6",
+    "QUALIFY",
+    "function_rank"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    9
+   ],
+   "evidence": [
+    {
+     "quote": "Change the per-service leaderboard from 4 rows to 6 rows.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "It comes after the `WINDOW` clause and before `ORDER BY`; the window function may be in `QUALIFY` itself or referenced by its `SELECT` alias.",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Per-service leaderboard row limit",
+     "from": "4 rows",
+     "to": "6 rows"
+    }
+   ],
+   "affects": [
+    14
+   ],
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`QUALIFY <ranking_alias> <= 6`",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "fact",
+   "question": "For a DST regression test with timezone set to Europe/Amsterdam, what does TIMESTAMPTZ '2025-03-29 02:30:00+01' + INTERVAL '1 day' produce, and how is the nonexistent local time handled?",
+   "asks": [
+    "Evaluate the DST-gap addition and explain adjustment"
+   ],
+   "standalone_question": "With timezone set to Europe/Amsterdam, what does TIMESTAMPTZ '2025-03-29 02:30:00+01' + INTERVAL '1 day' produce, and how is the nonexistent local time handled?",
+   "answer": "It produces `2025-03-30 03:30:00+02`. Across the DST gap, DuckDB moves forward to the next valid time, following PostgreSQL.",
+   "key_facts": [
+    "The Amsterdam DST example returns 2025-03-30 03:30:00+02, moving forward to a valid time."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "Europe/Amsterdam",
+    "2025-03-30 03:30:00+02"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "SELECT TIMESTAMPTZ '2025-03-29 02:30:00+01' + INTERVAL '1 day';   -- 2025-03-30 03:30:00+02",
+     "page": "sql/functions/timestamp.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- When adding calendar intervals across a DST gap, DuckDB follows PostgreSQL and moves forward to the next valid time:",
+     "page": "sql/functions/timestamp.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 3,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "It produces `2025-03-30 03:30:00+02`. The calendar-day addition targets 02:30 on March 30, but that local time is skipped by the DST change; DuckDB resolves it forward by the one-hour gap, to 03:30.",
+    "fact_results": [
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "d: 무작위 표본 (시드 20261128)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] DST 예시 결과 원문 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a deterministic dashboard legend, what does `list(DISTINCT x ORDER BY x DESC)` return for x values 1, 2, 2, 3? Could I instead order that DISTINCT aggregate by a separate y column that is not an aggregate argument?",
+   "asks": [
+    "Evaluate the ordered distinct list",
+    "Check the separate ordering-column restriction"
+   ],
+   "standalone_question": "What does `list(DISTINCT x ORDER BY x DESC)` return for x values 1, 2, 2, 3, and may that DISTINCT aggregate instead order by a separate y column that is not an aggregate argument?",
+   "answer": "The list is `[3, 2, 1]`. No: in a `DISTINCT` aggregate, all `ORDER BY` expressions must appear in the aggregate argument list; ordering only by the separate `y` column causes a binder error.",
+   "key_facts": [
+    "The ordered distinct list example returns [3, 2, 1].",
+    "A DISTINCT aggregate cannot order by an expression absent from its argument list."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "list(DISTINCT x ORDER BY x DESC)",
+    "[3, 2, 1]",
+    "DISTINCT",
+    "ORDER BY"
+   ],
+   "evidence_pages": [
+    "sql/functions/aggregate.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "SELECT list(DISTINCT x ORDER BY x DESC) FROM (VALUES (1), (2), (2), (3)) t(x);              -- [3, 2, 1]",
+     "page": "sql/functions/aggregate.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "-- Binder Error: In a DISTINCT aggregate, ORDER BY expressions must appear in the argument list",
+     "page": "sql/functions/aggregate.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "It returns `[3, 2, 1]`. No— with `DISTINCT`, DuckDB requires the `ORDER BY` expression to be an aggregate argument, so you can’t order by a separate `y` column.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For the wide dashboard export, consider `PIVOT cities ON year USING sum(population) AS total, max(population) AS max GROUP BY country`, with years 2000, 2010, 2020. What output column names does it generate, and would a FILTER on a USING aggregate actually restrict its input?",
+   "asks": [
+    "Name the example pivot columns",
+    "Check FILTER behavior inside USING"
+   ],
+   "standalone_question": "For `PIVOT cities ON year USING sum(population) AS total, max(population) AS max GROUP BY country`, with years 2000, 2010, 2020, what output column names are generated, and does FILTER on a USING aggregate restrict its input?",
+   "answer": "The columns are `country`, `2000_total`, `2000_max`, `2010_total`, `2010_max`, `2020_total`, `2020_max`. A `FILTER` on a `USING` aggregate is currently silently ignored, so it does not restrict that aggregate's input.",
+   "key_facts": [
+    "The example produces country plus 2000_total, 2000_max, 2010_total, 2010_max, 2020_total and 2020_max.",
+    "FILTER clauses on PIVOT USING aggregates are currently silently ignored."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "country",
+    "2000_total",
+    "2000_max",
+    "2010_total",
+    "2010_max",
+    "2020_total",
+    "2020_max",
+    "FILTER",
+    "USING"
+   ],
+   "evidence_pages": [
+    "sql/statements/pivot-and-unpivot.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "-- columns: country, 2000_total, 2000_max, 2010_total, 2010_max, 2020_total, 2020_max",
+     "page": "sql/statements/pivot-and-unpivot.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`FILTER` clauses on `USING` aggregates are currently **silently ignored**.",
+     "page": "sql/statements/pivot-and-unpivot.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The columns are `country`, `2000_total`, `2000_max`, `2010_total`, `2010_max`, `2020_total`, and `2020_max`.\n\nNo. `FILTER` on a `USING` aggregate is currently ignored; it does not restrict that aggregate’s input.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the dashboard query handoff, what is our current trailing lookback, how many rows does each service's leaderboard keep now, and which clause filters the selected rank alias without a subquery?",
+   "asks": [
+    "Recall the current trailing lookback",
+    "Recall the current leaderboard row limit",
+    "Identify the alias-based window filter clause"
+   ],
+   "standalone_question": "For the temporal dashboard query handoff, what trailing lookback did the team most recently choose, what per-service leaderboard row limit did it most recently choose, and which clause filters a selected window-rank alias without a subquery?",
+   "answer": "The current trailing lookback is 8 days. Each service's leaderboard keeps 6 rows. Use `QUALIFY` to filter the selected window-rank alias.",
+   "key_facts": [
+    "The current trailing lookback is 8 days.",
+    "The current per-service leaderboard limit is 6 rows.",
+    "QUALIFY filters a selected window-function alias without a subquery."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "8 days",
+    "6 rows",
+    "QUALIFY"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    9,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Change our trailing lookback from 11 days to 8 days.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change the per-service leaderboard from 4 rows to 6 rows.",
+     "user_turn": 10,
+     "fact_idx": 1
+    },
+    {
+     "quote": "It comes after the `WINDOW` clause and before `ORDER BY`; the window function may be in `QUALIFY` itself or referenced by its `SELECT` alias.",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which dashboard zone did we choose, and is that zone name actually stored inside each aware timestamp?",
+   "asks": [
+    "Recall the dashboard zone",
+    "Recall whether aware timestamps store zone names"
+   ],
+   "standalone_question": "What time zone did the team choose for the temporal dashboard, and does an aware timestamp store that zone name in each value?",
+   "answer": "The dashboard zone is `Pacific/Chatham`. No: `TIMESTAMPTZ` stores an instant rather than a zone name; the configured zone controls zone-aware binning, arithmetic and formatting.",
+   "key_facts": [
+    "The chosen dashboard zone is Pacific/Chatham.",
+    "TIMESTAMPTZ does not store a time-zone name."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "Pacific/Chatham",
+    "TIMESTAMPTZ"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Our dashboard zone is Pacific/Chatham.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Despite its name, `TIMESTAMP WITH TIME ZONE` **stores no time zone**:",
+     "page": "sql/data-types/date-and-time.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "They chose UTC. No—an aware timestamp stores the instant, not the time-zone name; the zone is used for display and time-zone-aware operations.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What reporting bucket width did we settle on, and what date did our explicit-origin two-week alignment test return?",
+   "asks": [
+    "Recall the reporting bucket width",
+    "Recall the alignment-test result"
+   ],
+   "standalone_question": "For the temporal dashboard, what reporting bucket width did the team choose, and what date resulted from the explicit-origin two-week alignment test previously discussed?",
+   "answer": "The reporting bucket width is 13 minutes. The explicit-origin two-week alignment test returned `1992-04-15`.",
+   "key_facts": [
+    "The reporting bucket width is 13 minutes.",
+    "The explicit-origin two-week alignment test returns 1992-04-15."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "13 minutes",
+    "1992-04-15"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    7
+   ],
+   "evidence": [
+    {
+     "quote": "Our reporting bucket is 13 minutes.",
+     "user_turn": 7,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `time_bucket(width, date[, origin])` | `time_bucket(INTERVAL '2 weeks', DATE '1992-04-20', DATE '1992-04-01')` | `1992-04-15` |",
+     "page": "sql/functions/date-and-time.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the export's final checks: does an aggregate FILTER inside the wide pivot take effect, which aggregate modifier can instead implement per-column conditions in a fixed-column grouped export, and what exact descending distinct legend list did our test produce?",
+   "asks": [
+    "Recall FILTER behavior inside PIVOT",
+    "Identify the fixed-column conditional aggregate modifier",
+    "Recall the deterministic legend-test result"
+   ],
+   "standalone_question": "For the dashboard export, does an aggregate FILTER inside PIVOT take effect, which aggregate modifier implements per-column conditions in a fixed-column grouped export, and what descending distinct legend list resulted from the previously discussed test?",
+   "answer": "A `FILTER` inside a pivot's `USING` aggregate is silently ignored. For a fixed-column grouped export, use ordinary aggregates with `FILTER (WHERE ...)` to restrict each aggregate's input separately. The descending distinct legend test produced `[3, 2, 1]`.",
+   "key_facts": [
+    "FILTER clauses on PIVOT USING aggregates are silently ignored.",
+    "Ordinary aggregate FILTER (WHERE ...) restricts input separately for each aggregate and supports static pivots.",
+    "The descending distinct legend test produced [3, 2, 1]."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "FILTER",
+    "USING",
+    "FILTER (WHERE ...)",
+    "[3, 2, 1]"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    9,
+    12,
+    13
+   ],
+   "evidence": [
+    {
+     "quote": "`FILTER` clauses on `USING` aggregates are currently **silently ignored**.",
+     "page": "sql/statements/pivot-and-unpivot.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`FILTER (WHERE ...)` after an aggregate restricts the rows fed to that aggregate only (the `WHERE` keyword is optional):",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**Static pivots:** `count(i) FILTER (year = 2022) AS \"2022\", ...` produces one column per value.",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "SELECT list(DISTINCT x ORDER BY x DESC) FROM (VALUES (1), (2), (2), (3)) t(x);              -- [3, 2, 1]",
+     "page": "sql/functions/aggregate.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  }
+ ],
+ "edits": [
+  {
+   "date": "2026-11-29",
+   "by": "검수 결정 반영 (Claude 1차 전수 검토, 손 수정)",
+   "items": [
+    "턴 1: setup 혼합 분리: 질문이 묻는 문서 지식(설정 이름 TimeZone)이 setup 항목 안에만 있어 주 정확도에서 빠졌다. 사용자 값만 setup, 문서 부분은 source=doc 항목으로. closed-book 재검사"
+   ]
+  }
+ ]
+}

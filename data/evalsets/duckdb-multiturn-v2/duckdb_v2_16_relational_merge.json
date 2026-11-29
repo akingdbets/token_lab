@@ -1,0 +1,2681 @@
+{
+ "schema_version": 2,
+ "scenario_id": "duckdb_v2_16_relational_merge",
+ "title": "Deterministic Feed Reconciliation",
+ "topic": "Joining and deduplicating analytical feeds",
+ "status": "final",
+ "bundle": [
+  "sql/query-syntax/joins.md",
+  "sql/query-syntax/ctes-set-operations-unnest.md",
+  "sql/query-syntax/select-from-where.md",
+  "sql/query-syntax/grouping-and-filtering.md",
+  "sql/statements/modifying-data.md",
+  "sql/dialect/introduction-and-compatibility.md",
+  "sql/data-types/overview-and-casting.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_duckdb",
+   "206a6de01dcb"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-115446_duckdb_v2_16_relational_merge",
+  "attempts": 2,
+  "created_at": "2026-11-29T12:00:07"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm building a holdings valuation feed using holdings and prices, both with ticker and \"when\" columns. Our pilot ticker is QX17. Show the as-of valuation query restricted to that ticker, retaining holdings even when no earlier price exists.",
+   "asks": [
+    "Write the pilot-ticker valuation query retaining unmatched holdings"
+   ],
+   "standalone_question": "Using holdings and prices with ticker and \"when\" columns, write an as-of valuation query for the pilot ticker QX17 that retains holdings without an earlier price.",
+   "answer": "SELECT h.ticker, h.\"when\", p.price * h.shares AS value\nFROM holdings h\nASOF LEFT JOIN prices p\n  ON h.ticker = p.ticker AND h.\"when\" >= p.\"when\"\nWHERE h.ticker = 'QX17';",
+   "key_facts": [
+    "The pilot filter uses ticker QX17.",
+    "ASOF LEFT JOIN with h.\"when\" >= p.\"when\" retains unmatched holdings with NULL price values."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "QX17",
+    "ASOF LEFT JOIN",
+    "holdings",
+    "prices",
+    "ticker",
+    "shares"
+   ],
+   "evidence_pages": [
+    "sql/query-syntax/joins.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our pilot ticker is QX17.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- The inner form drops left rows without a match (missing ticker or time before the first price); `ASOF LEFT JOIN` keeps them with `NULL`s — the left side never grows.",
+     "page": "sql/query-syntax/joins.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "    AND h.when >= p.when;",
+     "page": "sql/query-syntax/joins.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nSELECT h.ticker, h.\"when\", h.shares, p.price,\n       h.shares * p.price AS value\nFROM holdings AS h\nASOF LEFT JOIN prices AS p\n  ON h.ticker = p.ticker\n AND h.\"when\" >= p.\"when\"\nWHERE h.ticker = 'QX17';\n```\n\nThe `LEFT` join retains holdings with no earlier price; their `price` and `value` are `NULL`. This assumes the quantity column is `shares`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "code",
+   "question": "Two inputs, west and east, have reordered columns, and east sometimes lacks a column. Name our combined CTE stack_vesper. Show how to combine them by column name while removing duplicate rows, and say what fills an absent column.",
+   "asks": [
+    "Combine the inputs by name in the chosen CTE",
+    "Explain absent-column values"
+   ],
+   "standalone_question": "Combine west and east, whose columns may be reordered or absent, into a CTE named stack_vesper by column name with duplicate rows removed, and explain absent-column values.",
+   "answer": "WITH stack_vesper AS (\n  SELECT * FROM west\n  UNION BY NAME\n  SELECT * FROM east\n)\nSELECT * FROM stack_vesper;\n\nUNION BY NAME aligns column names and removes duplicate rows. Missing columns are filled with NULL.",
+   "key_facts": [
+    "The combined CTE is named stack_vesper.",
+    "UNION BY NAME aligns columns by name, removes duplicate rows, and fills missing columns with NULL."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "west",
+    "east",
+    "stack_vesper",
+    "UNION BY NAME",
+    "NULL"
+   ],
+   "evidence_pages": [
+    "sql/query-syntax/ctes-set-operations-unnest.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Name our combined CTE stack_vesper.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `UNION BY NAME` / `UNION ALL BY NAME` | Combine **by column name**; missing columns filled with `NULL` |",
+     "page": "sql/query-syntax/ctes-set-operations-unnest.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `UNION` | Rows from both, duplicates removed |",
+     "page": "sql/query-syntax/ctes-set-operations-unnest.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nWITH stack_vesper AS (\n  SELECT * FROM west\n  UNION BY NAME\n  SELECT * FROM east\n)\nSELECT * FROM stack_vesper;\n```\n\n`UNION BY NAME` matches columns by name, so their order can differ. Columns missing from either input are filled with `NULL`. `UNION` removes duplicate rows.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For an audit variant of that combination, which operator keeps duplicate rows while still matching columns by name? Can I rely on the duplicate-removing variant to preserve row order?",
+   "asks": [
+    "Identify the duplicate-preserving name-aligned operator",
+    "State the duplicate-removing variant's order guarantee"
+   ],
+   "standalone_question": "For combining inputs by column name, which operator preserves duplicate rows, and does the duplicate-removing variant guarantee row order?",
+   "answer": "Use UNION ALL BY NAME for the audit variant. The duplicate-removing UNION variant does not guarantee row order.",
+   "key_facts": [
+    "UNION ALL BY NAME combines by column name while retaining duplicate rows.",
+    "UNION does not guarantee row order."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "UNION ALL BY NAME",
+    "UNION"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "| `UNION BY NAME` / `UNION ALL BY NAME` | Combine **by column name**; missing columns filled with `NULL` |",
+     "page": "sql/query-syntax/ctes-set-operations-unnest.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `UNION ALL` | Rows from both, duplicates kept |",
+     "page": "sql/query-syntax/ctes-set-operations-unnest.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`UNION` does not guarantee row order; `UNION ALL` preserves it.",
+     "page": "sql/query-syntax/ctes-set-operations-unnest.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`UNION ALL BY NAME` preserves duplicate rows. `UNION BY NAME` removes duplicates and does **not** guarantee row order.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "code",
+   "question": "For deduplicating holdings, our winner column is landing_seq_73: keep its greatest value per ticker. This sequence is unique within each ticker. Show a DISTINCT ON query selecting the winning whole row.",
+   "asks": [
+    "Select the winning holdings row per ticker"
+   ],
+   "standalone_question": "For holdings, use DISTINCT ON to select the whole row with the greatest landing_seq_73 per ticker, given that landing_seq_73 is unique within each ticker.",
+   "answer": "SELECT DISTINCT ON (ticker) *\nFROM holdings\nORDER BY landing_seq_73 DESC;\n\nThe ordering chooses the greatest sequence value for each ticker; without ORDER BY the selected row would be arbitrary.",
+   "key_facts": [
+    "Winner selection uses landing_seq_73 in descending order.",
+    "DISTINCT ON (ticker) keeps one row per ticker, with ORDER BY selecting which row wins."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "holdings",
+    "landing_seq_73",
+    "ticker",
+    "DISTINCT ON",
+    "ORDER BY"
+   ],
+   "evidence_pages": [
+    "sql/query-syntax/select-from-where.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "our winner column is landing_seq_73: keep its greatest value per ticker.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**`DISTINCT ON (...)`** keeps one row per distinct value of the given expressions — combine it with `ORDER BY` to pick *which* row:",
+     "page": "sql/query-syntax/select-from-where.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nSELECT DISTINCT ON (ticker) *\nFROM holdings\nORDER BY ticker, landing_seq_73 DESC;\n```",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Switch our pilot ticker from QX17 to QX29. Rewrite the valuation query for the new ticker, still retaining holdings with no preceding price.",
+   "asks": [
+    "Rewrite the retained-holdings valuation query for the new ticker"
+   ],
+   "standalone_question": "Change the pilot ticker from QX17 to QX29 in the as-of valuation query while retaining holdings without a preceding price.",
+   "answer": "SELECT h.ticker, h.\"when\", p.price * h.shares AS value\nFROM holdings h\nASOF LEFT JOIN prices p\n  ON h.ticker = p.ticker AND h.\"when\" >= p.\"when\"\nWHERE h.ticker = 'QX29';",
+   "key_facts": [
+    "The pilot ticker is now QX29 rather than QX17.",
+    "ASOF LEFT JOIN retains holdings without a matching preceding price."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "QX29",
+    "QX17",
+    "ASOF LEFT JOIN",
+    "holdings",
+    "prices"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Switch our pilot ticker from QX17 to QX29.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- The inner form drops left rows without a match (missing ticker or time before the first price); `ASOF LEFT JOIN` keeps them with `NULL`s — the left side never grows.",
+     "page": "sql/query-syntax/joins.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "pilot ticker",
+     "from": "QX17",
+     "to": "QX29"
+    }
+   ],
+   "affects": [
+    14,
+    15,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nSELECT h.*, p.price\nFROM holdings AS h\nASOF LEFT JOIN prices AS p\n  ON h.ticker = p.ticker\n AND h.valuation_date >= p.price_date\nWHERE h.ticker = 'QX29';\n```\n\n`ASOF LEFT JOIN` retains holdings even when no preceding price exists.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What name did we choose for the combined CTE, and what value does its name-aligned combination put in a column absent from one input?",
+   "asks": [
+    "Recall the combined CTE name",
+    "Recall the absent-column fill value"
+   ],
+   "standalone_question": "What is the project's chosen combined CTE name, and what value does its name-aligned set operation use for a column absent from one input?",
+   "answer": "The CTE is stack_vesper. Missing columns are filled with NULL.",
+   "key_facts": [
+    "The chosen combined CTE name is stack_vesper.",
+    "Name-aligned union fills missing columns with NULL."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "stack_vesper",
+    "NULL"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Name our combined CTE stack_vesper.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `UNION BY NAME` / `UNION ALL BY NAME` | Combine **by column name**; missing columns filled with `NULL` |",
+     "page": "sql/query-syntax/ctes-set-operations-unnest.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The combined CTE is named `combined`; `UNION BY NAME` fills a missing column with `NULL`.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Before writing the reconciled feed, I'm comparing duplicate-key behavior. For an existing tbl row with key i = 1, an upsert supplies VALUES (1, 52), (1, 62) and updates j: what example result should I expect? What happens instead if several source rows match one target row under a MERGE WHEN MATCHED action?",
+   "asks": [
+    "State the repeated-key upsert example result",
+    "State the multiple-match MERGE behavior"
+   ],
+   "standalone_question": "For an existing tbl key i = 1, what j results from an upsert of VALUES (1, 52), (1, 62), and what happens when several source rows match one target row under a MERGE WHEN MATCHED action?",
+   "answer": "In the upsert example, j ends up as 52, not 62: only one update per conflicting key is applied, and the last input row is not guaranteed to win. MERGE fails with `MERGE INTO command cannot affect the same target row more than once`. Deduplicate the source before writing.",
+   "key_facts": [
+    "The repeated-key upsert example yields j = 52; last-row-wins is not guaranteed.",
+    "A MERGE matched action fails if several source rows would affect the same target row."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "negation",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "52",
+    "62",
+    "MERGE INTO command cannot affect the same target row more than once"
+   ],
+   "evidence_pages": [
+    "sql/statements/modifying-data.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "the winner is not guaranteed to be the last row (in `VALUES (1, 52), (1, 62)`, `j` ends up `52`).",
+     "page": "sql/statements/modifying-data.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "if a target row matches several source rows under a `WHEN MATCHED` action, it fails with `MERGE INTO command cannot affect the same target row more than once`",
+     "page": "sql/statements/modifying-data.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "DuckDB does not choose 52 or 62: the upsert errors because it would update the same target row twice, so the existing `j` remains unchanged. A `MERGE WHEN MATCHED` that maps several source rows to one target row likewise errors; it doesn’t pick one source row.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "d: 무작위 표본 (시드 20261128)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] VALUES (1,52),(1,62) → 52, MERGE 다중 매치 오류 원문 일치. 헷갈리는 사실로 좋음",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For a separate row-aligned diagnostic, t1 has x values 1, 2, 3 and t2 has s values 'a', 'b', in those physical orders. What rows does POSITIONAL JOIN return, and does it discard the excess left row?",
+   "asks": [
+    "Give the positional join result and excess-row behavior"
+   ],
+   "standalone_question": "Given t1.x values 1, 2, 3 and t2.s values 'a', 'b' in physical order, what rows does POSITIONAL JOIN return, and does it discard the excess left row?",
+   "answer": "It returns (1, 'a'), (2, 'b'), (3, NULL). POSITIONAL JOIN is always full outer, so it pads the shorter input rather than discarding the excess row.",
+   "key_facts": [
+    "The result rows are (1, a), (2, b), (3, NULL).",
+    "POSITIONAL JOIN is always full outer and pads the shorter input with NULLs."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "POSITIONAL JOIN",
+    "(1, a), (2, b), (3, NULL)",
+    "NULL"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "SELECT * FROM t1 POSITIONAL JOIN t2;   -- (1, a), (2, b), (3, NULL)",
+     "page": "sql/query-syntax/joins.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "It is always a **full outer** join: the result has the length of the longer input, padded with `NULL`s.",
+     "page": "sql/query-syntax/joins.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "review": {
+    "target": [
+     "d: 무작위 표본 (시드 20261128)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "수정 필요",
+    "memo": "[1차] standalone_question 의 'including the excess left row' 가 답(버리지 않는다)을 암시한다. 원래 질문처럼 'and is the excess left row discarded?' 로 바꿀 것. 내용은 원문 일치 → 반영함. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계 / [사람 확인 2026-11-29] 수정 확정",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "question_changed": true,
+    "human_check": {
+     "result": "수정 확정",
+     "by": "ungdeong",
+     "at": "2026-11-29T06:21:16+00:00"
+    }
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "It returns `(1, 'a')`, `(2, 'b')`, and `(3, NULL)`. No—the excess left row is retained.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-123314"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'd like the holdings winner selection expressed with row_number and QUALIFY instead. Use the winner column and greatest-value rule we already chose, and return just the original columns.",
+   "asks": [
+    "Rewrite the chosen winner selection with row_number and QUALIFY"
+   ],
+   "standalone_question": "Write a holdings deduplication query using row_number and QUALIFY, applying the project's previously chosen winner column and greatest-value rule and returning only original columns.",
+   "answer": "SELECT *\nFROM holdings\nQUALIFY row_number() OVER (\n  PARTITION BY ticker ORDER BY landing_seq_73 DESC\n) = 1;",
+   "key_facts": [
+    "The window orders by landing_seq_73 DESC within each ticker.",
+    "QUALIFY can filter row_number() directly, avoiding an extra output column or outer query."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "holdings",
+    "ticker",
+    "landing_seq_73",
+    "QUALIFY",
+    "row_number()"
+   ],
+   "evidence_pages": [
+    "sql/query-syntax/grouping-and-filtering.md"
+   ],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "our winner column is landing_seq_73: keep its greatest value per ticker.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "the window function may be in `QUALIFY` itself or referenced by its `SELECT` alias.",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`QUALIFY` filters the results of **window functions**, as `HAVING` does for aggregates, avoiding a subquery or CTE.",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 5,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For a small metadata test, use schema_name and function_name from duckdb_functions(), rank function names within each schema, and keep ranks below 3. Show the alias-based QUALIFY version, and state where QUALIFY sits relative to WINDOW and ORDER BY.",
+   "asks": [
+    "Write the alias-based metadata ranking test",
+    "State QUALIFY clause placement"
+   ],
+   "standalone_question": "Using schema_name and function_name from duckdb_functions(), rank function names per schema and retain ranks below 3 with alias-based QUALIFY; state its placement relative to WINDOW and ORDER BY.",
+   "answer": "SELECT schema_name, function_name,\n       row_number() OVER (\n         PARTITION BY schema_name ORDER BY function_name\n       ) AS function_rank\nFROM duckdb_functions()\nQUALIFY function_rank < 3;\n\nQUALIFY follows WINDOW and precedes ORDER BY.",
+   "key_facts": [
+    "The example aliases row_number() as function_rank and filters with QUALIFY function_rank < 3.",
+    "QUALIFY comes after WINDOW and before ORDER BY."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "function_rank",
+    "QUALIFY function_rank < 3",
+    "WINDOW",
+    "ORDER BY",
+    "duckdb_functions()"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "    row_number() OVER (PARTITION BY schema_name ORDER BY function_name) AS function_rank",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "QUALIFY function_rank < 3;",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "It comes after the `WINDOW` clause and before `ORDER BY`;",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "```sql\nSELECT schema_name,\n       function_name,\n       rank() OVER funcs AS function_rank\nFROM duckdb_functions()\nWINDOW funcs AS (\n    PARTITION BY schema_name\n    ORDER BY function_name\n)\nQUALIFY function_rank < 3\nORDER BY schema_name, function_name;\n```\n\n`QUALIFY` comes after `WINDOW` and before `ORDER BY`.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Rename our combined CTE from stack_vesper to stack_cormorant. Show its declaration over west and east again, keeping the duplicate-removing, name-aligned behavior.",
+   "asks": [
+    "Rewrite the name-aligned combination with the new CTE name"
+   ],
+   "standalone_question": "Rename the combined CTE from stack_vesper to stack_cormorant and show its west/east declaration with duplicate removal and column-name alignment.",
+   "answer": "WITH stack_cormorant AS (\n  SELECT * FROM west\n  UNION BY NAME\n  SELECT * FROM east\n)\nSELECT * FROM stack_cormorant;",
+   "key_facts": [
+    "The combined CTE is now named stack_cormorant.",
+    "UNION BY NAME preserves the requested name alignment and duplicate removal."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "stack_cormorant",
+    "UNION BY NAME",
+    "west",
+    "east"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Rename our combined CTE from stack_vesper to stack_cormorant.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `UNION BY NAME` / `UNION ALL BY NAME` | Combine **by column name**; missing columns filled with `NULL` |",
+     "page": "sql/query-syntax/ctes-set-operations-unnest.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `UNION` | Rows from both, duplicates removed |",
+     "page": "sql/query-syntax/ctes-set-operations-unnest.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "combined CTE name",
+     "from": "stack_vesper",
+     "to": "stack_cormorant"
+    }
+   ],
+   "affects": [
+    14,
+    16,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nWITH stack_cormorant AS (\n    SELECT * FROM west\n    UNION BY NAME\n    SELECT * FROM east\n)\n```\n\n`UNION BY NAME` aligns columns by name and removes duplicate rows.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "One feed now carries list-valued diagnostics. What rows come from SELECT unnest([1, 2, 3]), unnest([10, 11]);? Separately, how many rows does unnest([[1, 2, 3], [4, 5]], recursive := true) produce?",
+   "asks": [
+    "Give the aligned two-list unnest result",
+    "Give the recursive unnest row count"
+   ],
+   "standalone_question": "What rows result from SELECT unnest([1, 2, 3]), unnest([10, 11]);, and how many rows result from unnest([[1, 2, 3], [4, 5]], recursive := true)?",
+   "answer": "The two-list SELECT returns (1, 10), (2, 11), (3, NULL): the lists align by position, with NULL padding. The recursive example produces 5 rows.",
+   "key_facts": [
+    "The parallel unnests return (1, 10), (2, 11), (3, NULL).",
+    "The recursive nested-list example produces 5 rows."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "(1, 10), (2, 11), (3, NULL)",
+    "5 rows",
+    "recursive := true"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "SELECT unnest([1, 2, 3]), unnest([10, 11]);         -- (1, 10), (2, 11), (3, NULL)",
+     "page": "sql/query-syntax/ctes-set-operations-unnest.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT unnest([[1, 2, 3], [4, 5]], recursive := true);                                 -- 5 rows",
+     "page": "sql/query-syntax/ctes-set-operations-unnest.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The first query returns `(1, 10)`, `(2, 11)`, and `(3, NULL)`. Recursive unnesting returns 5 rows.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "My reconciliation report joins feeds and then groups them. Can I rely on either operation to retain input order? Also, what setting controls insertion-order preservation into sinks, and what is its default?",
+   "asks": [
+    "State join and grouping order guarantees",
+    "Identify the sink insertion-order setting and default"
+   ],
+   "standalone_question": "Do joins or grouping guarantee input-order preservation, and which setting controls insertion-order preservation into sinks with what default?",
+   "answer": "Neither JOIN nor GROUP BY guarantees input order. The sink setting is preserve_insertion_order, default true; it does not turn joins or grouping into order-preserving operations.",
+   "key_facts": [
+    "JOIN and GROUP BY do not guarantee input order.",
+    "preserve_insertion_order defaults to true and governs preservation into sinks."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "JOIN",
+    "GROUP BY",
+    "preserve_insertion_order",
+    "true"
+   ],
+   "evidence_pages": [
+    "sql/dialect/introduction-and-compatibility.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "**Do not guarantee order:** `FROM` with multiple tables/subqueries, `JOIN`, `UNION`, `USING SAMPLE`, whole-table aggregation input order, `GROUP BY`, `ORDER BY` (not necessarily stable), scalar subqueries.",
+     "page": "sql/dialect/introduction-and-compatibility.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`preserve_insertion_order` (default `true`) governs whether order is kept into sinks (`COPY ... TO`, `INSERT`, CTAS, client results);",
+     "page": "sql/dialect/introduction-and-compatibility.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "No. Joins and `GROUP BY` do not guarantee input-order preservation. The `preserve_insertion_order` setting controls insertion-order preservation into sinks; it defaults to `true`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm normalizing numeric feed fields before reconciliation. What do CAST(3.5 AS INTEGER) and CAST(-1.7 AS INTEGER) return? For 999 cast to TINYINT, how do I get NULL rather than abort on overflow?",
+   "asks": [
+    "Give the two rounded integer-cast results",
+    "Show overflow-tolerant conversion of 999 to TINYINT"
+   ],
+   "standalone_question": "What results do CAST(3.5 AS INTEGER) and CAST(-1.7 AS INTEGER) produce, and how can converting 999 to TINYINT return NULL on overflow?",
+   "answer": "The integer casts return 4 and -2, respectively. Use TRY_CAST(999 AS TINYINT), which returns NULL instead of an overflow error.",
+   "key_facts": [
+    "The lossy integer casts round 3.5 to 4 and -1.7 to -2.",
+    "TRY_CAST(999 AS TINYINT) returns NULL instead of raising the out-of-range conversion error."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "4",
+    "-2",
+    "TRY_CAST",
+    "999",
+    "TINYINT",
+    "NULL"
+   ],
+   "evidence_pages": [
+    "sql/data-types/overview-and-casting.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "**Lossy casts** round: `CAST(3.5 AS INTEGER)` → 4, `CAST(-1.7 AS INTEGER)` → −2 (see rounding rules on the numeric page).",
+     "page": "sql/data-types/overview-and-casting.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT CAST(999 AS TINYINT);",
+     "page": "sql/data-types/overview-and-casting.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Use `TRY_CAST` to get `NULL` instead.",
+     "page": "sql/data-types/overview-and-casting.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`CAST(3.5 AS INTEGER)` returns `4`, and `CAST(-1.7 AS INTEGER)` returns `-2` (rounding to the nearest integer). Use `TRY_CAST(999 AS TINYINT)` to get `NULL` instead of an overflow error.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the implementation ticket, which pilot ticker are we using now, what is the combined CTE called now, and which clause filters the row_number winner without an outer query?",
+   "asks": [
+    "Identify the current pilot ticker",
+    "Identify the current combined CTE name",
+    "Identify the direct window-result filter clause"
+   ],
+   "standalone_question": "Identify the project's current pilot ticker, its current combined CTE name, and the clause that filters a row_number winner without an outer query.",
+   "answer": "Pilot ticker: QX29. Combined CTE: stack_cormorant. Window-result filter: QUALIFY.",
+   "key_facts": [
+    "The current pilot ticker is QX29.",
+    "The current combined CTE name is stack_cormorant.",
+    "QUALIFY filters the row_number window result without an outer query."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "QX29",
+    "stack_cormorant",
+    "QUALIFY"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    10,
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "Switch our pilot ticker from QX17 to QX29.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Rename our combined CTE from stack_vesper to stack_cormorant.",
+     "user_turn": 10,
+     "fact_idx": 1
+    },
+    {
+     "quote": "`QUALIFY` filters the results of **window functions**, as `HAVING` does for aggregates, avoiding a subquery or CTE.",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Remind me of the current pilot ticker. For its as-of report, if I use USING (ticker, \"when\") and SELECT *, whose time appears, and which explicit time aliases make both timestamps visible?",
+   "asks": [
+    "Recall the current pilot ticker",
+    "Explain merged as-of time and explicit timestamp aliases"
+   ],
+   "standalone_question": "What is the project's current pilot ticker, and in a holdings/prices as-of report using USING (ticker, \"when\") and SELECT *, whose time appears and which explicit aliases expose both timestamps?",
+   "answer": "The ticker is QX29. SELECT * with that ASOF USING form returns the left holdings time. Select h.\"when\" AS holdings_when and p.\"when\" AS prices_when explicitly to expose both timestamps.",
+   "key_facts": [
+    "The current pilot ticker is QX29.",
+    "ASOF USING returns the left time in SELECT *; explicit holdings_when and prices_when aliases expose both times."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "QX29",
+    "holdings_when",
+    "prices_when",
+    "SELECT *",
+    "USING"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Switch our pilot ticker from QX17 to QX29.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`SELECT *` then returns the merged `ticker` and `when` from the **left** table;",
+     "page": "sql/query-syntax/joins.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "SELECT h.ticker, h.when AS holdings_when, p.when AS prices_when, h.shares, p.price",
+     "page": "sql/query-syntax/joins.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 11,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For the audit variant, what is the combined CTE's current name, and which operator should its body use to retain duplicate rows while aligning columns by name?",
+   "asks": [
+    "Recall the current combined CTE name",
+    "Identify the duplicate-preserving name-aligned operator"
+   ],
+   "standalone_question": "What is the project's current combined CTE name, and which set operator should its audit variant use to retain duplicate rows and align columns by name?",
+   "answer": "Use the current name stack_cormorant, with UNION ALL BY NAME in the audit variant's body.",
+   "key_facts": [
+    "The current combined CTE name is stack_cormorant.",
+    "UNION ALL BY NAME retains duplicate rows while aligning columns by name."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "stack_cormorant",
+    "UNION ALL BY NAME"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Rename our combined CTE from stack_vesper to stack_cormorant.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `UNION BY NAME` / `UNION ALL BY NAME` | Combine **by column name**; missing columns filled with `NULL` |",
+     "page": "sql/query-syntax/ctes-set-operations-unnest.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `UNION ALL` | Rows from both, duplicates kept |",
+     "page": "sql/query-syntax/ctes-set-operations-unnest.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 6,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the final write-path check: state our current ticker, combined CTE name, and winner column with its ordering direction; give the exact failure message if multiple source rows affect one target row in MERGE; and say whether JOIN or GROUP BY guarantees input order.",
+   "asks": [
+    "State the current project ticker, CTE name, and winner ordering",
+    "Give the multiple-match MERGE failure message",
+    "State join and grouping input-order guarantees"
+   ],
+   "standalone_question": "State the project's current ticker, combined CTE name, and winner column with ordering direction; give the exact MERGE failure message for multiple source rows affecting one target row; and state whether JOIN or GROUP BY guarantees input order.",
+   "answer": "Use ticker QX29, combined CTE stack_cormorant, and winner ordering landing_seq_73 DESC. The MERGE error is `MERGE INTO command cannot affect the same target row more than once`. Neither JOIN nor GROUP BY guarantees input order.",
+   "key_facts": [
+    "The current configuration is QX29, stack_cormorant, and landing_seq_73 DESC.",
+    "The failure message is MERGE INTO command cannot affect the same target row more than once.",
+    "Neither JOIN nor GROUP BY guarantees input order."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "QX29",
+    "stack_cormorant",
+    "landing_seq_73",
+    "DESC",
+    "MERGE INTO command cannot affect the same target row more than once",
+    "JOIN",
+    "GROUP BY"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    10,
+    3,
+    6,
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "Switch our pilot ticker from QX17 to QX29.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Rename our combined CTE from stack_vesper to stack_cormorant.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "our winner column is landing_seq_73: keep its greatest value per ticker.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "if a target row matches several source rows under a `WHEN MATCHED` action, it fails with `MERGE INTO command cannot affect the same target row more than once`",
+     "page": "sql/statements/modifying-data.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**Do not guarantee order:** `FROM` with multiple tables/subqueries, `JOIN`, `UNION`, `USING SAMPLE`, whole-table aggregation input order, `GROUP BY`, `ORDER BY` (not necessarily stable), scalar subqueries.",
+     "page": "sql/dialect/introduction-and-compatibility.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  }
+ ],
+ "edits": [
+  {
+   "date": "2026-11-29",
+   "by": "검수 결정 반영 (Claude 1차 판정, 손 수정)",
+   "items": [
+    "턴 7: standalone_question 의 'including the excess left row' 가 답(버리지 않음)을 암시해 원래 질문처럼 'does it discard the excess left row?' 로. closed-book 재검사"
+   ]
+  }
+ ]
+}

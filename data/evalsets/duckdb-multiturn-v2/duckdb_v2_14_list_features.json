@@ -1,0 +1,2701 @@
+{
+ "schema_version": 2,
+ "scenario_id": "duckdb_v2_14_list_features",
+ "title": "Building and revising list-based feature vectors",
+ "topic": "Computing feature vectors from lists",
+ "status": "final",
+ "bundle": [
+  "sql/functions/list-array-and-lambda.md",
+  "sql/data-types/nested-types.md",
+  "sql/functions/struct-map-and-union.md",
+  "sql/functions/overview-numeric-and-utility.md",
+  "sql/functions/aggregate.md",
+  "clients/python/expressions-udfs-and-types.md",
+  "sql/dialect/friendly-sql.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_duckdb",
+   "206a6de01dcb"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-115406_duckdb_v2_14_list_features",
+  "attempts": 1,
+  "created_at": "2026-11-29T11:57:08"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm building per-row feature vectors. Our scaling multiplier is 13. Show an inline SQL lambda that scales [1, 2, NULL, 3], including the resulting list.",
+   "asks": [
+    "Scale the example list with an inline SQL lambda"
+   ],
+   "standalone_question": "I'm building per-row feature vectors. Our scaling multiplier is 13. Show an inline SQL lambda that scales [1, 2, NULL, 3], including the resulting list.",
+   "answer": "SELECT list_transform([1, 2, NULL, 3], lambda x: x * 13);\n-- [13, 26, NULL, 39]",
+   "key_facts": [
+    "The project's scaling multiplier is 13.",
+    "list_transform maps the inline lambda over the list, and arithmetic on the NULL element leaves it NULL."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "13",
+    "list_transform",
+    "lambda x:",
+    "NULL"
+   ],
+   "evidence_pages": [
+    "sql/functions/list-array-and-lambda.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our scaling multiplier is 13.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT list_transform([1, 2, NULL, 3], lambda x: x + 1);                     -- [2, 3, NULL, 4]",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nSELECT list_transform([1, 2, NULL, 3], x -> x * 13);\n```\n\nResult: `[13, 26, NULL, 39]`",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our stored feature width is 5. How do I cast [3, 2, 1, 0, 8] to a fixed-width integer vector, and does slicing that vector produce another fixed-width array?",
+   "asks": [
+    "Cast the vector to the chosen fixed width",
+    "Identify the type returned by array slicing"
+   ],
+   "standalone_question": "Our stored feature width is 5. How do I cast [3, 2, 1, 0, 8] to a fixed-width integer vector, and does slicing that vector produce another fixed-width array?",
+   "answer": "Use `[3, 2, 1, 0, 8]::INTEGER[5]`; the list length must match the array dimension. Slicing an ARRAY returns a LIST, not another fixed-width ARRAY.",
+   "key_facts": [
+    "The chosen stored feature width is 5.",
+    "A cast to a fixed-length ARRAY requires matching dimensions.",
+    "Slicing an ARRAY returns a LIST."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "5",
+    "INTEGER",
+    "ARRAY",
+    "LIST"
+   ],
+   "evidence_pages": [
+    "sql/data-types/nested-types.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our stored feature width is 5.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT [3, 2, 1]::INTEGER[3];                    -- dimensions must match",
+     "page": "sql/data-types/nested-types.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "SELECT id, arr[1:2] AS elements FROM array_table;   -- slicing returns a LIST",
+     "page": "sql/data-types/nested-types.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "Use DuckDB’s fixed-size `ARRAY` type:\n\n```sql\nCAST([3, 2, 1, 0, 8] AS INTEGER[5])\n```\n\nSlicing it produces a variable-length `LIST`, not another fixed-width array.",
+    "fact_results": [
+     true,
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "For that fixed-width representation, our scalar output is named pulse_energy. Show a SQL expression for the sum of squared elements of a column v using list functions rather than expanding rows.",
+   "asks": [
+    "Compute the named sum-of-squares scalar without expanding rows"
+   ],
+   "standalone_question": "For the project's fixed-width vector representation, our scalar output is named pulse_energy. Show a SQL expression for the sum of squared elements of a column v using list functions rather than expanding rows.",
+   "answer": "list_sum(list_transform(v, lambda x: x * x)) AS pulse_energy\n\nList functions work on ARRAY values too, so no row expansion is needed.",
+   "key_facts": [
+    "The scalar output is named pulse_energy.",
+    "list_transform can square the elements and list_sum can aggregate them; these list functions also work on ARRAY values."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "pulse_energy",
+    "v",
+    "list_sum",
+    "list_transform",
+    "ARRAY"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "our scalar output is named pulse_energy.",
+     "user_turn": 2,
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT list_sum([2, 4, 8, 42]);                                 -- 56 (rewrite)",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `list_transform(list, lambda)` (`list_apply`, `array_transform`, `array_apply`, `apply`) | Map each element |",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "All list functions work on arrays, plus array-native functions such as `array_cross_product`.",
+     "page": "sql/data-types/nested-types.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 2,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nlist_sum(list_transform(v, x -> x * x)) AS pulse_energy\n```",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change our scaling multiplier from 13 to 19. What is the revised inline-lambda query and result for [1, 2, NULL, 3]?",
+   "asks": [
+    "Revise the scaling query and its result"
+   ],
+   "standalone_question": "Change our scaling multiplier from 13 to 19. What is the revised inline-lambda query and result for [1, 2, NULL, 3]?",
+   "answer": "SELECT list_transform([1, 2, NULL, 3], lambda x: x * 19);\n-- [19, 38, NULL, 57]",
+   "key_facts": [
+    "The active scaling multiplier changes from 13 to 19.",
+    "list_transform applies the multiplication elementwise and preserves the NULL element under this arithmetic."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "13",
+    "19",
+    "list_transform",
+    "NULL"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change our scaling multiplier from 13 to 19.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Our scaling multiplier is 13.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT list_transform([1, 2, NULL, 3], lambda x: x + 1);                     -- [2, 3, NULL, 4]",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "scaling multiplier",
+     "from": 13,
+     "to": 19
+    }
+   ],
+   "affects": [
+    9,
+    14,
+    15
+   ],
+   "source_turn": null,
+   "recall_distance": 3,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nSELECT list_transform([1, 2, NULL, 3], x -> x * 19);\n```\n\nResult: `[19, 38, NULL, 57]`",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For numeric feature normalization, what does 5 / 2 return, and how do I call sqrt on the literal 2 using dot chaining without a parser error?",
+   "asks": [
+    "Evaluate integer operands with slash division",
+    "Use dot chaining on a numeric literal"
+   ],
+   "standalone_question": "For numeric feature normalization, what does 5 / 2 return, and how do I call sqrt on the literal 2 using dot chaining without a parser error?",
+   "answer": "`5 / 2` returns `2.5`. Write `SELECT (2).sqrt();`; numeric literals need parentheses for dot chaining.",
+   "key_facts": [
+    "5 / 2 returns 2.5 because slash performs floating-point division even with integer operands.",
+    "The dot-chaining form is (2).sqrt(); writing 2.sqrt() causes a Parser Error."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "5 / 2",
+    "2.5",
+    "(2).sqrt()",
+    "2.sqrt()",
+    "Parser Error"
+   ],
+   "evidence_pages": [
+    "sql/functions/overview-numeric-and-utility.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `/` | **Float** division | `5 / 2` | `2.5` |",
+     "page": "sql/functions/overview-numeric-and-utility.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT (2).sqrt();          -- numeric literals need parentheses; 2.sqrt() is a Parser Error",
+     "page": "sql/functions/overview-numeric-and-utility.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "In DuckDB, `5 / 2` returns `2.5` (floating-point division). Use `(2).sqrt()` to call `sqrt` on the literal with dot chaining.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For a diagnostic view of a vector, what does list_sort([1, 3, NULL, 2], 'DESC', 'NULLS FIRST') return, and can list_reverse_sort take both of those ordering strings?",
+   "asks": [
+    "Evaluate the explicit descending list sort",
+    "Check the reverse-sort argument signature"
+   ],
+   "standalone_question": "For a diagnostic view of a vector, what does list_sort([1, 3, NULL, 2], 'DESC', 'NULLS FIRST') return, and can list_reverse_sort take both of those ordering strings?",
+   "answer": "The result is `[NULL, 3, 2, 1]`. No: `list_reverse_sort` takes only the NULL-order argument, not an additional ASC/DESC argument.",
+   "key_facts": [
+    "The explicit descending, NULLS FIRST example returns [NULL, 3, 2, 1].",
+    "list_reverse_sort takes only the NULL order."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "[NULL, 3, 2, 1]",
+    "list_reverse_sort",
+    "NULLS FIRST"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "SELECT list_sort([1, 3, NULL, 2], 'DESC', 'NULLS FIRST');  -- [NULL, 3, 2, 1]",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Optional second argument `'ASC'`/`'DESC'`, third `'NULLS FIRST'`/`'NULLS LAST'`; `list_reverse_sort` takes only the `NULL` order.",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 5,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`list_sort([1, 3, NULL, 2], 'DESC', 'NULLS FIRST')` returns `[NULL, 3, 2, 1]`.\n\n`list_reverse_sort` sorts descending by default and accepts a null-ordering string, but not both ordering strings.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "d: 무작위 표본 (시드 20261128)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] list_sort 예시와 list_reverse_sort 인자 원문 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "When assembling vectors from rows, what does list(DISTINCT x ORDER BY x DESC) produce for x values 1, 2, 2, 3, and what does a list aggregate return on an empty group?",
+   "asks": [
+    "Evaluate the ordered distinct list aggregate",
+    "Identify the empty-group result"
+   ],
+   "standalone_question": "When assembling vectors from rows, what does list(DISTINCT x ORDER BY x DESC) produce for x values 1, 2, 2, 3, and what does a list aggregate return on an empty group?",
+   "answer": "The ordered distinct aggregate produces `[3, 2, 1]`. On an empty group, `list` returns `NULL`, not `[]`.",
+   "key_facts": [
+    "The ordered distinct example produces [3, 2, 1].",
+    "An empty-group list aggregate returns NULL rather than an empty list."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "[3, 2, 1]",
+    "list",
+    "NULL",
+    "[]"
+   ],
+   "evidence_pages": [
+    "sql/functions/aggregate.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "SELECT list(DISTINCT x ORDER BY x DESC) FROM (VALUES (1), (2), (2), (3)) t(x);              -- [3, 2, 1]",
+     "page": "sql/functions/aggregate.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "All general aggregates **except `count` return `NULL` on empty groups** — `list` does not return `[]`, `sum` not `0`, `string_agg` not `''`.",
+     "page": "sql/functions/aggregate.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`list(DISTINCT x ORDER BY x DESC)` returns `[3, 2, 1]`. On an empty group, the list aggregate returns `NULL`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "Use -9 as our padding value. For an empty aggregate result, show an expression around list(x) that returns a vector of our chosen stored width rather than NULL.",
+   "asks": [
+    "Replace an empty aggregate result and pad it to the chosen width"
+   ],
+   "standalone_question": "Use -9 as our padding value. For an empty aggregate result, show an expression around list(x) that returns a vector of the project's chosen stored width rather than NULL.",
+   "answer": "list_resize(coalesce(list(x), []), 5, -9)\n\nFor an empty aggregate result this produces `[-9, -9, -9, -9, -9]` as a LIST.",
+   "key_facts": [
+    "The padding value is -9.",
+    "The stored width remains 5.",
+    "Replace the empty aggregate's NULL with an empty list using coalesce, then use list_resize to pad it."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "-9",
+    "5",
+    "list_resize",
+    "coalesce",
+    "list",
+    "NULL"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    6,
+    1,
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Use -9 as our padding value.",
+     "user_turn": 7,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Our stored feature width is 5.",
+     "user_turn": 1,
+     "fact_idx": 1
+    },
+    {
+     "quote": "All general aggregates **except `count` return `NULL` on empty groups** — `list` does not return `[]`, `sum` not `0`, `string_agg` not `''`.",
+     "page": "sql/functions/aggregate.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "| `coalesce(expr, ...)`, `ifnull(expr, other)` | First non-`NULL` value |",
+     "page": "sql/functions/overview-numeric-and-utility.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "| `list_resize(list, size[, value])` | Resize, padding with `value` or `NULL` |",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.3333333333333333,
+    "response": "```sql\nCOALESCE(list(x), array_resize([]::INTEGER[], <stored_width>, -9))\n```\n\nReplace `<stored_width>` with the project’s chosen width.",
+    "fact_results": [
+     true,
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm packaging feature diagnostics into structs. What does struct_update({'a': 1, 'b': 2}, b := 3, c := 4) return, and could struct_insert perform that same update of b?",
+   "asks": [
+    "Evaluate the struct update",
+    "Check whether struct_insert can replace an existing field"
+   ],
+   "standalone_question": "I'm packaging feature diagnostics into structs. What does struct_update({'a': 1, 'b': 2}, b := 3, c := 4) return, and could struct_insert perform that same update of b?",
+   "answer": "It returns `{'a': 1, 'b': 3, 'c': 4}`. `struct_insert` cannot update the existing `b` field; it only adds fields.",
+   "key_facts": [
+    "The struct_update example returns {'a': 1, 'b': 3, 'c': 4}.",
+    "struct_insert only adds fields and cannot update an existing field."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "struct_update",
+    "{'a': 1, 'b': 3, 'c': 4}",
+    "struct_insert"
+   ],
+   "evidence_pages": [
+    "sql/functions/struct-map-and-union.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `struct_update(struct, name := any, ...)` | `struct_update({'a': 1, 'b': 2}, b := 3, c := 4)` | `{'a': 1, 'b': 3, 'c': 4}` (add or update) |",
+     "page": "sql/functions/struct-map-and-union.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `struct_insert(struct, name := any, ...)` | `struct_insert({'a': 1}, b := 2)` | `{'a': 1, 'b': 2}` (add only) |",
+     "page": "sql/functions/struct-map-and-union.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`struct_update({'a': 1, 'b': 2}, b := 3, c := 4)` returns `{'a': 1, 'b': 3, 'c': 4}`. `struct_insert` can’t replace the existing `b`; it’s for adding new fields.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "code",
+   "question": "What multiplier is active now, and what inline-lambda expression should I use to scale [1, 2, NULL, 3] while retaining its missing element?",
+   "asks": [
+    "Recall the active multiplier",
+    "Apply the inline transformation while retaining the missing element"
+   ],
+   "standalone_question": "What is the project's currently active scaling multiplier, and what inline-lambda expression should scale [1, 2, NULL, 3] while retaining its missing element?",
+   "answer": "The active multiplier is `19`.\n\nSELECT list_transform([1, 2, NULL, 3], lambda x: x * 19);\n-- [19, 38, NULL, 57]",
+   "key_facts": [
+    "The active multiplier is 19, not the original 13.",
+    "Use list_transform with an inline lambda; the NULL element stays NULL under multiplication."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "19",
+    "13",
+    "list_transform",
+    "NULL"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3,
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change our scaling multiplier from 13 to 19.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT list_transform([1, 2, NULL, 3], lambda x: x + 1);                     -- [2, 3, NULL, 4]",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Rename our scalar output from pulse_energy to pulse_power. Show a struct_pack expression containing the sum of squared elements of v under the new field name.",
+   "asks": [
+    "Package the sum of squares under the renamed field"
+   ],
+   "standalone_question": "Rename our scalar output from pulse_energy to pulse_power. Show a struct_pack expression containing the sum of squared elements of v under the new field name.",
+   "answer": "struct_pack(pulse_power := list_sum(list_transform(v, lambda x: x * x)))",
+   "key_facts": [
+    "The scalar output name changes from pulse_energy to pulse_power.",
+    "struct_pack uses name := expression, allowing the list_transform and list_sum computation to be stored as a named field."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "pulse_energy",
+    "pulse_power",
+    "struct_pack",
+    "list_sum",
+    "list_transform",
+    "v"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    2,
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "Rename our scalar output from pulse_energy to pulse_power.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "our scalar output is named pulse_energy.",
+     "user_turn": 2,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `struct_pack(name := any, ...)` | `struct_pack(i := 4, s := 'string')` | `{'i': 4, 's': string}` |",
+     "page": "sql/functions/struct-map-and-union.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "SELECT list_sum([2, 4, 8, 42]);                                 -- 56 (rewrite)",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `list_transform(list, lambda)` (`list_apply`, `array_transform`, `array_apply`, `apply`) | Map each element |",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "scalar output name",
+     "from": "pulse_energy",
+     "to": "pulse_power"
+    }
+   ],
+   "affects": [
+    14,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nstruct_pack(pulse_power := list_sum(list_transform(v, x -> x * x)))\n```",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "d: 무작위 표본 (시드 20261128)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] 이름 갱신 반영. F1 은 struct_pack 문법이라 다소 일반적. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For positional feature diagnostics, if t is (42, 'duck'), what do t[1] and struct_extract_at(t, 2) return, and is dot notation available for that tuple?",
+   "asks": [
+    "Evaluate the two positional tuple accesses",
+    "Check tuple dot-notation support"
+   ],
+   "standalone_question": "For positional feature diagnostics, if t is (42, 'duck'), what do t[1] and struct_extract_at(t, 2) return, and is dot notation available for that tuple?",
+   "answer": "`t[1]` returns `42`, and `struct_extract_at(t, 2)` returns `'duck'`. Tuple access is 1-based; dot notation is not available.",
+   "key_facts": [
+    "For the example tuple, t[1] returns 42 and struct_extract_at(t, 2) returns 'duck'.",
+    "Tuples use 1-based positional access and do not support dot notation."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "t[1]",
+    "struct_extract_at(t, 2)",
+    "42",
+    "'duck'",
+    "1-based"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "SELECT t[1] AS first, struct_extract_at(t, 2) AS second FROM (SELECT (42, 'duck') AS t);",
+     "page": "sql/data-types/nested-types.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Access by 1-based position with `t[1]`, `struct_extract` or `struct_extract_at` (no dot notation).",
+     "page": "sql/data-types/nested-types.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`t[1]` returns `42`, and `struct_extract_at(t, 2)` returns `'duck'`. Dot notation isn’t available for this positional tuple; it’s for named struct fields.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm moving the vector projection into Python expressions. For a relation with l = [1, 2, 3], what does selecting fn(\"list_transform\", col(\"l\"), lambda v: v * 10) return, and would replacing col(\"l\") with the plain string \"l\" still reference the column?",
+   "asks": [
+    "Evaluate the Python expression transformation",
+    "Distinguish a column expression from a plain string argument"
+   ],
+   "standalone_question": "I'm moving the vector projection into Python expressions. For a relation with l = [1, 2, 3], what does selecting fn(\"list_transform\", col(\"l\"), lambda v: v * 10) return, and would replacing col(\"l\") with the plain string \"l\" still reference the column?",
+   "answer": "The selected list is `[10, 20, 30]` (`fetchall()` returns `[([10, 20, 30],)]`). No: plain string arguments to `fn` are literal values, so use `col(\"l\")` to reference the column.",
+   "key_facts": [
+    "The Python list_transform example returns [([10, 20, 30],)] from fetchall().",
+    "A plain string argument to fn is a value, not a column reference."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "[([10, 20, 30],)]",
+    "fn",
+    "col(\"l\")"
+   ],
+   "evidence_pages": [
+    "clients/python/expressions-udfs-and-types.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "print(rel.select(fn(\"list_transform\", col(\"l\"), lambda v: v * 10)).fetchall())  # [([10, 20, 30],)]",
+     "page": "clients/python/expressions-udfs-and-types.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Functions:** plain string arguments are values (`fn('upper', 's')` passes the text `s`).",
+     "page": "clients/python/expressions-udfs-and-types.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "It returns a list containing `[10, 20, 30]`. Use `col(\"l\")` to reference the column; `\"l\"` is not the same column reference in this expression and may be treated as a literal.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For choosing the first available feature across a, b, c, suppose those columns contain NULL, 42, true. How does coalesce(COLUMNS(['a', 'b', 'c'])) differ from coalesce(UNPACK(COLUMNS(['a', 'b', 'c'])))?",
+   "asks": [
+    "Compare per-column evaluation with unpacking into one coalesce call"
+   ],
+   "standalone_question": "For choosing the first available feature across a, b, c, suppose those columns contain NULL, 42, true. How does coalesce(COLUMNS(['a', 'b', 'c'])) differ from coalesce(UNPACK(COLUMNS(['a', 'b', 'c'])))?",
+   "answer": "Without `UNPACK`, the expression is applied separately and produces three columns. With `UNPACK`, the columns become arguments to one `coalesce` call, producing one result: `42`.",
+   "key_facts": [
+    "coalesce(COLUMNS(...)) in this example produces three columns.",
+    "coalesce(UNPACK(COLUMNS(...))) in this example produces one result, 42."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "UNPACK",
+    "coalesce",
+    "COLUMNS",
+    "42"
+   ],
+   "evidence_pages": [
+    "sql/dialect/friendly-sql.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "SELECT coalesce(COLUMNS(['a', 'b', 'c'])) AS result FROM (SELECT NULL a, 42 b, true c);          -- 3 columns",
+     "page": "sql/dialect/friendly-sql.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT coalesce(UNPACK(COLUMNS(['a', 'b', 'c']))) AS result FROM (SELECT NULL AS a, 42 AS b, true AS c);   -- 42",
+     "page": "sql/dialect/friendly-sql.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`COLUMNS(...)` applies the function separately to each selected column, so the first form returns the per-column values: `NULL`, `42`, and `true`. `UNPACK` passes the columns as arguments to one `coalesce`, which skips `NULL` and returns `42` (assuming DuckDB can resolve a common type for the arguments).",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "Before I freeze the SQL projection: which multiplier and scalar output name are active, what value and type does slicing [3, 2, 1]::INTEGER[3] with [1:2] produce, and which inline lambda syntax is enabled by default in DuckDB 2.0?",
+   "asks": [
+    "Identify the active scaling and output-name configuration",
+    "Evaluate the array slice and identify its type",
+    "Identify the default inline lambda syntax"
+   ],
+   "standalone_question": "Before freezing the SQL feature projection, which project multiplier and scalar output name are currently active, what value and type does slicing [3, 2, 1]::INTEGER[3] with [1:2] produce, and which inline lambda syntax is enabled by default in DuckDB 2.0?",
+   "answer": "1. Multiplier: `19`; scalar output name: `pulse_power`.\n2. The slice is `[3, 2]`, returned as a LIST rather than a fixed-length ARRAY.\n3. Use `lambda x : ...`. DuckDB 2.0 disables the single-arrow form by default.",
+   "key_facts": [
+    "The active configuration uses multiplier 19 and scalar output name pulse_power.",
+    "The inclusive [1:2] slice returns [3, 2] as a LIST.",
+    "DuckDB 2.0 enables lambda x : ... by default, not the deprecated single-arrow syntax."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "19",
+    "pulse_power",
+    "LIST",
+    "lambda x : ...",
+    "DuckDB 2.0"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3,
+    10,
+    1,
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change our scaling multiplier from 13 to 19.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Rename our scalar output from pulse_energy to pulse_power.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Indexing is **1-based**; negative indexes count from the end; slices are inclusive:",
+     "page": "sql/data-types/nested-types.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "SELECT id, arr[1:2] AS elements FROM array_table;   -- slicing returns a LIST",
+     "page": "sql/data-types/nested-types.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**DuckDB 2.0 disables it by default** (`lambda_syntax = 'default'` allows only `lambda x : ...`).",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For my regression assertions, what scaling multiplier should I expect now, and what does list_distinct([1, NULL, 1, 2]) guarantee about missing values, duplicates, and order?",
+   "asks": [
+    "Recall the active scaling multiplier",
+    "State the guarantees of list_distinct"
+   ],
+   "standalone_question": "For regression assertions, what is the project's currently active scaling multiplier, and what does list_distinct([1, NULL, 1, 2]) guarantee about missing values, duplicates, and order?",
+   "answer": "Expect multiplier `19`. `list_distinct` removes the NULL and duplicate elements, leaving the values 1 and 2, but it does not preserve or guarantee their order.",
+   "key_facts": [
+    "The current scaling multiplier is 19.",
+    "list_distinct removes both duplicates and NULLs and does not preserve order."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "19",
+    "list_distinct",
+    "NULL"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3,
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change our scaling multiplier from 13 to 19.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `list_distinct(list)` | Remove duplicates **and `NULL`s**; order not preserved |",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The active scaling multiplier is **1×**. `list_distinct([1, NULL, 1, 2])` removes `NULL` and duplicates, returning `1` and `2` in no guaranteed order.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What padding sentinel did we choose, and why can't the empty-group list aggregate itself be assumed to supply an empty list before padding?",
+   "asks": [
+    "Recall the padding sentinel",
+    "Explain the empty-group aggregate behavior"
+   ],
+   "standalone_question": "What padding sentinel did the project choose, and why can't an empty-group list aggregate itself be assumed to supply an empty list before padding?",
+   "answer": "The padding sentinel is `-9`. An empty-group `list` aggregate returns `NULL`, not `[]`, so the NULL must be replaced before applying the empty-list padding approach.",
+   "key_facts": [
+    "The chosen padding sentinel is -9.",
+    "The list aggregate returns NULL on an empty group, not an empty list."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "-9",
+    "list",
+    "NULL",
+    "[]"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    7,
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "Use -9 as our padding value.",
+     "user_turn": 7,
+     "fact_idx": 0
+    },
+    {
+     "quote": "All general aggregates **except `count` return `NULL` on empty groups** — `list` does not return `[]`, `sum` not `0`, `string_agg` not `''`.",
+     "page": "sql/functions/aggregate.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The padding sentinel is `NULL`. An empty-group `list` aggregate returns SQL `NULL`, not `[]`, so it must be coalesced to an empty list before padding; otherwise the result remains `NULL`.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the Python projection tests: what scalar output name is active, what does fetchall() return after selecting fn(\"list_transform\", col(\"l\"), lambda v: v * 10) from l = [1, 2, 3], and does fn('upper', 's') read a column or pass text?",
+   "asks": [
+    "Recall the active scalar output name",
+    "Give the Python transformation's fetched result",
+    "Identify the meaning of the plain string function argument"
+   ],
+   "standalone_question": "For the project's Python projection tests, what scalar output name is currently active, what does fetchall() return after selecting fn(\"list_transform\", col(\"l\"), lambda v: v * 10) from l = [1, 2, 3], and does fn('upper', 's') read a column or pass text?",
+   "answer": "1. The scalar output name is `pulse_power`.\n2. `fetchall()` returns `[([10, 20, 30],)]`.\n3. `fn('upper', 's')` passes the literal text `s`; it does not read a column.",
+   "key_facts": [
+    "The active scalar output name is pulse_power.",
+    "The Python transformation example fetches [([10, 20, 30],)].",
+    "fn('upper', 's') passes literal text rather than referencing a column."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "negation",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "pulse_power",
+    "[([10, 20, 30],)]",
+    "fn('upper', 's')"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    10,
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "Rename our scalar output from pulse_energy to pulse_power.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "print(rel.select(fn(\"list_transform\", col(\"l\"), lambda v: v * 10)).fetchall())  # [([10, 20, 30],)]",
+     "page": "clients/python/expressions-udfs-and-types.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**Functions:** plain string arguments are values (`fn('upper', 's')` passes the text `s`).",
+     "page": "clients/python/expressions-udfs-and-types.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.6666666666666666,
+    "accuracy": 0.6666666666666666,
+    "response": "The scalar output name is `upper('s')`. The list projection’s `fetchall()` returns `[([10, 20, 30],)]`. In `fn('upper', 's')`, `'s'` is text, not a column reference; use `col('s')` to read a column.",
+    "fact_results": [
+     false,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  }
+ ]
+}

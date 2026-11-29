@@ -4,6 +4,9 @@ multiturn-v2 시나리오 후보 생성 (생성 모델 gpt-6.1-sol, 프롬프트
     python src/multiturn/scenario_gen.py --bundle v2_01 --scenario-id v2_01_auth_switch
     python src/multiturn/scenario_gen.py --bundle v2_01 --scenario-id v2_01_auth_switch --dry-run   # 프롬프트만 저장
 
+다른 도메인 (위키는 OPENWIKI_DIR 로 고른다)
+    OPENWIKI_DIR=data/openwiki/duckdb-en python src/multiturn/scenario_gen.py --prompt-version v3_duckdb         --bundles docs/experiments/duckdb_multiturn_v2/bundles.json --out-dir data/evalsets/duckdb-multiturn-v2         --bundle duckdb_v2_01_python_service --scenario-id duckdb_v2_01_python_service
+
 단계
     1. bundles.json 의 페이지 원문으로 프롬프트를 만든다
     2. 생성 모델 호출 (응답 캐시 없음). 요청 메시지·설정·응답 원문·usage 를 run 폴더에 전부 저장한다
@@ -83,11 +86,11 @@ def make_llm(max_tokens: int, reasoning_effort: str):
 
 
 def generate(bundle_id: str, scenario_id: str, *, corpus, llm, run_dir: Path, max_repairs: int = 1,
-             prompt_version: str = GEN_PROMPT_VERSION) -> dict:
+             prompt_version: str = GEN_PROMPT_VERSION, bundles_path: Path = BUNDLES, out_dir: Path = OUT_DIR) -> dict:
     from cost import compute_cost
     from multiturn.scenario_v2 import check_grounding_v2, fill_derived, rule_report, validate_scenario_v2
 
-    bundles = json.loads(BUNDLES.read_text(encoding="utf-8"))
+    bundles = json.loads(Path(bundles_path).read_text(encoding="utf-8"))
     b = bundles[bundle_id]
     prompt = load_gen_prompt(prompt_version)
     messages = build_messages(prompt, scenario_id, b["topic"], b["pages"], corpus)
@@ -127,8 +130,9 @@ def generate(bundle_id: str, scenario_id: str, *, corpus, llm, run_dir: Path, ma
               "report": rule_report(scenario, corpus) if scenario and not errs else None}
     _save(run_dir / "checks.json", checks)
     if scenario:
-        OUT_DIR.mkdir(parents=True, exist_ok=True)
-        _save(OUT_DIR / f"{scenario_id}.json", scenario)
+        out_dir = Path(out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        _save(out_dir / f"{scenario_id}.json", scenario)
     return checks
 
 
@@ -140,13 +144,15 @@ def main(argv=None):
     ap.add_argument("--reasoning-effort", default="server_default")
     ap.add_argument("--max-repairs", type=int, default=1)
     ap.add_argument("--prompt-version", default=GEN_PROMPT_VERSION)
+    ap.add_argument("--bundles", default=str(BUNDLES), help="묶음 파일 (기본 FastAPI multiturn-v2)")
+    ap.add_argument("--out-dir", default=str(OUT_DIR), help="시나리오를 쓸 폴더 (기본 data/evalsets/multiturn-v2)")
     ap.add_argument("--dry-run", action="store_true", help="API 를 부르지 않고 프롬프트만 저장")
     a = ap.parse_args(argv)
     from corpus import load_corpus
     corpus = load_corpus()
     run_dir = CFG.results_dir / "scenario_gen" / f"{datetime.now().strftime('%Y%m%d-%H%M%S')}_{a.scenario_id}"
     if a.dry_run:
-        b = json.loads(BUNDLES.read_text(encoding="utf-8"))[a.bundle]
+        b = json.loads(Path(a.bundles).read_text(encoding="utf-8"))[a.bundle]
         run_dir.mkdir(parents=True, exist_ok=True)
         msgs = build_messages(load_gen_prompt(a.prompt_version), a.scenario_id, b["topic"], b["pages"], corpus)
         _save(run_dir / "request_dry.json", {"messages": msgs})
@@ -155,7 +161,8 @@ def main(argv=None):
         return
     checks = generate(a.bundle, a.scenario_id, corpus=corpus,
                       llm=make_llm(a.max_completion_tokens, a.reasoning_effort), run_dir=run_dir,
-                      max_repairs=a.max_repairs, prompt_version=a.prompt_version)
+                      max_repairs=a.max_repairs, prompt_version=a.prompt_version,
+                      bundles_path=Path(a.bundles), out_dir=Path(a.out_dir))
     print(json.dumps({k: checks[k] for k in ("scenario_id", "validate_errors", "grounding_errors", "usd")},
                      ensure_ascii=False, indent=1))
     print(f"run: {run_dir}")

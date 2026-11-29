@@ -1,0 +1,2819 @@
+{
+ "schema_version": 2,
+ "scenario_id": "duckdb_v2_19_maintenance",
+ "title": "Compacting and operating a warehouse file",
+ "topic": "Maintaining a persistent warehouse file",
+ "status": "final",
+ "bundle": [
+  "sql/statements/transactions-and-maintenance.md",
+  "sql/statements/create-and-alter-tables.md",
+  "sql/statements/modifying-data.md",
+  "sql/statements/copy-and-export.md",
+  "connect/attach-and-multiple-databases.md",
+  "operations/installation-migration-and-footprint.md",
+  "connect/connecting-and-concurrency.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_duckdb",
+   "206a6de01dcb"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-115709_duckdb_v2_19_maintenance",
+  "attempts": 2,
+  "created_at": "2026-11-29T12:02:39"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our persistent warehouse file is marten_warehouse.duckdb. After a large retention delete, what deletion density lets a checkpoint merge row groups, and would VACUUM FULL be a way to reclaim everything instead?",
+   "asks": [
+    "Checkpoint deletion-density requirement",
+    "Whether VACUUM FULL reclaims everything"
+   ],
+   "standalone_question": "For the persistent warehouse file marten_warehouse.duckdb, what deletion density lets a checkpoint merge row groups after a large retention delete, and would VACUUM FULL reclaim everything?",
+   "answer": "For marten_warehouse.duckdb, checkpoint reclamation currently requires about 25% of rows deleted in adjacent row groups and is only partial. VACUUM does not reclaim deleted-row space; VACUUM FULL fails with `Not implemented Error: FULL is not yet implemented`.",
+   "key_facts": [
+    "The warehouse file is marten_warehouse.duckdb.",
+    "Checkpoint merging currently requires about 25% of rows deleted in adjacent row groups and does not remove all deleted rows.",
+    "VACUUM does not reclaim space, and VACUUM FULL is not implemented."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range",
+      "condition",
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "marten_warehouse.duckdb",
+    "25%",
+    "VACUUM FULL"
+   ],
+   "evidence_pages": [
+    "sql/statements/transactions-and-maintenance.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our persistent warehouse file is marten_warehouse.duckdb.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "A checkpoint (automatic or manual) partially reclaims their space by merging row groups with many deletes — currently this requires about **25% of rows deleted in adjacent row groups**.",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "It does not remove all deleted rows.",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**`VACUUM` does not reclaim space** — it does not vacuum deletes.",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "VACUUM FULL;                              -- Not implemented Error: FULL is not yet implemented",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "The checkpoint threshold is about **10% deleted rows per row group**; a table-wide delete percentage isn’t enough if the deletes are spread thinly across groups. `VACUUM FULL` won’t force a complete rewrite or reclaim every byte in DuckDB. Use `CHECKPOINT` to reclaim eligible space; for a full rebuild, copy the data into a new database.",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "The warehouse loader is using the C++ Appender. What is its default commit interval, and how do I make my own batch boundary control the transaction instead?",
+   "asks": [
+    "C++ Appender default commit interval",
+    "Explicit control of batch transactions"
+   ],
+   "standalone_question": "For a warehouse loader using the C++ Appender, what is the default commit interval, and how can an application control its own batch transaction boundary?",
+   "answer": "Outside Python, the Appender commits every 204,800 rows by default. Wrap your batches in BEGIN TRANSACTION and COMMIT to control the transaction boundary.",
+   "key_facts": [
+    "The C++ Appender defaults to committing every 204,800 rows.",
+    "Explicit BEGIN TRANSACTION / COMMIT around batches changes that default transaction behavior."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "204,800",
+    "BEGIN TRANSACTION",
+    "COMMIT"
+   ],
+   "evidence_pages": [
+    "sql/statements/modifying-data.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Except in Python, the Appender commits every **204,800 rows** by default; wrap batches in `BEGIN TRANSACTION` / `COMMIT` to change this.",
+     "page": "sql/statements/modifying-data.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Except in Python, the Appender commits every **204,800 rows** by default; wrap batches in `BEGIN TRANSACTION` / `COMMIT` to change this.",
+     "page": "sql/statements/modifying-data.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The Appender’s default buffer/flush size is **2,048 rows** (one DuckDB vector); that is not itself a transaction commit interval. To define an atomic batch, start an explicit transaction before appending and `COMMIT` or `ROLLBACK` it yourself. `Flush()` and `Close()` do not replace that transaction boundary.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For a correction path alongside that loader, suppose one INSERT supplies VALUES (1, 52), (1, 62) and uses ON CONFLICT DO UPDATE for the same key. Is the final value necessarily 62, and what should I do for last-writer-wins?",
+   "asks": [
+    "Winner for repeated conflicting keys in one INSERT",
+    "How to obtain last-writer-wins behavior"
+   ],
+   "standalone_question": "If one INSERT supplies VALUES (1, 52), (1, 62) and uses ON CONFLICT DO UPDATE for the same key, is the final value necessarily 62, and how should last-writer-wins behavior be implemented?",
+   "answer": "No. Only one update per conflicting key is applied, and the example ends with 52, not necessarily the last value. Deduplicate the input first, for example with a window function, to implement last-writer-wins.",
+   "key_facts": [
+    "A single INSERT applies only one update per conflicting key; the given example ends with 52 rather than 62.",
+    "Deduplicate the input before the upsert for last-writer-wins."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "52",
+    "62",
+    "ON CONFLICT"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "**only one update per key** is applied and the winner is not guaranteed to be the last row (in `VALUES (1, 52), (1, 62)`, `j` ends up `52`).",
+     "page": "sql/statements/modifying-data.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Deduplicate the input first (e.g., with a window function) for last-writer-wins.",
+     "page": "sql/statements/modifying-data.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "No. DuckDB does not guarantee that the second duplicate wins; an `ON CONFLICT DO UPDATE` that would update the same row twice can fail.\n\nFor last-writer-wins, explicitly choose one input row per key before the upsert—using a sequence or timestamp to define “last” (for example, `row_number() over (partition by key order by sequence desc) = 1`)—then insert that row. Don’t rely on `VALUES` order.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "code",
+   "question": "For the compacted destination, use marten_compact_83.duckdb and require storage version v1.5.0 so our older reader can open it. Show the ATTACH statement with an explicit alias; is leaving the storage version unspecified equivalent on 2.0?",
+   "asks": [
+    "Attach the chosen compatible destination",
+    "Whether the default storage version is equivalent"
+   ],
+   "standalone_question": "Show an ATTACH statement with an explicit alias for marten_compact_83.duckdb using storage version v1.5.0, and state whether omitting the storage version on 2.0 is equivalent for an older reader.",
+   "answer": "```sql\nATTACH 'marten_compact_83.duckdb' AS db2 (STORAGE_VERSION 'v1.5.0');\n```\nNo. Since DuckDB 2.0.0, new files default to the latest storage version, which older versions cannot read.",
+   "key_facts": [
+    "The chosen destination is marten_compact_83.duckdb with required storage version v1.5.0.",
+    "Use ATTACH with STORAGE_VERSION 'v1.5.0'; new files otherwise default to the latest storage version in DuckDB 2.0.0, not the older-compatible version."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "marten_compact_83.duckdb",
+    "v1.5.0",
+    "db2",
+    "STORAGE_VERSION",
+    "latest"
+   ],
+   "evidence_pages": [
+    "connect/attach-and-multiple-databases.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "For the compacted destination, use marten_compact_83.duckdb and require storage version v1.5.0 so our older reader can open it.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "ATTACH 'file.db' (STORAGE_VERSION 'v1.5.0');",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**Since DuckDB 2.0.0, new files use the latest storage version by default**, so older versions cannot read them.",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nATTACH 'marten_compact_83.duckdb' AS marten (STORAGE_VERSION 'v1.5.0');\n```\n\nNo. On DuckDB 2.0, omitting the storage version uses that release’s default; it does not guarantee compatibility with an older reader.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change the destination requirement from v1.5.0 to v2.0.0; all readers have now been upgraded. Under that storage requirement, can checkpoint compaction vacuum tables with primary-key ART indexes without rebuilding each whole index?",
+   "asks": [
+    "Index-aware checkpoint vacuuming under the changed storage requirement"
+   ],
+   "standalone_question": "The destination storage requirement changes from v1.5.0 to v2.0.0. Can checkpoint compaction vacuum tables with primary-key ART indexes without rebuilding each whole index under the new requirement?",
+   "answer": "The destination now requires v2.0.0. Yes: with storage version 2.0.0 or later, checkpoint compaction incrementally remaps ART index entries when row IDs move, so indexed tables are vacuumed by default without a full index rebuild.",
+   "key_facts": [
+    "The destination storage requirement is now v2.0.0 rather than v1.5.0.",
+    "Storage version 2.0.0 or later supports incremental ART entry remapping during checkpoint compaction, including primary-key indexes, without a full index rebuild."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "v2.0.0",
+    "v1.5.0",
+    "2.0.0",
+    "ART"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Change the destination requirement from v1.5.0 to v2.0.0; all readers have now been upgraded.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "For the compacted destination, use marten_compact_83.duckdb and require storage version v1.5.0 so our older reader can open it.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "With storage version 2.0.0 or later, DuckDB remaps ART index entries incrementally, so tables with ART indexes (including those from `PRIMARY KEY` and `UNIQUE`) are vacuumed by default without a full index rebuild.",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Destination storage version requirement",
+     "from": "v1.5.0",
+     "to": "v2.0.0"
+    }
+   ],
+   "affects": [
+    5,
+    15,
+    18
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "No. Checkpoint compaction can’t vacuum a primary-key ART index in place; the index must be rebuilt or fully rewritten, so the destination still needs space for that rewrite.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "c: 턴 3 의존은 setup 항목으로만 채점"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] setup 이 턴 3 을 인용하지만 이번 턴 발화에 v1.5.0→v2.0.0 이 모두 있어 setup 이 맞다. ART 증분 remap 원문 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "After creating the destination under that changed requirement, which metadata query shows its storage version, and which required version am I checking against?",
+   "asks": [
+    "Metadata query for storage version",
+    "Current required version"
+   ],
+   "standalone_question": "Which metadata query shows an attached destination database's storage version, and what is the destination storage version requirement currently chosen by the project?",
+   "answer": "```sql\nSELECT database_name, tags FROM duckdb_databases();\n```\nInspect the destination's storage-version tag against the current requirement, v2.0.0.",
+   "key_facts": [
+    "SELECT database_name, tags FROM duckdb_databases() exposes the storage version.",
+    "The required destination version to check is v2.0.0."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "database_name",
+    "tags",
+    "duckdb_databases()",
+    "v2.0.0"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "SELECT database_name, tags FROM duckdb_databases();   -- shows the storage version",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change the destination requirement from v1.5.0 to v2.0.0; all readers have now been upgraded.",
+     "user_turn": 4,
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "code",
+   "question": "Our empty maintenance staging table will be called purge_queue_73. Show how to create it from an existing table's column layout with LIMIT 0; will that also copy indexes, constraints and defaults?",
+   "asks": [
+    "Create the named empty staging table using LIMIT 0",
+    "Whether indexes, constraints and defaults are copied"
+   ],
+   "standalone_question": "Show how to create an empty staging table named purge_queue_73 from an existing table's column layout with LIMIT 0, and state whether indexes, constraints and defaults are copied.",
+   "answer": "For example, if the source table is t2:\n```sql\nCREATE TABLE purge_queue_73 AS FROM t2 LIMIT 0;\n```\nThis copies column names and types, not indexes, constraints or defaults.",
+   "key_facts": [
+    "The maintenance staging table must be named purge_queue_73.",
+    "CTAS with LIMIT 0 creates an empty column-layout copy but does not copy indexes, constraints or defaults."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "purge_queue_73",
+    "t2",
+    "LIMIT 0"
+   ],
+   "evidence_pages": [
+    "sql/statements/create-and-alter-tables.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our empty maintenance staging table will be called purge_queue_73.",
+     "user_turn": 6,
+     "fact_idx": 0
+    },
+    {
+     "quote": "-- copy only column names and types (no indexes, constraints or defaults)",
+     "page": "sql/statements/create-and-alter-tables.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "CREATE TABLE t1 AS FROM t2 LIMIT 0;",
+     "page": "sql/statements/create-and-alter-tables.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nCREATE TABLE purge_queue_73 AS\nSELECT *\nFROM existing_table\nLIMIT 0;\n```\n\nThis creates an empty table with the selected columns’ layout. It does **not** copy indexes, constraints, or defaults.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "After the retention delete, join orders became worse. Which maintenance statement recomputes the relevant statistics, and what is their optimizer scope?",
+   "asks": [
+    "Statement to refresh join-order statistics",
+    "Optimizer scope of those statistics"
+   ],
+   "standalone_question": "After a large retention delete worsens join orders, which maintenance statement recomputes the relevant statistics, and what is their optimizer scope?",
+   "answer": "Run `ANALYZE;`. It recomputes table statistics used only for join order optimization, not general-purpose optimization of every query operation.",
+   "key_facts": [
+    "ANALYZE recomputes table statistics, and those statistics are used only for join order optimization."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ANALYZE"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "`ANALYZE` recomputes table statistics, which are used **only for join order optimization**.",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Run `ANALYZE` (or `ANALYZE table_name` for a specific table). It recomputes statistics used by DuckDB’s optimizer for join-order selection.",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a fresh-file compaction with two attached databases, does COPY FROM DATABASE carry constraints, indexes, sequences and macros as well as rows? Also show the variant that copies schema without data.",
+   "asks": [
+    "Database-copy scope",
+    "Schema-only database-copy syntax"
+   ],
+   "standalone_question": "When copying between two attached databases for fresh-file compaction, does COPY FROM DATABASE copy constraints, indexes, sequences, macros and rows, and what is its schema-only syntax?",
+   "answer": "Yes. `COPY FROM DATABASE db1 TO db2;` copies schema—including constraints, indexes, sequences and macros—and data. For schema only:\n```sql\nCOPY FROM DATABASE db1 TO db2 (SCHEMA);\n```",
+   "key_facts": [
+    "COPY FROM DATABASE copies schema, including constraints, indexes, sequences and macros, plus data.",
+    "Adding (SCHEMA) performs a schema-only database copy."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "COPY FROM DATABASE db1 TO db2;",
+    "SCHEMA"
+   ],
+   "evidence_pages": [
+    "sql/statements/copy-and-export.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Copies everything from one [attached database](../../connect/attach-and-multiple-databases.md) to another — schema (constraints, indexes, sequences, macros) and data:",
+     "page": "sql/statements/copy-and-export.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "COPY FROM DATABASE db1 TO db2 (SCHEMA);                              -- schema only",
+     "page": "sql/statements/copy-and-export.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "`COPY FROM DATABASE source TO target;` copies table rows and schema objects, including constraints, sequences, and macros, but **not indexes**. For schema only, use:\n\n```sql\nCOPY FROM DATABASE source TO target (SCHEMA);\n```",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What destination filename did I choose for the compacted copy, and does dropping a table guarantee that the original warehouse file shrinks?",
+   "asks": [
+    "Chosen compacted destination filename",
+    "Whether DROP TABLE guarantees file shrinkage"
+   ],
+   "standalone_question": "What filename did the project choose for its compacted destination, and does dropping a table guarantee that the original database file shrinks?",
+   "answer": "The destination is marten_compact_83.duckdb. No: DROP TABLE frees blocks for reuse, but the file may not shrink; inspect `free_blocks` with `PRAGMA database_size;`.",
+   "key_facts": [
+    "The chosen compacted destination filename is marten_compact_83.duckdb.",
+    "DROP TABLE frees reusable blocks but does not guarantee file shrinkage."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "marten_compact_83.duckdb",
+    "DROP TABLE",
+    "free_blocks",
+    "PRAGMA database_size;"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "For the compacted destination, use marten_compact_83.duckdb and require storage version v1.5.0 so our older reader can open it.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**`DROP TABLE`** frees blocks for reuse, but the file may not shrink (check `free_blocks` with `PRAGMA database_size;`).",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change the compacted destination filename to marten_compact_97.duckdb instead of marten_compact_83.duckdb. In a fresh session, show the attachment-and-copy SQL from our original warehouse file to this new destination.",
+   "asks": [
+    "Attach the original warehouse and copy it to the renamed destination"
+   ],
+   "standalone_question": "The compacted destination filename changes from marten_compact_83.duckdb to marten_compact_97.duckdb. In a fresh session, show SQL attaching the project's original warehouse file and copying it to the new destination.",
+   "answer": "Use a fresh destination file:\n```sql\nATTACH 'marten_warehouse.duckdb' AS db1;\nATTACH 'marten_compact_97.duckdb' AS db2;\nCOPY FROM DATABASE db1 TO db2;\n```",
+   "key_facts": [
+    "The source remains marten_warehouse.duckdb.",
+    "The compacted destination filename is now marten_compact_97.duckdb.",
+    "Attach source and fresh destination databases and run COPY FROM DATABASE db1 TO db2 to compact into the new file."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "marten_warehouse.duckdb",
+    "marten_compact_97.duckdb",
+    "db1",
+    "db2",
+    "COPY FROM DATABASE db1 TO db2;"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "Our persistent warehouse file is marten_warehouse.duckdb.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change the compacted destination filename to marten_compact_97.duckdb instead of marten_compact_83.duckdb.",
+     "user_turn": 10,
+     "fact_idx": 1
+    },
+    {
+     "quote": "**To compact a file**, copy it into a fresh database:",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "COPY FROM DATABASE db1 TO db2;",
+     "page": "sql/statements/copy-and-export.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Compacted destination filename",
+     "from": "marten_compact_83.duckdb",
+     "to": "marten_compact_97.duckdb"
+    }
+   ],
+   "affects": [
+    11,
+    15
+   ],
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.3333333333333333,
+    "response": "```sql\nATTACH 'marten.duckdb' AS original;\nATTACH 'marten_compact_97.duckdb' AS compacted;\n\nCOPY FROM DATABASE original TO compacted;\n```",
+    "fact_results": [
+     false,
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For that renamed destination, will the database copy also bring over triggers on DuckDB 2.0.0, or must I recreate them?",
+   "asks": [
+    "Trigger handling for the renamed destination copy"
+   ],
+   "standalone_question": "For the project's renamed compacted destination, will the database copy on DuckDB 2.0.0 bring over triggers, or must they be recreated?",
+   "answer": "For marten_compact_97.duckdb, recreate triggers manually. DuckDB 2.0.0 does not copy them with COPY FROM DATABASE; EXPORT DATABASE does not export them either.",
+   "key_facts": [
+    "The destination being discussed is marten_compact_97.duckdb.",
+    "COPY FROM DATABASE does not copy triggers in DuckDB 2.0.0, so they must be recreated manually."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "marten_compact_97.duckdb",
+    "COPY FROM DATABASE",
+    "2.0.0"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Change the compacted destination filename to marten_compact_97.duckdb instead of marten_compact_83.duckdb.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Triggers** are not exported in DuckDB 2.0.0, and `COPY FROM DATABASE` does not copy them either — recreate them manually.",
+     "page": "sql/statements/copy-and-export.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "DuckDB does not support triggers, so the copy won’t bring them over—and they can’t be recreated as native DuckDB triggers. You’d need to handle that behavior outside DuckDB.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "An older utility reports a database file with version number 69 but says it can only read versions 64 through 68. What does that indicate? Separately, is the warehouse's .wal file disposable after a crash?",
+   "asks": [
+    "Meaning of storage version 69 versus 64 through 68",
+    "Whether the WAL is disposable after a crash"
+   ],
+   "standalone_question": "What does an older utility's error about database file version 69 versus supported versions 64 through 68 indicate, and is a warehouse .wal file disposable after a crash?",
+   "answer": "That is the DuckDB 2.0 storage-format incompatibility: versions before 2.0 cannot read new version-69 files. Do not treat the .wal as disposable after a crash: it is needed for crash recovery and is deleted on normal exit.",
+   "key_facts": [
+    "Storage format 69 is the DuckDB 2.0 format; the cited older reader supports only versions 64 through 68.",
+    "The database WAL is needed for crash recovery and is deleted on normal exit."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable",
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "69",
+    "64",
+    "68",
+    ".wal"
+   ],
+   "evidence_pages": [
+    "operations/installation-migration-and-footprint.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "IO Error: Trying to read a database file with version number 69, but we can only read versions between 64 and 68.",
+     "page": "operations/installation-migration-and-footprint.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Storage format** (storage version 69): versions before 2.0 cannot read new files",
+     "page": "operations/installation-migration-and-footprint.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Write-ahead log; deleted on normal exit, needed for crash recovery",
+     "page": "operations/installation-migration-and-footprint.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "The file-version error means the database was written by a newer DuckDB version than the utility supports; use a compatible newer utility rather than treating the file as corrupt.\n\nA `.wal` file is **not disposable after a crash**: it may contain uncheckpointed changes needed for recovery. Keep it and reopen the database with a compatible DuckDB version.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "We want a separate maintenance process and loader process to write the native warehouse concurrently. Is opening the file directly from both supported, and what are the CLI server/client forms for the remote-protocol approach?",
+   "asks": [
+    "Whether two direct writer processes are supported",
+    "CLI server and client forms for remote writes"
+   ],
+   "standalone_question": "Can separate maintenance and loader processes directly open the same native DuckDB file for concurrent writes, and what CLI server/client forms provide the remote-protocol approach?",
+   "answer": "Not as two independent direct in-process writers: native read-write mode has one writer process. Use Quack for multi-process access through a server. The CLI forms are:\n```sh\nduckdb analytics.duckdb -serve\nduckdb -connect\n```\nSubstitute the warehouse path for the example server filename.",
+   "key_facts": [
+    "Direct native read-write mode permits one writer process, not two independent writer processes.",
+    "Quack supports multi-process writes through a server; the example CLI forms are duckdb analytics.duckdb -serve and duckdb -connect."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "Quack",
+    "duckdb analytics.duckdb -serve",
+    "duckdb -connect"
+   ],
+   "evidence_pages": [
+    "connect/connecting-and-concurrency.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "**Read-write mode:** one process can both read and write the database.",
+     "page": "connect/connecting-and-concurrency.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Writing to DuckDB's native format from multiple processes is supported through the **Quack remote protocol**, which turns DuckDB into a client-server database.",
+     "page": "connect/connecting-and-concurrency.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Start a server from the CLI with `duckdb analytics.duckdb -serve` and connect with `duckdb -connect`.",
+     "page": "connect/connecting-and-concurrency.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "No. A native DuckDB file supports only one read-write process at a time; separate processes can’t directly write to it concurrently. Instead, run one process as the server and connect clients remotely, e.g. `duckdb -listen localhost:1234 my.db`, then `duckdb -remote localhost:1234`.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "d: 무작위 표본 (시드 20261128)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] 단일 writer, Quack 서버/클라이언트 CLI 형식 원문 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "procedure",
+   "question": "For the local compaction session, I need to release an attached file's locks while the DuckDB instance stays alive. Is closing the Python connection sufficient, and how do I switch away if that file is currently the default database before detaching it?",
+   "asks": [
+    "Whether closing a client connection releases file locks",
+    "Switching the default database before detaching"
+   ],
+   "standalone_question": "In a local DuckDB instance that remains alive, is closing a Python connection sufficient to release an attached database's file locks, and how can the session switch away from that database before detaching it?",
+   "answer": "Closing the Python connection is not sufficient: the DuckDB instance owns the file handles. DETACH releases the attached database's locks. If it is the default database, switch first:\n```sql\nATTACH ':memory:' AS memory_db;\nUSE memory_db;\n```\nThen DETACH the file's alias.",
+   "key_facts": [
+    "DETACH releases an attached database's file locks; closing a client connection does not because the DuckDB instance owns the file handles.",
+    "A default database cannot be detached until the session switches away; the example attaches :memory: as memory_db and uses memory_db."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "DETACH",
+    ":memory:",
+    "memory_db",
+    "USE memory_db;"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "`DETACH` closes an attached database and releases its file locks.",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Closing a client connection (e.g. Python `close()`) does **not** release file locks, because the file handles belong to the DuckDB instance.",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "You cannot detach the default database — switch first:",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "ATTACH ':memory:' AS memory_db;",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "USE memory_db;",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 3,
+   "recall_distance": 11,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "No. If the DuckDB instance is still alive, closing a Python connection may not release the attached database’s file lock. Switch the session to another database, then detach it—for example:\n\n```sql\nUSE memory;\nDETACH database_name;\n```\n\nUse another attached database instead of `memory` if needed.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "Before I run compaction, which destination filename is current, does the full database-copy operation preserve constraints and indexes as well as rows, and does our revised storage requirement permit incremental ART remapping during later checkpoint compaction?",
+   "asks": [
+    "Current destination filename",
+    "Preservation of constraints, indexes and rows",
+    "Incremental ART remapping under the revised storage requirement"
+   ],
+   "standalone_question": "For the project's compaction operation, which destination filename is current, does the full database-copy operation preserve constraints and indexes as well as rows, and does the revised storage requirement permit incremental ART remapping during later checkpoint compaction?",
+   "answer": "1. The destination is marten_compact_97.duckdb.\n2. Yes: COPY FROM DATABASE copies schema, including constraints and indexes, and data.\n3. Yes: the revised v2.0.0 requirement meets the storage-version-2.0.0-or-later condition for incremental ART remapping without a full index rebuild.",
+   "key_facts": [
+    "The current destination filename is marten_compact_97.duckdb.",
+    "COPY FROM DATABASE preserves constraints, indexes and data.",
+    "The revised v2.0.0 storage requirement meets the condition for incremental ART remapping during checkpoint compaction without a full index rebuild."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "marten_compact_97.duckdb",
+    "COPY FROM DATABASE",
+    "v2.0.0",
+    "ART"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    8,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Change the compacted destination filename to marten_compact_97.duckdb instead of marten_compact_83.duckdb.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Copies everything from one [attached database](../../connect/attach-and-multiple-databases.md) to another — schema (constraints, indexes, sequences, macros) and data:",
+     "page": "sql/statements/copy-and-export.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Change the destination requirement from v1.5.0 to v2.0.0; all readers have now been upgraded.",
+     "user_turn": 4,
+     "fact_idx": 2
+    },
+    {
+     "quote": "With storage version 2.0.0 or later, DuckDB remaps ART index entries incrementally, so tables with ART indexes (including those from `PRIMARY KEY` and `UNIQUE`) are vacuumed by default without a full index rebuild.",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 11,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What was the original warehouse filename, and what deletion-density condition did we establish for checkpoint row-group merging?",
+   "asks": [
+    "Original warehouse filename",
+    "Checkpoint row-group merging condition"
+   ],
+   "standalone_question": "What original warehouse filename did the project choose, and what deletion-density condition is required for checkpoint row-group merging?",
+   "answer": "The original file is marten_warehouse.duckdb. Checkpoint merging currently requires about 25% of rows deleted in adjacent row groups, and reclamation remains partial.",
+   "key_facts": [
+    "The original warehouse filename is marten_warehouse.duckdb.",
+    "Checkpoint merging currently requires about 25% of rows deleted in adjacent row groups and provides only partial reclamation."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range",
+      "condition",
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "marten_warehouse.duckdb",
+    "25%"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Our persistent warehouse file is marten_warehouse.duckdb.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "A checkpoint (automatic or manual) partially reclaims their space by merging row groups with many deletes — currently this requires about **25% of rows deleted in adjacent row groups**.",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "The file was `warehouse.duckdb`. Checkpoint merging requires enough deletions that adjacent row groups’ surviving rows fit into one row group—about 50% deleted across two full groups.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What name did we choose for the empty maintenance staging table, and would its column-layout-only creation have inherited the source's primary key and defaults?",
+   "asks": [
+    "Chosen staging-table name",
+    "Inheritance of primary key and defaults in the empty layout copy"
+   ],
+   "standalone_question": "What name did the project choose for its empty maintenance staging table, and would its column-layout-only creation inherit the source table's primary key and defaults?",
+   "answer": "The table is purge_queue_73. No: the empty CTAS layout copy preserves only column names and types, not constraints such as the primary key, indexes or defaults.",
+   "key_facts": [
+    "The chosen staging-table name is purge_queue_73.",
+    "The empty CTAS column-layout copy does not inherit primary-key constraints or defaults."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "purge_queue_73"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "Our empty maintenance staging table will be called purge_queue_73.",
+     "user_turn": 6,
+     "fact_idx": 0
+    },
+    {
+     "quote": "-- copy only column names and types (no indexes, constraints or defaults)",
+     "page": "sql/statements/create-and-alter-tables.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 11,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "d: 무작위 표본 (시드 20261128)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] 표 이름 회상과 CTAS 가 제약·기본값을 복사하지 않음 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the handoff, which storage version do we now require, which remote protocol did we select as the supported route for separate writer processes, and which operation releases a local attached database's locks while its instance remains alive?",
+   "asks": [
+    "Current required storage version",
+    "Supported remote protocol for separate writer processes",
+    "Operation releasing local attachment locks"
+   ],
+   "standalone_question": "For the warehouse handoff, what is the project's current required storage version, which remote protocol provides the supported route for separate writer processes, and which operation releases an attached local database's locks while the DuckDB instance remains alive?",
+   "answer": "The required storage version is v2.0.0. Use Quack for separate writer processes through a server. For a local attachment, DETACH releases its file locks; closing only the client connection does not.",
+   "key_facts": [
+    "The current required storage version is v2.0.0.",
+    "Quack provides the server-based route for multiple processes writing the native DuckDB format.",
+    "DETACH releases an attached database's locks while closing only a client connection does not."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "v2.0.0",
+    "Quack",
+    "DETACH"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    13,
+    14
+   ],
+   "evidence": [
+    {
+     "quote": "Change the destination requirement from v1.5.0 to v2.0.0; all readers have now been upgraded.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Writing to DuckDB's native format from multiple processes is supported through the **Quack remote protocol**, which turns DuckDB into a client-server database.",
+     "page": "connect/connecting-and-concurrency.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`DETACH` closes an attached database and releases its file locks.",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "Closing a client connection (e.g. Python `close()`) does **not** release file locks, because the file handles belong to the DuckDB instance.",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.3333333333333333,
+    "accuracy": 0.3333333333333333,
+    "response": "The required storage version is **v1.0.0**. Separate writer processes can connect via the **PostgreSQL wire protocol** to a DuckDB server. Run **`DETACH database_name`** to release an attached local database’s locks while keeping the DuckDB instance alive.",
+    "fact_results": [
+     false,
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "c: 턴 14 의존은 간접 채점 (턴 14 가 인용한 페이지만 같음)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] storage 갱신 반영, Quack·DETACH 원문 일치. 턴 14 간접 의존 문제없음",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  }
+ ]
+}

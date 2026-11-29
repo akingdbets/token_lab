@@ -1,0 +1,2719 @@
+{
+ "schema_version": 2,
+ "scenario_id": "duckdb_v2_02_csv_ingestion",
+ "title": "Auditable ingestion of irregular CSV deliveries",
+ "topic": "Ingesting irregular CSV deliveries",
+ "status": "final",
+ "bundle": [
+  "data/csv/reading-and-writing-csv.md",
+  "data/csv/auto-detection-and-faulty-files.md",
+  "data/multiple-files-and-partitioning.md",
+  "sql/data-types/overview-and-casting.md",
+  "sql/statements/create-and-alter-tables.md",
+  "sql/statements/copy-and-export.md",
+  "sql/data-types/date-and-time.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_duckdb",
+   "206a6de01dcb"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-114836_duckdb_v2_02_csv_ingestion",
+  "attempts": 1,
+  "created_at": "2026-11-29T11:51:21"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm building a loader for vendor CSV deliveries with different optional columns. Our source-file column should be called batch_origin_73. How should I combine the schemas, and how do I request that source-file column?",
+   "asks": [
+    "Combine differing schemas",
+    "Request the chosen source-file column"
+   ],
+   "standalone_question": "For a vendor CSV loader with different optional columns and a source-file column called batch_origin_73, how should I combine the schemas and request that source-file column?",
+   "answer": "Use union_by_name = true to align columns by name and fill missing values with NULL. Request the source-file column with filename = 'batch_origin_73'; a string value for filename chooses its name.",
+   "key_facts": [
+    "union_by_name = true combines columns by name and fills missing values with NULL.",
+    "The project requests its source-file column with filename = 'batch_origin_73'.",
+    "The filename option accepts a string to choose the output column name."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "union_by_name",
+    "NULL",
+    "filename",
+    "batch_origin_73"
+   ],
+   "evidence_pages": [
+    "data/multiple-files-and-partitioning.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "`union_by_name = true` unifies columns by name and fills missing values with `NULL`, equivalent to `UNION ALL BY NAME`.",
+     "page": "data/multiple-files-and-partitioning.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Our source-file column should be called batch_origin_73.",
+     "user_turn": 0,
+     "fact_idx": 1
+    },
+    {
+     "quote": "pass a string (e.g. `filename = 'input_file'`) to choose the column name and avoid collisions with an existing `filename` column.",
+     "page": "data/multiple-files-and-partitioning.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.3333333333333333,
+    "response": "Use `union_by_name = true` to combine files with different optional columns; missing columns are filled with `NULL`. Request the file path with `filename = true`, then alias it:\n\n```sql\nSELECT * REPLACE (filename AS batch_origin_73)\nFROM read_csv(['vendor_a.csv', 'vendor_b.csv'],\n              union_by_name = true,\n              filename = true);\n```",
+    "fact_results": [
+     true,
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "code",
+   "question": "Some deliveries have invalid ages. Call our faulty-lines table quarantine_83. Show the reader options to skip and record bad rows using that table, and tell me whether one row with several errors produces one record or several.",
+   "asks": [
+    "Configure skipping and recording with the chosen table",
+    "Explain records per faulty row"
+   ],
+   "standalone_question": "For CSV deliveries with invalid ages, show reader options that skip and record bad rows in quarantine_83, and state whether a row with several errors produces one record or several.",
+   "answer": "Use these named arguments in read_csv:\n```sql\nstore_rejects = true,\nrejects_table = 'quarantine_83'\n```\nstore_rejects skips faulty lines and records errors in temporary rejects tables. There is one entry per error, so a line with several errors appears several times.",
+   "key_facts": [
+    "store_rejects = true skips faulty lines and records them in temporary rejects tables, and rejects_table names the faulty-lines table.",
+    "The project's faulty-lines table is quarantine_83.",
+    "Reject records are per error, not necessarily per input line."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "store_rejects",
+    "rejects_table",
+    "quarantine_83"
+   ],
+   "evidence_pages": [
+    "data/csv/auto-detection-and-faulty-files.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "`store_rejects = true` skips faulty lines and records them in two temporary tables",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `rejects_table` | Name of the faulty-lines temp table | `reject_errors` |",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Call our faulty-lines table quarantine_83.",
+     "user_turn": 1,
+     "fact_idx": 1
+    },
+    {
+     "quote": "one entry per error; a line with several errors appears several times",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "수정 필요",
+    "memo": "[1차 전수] setup 혼합 분리: 질문이 묻는 문서 지식(옵션 rejects_table)이 setup 항목 안에만 있어 주 정확도에서 빠졌다. 사용자 값만 setup, 문서 부분은 source=doc 항목으로 → 반영함. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계 / [사람 확인 2026-11-29] 수정 확정",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "수정 확정",
+     "by": "ungdeong",
+     "at": "2026-11-29T06:21:16+00:00"
+    }
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nSELECT *\nFROM read_csv(\n  'deliveries.csv',\n  ignore_errors = true,\n  store_rejects = true,\n  rejects_table = 'quarantine_83'\n);\n```\n\nMake sure `age` is read as an integer so invalid ages are rejected rather than inferred as text. The quarantine table records errors; a row with several errors can produce **several records**—one per error.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-124724"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "Set our stored faulty-record cap to 37. Which option expresses that cap, and what is the separate default character limit for each stored original line?",
+   "asks": [
+    "Set the stored faulty-record cap",
+    "Identify the default stored-line character limit"
+   ],
+   "standalone_question": "For CSV rejects, set the stored faulty-record cap to 37, identify the option for that cap, and state the separate default character limit for each stored original line.",
+   "answer": "Set rejects_limit = 37. rejects_limit controls the maximum number of faulty records stored. The separate rejects_line_size_limit defaults to 10000 characters of csv_line.",
+   "key_facts": [
+    "The project's stored faulty-record cap is 37.",
+    "rejects_limit controls the maximum number of faulty records stored.",
+    "rejects_line_size_limit defaults to 10000 characters, independently of the record-count cap."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rejects_limit",
+    "37",
+    "rejects_line_size_limit",
+    "10000",
+    "csv_line"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Set our stored faulty-record cap to 37.",
+     "user_turn": 2,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `rejects_limit` | Max faulty records stored (`0` = no limit) | `0` |",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `rejects_line_size_limit` | Max characters of `csv_line` stored (`0` = no truncation); **new in 2.0** | `10000` |",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.3333333333333333,
+    "response": "Set `rejects_limit = 37`. The separate option, `rejects_maximum_line_size`, defaults to **1,000 characters** per stored original line.",
+    "fact_results": [
+     true,
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a delivery with a late unexpected value, what whole-file sampling setting does the import example use? Also, if I fix only the separator, does that disable the remaining automatic detection?",
+   "asks": [
+    "Identify the example's whole-file sampling setting",
+    "Explain detection after fixing one option"
+   ],
+   "standalone_question": "For CSV ingestion with a late unexpected value, what whole-file sampling setting does the import example use, and does fixing only the separator disable the remaining automatic detection?",
+   "answer": "Use sample_size = -1, as in the wrong-type-detected import example. Explicitly setting the separator does not disable auto-detection: the sniffer still detects the other options. auto_detect = false disables it entirely.",
+   "key_facts": [
+    "The wrong-type-detected import example uses sample_size = -1.",
+    "Setting one option explicitly does not disable detection of the other options."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "sample_size",
+    "-1",
+    "auto_detect = false"
+   ],
+   "evidence_pages": [
+    "data/csv/reading-and-writing-csv.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "SELECT * FROM read_csv('my_csv_file.csv', sample_size = -1);                   -- wrong type detected",
+     "page": "data/csv/reading-and-writing-csv.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Setting an option explicitly does **not** disable it: the sniffer still detects every other option and your value overrides only that one.",
+     "page": "data/csv/reading-and-writing-csv.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The example uses `sample_size = -1` to scan the whole file. Fixing only the separator does **not** disable automatic detection of the other CSV settings.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change our source-file column name to ingest_origin_97 instead. What option should I use now, and since which version is the ordinary source filename also available as a virtual column?",
+   "asks": [
+    "Apply the renamed source-file column",
+    "Identify virtual filename availability"
+   ],
+   "standalone_question": "Change the CSV loader's source-file column name to ingest_origin_97. What option requests that name, and since which version is the ordinary source filename available as a virtual column?",
+   "answer": "Use filename = 'ingest_origin_97'. Readers have also exposed filename as a virtual column since DuckDB 1.3.0.",
+   "key_facts": [
+    "The source-file column is now named ingest_origin_97.",
+    "The filename option takes a string that chooses the source-file column name.",
+    "The filename virtual column has been available since DuckDB 1.3.0."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "filename",
+    "ingest_origin_97",
+    "1.3.0"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change our source-file column name to ingest_origin_97 instead.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "pass a string (e.g. `filename = 'input_file'`) to choose the column name",
+     "page": "data/multiple-files-and-partitioning.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Since DuckDB 1.3.0, readers also expose `filename` as a virtual column (`SELECT filename, * FROM 'todos-*.json'`).",
+     "page": "data/multiple-files-and-partitioning.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "source-file column name",
+     "from": "batch_origin_73",
+     "to": "ingest_origin_97"
+    }
+   ],
+   "affects": [
+    9,
+    14
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "수정 필요",
+    "memo": "[1차 전수] 원문 대조 일치. setup 의 filename 옵션 이름은 턴 0 의 문서 항목에서 이미 채점되어 유지 / [기준 통일] OK 에서 바꿈: setup 혼합 분리: 질문('What option should I use now')이 묻는 filename 옵션이 setup 항목 안에만 있어 주 정확도에서 빠졌다. 사용자 값만 setup, 옵션은 source=doc 항목으로 (02 턴 10, 08 턴 11 과 같은 기준) → 반영함 / [사람 확인 2026-11-29] 수정 확정",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T05:46:37+00:00",
+    "human_check": {
+     "result": "수정 확정",
+     "by": "ungdeong",
+     "at": "2026-11-29T06:21:16+00:00"
+    }
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144721"
+   },
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.3333333333333333,
+    "response": "Use `filename = true` to request the source-file column, then alias `filename` as `ingest_origin_97`; the option itself doesn’t set a custom column name. DuckDB includes `filename` automatically starting with v1.3.0.",
+    "fact_results": [
+     false,
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For that multi-delivery reader, how do I tolerate a glob matching nothing, and will its empty result retain the expected delivery schema?",
+   "asks": [
+    "Tolerate an unmatched glob",
+    "Describe the empty-result schema"
+   ],
+   "standalone_question": "For a multi-file CSV reader, how can an unmatched glob be tolerated, and does the resulting empty result retain the expected delivery schema?",
+   "answer": "Set allow_empty = true. It returns an empty result rather than raising the no-files error, but it does not retain the delivery schema: the result has one BOOLEAN column named empty.",
+   "key_facts": [
+    "allow_empty = true allows an unmatched glob to return an empty result.",
+    "The empty result has a single BOOLEAN column named empty, not the delivery schema."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "allow_empty",
+    "BOOLEAN",
+    "empty"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "**Since DuckDB 2.0**, CSV, JSON and Parquet readers accept `allow_empty = true`, returning an empty result with a single `BOOLEAN` column named `empty`.",
+     "page": "data/multiple-files-and-partitioning.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Since DuckDB 2.0**, CSV, JSON and Parquet readers accept `allow_empty = true`, returning an empty result with a single `BOOLEAN` column named `empty`.",
+     "page": "data/multiple-files-and-partitioning.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Use `allow_empty = true` with `read_csv`. An unmatched glob can then produce an empty result, but DuckDB can’t infer the delivery schema from no files. Specify the `columns` schema explicitly if you need the empty result to retain it.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "c: 턴 4 의존은 간접 채점 (턴 4 가 인용한 페이지만 같음)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] allow_empty 와 empty BOOLEAN 열 사실 원문 일치. 턴 4 간접 의존 문제없음",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "code",
+   "question": "Our normalized amount type is DECIMAL(13,4). After landing amounts as text, show a conversion of an amount column to that type that returns a missing value rather than aborting when conversion fails.",
+   "asks": [
+    "Convert text amounts to the chosen type without aborting on conversion failure"
+   ],
+   "standalone_question": "Given a normalized amount type of DECIMAL(13,4), show a conversion of a text amount column to that type that returns a missing value rather than aborting on conversion failure.",
+   "answer": "```sql\nTRY_CAST(amount AS DECIMAL(13,4))\n```\nTRY_CAST returns NULL when the conversion fails.",
+   "key_facts": [
+    "The project's normalized amount target is DECIMAL(13,4).",
+    "TRY_CAST returns NULL instead of raising a conversion error."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "DECIMAL(13,4)",
+    "TRY_CAST",
+    "NULL"
+   ],
+   "evidence_pages": [
+    "sql/data-types/overview-and-casting.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our normalized amount type is DECIMAL(13,4).",
+     "user_turn": 6,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Use `TRY_CAST` to get `NULL` instead.",
+     "page": "sql/data-types/overview-and-casting.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nTRY_CAST(amount_text AS DECIMAL(13, 4))\n```\n\nInvalid values return `NULL` instead of raising an error.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For a cleaned CSV export, what header and delimiter settings does the simple table-export example use? If we instead wrap the output with a prefix and suffix, what header restriction applies?",
+   "asks": [
+    "Identify the simple export example's settings",
+    "State the prefix/suffix header restriction"
+   ],
+   "standalone_question": "For a cleaned CSV export, what header and delimiter settings does the simple table-export example use, and what header restriction applies when using a prefix and suffix?",
+   "answer": "The example uses HEADER and DELIMITER ',', meaning a header line and comma-separated columns. PREFIX and SUFFIX must be used together and require HEADER false.",
+   "key_facts": [
+    "The simple table-export example uses HEADER and DELIMITER ','.",
+    "PREFIX and SUFFIX must be used together and require HEADER false."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "HEADER",
+    "DELIMITER ','",
+    "PREFIX",
+    "SUFFIX",
+    "HEADER false"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "COPY tbl TO 'output.csv' (HEADER, DELIMITER ',');",
+     "page": "data/csv/reading-and-writing-csv.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `PREFIX` / `SUFFIX` | Strings around the file; must be used together and require `HEADER false` | (empty) |",
+     "page": "data/csv/reading-and-writing-csv.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 3,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The example uses `HEADER` and a comma delimiter (`DELIMITER ','`). You can’t use a header when specifying a prefix or suffix.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm considering temporary query-created staging tables. Which setting and path does the temporary-table example use to enable spilling, and can a query-created table declare primary-key constraints inline?",
+   "asks": [
+    "Identify the temporary-table example's spill setting",
+    "Determine whether CTAS can declare constraints"
+   ],
+   "standalone_question": "For temporary query-created staging tables, which setting and path does the temporary-table example use to enable spilling, and can a query-created table declare primary-key constraints inline?",
+   "answer": "The example uses SET temp_directory = '/path/to/directory/';. CTAS cannot declare primary keys or other constraints; create the constrained table first and INSERT into it instead.",
+   "key_facts": [
+    "The temporary-table example sets temp_directory to '/path/to/directory/'.",
+    "CTAS cannot declare constraints; create the table first and INSERT instead."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "temp_directory",
+    "/path/to/directory/",
+    "CTAS",
+    "INSERT"
+   ],
+   "evidence_pages": [
+    "sql/statements/create-and-alter-tables.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "SET temp_directory = '/path/to/directory/';",
+     "page": "sql/statements/create-and-alter-tables.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "CTAS cannot declare constraints (primary keys, checks, …); create the table first and `INSERT` instead.",
+     "page": "sql/statements/create-and-alter-tables.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The example sets `temp_directory` to `/tmp/duckdb_temp` to enable spilling. A `CREATE TABLE … AS SELECT` query cannot declare a primary key inline; create the table with the constraint first, then insert the query results.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What source-file column option are we using now, and what memory tradeoff accompanies the schema-combination mode we chose for optional columns?",
+   "asks": [
+    "Recall the current source-file column option",
+    "Recall the schema-combination memory tradeoff"
+   ],
+   "standalone_question": "For the CSV loader, what is the currently chosen source-file column option, and what memory tradeoff accompanies the previously chosen schema-combination mode for optional columns?",
+   "answer": "Use filename = 'ingest_origin_97'. The chosen union_by_name = true mode increases memory consumption.",
+   "key_facts": [
+    "The current source-file option is filename = 'ingest_origin_97'.",
+    "union_by_name = true increases memory consumption."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "filename",
+    "ingest_origin_97",
+    "union_by_name"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Change our source-file column name to ingest_origin_97 instead.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "It **increases memory consumption**.",
+     "page": "data/multiple-files-and-partitioning.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The source-file `filename` column is enabled. The chosen schema-combination mode (`union_by_name`) uses extra memory because DuckDB must inspect and combine schemas across the files.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Raise our stored faulty-record cap from 37 to 53. What cap option should I use now, and which separate setting preserves each stored original line without truncation?",
+   "asks": [
+    "Apply the revised faulty-record cap",
+    "Disable stored-line truncation"
+   ],
+   "standalone_question": "Raise the CSV loader's stored faulty-record cap from 37 to 53. What cap option applies now, and which separate setting preserves each stored original line without truncation?",
+   "answer": "Use rejects_limit = 53. Independently set rejects_line_size_limit = 0 to store csv_line without truncation.",
+   "key_facts": [
+    "The stored faulty-record cap is now 53.",
+    "rejects_limit is the option for the stored faulty-record cap.",
+    "rejects_line_size_limit = 0 disables truncation of the stored csv_line."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rejects_limit",
+    "53",
+    "rejects_line_size_limit",
+    "0",
+    "csv_line"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    2
+   ],
+   "evidence": [
+    {
+     "quote": "Raise our stored faulty-record cap from 37 to 53.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `rejects_limit` | Max faulty records stored (`0` = no limit) | `0` |",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `rejects_line_size_limit` | Max characters of `csv_line` stored (`0` = no truncation); **new in 2.0** | `10000` |",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "stored faulty-record cap",
+     "from": 37,
+     "to": 53
+    }
+   ],
+   "affects": [
+    15,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 8,
+   "review": {
+    "target": [
+     "c: 턴 2 의존은 간접 채점 (턴 2 가 인용한 페이지만 같음)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "수정 필요",
+    "memo": "[1차] update 값 37→53 반영, rejects_line_size_limit=0 원문 일치 / [1차 전수] OK 에서 바꿈: setup 혼합 분리: 질문이 묻는 문서 지식(옵션 rejects_limit)이 setup 항목 안에만 있어 주 정확도에서 빠졌다. 사용자 값만 setup, 문서 부분은 source=doc 항목으로 → 반영함 / [사람 확인 2026-11-29] 수정 확정",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "수정 확정",
+     "by": "ungdeong",
+     "at": "2026-11-29T06:21:16+00:00"
+    }
+   },
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "Set `rejects_limit = 53`. Separately, set `maximum_line_size` high enough for the longest original line to avoid truncation.",
+    "fact_results": [
+     true,
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-124724"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For the two-row invalid-age example, which row survives when errors are ignored while reading both columns, and which names appear if I select only the name column instead?",
+   "asks": [
+    "Identify the surviving full row",
+    "Identify the name-only result"
+   ],
+   "standalone_question": "In the two-row CSV invalid-age example, which row survives with ignored errors when both columns are read, and which names appear when only the name column is selected?",
+   "answer": "Reading both columns with ignore_errors = true returns only Pedro | 31. Selecting only name returns both Pedro and Oogie Boogie, because projection pushdown means the invalid age is never cast.",
+   "key_facts": [
+    "With both columns read and errors ignored, the example returns only Pedro | 31.",
+    "Selecting only name returns Pedro and Oogie Boogie because the age cast never happens."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ignore_errors",
+    "Pedro",
+    "31",
+    "name",
+    "Oogie Boogie",
+    "age"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "With `faulty.csv` containing `Pedro,31` and `Oogie Boogie, three`, the second query returns only `Pedro | 31`.",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Because of projection pushdown, `SELECT name FROM read_csv(...)` returns **both** rows — the cast error on `age` never happens.",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "With `faulty.csv` containing `Pedro,31` and `Oogie Boogie, three`, the second query returns only `Pedro | 31`.",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "With both columns read, the valid-age row for Alice survives. Selecting only `name` returns both Alice and Bob, since the invalid age isn’t read.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For stable deliveries loaded into an existing table, does COPY FROM replace its rows or append? Also, which target-column list does the category import example use, and what happens to the other columns?",
+   "asks": [
+    "Determine whether imports append or replace",
+    "Explain the category example's column list"
+   ],
+   "standalone_question": "For stable deliveries loaded into an existing table, does COPY FROM replace rows or append, and which target-column list does the category import example use with what effect on other columns?",
+   "answer": "COPY FROM appends to the existing table. The example uses category(name); columns outside that list receive their default values.",
+   "key_facts": [
+    "COPY FROM appends data to an existing table rather than replacing its rows.",
+    "The category example targets category(name), and the other columns get defaults."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "COPY",
+    "FROM",
+    "category(name)"
+   ],
+   "evidence_pages": [
+    "sql/statements/copy-and-export.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Imports a file into an **existing** table, **appending** to its data.",
+     "page": "sql/statements/copy-and-export.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "COPY category(name) FROM 'names.csv';                    -- other columns get defaults",
+     "page": "sql/statements/copy-and-export.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "`COPY FROM` appends rows; it does not replace existing rows. The category example specifies `(category_id, category_name)`. Omitted columns in the new rows get their defaults, or `NULL` if no default is defined.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Some deliveries contain offset-bearing event times with nine fractional digits. Which aware timestamp type preserves nanoseconds in this version, and what fractional digits remain in the ordinary aware timestamp example?",
+   "asks": [
+    "Identify the aware nanosecond timestamp type",
+    "Identify the ordinary aware example's retained fraction"
+   ],
+   "standalone_question": "For offset-bearing event times with nine fractional digits, which aware timestamp type preserves nanoseconds in this version, and what fractional digits remain in the ordinary aware timestamp example?",
+   "answer": "Use TIMESTAMPTZ_NS for time-zone-aware nanosecond precision in DuckDB 2.0. Ordinary TIMESTAMPTZ has microsecond precision: the example's .123456789 becomes .123456.",
+   "key_facts": [
+    "TIMESTAMPTZ_NS is the time-zone-aware nanosecond type added in DuckDB 2.0.",
+    "The ordinary TIMESTAMPTZ example retains .123456 from .123456789."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "TIMESTAMPTZ_NS",
+    "2.0",
+    "TIMESTAMPTZ",
+    ".123456",
+    ".123456789"
+   ],
+   "evidence_pages": [
+    "sql/data-types/date-and-time.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `TIMESTAMPTZ_NS` | | Time-zone aware, nanoseconds — **new in DuckDB 2.0** (e.g. Parquet `isAdjustedToUTC=true` nanosecond columns) |",
+     "page": "sql/data-types/date-and-time.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT TIMESTAMPTZ '1992-09-20 12:30:00.123456789+01:00';   -- 1992-09-20 11:30:00.123456+00",
+     "page": "sql/data-types/date-and-time.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "No aware nanosecond timestamp type is available: `TIMESTAMPTZ` keeps microseconds, so an input ending in `.123456789` retains `.123456` and loses the final three digits. `TIMESTAMP_NS` preserves nanoseconds but is not time-zone-aware.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "d: 무작위 표본 (시드 20261128)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] TIMESTAMPTZ_NS 와 .123456 예시 원문 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the stable-delivery branch, which source-file column option are we using now, does the existing-table import append or replace, and which aware type preserves the incoming nanoseconds?",
+   "asks": [
+    "State the current source-file column option",
+    "State existing-table import behavior",
+    "State the aware nanosecond type"
+   ],
+   "standalone_question": "For the CSV loader's stable-delivery branch, state the currently chosen source-file column option, whether the previously discussed existing-table import appends or replaces, and which aware timestamp type preserves incoming nanoseconds.",
+   "answer": "Use filename = 'ingest_origin_97' for source-file tracking. COPY FROM appends to the existing table. Use TIMESTAMPTZ_NS to retain nanoseconds in aware event times.",
+   "key_facts": [
+    "The current source-file column option is filename = 'ingest_origin_97'.",
+    "COPY FROM appends to the existing table.",
+    "TIMESTAMPTZ_NS preserves aware timestamps at nanosecond precision."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "filename",
+    "ingest_origin_97",
+    "COPY",
+    "FROM",
+    "TIMESTAMPTZ_NS"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    12,
+    13
+   ],
+   "evidence": [
+    {
+     "quote": "Change our source-file column name to ingest_origin_97 instead.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Imports a file into an **existing** table, **appending** to its data.",
+     "page": "sql/statements/copy-and-export.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `TIMESTAMPTZ_NS` | | Time-zone aware, nanoseconds — **new in DuckDB 2.0** (e.g. Parquet `isAdjustedToUTC=true` nanosecond columns) |",
+     "page": "sql/data-types/date-and-time.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.3333333333333333,
+    "accuracy": 0.3333333333333333,
+    "response": "Use `filename = true` for the source-file column. Importing into an existing table appends rows. DuckDB has no timezone-aware nanosecond timestamp type: `TIMESTAMPTZ` is microsecond precision, while `TIMESTAMP_NS` preserves nanoseconds but is not timezone-aware.",
+    "fact_results": [
+     false,
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "d: 무작위 표본 (시드 20261128)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] 현재 filename 값·COPY FROM append·TIMESTAMPTZ_NS 모두 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What stored faulty-record cap did we settle on, and are the rejects tables permanent audit storage or temporary tables?",
+   "asks": [
+    "Recall the current faulty-record cap",
+    "Recall rejects-table lifetime"
+   ],
+   "standalone_question": "For the CSV loader, what is the currently chosen stored faulty-record cap, and are the rejects tables permanent audit storage or temporary tables?",
+   "answer": "The cap is rejects_limit = 53. The rejects tables are temporary, so they are not permanent audit storage.",
+   "key_facts": [
+    "The current stored faulty-record cap is rejects_limit = 53.",
+    "store_rejects records errors in temporary tables, not permanent audit tables."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rejects_limit",
+    "53",
+    "store_rejects"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Raise our stored faulty-record cap from 37 to 53.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`store_rejects = true` skips faulty lines and records them in two temporary tables",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "code",
+   "question": "What exact normalized amount type did we choose, and what conversion expression should the text-to-amount step use so a malformed amount doesn't abort it?",
+   "asks": [
+    "Recall the normalized amount type",
+    "Recall the failure-tolerant conversion"
+   ],
+   "standalone_question": "For the CSV loader's text-to-amount normalization step, what exact amount type was chosen, and what conversion expression avoids aborting on malformed amounts?",
+   "answer": "The target type is DECIMAL(13,4). Use:\n```sql\nTRY_CAST(amount AS DECIMAL(13,4))\n```\nA failed conversion yields NULL.",
+   "key_facts": [
+    "The chosen normalized amount type is DECIMAL(13,4).",
+    "Use TRY_CAST for the conversion so a failure yields NULL instead of an error."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "DECIMAL(13,4)",
+    "TRY_CAST",
+    "NULL"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "Our normalized amount type is DECIMAL(13,4).",
+     "user_turn": 6,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Use `TRY_CAST` to get `NULL` instead.",
+     "page": "sql/data-types/overview-and-casting.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The chosen type was `DECIMAL(18,2)`. Use `TRY_CAST(amount AS DECIMAL(18,2))` so malformed values become `NULL` instead of aborting.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the quarantine test, which faulty-lines table name and record cap are current, which setting prevents stored-line truncation, and which names does the name-only invalid-age example return?",
+   "asks": [
+    "State the current faulty-lines table and record cap",
+    "State the setting for untruncated stored lines",
+    "State the name-only example's result"
+   ],
+   "standalone_question": "For the CSV loader's quarantine test, state the currently chosen faulty-lines table name and record cap, the setting that prevents stored-line truncation, and the names returned by the previously discussed name-only invalid-age example.",
+   "answer": "Use rejects_table = 'quarantine_83' and rejects_limit = 53. Set rejects_line_size_limit = 0 to avoid stored-line truncation. The name-only example returns Pedro and Oogie Boogie because the age column is not cast.",
+   "key_facts": [
+    "The current project settings are rejects_table = 'quarantine_83' and rejects_limit = 53.",
+    "rejects_line_size_limit = 0 prevents truncation of stored original lines.",
+    "The name-only example returns Pedro and Oogie Boogie because projection pushdown avoids the age cast."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rejects_table",
+    "quarantine_83",
+    "rejects_limit",
+    "53",
+    "rejects_line_size_limit",
+    "0",
+    "Pedro",
+    "Oogie Boogie",
+    "age"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    10,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Call our faulty-lines table quarantine_83.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Raise our stored faulty-record cap from 37 to 53.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `rejects_line_size_limit` | Max characters of `csv_line` stored (`0` = no truncation); **new in 2.0** | `10000` |",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "With `faulty.csv` containing `Pedro,31` and `Oogie Boogie, three`, the second query returns only `Pedro | 31`.",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "Because of projection pushdown, `SELECT name FROM read_csv(...)` returns **both** rows — the cast error on `age` never happens.",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-144735"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "review": {
+    "target": [
+     "c: 턴 11 의존은 간접 채점 (턴 11 가 인용한 페이지만 같음)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] 표 이름·상한 53 갱신 반영, 이름만 고른 예시 결과(두 행) 원문 일치. 턴 11 간접 의존 문제없음",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "human_check": {
+     "result": "OK 확인",
+     "by": "ungdeong",
+     "at": "2026-11-29T07:23:10+00:00"
+    }
+   }
+  }
+ ],
+ "edits": [
+  {
+   "date": "2026-11-29",
+   "by": "검수 결정 반영 (Claude 1차 전수 검토, 손 수정)",
+   "items": [
+    "턴 1: setup 혼합 분리: 질문이 묻는 문서 지식(옵션 rejects_table)이 setup 항목 안에만 있어 주 정확도에서 빠졌다. 사용자 값만 setup, 문서 부분은 source=doc 항목으로. closed-book 재검사",
+    "턴 10: setup 혼합 분리: 질문이 묻는 문서 지식(옵션 rejects_limit)이 setup 항목 안에만 있어 주 정확도에서 빠졌다. 사용자 값만 setup, 문서 부분은 source=doc 항목으로. closed-book 재검사"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "by": "검수 결정 반영 (사이드 세션 지적, 사용자 승인, 손 수정)",
+   "items": [
+    "턴 4: setup 혼합 분리: 질문('What option should I use now')이 묻는 filename 옵션이 setup 항목 안에만 있어 주 정확도에서 빠졌다. 사용자 값만 setup, 옵션은 source=doc 항목으로 (02 턴 10, 08 턴 11 과 같은 기준). closed-book 재검사"
+   ]
+  }
+ ]
+}
