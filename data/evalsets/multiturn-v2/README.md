@@ -35,6 +35,12 @@
      **압축 결과를 오염시키는 쪽은 이것이다** (압축으로 정보를 잃어도 맞힐 수 있으므로)
 3. 사람 검수의 "제외" 판정 (`docs/review/` 검수 시트)
 
+> **2026-11-29 주의 (DuckDB 검수에서 발견):** 이 데이터셋의 `closed_book_knowledge` 는 도메인 없이 잰 값이다
+> (`knowledge_prompt` 필드 없음). standalone_question 381턴 중 302턴에 "FastAPI" 가 없어 모델이 다른 프레임워크 기준으로
+> 답했을 수 있고, knowledge 45% 는 낮게 잰 값일 수 있다. 다시 잴 때는
+> `closed_book_v2.py --kinds knowledge --domain FastAPI` 를 쓴다 (grounded 는 해당 없음).
+> update 턴의 setup 혼합 분리 기준도 다시 확인한다. 점검 항목은 `docs/experiments/multiturn_v2/DESIGN.md` 9절 2026-11-29.
+
 생성 단계의 재요청은 스키마·규칙 위반(형식 오류)일 때 1회만 한다. 정답률을 보고 다시 생성하지 않는다.
 
 | 시나리오 | 턴 | 사유 | 날짜 | 결정한 사람 |

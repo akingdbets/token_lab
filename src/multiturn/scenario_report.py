@@ -56,6 +56,8 @@ def analyse(s: dict, corpus, prompt, count) -> dict:
             "grounding": grounding, "warnings": warns, "cb": cb, "cb_by_source": by_src,
             "grounded_not_found": sum(1 for t in s["turns"] if _cb(t, "grounded").get("not_found")),
             "knowledge_unknown": sum(1 for t in s["turns"] if _cb(t, "knowledge").get("unknown")),
+            "knowledge_domains": {(_cb(t, "knowledge").get("knowledge_prompt") or [None, None])[1]
+                                  for t in s["turns"] if _cb(t, "knowledge")},
             "prompt": (s.get("generation") or {}).get("prompt"), "turn_types": [t["turn_type"] for t in s["turns"]],
             "setup": sum(1 for t in s["turns"] for m in t.get("fact_meta") or [] if "setup" in (m.get("tags") or [])),
             "n_facts": sum(len(t["key_facts"]) for t in s["turns"]),
@@ -119,8 +121,10 @@ def to_md(results: list[dict]) -> str:
                  f"| {sum(rp['asks']) / len(rp['asks']):.2f} ({max(asks_ns)}) "
                  f"| {sum(1 for q in rp['question_marks'] if q >= 2)} | {sum(kf) / len(kf):.2f} ({max(kf)}) |")
     L += ["", "asks 는 생성 모델이 적은 '묻는 사항' 목록, 물음표 수는 질문 문장에서 센 교차 확인용 값이다.", ""]
+    domains = {d for r in results for d in r["knowledge_domains"]}
     L += ["## closed-book 두 종류", "",
-          "- knowledge: 싱글턴 CLOSED_BOOK_PROMPT (모르면 UNKNOWN). 사전 지식으로 맞히는지.",
+          "- knowledge: 싱글턴 CLOSED_BOOK_PROMPT (모르면 UNKNOWN). 사전 지식으로 맞히는지. 앞에 붙인 도메인 줄: "
+          + (", ".join(sorted(domains, key=str)) if domains else "없음") + " (None 은 도메인 없이 잰 턴).",
           "- grounded: 실험 답변 지시문 mt_answer_v2 (NOT FOUND 규칙) 로 문서·기록 없이. **압축 결과를 오염시키는 쪽.**",
           "- 채점 fact_judge_v3 (per_fact), 맞힘 = 정확도 1.0.", "",
           "| 시나리오 | 유형 | 턴 | knowledge 맞힘 | grounded 맞힘 |", "|---|---|---|---|---|"]

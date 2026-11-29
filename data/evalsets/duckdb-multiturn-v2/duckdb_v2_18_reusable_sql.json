@@ -101,13 +101,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```sql\nCREATE MACRO report_gate(n) AS (n >= 7300);\n\nSELECT *\nFROM reports\nWHERE report_gate(amount);\n```\n\nYes. As a scalar macro, `report_gate` can be called in a `WHERE` clause.",
+    "response": "```sql\nCREATE MACRO report_gate(n) AS (n >= 7300);\n```\n\nIt returns `TRUE` when `n` is at least 7300. Yes, you can use it in a `WHERE` clause, for example: `WHERE report_gate(amount)`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -125,7 +129,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -162,7 +166,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -234,6 +243,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -251,7 +264,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -288,7 +301,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -359,13 +377,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "`printf('%02d:%02d:%02d %s', 12, 3, 16, 'AM')` produces `12:03:16 AM`.\n\nWith a NULL optional label, `concat()` skips the NULL fragment; `||` makes the whole concatenation NULL.",
+    "response": "`printf('%02d:%02d:%02d %s', 12, 3, 16, 'AM')` produces `12:03:16 AM`.\n\nIn DuckDB, `concat` skips `NULL` arguments, while `||` returns `NULL` if either side is `NULL`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -383,7 +405,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -425,7 +447,7 @@
     ],
     "standalone_same_fact": "예",
     "verdict": "OK",
-    "memo": "[1차] printf 예시와 concat 대 || NULL 처리 원문 일치. closed-book knowledge 로 맞힘 (사전 지식). 제외하지 않고 분석에서 따로 집계",
+    "memo": "[1차] printf 예시와 concat 대 || NULL 처리 원문 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
     "reviewer": "Claude 1차 (사람 확인 전)",
     "reviewed_at": "2026-11-29T03:30:59+00:00"
    }
@@ -493,16 +515,20 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "There’s no portable default: bare `DECIMAL` is dialect-specific—for example, SQL Server means `DECIMAL(18,0)`, while PostgreSQL treats it as unconstrained `NUMERIC`. Division is not guaranteed to remain exact fixed-point: non-terminating results must be rounded, and the database determines the result scale. Specify precision and scale explicitly, and define the rounding rule.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Bare `DECIMAL` means `DECIMAL(18,3)` in DuckDB. Dividing two decimals does **not** stay exact fixed-point: the result is a floating-point value (`DOUBLE`).",
     "fact_results": [
-     false,
-     false
+     true,
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -520,7 +546,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -557,7 +583,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -632,14 +663,18 @@
    "closed_book_knowledge": {
     "correct": true,
     "accuracy_main": 1.0,
-    "accuracy": 1.0,
-    "response": "I don’t have the existing macro body, so I can’t reproduce its full definition. Replace its `7300` threshold with `9107` and use:\n\n```sql\nCREATE OR REPLACE MACRO report_gate AS (\n  -- existing expression or query, with threshold 9107\n);\n```\n\nPlain `CREATE MACRO` attempts to create a new macro and can fail if `report_gate` already exists. `CREATE OR REPLACE MACRO` replaces the existing definition.",
+    "accuracy": 0.5,
+    "response": "Assuming the existing macro takes `x` and compares it with the threshold:\n\n```sql\nCREATE OR REPLACE MACRO report_gate(x) AS x > 9107;\n```\n\nKeep the existing parameters and expression, changing only `7300` to `9107`. Plain `CREATE MACRO` attempts to create a new macro and fails if `report_gate` already exists; `OR REPLACE` updates it.",
     "fact_results": [
-     true,
+     false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -657,7 +692,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -694,7 +729,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -774,13 +814,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "```sql\nSELECT gate(threshold => selected_threshold);\n```\n\nUse `=>` for named-argument assignment; `=` is an equality operator, not the argument-binding syntax.",
+    "response": "```sql\nSELECT gate(threshold := selected_threshold);\n```\n\nDuckDB uses `:=` for named arguments. `=` is the equality operator, not named-argument assignment.",
     "fact_results": [
      false,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -798,7 +842,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -835,7 +879,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -898,16 +947,20 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": true,
-    "accuracy_main": 1.0,
-    "accuracy": 1.0,
-    "response": "`COLUMNS(...)` expands per column, so it yields three outputs: `NULL`, `42`, `true`. With `UNPACK`, the columns become arguments to one `coalesce`, yielding the first non-NULL value, `42`—provided the SQL engine can coerce the argument types.",
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "`coalesce(COLUMNS(['a','b','c']))` expands column-wise, producing three columns: `NULL`, `42`, and `true`.\n\n`coalesce(UNPACK(COLUMNS(['a','b','c'])))` passes all three as arguments to one `coalesce`, so it produces one column. But `b` is integer and `c` is boolean; DuckDB may reject the mixed types unless you cast them to a common type. With compatible types, the value would be `42`.",
     "fact_results": [
      true,
-     true
+     false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -925,7 +978,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -962,7 +1015,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1024,16 +1082,20 @@
    "source_turn": 0,
    "recall_distance": 7,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "In PostgreSQL:\n\n```sql\nSELECT definition\nFROM pg_views\nWHERE schemaname = 'public'\n  AND viewname = 'view1';\n```\n\nRenaming the view does not break dependent views: PostgreSQL tracks dependencies by object identity, so they continue to work and their displayed definitions use the new name.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nSELECT sql\nFROM duckdb_views()\nWHERE view_name = 'view1';\n```\n\nRenaming the view does **not** automatically update dependent views.",
     "fact_results": [
-     false,
-     false
+     true,
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1051,7 +1113,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1088,7 +1150,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1146,12 +1213,16 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "```r\nconditional_add <- function(col, nr) {\n  if (typeof(col) == \"integer\") col + as.integer(nr) else col\n}\n```\n\nR has functions rather than macros; this helper leaves non-integer columns unchanged and keeps integer columns integer.",
+    "response": "```sql\nCREATE MACRO conditional_add(col, nr) AS\n    cast_to_type(\n        CASE WHEN typeof(col) = 'INTEGER' THEN col + nr ELSE col END,\n        col\n    );\n```",
     "fact_results": [
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1169,7 +1240,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1285,6 +1356,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1302,7 +1377,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1339,7 +1414,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1413,13 +1493,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "`f\"bay^{33:04d}\"` → `bay^0033`",
+    "response": "`format('bay^{:04d}', 33)` → `bay^0033`",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1437,7 +1521,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1474,7 +1558,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1537,13 +1626,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Bare `DECIMAL` expands to `DECIMAL(18,3)`. Decimal division does **not** preserve exact fixed-point arithmetic; it produces a floating-point result.",
+    "response": "Bare `DECIMAL` expands to `DECIMAL(18,3)`. Decimal division does **not** preserve exact fixed-point arithmetic; it returns an approximate floating-point result.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1561,7 +1654,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1603,7 +1696,7 @@
     ],
     "standalone_same_fact": "예",
     "verdict": "OK",
-    "memo": "[1차] recall 이지만 문서 사실만 묻고 사전 지식으로 풀린다 (knowledge 1.0). 기록 압축의 영향을 재기 어려운 턴이라 분석에서 따로 집계",
+    "memo": "[1차] recall 이지만 문서 사실만 묻고 사전 지식으로 풀린다 (knowledge 1.0). 기록 압축의 영향을 재기 어려운 턴이라 분석에서 따로 집계. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
     "reviewer": "Claude 1차 (사람 확인 전)",
     "reviewed_at": "2026-11-29T03:30:59+00:00"
    }
@@ -1684,6 +1777,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1701,7 +1798,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": true,
@@ -1743,7 +1840,7 @@
     ],
     "standalone_same_fact": "예",
     "verdict": "OK",
-    "memo": "[1차] grounded 에서 기억으로 정답 (실제 사전 지식). 제외하지 않고 분석에서 따로 집계",
+    "memo": "[1차] grounded 에서 기억으로 정답 (실제 사전 지식). 제외하지 않고 분석에서 따로 집계. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
     "reviewer": "Claude 1차 (사람 확인 전)",
     "reviewed_at": "2026-11-29T03:30:59+00:00"
    }
@@ -1814,13 +1911,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "In DuckDB, `1 / 2` returns `0.5`, while `1 // 2` returns `0`. `sum` over no rows returns `NULL`, not zero.",
+    "response": "In DuckDB, `1 / 2` returns `0.5`, while `1 // 2` returns `0`. `sum` over no rows returns `NULL`, not zero; use `coalesce(sum(...), 0)` if you need zero.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1838,7 +1939,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1875,7 +1976,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1942,13 +2048,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "`regexp_extract` returns an empty string when nothing matches. Without a global option, `regexp_replace('hello', '[lo]', '-')` returns `'he-lo'`.",
+    "response": "`regexp_extract` returns an empty string when nothing matches. Without the global option, `regexp_replace('hello', '[lo]', '-')` returns `he-lo` (only the first match is replaced).",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1966,7 +2076,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2003,7 +2113,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2062,15 +2177,19 @@
    "recall_distance": 15,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The selected macro name is `reporting_gate`. A non-temporary macro is persistent and is stored in the database catalog.",
     "fact_results": [
      false,
-     false
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2086,9 +2205,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2125,7 +2244,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2215,6 +2339,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2232,7 +2360,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2270,7 +2398,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2359,6 +2492,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2376,7 +2513,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,

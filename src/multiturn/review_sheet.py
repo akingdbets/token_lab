@@ -208,7 +208,10 @@ def main(argv=None):
     ap.add_argument("scenarios", nargs="+")
     ap.add_argument("--name", default="multiturn_v2_review")
     ap.add_argument("--out-dir", default=str(CFG.root / "docs" / "review"))
+    ap.add_argument("--only", help='이 턴들만 싣는다. JSON 파일 {"<scenario_id>:<turn>": "확인할 점", ...}. '
+                                   "확인할 점은 review_target 칸에 들어간다 (시트의 '검수 대상만' 보기로 보인다)")
     a = ap.parse_args(argv)
+    only = json.loads(Path(a.only).read_text(encoding="utf-8")) if a.only else None
     from corpus import load_corpus
     corpus = load_corpus()
     rows, whole = [], {}
@@ -217,6 +220,16 @@ def main(argv=None):
         by, w = errors_by_turn(s, corpus)
         rows += rows_for(s, by)
         whole[s["scenario_id"]] = w
+    if only is not None:
+        keep = []
+        for r in rows:
+            note = only.get(f"{r['scenario_id']}:{r['turn']}")
+            if note is not None:
+                keep.append({**r, "review_target": note})
+        missing = set(only) - {f"{r['scenario_id']}:{r['turn']}" for r in keep}
+        if missing:
+            raise SystemExit(f"--only 에 있는데 시나리오에 없는 턴: {sorted(missing)}")
+        rows = keep
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     with open(out / f"{a.name}.csv", "w", encoding="utf-8-sig", newline="") as f:

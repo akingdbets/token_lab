@@ -334,6 +334,28 @@ class ClosedBookV2Test(unittest.TestCase):
         self.assertEqual(t["closed_book_grounded"]["judge_prompt"][0], "fact_judge_v3")
         self.assertTrue(t["closed_book_knowledge"]["unknown"])
         self.assertEqual(len(rows), 2 * len(s["turns"]))
+        self.assertEqual(t["closed_book_knowledge"]["knowledge_prompt"], ["closed_book", None])
+
+        # --domain, --kinds knowledge: knowledge 만 도메인 줄을 붙여 다시 묻고 grounded 결과는 그대로 둔다
+        asked = []
+
+        class Answer2(Answer):
+            def ask(self, prompt, system=None):
+                asked.append(prompt)
+                return R("UNKNOWN")
+
+            def chat(self, messages):
+                raise AssertionError("grounded 는 다시 묻지 않는다")
+
+        before = t["closed_book_grounded"]
+        rows2 = []
+        cb.check_scenario(s, Answer2(), Judge(), "rid2", rows2, load_mt_prompt("v2"), kinds=("knowledge",),
+                          domain="DuckDB")
+        self.assertTrue(asked[0].startswith("The question is about DuckDB.\nAnswer the question from your own knowledge."))
+        self.assertEqual(len(rows2), len(s["turns"]))
+        self.assertIs(t["closed_book_grounded"], before)
+        self.assertEqual(t["closed_book_knowledge"]["knowledge_prompt"], ["closed_book", "DuckDB"])
+        self.assertEqual(cb.knowledge_prompt(None), cb.knowledge_prompt(""))
 
 
 class ReviewRulesTest(unittest.TestCase):

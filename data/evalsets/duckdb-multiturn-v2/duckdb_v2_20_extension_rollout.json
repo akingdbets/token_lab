@@ -108,13 +108,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.5,
-    "response": "There isn’t a single SQL statement that both installs and loads it. Run:\n\n```sql\nINSTALL lake_codec FROM cinder_repo;\nLOAD lake_codec;\n```\n\n`LOAD` alone does not fetch a missing installation.",
+    "response": "There isn’t a single statement that does both. Run:\n\n```sql\nINSTALL lake_codec FROM cinder_repo;\nLOAD lake_codec;\n```\n\n`LOAD` alone does not fetch a missing installation.",
     "fact_results": [
      true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -132,7 +136,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -169,7 +173,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -237,13 +246,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Use `secret_directory`, e.g. `SET secret_directory = '/run/cedar-secrets';`. A SQL `SET` is not retained by a new DuckDB instance, so configure it again there.",
+    "response": "Use `secret_directory` (for example, `SET secret_directory = '/run/cedar-secrets'`). A runtime `SET` does not survive a new DuckDB instance; configure it again at startup.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -261,7 +274,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -298,7 +311,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -314,7 +332,7 @@
    "answer": "Include `SCOPE 's3://cedar-lake/exports/team-73/'` in `CREATE SECRET`. DuckDB selects the matching secret with the longest scope prefix, so this narrower prefix wins over a bucket-wide scope.",
    "key_facts": [
     "The selected SCOPE is s3://cedar-lake/exports/team-73/.",
-    "When multiple secret scopes match, DuckDB chooses the longest prefix."
+    "The SCOPE option takes the path prefix, and when several scopes match, DuckDB chooses the longest prefix."
    ],
    "fact_meta": [
     {
@@ -362,17 +380,29 @@
    "affects": null,
    "source_turn": null,
    "recall_distance": 1,
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "수정 필요",
+    "memo": "[1차 전수] setup 혼합: 질문이 묻는 SCOPE 표현이 setup 에만 있어 문서 항목 F1 에 SCOPE 를 넣음 (근거 인용은 원래 F1 의 것) → 반영함. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
+   },
    "closed_book_knowledge": {
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Set the scope to `'s3://cedar-lake/exports/team-73/'`. If both scopes match, DuckDB uses the more specific (longer) prefix, so the team-73 secret wins.",
+    "response": "Set the scope to `s3://cedar-lake/exports/team-73/`. If both it and a bucket-wide scope match, DuckDB uses the more specific (longer) matching scope.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -390,7 +420,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -424,10 +454,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
-   },
-   "review": {
-    "target": []
+    "run_id": "20261129-124724"
    }
   },
   {
@@ -441,8 +468,7 @@
    "standalone_question": "For a DuckDB worker restricted to one S3 prefix, in what order should httpfs loading, allow-list configuration, external and local access restrictions, and configuration locking happen?",
    "answer": "Use this order:\n1. `LOAD httpfs;`\n2. Set `allowed_directories` to the permitted S3 prefix.\n3. `SET enable_external_access = false;`\n4. `SET disabled_filesystems = 'LocalFileSystem';`\n5. `SET lock_configuration = true;`\nThe scheme must already be registered, the allow-list freezes when external access is disabled, and no extension can be loaded after LocalFileSystem is disabled.",
    "key_facts": [
-    "Load httpfs and set allowed_directories before disabling external access; then disable LocalFileSystem and lock configuration.",
-    "Disabling external access freezes the allow-lists, and disabling LocalFileSystem prevents further extension loading."
+    "Load httpfs and set allowed_directories before disabling external access; then disable LocalFileSystem and lock configuration."
    ],
    "fact_meta": [
     {
@@ -450,13 +476,6 @@
      "accept_alternatives": [],
      "tags": [
       "example",
-      "condition"
-     ]
-    },
-    {
-     "source": "doc",
-     "accept_alternatives": [],
-     "tags": [
       "condition"
      ]
     }
@@ -477,16 +496,6 @@
      "quote": "LOAD httpfs;\nSET allowed_directories = ['s3://⟨bucket⟩/⟨prefix⟩/'];\nSET enable_external_access = false;\nSET disabled_filesystems = 'LocalFileSystem';\nSET lock_configuration = true;",
      "page": "operations/security.md",
      "fact_idx": 0
-    },
-    {
-     "quote": "after `enable_external_access = false`, the allow-lists are frozen (`Cannot change allowed_directories when enable_external_access is disabled`)",
-     "page": "operations/security.md",
-     "fact_idx": 1
-    },
-    {
-     "quote": "and after `LocalFileSystem` is disabled no extension can be loaded.",
-     "page": "operations/security.md",
-     "fact_idx": 1
     }
    ],
    "alt_evidence": [],
@@ -494,17 +503,28 @@
    "affects": null,
    "source_turn": null,
    "recall_distance": 0,
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "수정 필요",
+    "memo": "[1차 전수] 질문은 순서만 묻는데 F1 이 그 이유(allow-list 동결, 확장 로드 불가)까지 요구해 F1 을 뺌. 정답의 설명 문장은 참고로 둠 → 반영함. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
+   },
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "Load `httpfs` first, then configure the allow-list for the exact S3 prefix. Apply the external and local access restrictions next, keeping external access enabled only as needed for that S3 access. Lock configuration last. You can’t disable external access entirely and still read from S3.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Load `httpfs` first, then set the allow-list to the single S3 prefix. Next apply the external-access and local-filesystem restrictions, and lock configuration last. After locking, the worker should not be able to change those settings.",
     "fact_results": [
-     false,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -522,7 +542,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -530,7 +550,6 @@
     "accuracy": 0.0,
     "response": "NOT FOUND",
     "fact_results": [
-     false,
      false
     ],
     "judge_skipped": "not_found",
@@ -556,10 +575,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
-   },
-   "review": {
-    "target": []
+    "run_id": "20261129-124724"
    }
   },
   {
@@ -633,13 +649,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Use `s3://cedar-lake/exports/team-91/` as the allow-list value. No—once external access is disabled, a running worker can’t change it; configure it on the replacement worker.",
+    "response": "Use `allowed_paths = ['s3://cedar-lake/exports/team-91/']`. A running worker cannot change the allow-list after external access is disabled; set it when starting the replacement worker.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -657,7 +677,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -694,7 +714,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -760,13 +785,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "- **Extension binaries:** `~/.duckdb/extensions/v{DuckDB version}/{platform}` — **not shared** across DuckDB versions.\n- **Persistent secrets:** `~/.duckdb/stored_secrets` — **shared** across DuckDB versions.",
+    "response": "- **Extension binaries:** `~/.duckdb/extensions/v< DuckDB-version >/<platform>/` — **not shared** across DuckDB versions.\n- **Persistent secrets:** `~/.duckdb/stored_secrets/` — **shared** across versions.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -784,7 +813,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -821,7 +850,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -895,13 +929,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "Run the image with an interactive shell, enable DuckDB’s in-memory logging (`SET logging_storage='memory'; CALL enable_logging();`), then query `duckdb_logs`. Inspect the server’s debug/request record for its parsed header map. Treat those logs as sensitive: use disposable credentials and redact authorization headers—secrets can also leak through shell history or container metadata if passed on the command line.",
+    "response": "Run the image interactively, enable in-memory logging with `SET logging_storage = 'memory'` (and the desired `logging_level`), then query `SELECT * FROM duckdb_logs()`. Inspect the parsed headers in the HTTP request’s header context. Don’t put credentials in URLs or test headers: they may be exposed in logs; use secrets and HTTPS instead.",
     "fact_results": [
      false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -919,7 +957,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -956,7 +994,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -969,11 +1012,10 @@
     "Update a particular custom-repository copy"
    ],
    "standalone_question": "In DuckDB 2.0.1, does an all-extension update include custom repositories, and how should a particular custom-repository copy be updated instead of relying on a named update?",
-   "answer": "`UPDATE EXTENSIONS;` includes custom-repository extensions since v2.0.1 and checks each repository copy against its own origin. A named update searches only the default extension directory; use `FORCE INSTALL ⟨extension_name⟩ FROM ⟨repository_name⟩;` for a custom-repository copy. Restart the process to use updated binaries, because extensions cannot be reloaded at runtime.",
+   "answer": "`UPDATE EXTENSIONS;` includes custom-repository extensions since v2.0.1 and checks each repository copy against its own origin. A named update searches only the default extension directory; use `FORCE INSTALL ⟨extension_name⟩ FROM ⟨repository_name⟩;` for a custom-repository copy.",
    "key_facts": [
     "Since v2.0.1, UPDATE EXTENSIONS also checks custom-repository installations, with each copy checked against its own repository.",
-    "Named updates search only the default directory; use FORCE INSTALL with FROM for a custom-repository copy.",
-    "Updated extensions require a process restart because extensions cannot be reloaded at runtime."
+    "Named updates search only the default directory; use FORCE INSTALL with FROM for a custom-repository copy."
    ],
    "fact_meta": [
     {
@@ -988,13 +1030,6 @@
      "accept_alternatives": [],
      "tags": [
       "condition"
-     ]
-    },
-    {
-     "source": "doc",
-     "accept_alternatives": [],
-     "tags": [
-      "negation"
      ]
     }
    ],
@@ -1028,11 +1063,6 @@
      "quote": "to update a copy from a custom repository run `FORCE INSTALL ⟨extension_name⟩ FROM ⟨repository_name⟩;`.",
      "page": "configuration/extensions.md",
      "fact_idx": 1
-    },
-    {
-     "quote": "Extensions **cannot be reloaded at runtime**; restart the process to use updated versions.",
-     "page": "configuration/extensions.md",
-     "fact_idx": 2
     }
    ],
    "alt_evidence": [],
@@ -1040,18 +1070,29 @@
    "affects": null,
    "source_turn": 0,
    "recall_distance": 7,
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "수정 필요",
+    "memo": "[1차 전수] F2(재시작 필요)는 질문이 묻지 않은 사실이라 뺌. 정답에서도 그 문장을 뺌 → 반영함",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
+   },
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.3333333333333333,
-    "accuracy": 0.3333333333333333,
-    "response": "No. Don’t rely on `UPDATE EXTENSIONS` or a name-only update to select a custom-repository copy. Force-install it from the exact repository:\n\n```sql\nFORCE INSTALL extension_name FROM 'https://your-repository-url';\n```",
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "No. `UPDATE ALL EXTENSIONS` does not update copies from custom repositories. To update a specific one, force-install it from that repository: `FORCE INSTALL extension_name FROM 'repository_url'`.",
     "fact_results": [
      false,
-     true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1069,7 +1110,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1077,7 +1118,6 @@
     "accuracy": 0.0,
     "response": "NOT FOUND",
     "fact_results": [
-     false,
      false,
      false
     ],
@@ -1104,10 +1144,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
-   },
-   "review": {
-    "target": []
+    "run_id": "20261129-124724"
    }
   },
   {
@@ -1174,13 +1211,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Set `preserve_insertion_order = false` to reduce memory use. By default, spill files go to `<database_file>.tmp` for a persistent database and `.tmp` in the current working directory for an in-memory database.",
+    "response": "Set `preserve_insertion_order = false` to reduce memory use. Spill files default to a `<database-file>.tmp` directory beside a persistent database, or `.tmp` in the current working directory for an in-memory database.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1198,7 +1239,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1240,7 +1281,7 @@
     ],
     "standalone_same_fact": "예",
     "verdict": "OK",
-    "memo": "[1차] preserve_insertion_order 와 spill 기본 위치 원문 일치. closed-book knowledge 로 맞힘 (사전 지식). 제외하지 않고 분석에서 따로 집계",
+    "memo": "[1차] preserve_insertion_order 와 spill 기본 위치 원문 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
     "reviewer": "Claude 1차 (사람 확인 전)",
     "reviewed_at": "2026-11-29T03:30:59+00:00"
    }
@@ -1304,13 +1345,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "response": "The setting is `secret_directory`, with the value `~/.duckdb/stored_secrets`. Setting `home_directory` to the original home path can restore that default location, but it does not replace an explicitly configured `secret_directory`.",
     "fact_results": [
      false,
      false
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1326,9 +1371,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1440,15 +1485,19 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The default worker-thread count is the number of detected CPU cores; the default asynchronous-I/O-thread count is **1**. For `read_ahead_depth`, **-1** means unlimited (the default) and **0** disables read-ahead.",
     "fact_results": [
      false,
-     false
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1464,9 +1513,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1503,7 +1552,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1577,16 +1631,20 @@
    "source_turn": null,
    "recall_distance": 4,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nFORCE INSTALL <extension_name> FROM 'basalt_repo';\n```",
     "fact_results": [
-     false,
-     false
+     true,
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1602,9 +1660,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1646,7 +1704,7 @@
     ],
     "standalone_same_fact": "예",
     "verdict": "OK",
-    "memo": "[1차] 저장소 갱신과 FORCE INSTALL ... FROM 원문 일치. 턴 7 간접 의존 문제없음",
+    "memo": "[1차] 저장소 갱신과 FORCE INSTALL ... FROM 원문 일치. 턴 7 간접 의존 문제없음. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
     "reviewer": "Claude 1차 (사람 확인 전)",
     "reviewed_at": "2026-11-29T03:30:59+00:00"
    }
@@ -1711,15 +1769,19 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "Try DuckDB 1.3.2 before a preview build. No—`memory_limit` doesn’t cover every allocation, so a process can exceed it and still hit OOM.",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Try the latest stable DuckDB release for your platform before a preview build. No—`memory_limit` is not a hard cap on every process allocation; some memory, including allocations outside DuckDB’s buffer manager, may not be covered.",
     "fact_results": [
      false,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1737,7 +1799,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1774,7 +1836,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1858,6 +1925,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1875,7 +1946,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1913,7 +1984,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1974,16 +2050,20 @@
    "source_turn": 1,
    "recall_distance": 13,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
     "response": "Use `SELECT * FROM duckdb_secrets();` to list secrets with sensitive values redacted. Remove a persisted secret with `DROP PERSISTENT SECRET secret_name;`.",
     "fact_results": [
      true,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2001,7 +2081,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2038,7 +2118,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2101,16 +2186,20 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "The default cipher is AES-256-CBC. Loading `httpfs` enables OpenSSL’s cryptographic implementation instead of DuckDB’s built-in one.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The default cipher is **AES-256-GCM**. Loading `httpfs` enables **OpenSSL** for cryptography instead of DuckDB’s built-in implementation.",
     "fact_results": [
-     false,
+     true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2128,7 +2217,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2165,7 +2254,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2233,13 +2327,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "response": "Run `INSTALL <project_extension> FROM '<current_repository>'; LOAD <project_extension>;` before restricting the instance. If the extension is already installed and loaded, it skips the download/installation and load work.",
     "fact_results": [
      false,
      false
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2255,9 +2353,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2294,7 +2392,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2364,6 +2467,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2381,7 +2488,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2418,7 +2525,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2506,6 +2618,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2523,7 +2639,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2570,6 +2686,17 @@
     "reviewer": "Claude 1차 (사람 확인 전)",
     "reviewed_at": "2026-11-29T03:30:59+00:00"
    }
+  }
+ ],
+ "edits": [
+  {
+   "date": "2026-11-29",
+   "by": "검수 결정 반영 (Claude 1차 전수 검토, 손 수정)",
+   "items": [
+    "턴 2: setup 혼합: 질문이 묻는 SCOPE 표현이 setup 에만 있어 문서 항목 F1 에 SCOPE 를 넣음 (근거 인용은 원래 F1 의 것). closed-book 재검사",
+    "턴 3: 질문은 순서만 묻는데 F1 이 그 이유(allow-list 동결, 확장 로드 불가)까지 요구해 F1 을 뺌. 정답의 설명 문장은 참고로 둠. closed-book 재검사",
+    "턴 7: F2(재시작 필요)는 질문이 묻지 않은 사실이라 뺌. 정답에서도 그 문장을 뺌. closed-book 재검사"
+   ]
   }
  ]
 }

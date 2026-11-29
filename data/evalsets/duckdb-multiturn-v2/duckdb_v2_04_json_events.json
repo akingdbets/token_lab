@@ -99,13 +99,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.5,
-    "response": "```sql\nCREATE OR REFRESH STREAMING TABLE otter_raw AS\nSELECT * FROM STREAM read_files(\n  'dropzone/otter-*.ndjson',\n  format => 'json',\n  schema => 'event VARIANT'\n);\n```",
+    "response": "```sql\nCREATE TABLE otter_raw AS\nSELECT *\nFROM read_json_objects(\n  'dropzone/otter-*.ndjson',\n  format = 'newline_delimited'\n);\n```",
     "fact_results": [
      true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -123,7 +127,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -160,7 +164,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -229,13 +238,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```sql\njson_transform(j, '{\"latency_q7\": \"DOUBLE\"}')\n```\n\nMissing or unparseable `latency_q7` values become `NULL`.",
+    "response": "```sql\nSELECT json_transform(j, '{\"latency_q7\": \"DOUBLE\"}') AS event_struct;\n```\n\nThis returns a struct; a missing key or an unparseable numeric value becomes `NULL`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -253,7 +266,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -290,7 +303,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -347,12 +365,16 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "It fails with a conversion error: `\"anatidae\"` cannot be converted to `TINYINT`.",
+    "response": "The strict transformation fails with a conversion error because `\"anatidae\"` cannot be cast to `TINYINT`.",
     "fact_results": [
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -370,7 +392,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -406,7 +428,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -481,13 +508,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "`list_filter(samples, lambda x: x > 23)`",
+    "response": "```sql\nlist_filter([10, 23, 24, 30], lambda x: x > 23)\n```",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -505,7 +536,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -542,7 +573,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -609,16 +645,20 @@
    "source_turn": null,
    "recall_distance": 1,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "`len(numeric_list) > 37`",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`list_filter(my_list, lambda x: x > 37)`",
     "fact_results": [
-     false,
-     false
+     true,
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -636,7 +676,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -673,7 +713,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -738,13 +783,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "By default, `COPY` writes newline-delimited JSON—one object per row. To write a single JSON array:\n\n```sql\nCOPY (SELECT * FROM range(3) AS t(n))\nTO 'output.json' (FORMAT JSON, ARRAY true);\n```",
+    "response": "By default, JSON export writes newline-delimited JSON objects. To write one JSON array:\n\n```sql\nCOPY (SELECT range AS n FROM range(3))\nTO 'output.json' (FORMAT JSON, ARRAY TRUE);\n```",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -762,7 +811,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -799,7 +848,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -874,6 +928,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -891,7 +949,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -928,7 +986,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -992,13 +1055,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "response": "```sql\nCREATE OR REPLACE TABLE <table_name> AS\nSELECT *\nFROM read_csv(\n  '<input_glob>',\n  auto_detect = false,\n  columns = {'<column_name>': 'VARCHAR'}\n);\n```\n\nReplace the placeholders with the project’s chosen table name, glob, and explicit column definitions. `auto_detect = false` requires `columns` to be specified.",
     "fact_results": [
      false,
      false
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1014,9 +1081,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1053,7 +1120,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1136,16 +1208,20 @@
    "recall_distance": 8,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "```sql\nCREATE OR REPLACE TABLE <previous_landing_table_name> AS\nSELECT json\nFROM read_json_objects('dropzone/stoat-*.ndjson');\n```",
     "fact_results": [
+     true,
      false,
-     false,
-     false
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1161,9 +1237,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1201,7 +1277,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1265,13 +1346,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "No. `ignore_errors` is only supported with newline-delimited JSON. The default `maximum_object_size` is 16,777,216 bytes (16 MiB).",
+    "response": "No. `ignore_errors` is supported only with newline-delimited JSON. The default `maximum_object_size` is 16,777,216 bytes.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1289,7 +1374,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1331,7 +1416,7 @@
     ],
     "standalone_same_fact": "예",
     "verdict": "OK",
-    "memo": "[1차] ignore_errors 조건·maximum_object_size 기본값 원문 일치. closed-book knowledge 로 맞힘 (사전 지식). 제외하지 않고 분석에서 따로 집계",
+    "memo": "[1차] ignore_errors 조건·maximum_object_size 기본값 원문 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
     "reviewer": "Claude 1차 (사람 확인 전)",
     "reviewed_at": "2026-11-29T03:30:59+00:00"
    }
@@ -1398,13 +1483,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "It returns `NULL`. No—`TRY` cannot wrap a scalar subquery.",
+    "response": "`TRY('abc'::INTEGER)` returns `NULL`. No—DuckDB does not allow `TRY` to wrap a scalar subquery.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1422,7 +1511,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1459,7 +1548,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1523,16 +1617,20 @@
    "source_turn": 1,
    "recall_distance": 10,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "Assuming `'2'` and `'9'` are ordinary SQL text arguments, `json_set` adds `\"b\":\"2\"` (text is stored as a JSON string), while `json_insert` leaves existing `$.a` unchanged. Use `json('2')` if you want the number `2`.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`json_set('{\"a\":1}', '$.b', '2')` adds `b`, yielding `{\"a\":1,\"b\":2}`.  \n`json_insert('{\"a\":1}', '$.a', '9')` leaves the existing `a` unchanged, yielding `{\"a\":1}`.",
     "fact_results": [
-     false,
+     true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1550,7 +1648,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1587,7 +1685,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1654,13 +1757,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "`GET(['A', 'B']::VARIANT, 0)` returns `\"A\"`. Yes, index `0` is accepted.",
+    "response": "```sql\nSELECT variant_extract(['A', 'B']::VARIANT, '$[0]');\n-- \"A\"\n```\n\nYes—index `0` is accepted for the first array element.",
     "fact_results": [
      false,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1678,7 +1785,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1715,7 +1822,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1820,6 +1932,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1837,7 +1953,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1947,13 +2063,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "It produces `{'a': 1, 'b': 3, 'c': 4}`. No—`struct_insert` adds a field; it doesn’t overwrite the existing `b`.",
+    "response": "`struct_update({'a': 1, 'b': 2}, b := 3, c := 4)` produces `{'a': 1, 'b': 3, 'c': 4}`. `struct_insert` cannot overwrite the existing `b` field.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1971,7 +2091,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2008,7 +2128,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2082,6 +2207,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2099,7 +2228,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2136,7 +2265,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2199,13 +2333,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "response": "Use `TRY_CAST(json_extract_string(j, '$.<chosen_numeric_field>') AS DOUBLE)`. An absent field or a value that cannot be cast yields `NULL`.",
     "fact_results": [
      false,
      false
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2221,9 +2359,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2260,7 +2398,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2349,6 +2492,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2366,7 +2513,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,

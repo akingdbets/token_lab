@@ -96,13 +96,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```python\nconn = duckdb.connect(\n    \"kestrel_metrics.ddb\",\n    config={\"storage_compatibility_version\": \"v1.5.0\"},\n)\n```",
+    "response": "```python\ncon = duckdb.connect(\n    \"kestrel_metrics.ddb\",\n    config={\"storage_compatibility_version\": \"v1.5.0\"},\n)\n```",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -120,7 +124,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -157,7 +161,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -172,7 +181,8 @@
    "standalone_question": "For an Arrow response stream with a service batch size of 3073 rows, which relation method should use that size, and what batch size would DuckDB use if it were omitted?",
    "answer": "Use `rel.to_arrow_reader(batch_size=3073)`. If omitted, the default is 131072 rows per batch.",
    "key_facts": [
-    "The service call should be rel.to_arrow_reader(batch_size=3073).",
+    "The service batch size is 3073 rows.",
+    "The relation method for the Arrow stream is to_arrow_reader(batch_size=...).",
     "The default Arrow reader batch size is 131072 rows."
    ],
    "fact_meta": [
@@ -182,6 +192,11 @@
      "tags": [
       "setup"
      ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
     },
     {
      "source": "doc",
@@ -211,6 +226,11 @@
      "quote": "`to_arrow_reader(batch_size)` yields at most `batch_size` rows per batch (default **131072**)",
      "page": "clients/python/dataframes-and-arrow.md",
      "fact_idx": 1
+    },
+    {
+     "quote": "`to_arrow_reader(batch_size)` yields at most `batch_size` rows per batch (default **131072**)",
+     "page": "clients/python/dataframes-and-arrow.md",
+     "fact_idx": 2
     }
    ],
    "alt_evidence": [],
@@ -218,17 +238,30 @@
    "affects": null,
    "source_turn": null,
    "recall_distance": 0,
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "수정 필요",
+    "memo": "[1차 전수] setup 혼합 분리: 질문이 묻는 문서 지식(메서드 to_arrow_reader)이 setup 항목 안에만 있어 주 정확도에서 빠졌다. 사용자 값만 setup, 문서 부분은 source=doc 항목으로 → 반영함",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
+   },
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.5,
-    "response": "Use `to_arrow_reader(batch_size=3073)`. If omitted, DuckDB uses a default batch size of 1,000,000 rows.",
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "Use `to_arrow_reader(batch_size=3073)`. If omitted, DuckDB defaults to 1,000,000 rows per batch.",
     "fact_results": [
+     true,
      true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -246,7 +279,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -254,6 +287,7 @@
     "accuracy": 0.0,
     "response": "NOT FOUND",
     "fact_results": [
+     false,
      false,
      false
     ],
@@ -280,10 +314,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
-   },
-   "review": {
-    "target": []
+    "run_id": "20261129-124724"
    }
   },
   {
@@ -341,16 +372,20 @@
    "source_turn": null,
    "recall_distance": 1,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "A `RecordBatchReader` is single-pass, so it can’t be reused directly. First materialize its batches, then create a separate reader for each query.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "A `RecordBatchReader` is consumed as it’s scanned, so it can’t be reused directly. Materialize it first—such as into a DuckDB temporary table—or create a fresh reader for each query.",
     "fact_results": [
      true,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -368,7 +403,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -405,7 +440,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -481,7 +521,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Materialize the original count before inserting the rows. The live count then returns **2**, while `frozen_totals` retains **0**.",
+    "response": "Materialize the count before inserting, e.g. `frozen_totals = items.aggregate(\"count(*)\").fetchall()`. After inserting two rows, a fresh count returns `2`, while `frozen_totals` still contains `[(0,)]`. A saved relation alone is lazy and would reflect the later rows.",
     "fact_results": [
      true,
      true,
@@ -489,6 +529,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -506,7 +550,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -549,7 +593,7 @@
     ],
     "standalone_same_fact": "예",
     "verdict": "OK",
-    "memo": "[1차] 원문 예시와 코드·결과 일치. closed-book knowledge 로 맞힘 (사전 지식). 제외하지 않고 분석에서 따로 집계",
+    "memo": "[1차] 원문 예시와 코드·결과 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
     "reviewer": "Claude 1차 (사람 확인 전)",
     "reviewed_at": "2026-11-29T03:30:59+00:00"
    }
@@ -624,14 +668,18 @@
    "closed_book_knowledge": {
     "correct": false,
     "accuracy_main": 0.0,
-    "accuracy": 0.5,
-    "response": "Use `relation.fetch_arrow_reader(batch_size=6149)`. This sets the batch size for that call; it does not change DuckDB’s default.",
+    "accuracy": 0.0,
+    "response": "Use `relation.fetch_arrow_reader(batch_size=6149)`. This sets the batch size for that call only; DuckDB’s default is unchanged.",
     "fact_results": [
-     true,
+     false,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -649,7 +697,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -686,7 +734,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -747,13 +800,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "Yes. Queries using the same DuckDB connection are serialized, so the second worker waits. Give each worker its own thread-local connection, typically created with `con.cursor()`.",
+    "response": "Yes. Calls on the same busy connection are serialized, so the second worker waits. Give each worker its own connection—typically a thread-local connection created with `con.cursor()`—instead of sharing one connection.",
     "fact_results": [
      false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -771,7 +828,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -808,7 +865,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -888,7 +950,7 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 0.6666666666666666,
-    "response": "Use `side_effects=True` to prevent pure-function result reuse. An Arrow UDF input batch can contain up to 2,048 rows.",
+    "response": "Set `side_effects=True` to prevent pure-function result reuse. An Arrow UDF input batch can contain up to 2,048 rows.",
     "fact_results": [
      false,
      true,
@@ -896,6 +958,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -913,7 +979,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -951,7 +1017,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1012,15 +1083,19 @@
    "recall_distance": 1,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "Returning Python `None` produces SQL `NULL`; no special option is needed just because the input is an empty string. Use **CALLED ON NULL INPUT** only if the UDF must receive SQL `NULL` inputs. It may not run a lookup through the connection executing the query.",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Use `null_handling=\"special\"` so the UDF can return `None`. It should not run a lookup on the same connection that’s executing the query; that can cause a deadlock.",
     "fact_results": [
-     false,
+     true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1038,7 +1113,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1075,7 +1150,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1143,6 +1223,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1160,7 +1244,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1197,7 +1281,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1270,13 +1359,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "Yes. In one DuckDB process, worker threads can append to the same table without conflicts. If transactions edit the same rows, one fails with `TransactionContext Error: Conflict on update!`; roll back and retry the failed transaction.",
+    "response": "Yes. Within one DuckDB process, worker threads can append to the same table concurrently; use a separate connection per thread. If transactions update or delete the same rows, one can fail with `TransactionContext Error: Conflict on update!` (or a corresponding delete conflict). Roll back and retry the **entire** transaction, or serialize those edits.",
     "fact_results": [
      true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1294,7 +1387,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1331,7 +1424,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1407,13 +1505,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Replace the path with:\n\n```python\nDB_PATH = \"kestrel_archive.ddb\"\ncon = duckdb.connect(database=DB_PATH, read_only=True)\n```\n\nIf `kestrel_archive.ddb` is absent, DuckDB raises an error; read-only mode will not create the file.",
+    "response": "```python\nDB_PATH = \"kestrel_archive.ddb\"  # replaces kestrel_metrics.ddb\n\ncon = duckdb.connect(database=DB_PATH, read_only=True)\n```\n\nIf `kestrel_archive.ddb` is absent, the connection fails; read-only mode will not create the file.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1431,7 +1533,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1468,7 +1570,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. 턴 8 과 같은 '읽기 전용 열기는 없는 파일을 만들지 않음' 사실을 다시 묻는다 (시나리오 안 반복, 경로 갱신 확인용이라 유지). closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1531,13 +1638,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "DuckDB treats `a` and `A` as the same identifier, so it disambiguates the second name with `_1` (typically `a`, `A_1`). Masked array elements become SQL `NULL`.",
+    "response": "The names are deduplicated case-insensitively as `a` and `A_1`. Masked elements become SQL `NULL`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1555,7 +1666,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1592,7 +1703,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1658,13 +1774,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "No. Ibis 12.0.0 is not compatible with DuckDB 2.0; retain DuckDB below 2.0.0 (`duckdb<2.0.0`).",
+    "response": "No. Ibis 12.0.0 is not compatible with DuckDB 2.0; pin DuckDB to `duckdb<2.0.0`.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1682,7 +1802,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1719,7 +1839,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1778,16 +1903,20 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "Notebook: 15.00; Pencil: 4.50 (descending). The header is given; column types need not be specified explicitly if they can be inferred.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Notebook: 15.00; Pencil: 4.50, in descending order. No—DuckDB can infer the header and column types automatically, though you can specify them explicitly.",
     "fact_results": [
      true,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1805,7 +1934,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1842,7 +1971,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1924,6 +2058,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1941,7 +2079,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2047,15 +2185,19 @@
    "recall_distance": 9,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The UDF was named `counter`; its maximum Arrow input batch size is 2,048 rows.",
     "fact_results": [
      false,
-     false
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2071,9 +2213,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2198,6 +2340,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2215,7 +2361,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2253,7 +2399,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2338,6 +2489,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2355,7 +2510,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2393,8 +2548,22 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
+  }
+ ],
+ "edits": [
+  {
+   "date": "2026-11-29",
+   "by": "검수 결정 반영 (Claude 1차 전수 검토, 손 수정)",
+   "items": [
+    "턴 1: setup 혼합 분리: 질문이 묻는 문서 지식(메서드 to_arrow_reader)이 setup 항목 안에만 있어 주 정확도에서 빠졌다. 사용자 값만 setup, 문서 부분은 source=doc 항목으로. closed-book 재검사"
+   ]
   }
  ]
 }

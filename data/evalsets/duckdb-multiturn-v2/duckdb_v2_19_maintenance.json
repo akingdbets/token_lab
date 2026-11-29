@@ -122,7 +122,7 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "A checkpoint can merge row groups when **more than about 10% of a row group’s rows are deleted**. `VACUUM FULL` isn’t supported in DuckDB, and a checkpoint may not shrink the file completely; to reclaim everything, rebuild or copy the database.",
+    "response": "The checkpoint threshold is about **10% deleted rows per row group**; a table-wide delete percentage isn’t enough if the deletes are spread thinly across groups. `VACUUM FULL` won’t force a complete rewrite or reclaim every byte in DuckDB. Use `CHECKPOINT` to reclaim eligible space; for a full rebuild, copy the data into a new database.",
     "fact_results": [
      false,
      false,
@@ -130,6 +130,10 @@
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -147,7 +151,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -185,7 +189,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -246,15 +255,19 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "The default commit interval is 1,000 rows. To define its own batch boundary, the application can disable automatic commits and explicitly commit each batch.",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The Appender’s default buffer/flush size is **2,048 rows** (one DuckDB vector); that is not itself a transaction commit interval. To define an atomic batch, start an explicit transaction before appending and `COMMIT` or `ROLLBACK` it yourself. `Flush()` and `Close()` do not replace that transaction boundary.",
     "fact_results": [
      false,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -272,7 +285,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -309,7 +322,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -373,13 +391,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "No. In PostgreSQL, one `INSERT ... ON CONFLICT DO UPDATE` cannot update the same target row twice; duplicate keys in the input cause a cardinality-violation error.\n\nFor last-writer-wins, define an ordering and deduplicate the input to one row per key—keeping the last row—before the upsert, or run separate upserts sequentially.",
+    "response": "No. DuckDB does not guarantee that the second duplicate wins; an `ON CONFLICT DO UPDATE` that would update the same row twice can fail.\n\nFor last-writer-wins, explicitly choose one input row per key before the upsert—using a sequence or timestamp to define “last” (for example, `row_number() over (partition by key order by sequence desc) = 1`)—then insert that row. Don’t rely on `VALUES` order.",
     "fact_results": [
      false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -397,7 +419,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -434,7 +456,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -504,16 +531,20 @@
    "source_turn": null,
    "recall_distance": 0,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.5,
-    "response": "```sql\nATTACH 'marten_compact_83.duckdb' AS marten_compact\n  (STORAGE_VERSION 'v1.5.0');\n```\n\nNo. On DuckDB 2.0, omitting the option uses its default storage version, which is not necessarily compatible with an older reader.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nATTACH 'marten_compact_83.duckdb' AS marten (STORAGE_VERSION 'v1.5.0');\n```\n\nNo. On DuckDB 2.0, omitting the storage version uses that release’s default; it does not guarantee compatibility with an older reader.",
     "fact_results": [
      true,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -531,7 +562,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -568,7 +599,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -649,13 +685,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "No. Checkpoint compaction can rewrite table storage, but it can’t convert a primary-key ART index to the new storage requirement without rebuilding the index.",
+    "response": "No. Checkpoint compaction can’t vacuum a primary-key ART index in place; the index must be rebuilt or fully rewritten, so the destination still needs space for that rewrite.",
     "fact_results": [
      false,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -673,7 +713,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -780,13 +820,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "Use `SELECT database_name, storage_version FROM duckdb_databases() WHERE database_name = 'destination';`. The project’s chosen requirement is `v1.0.0`.",
+    "response": "UNKNOWN",
     "fact_results": [
      false,
      false
     ],
-    "judge_skipped": null,
-    "unknown": false,
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -802,9 +846,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     "5e7fe8303199"
+     null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -841,7 +885,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -911,13 +960,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "```sql\nCREATE TABLE purge_queue_73 AS\nSELECT *\nFROM existing_table\nLIMIT 0;\n```\n\nThis creates an empty table using the selected columns’ layout. It does **not** copy indexes, constraints, or default values.",
+    "response": "```sql\nCREATE TABLE purge_queue_73 AS\nSELECT *\nFROM existing_table\nLIMIT 0;\n```\n\nThis creates an empty table with the selected columns’ layout. It does **not** copy indexes, constraints, or defaults.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -935,7 +988,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -972,7 +1025,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1021,12 +1079,16 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "Run `ANALYZE` on the affected table(s) to refresh planner statistics. They inform that database’s query optimizer’s estimates and plan choices, including join order; they don’t force a particular plan.",
+    "response": "Run `ANALYZE` (or `ANALYZE table_name` for a specific table). It recomputes statistics used by DuckDB’s optimizer for join-order selection.",
     "fact_results": [
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1044,7 +1106,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1080,7 +1142,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1139,15 +1206,19 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "Yes. `COPY FROM DATABASE` copies schemas, tables and rows, constraints, indexes, sequences, and macros. To copy only the schema, use:\n\n```sql\nCOPY FROM DATABASE source_db TO target_db (SCHEMA_ONLY);\n```",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "`COPY FROM DATABASE source TO target;` copies table rows and schema objects, including constraints, sequences, and macros, but **not indexes**. For schema only, use:\n\n```sql\nCOPY FROM DATABASE source TO target (SCHEMA);\n```",
     "fact_results": [
      false,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1165,7 +1236,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1202,7 +1273,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1273,6 +1349,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1290,7 +1370,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1327,7 +1407,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1415,16 +1500,20 @@
    "recall_distance": 10,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.6666666666666666,
-    "response": "```sql\nATTACH 'marten.duckdb' AS source;\nATTACH 'marten_compact_97.duckdb' AS destination;\nCOPY FROM DATABASE source TO destination;\n```",
+    "accuracy_main": 0.0,
+    "accuracy": 0.3333333333333333,
+    "response": "```sql\nATTACH 'marten.duckdb' AS original;\nATTACH 'marten_compact_97.duckdb' AS compacted;\n\nCOPY FROM DATABASE original TO compacted;\n```",
     "fact_results": [
      false,
      true,
-     true
+     false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1442,7 +1531,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1480,7 +1569,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1542,13 +1636,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "No. DuckDB doesn’t support triggers, so the copy won’t bring them over—and they can’t be recreated as DuckDB triggers.",
+    "response": "DuckDB does not support triggers, so the copy won’t bring them over—and they can’t be recreated as native DuckDB triggers. You’d need to handle that behavior outside DuckDB.",
     "fact_results": [
      false,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1566,7 +1664,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1603,7 +1701,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1673,15 +1776,19 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "The database was created or upgraded with a newer format (version 69) than the utility supports (64–68); use a newer compatible utility. Don’t delete the warehouse `.wal` after a crash—it may contain needed data for recovery. Keep it with the database and let the database software recover it.",
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "The file-version error means the database was written by a newer DuckDB version than the utility supports; use a compatible newer utility rather than treating the file as corrupt.\n\nA `.wal` file is **not disposable after a crash**: it may contain uncheckpointed changes needed for recovery. Keep it and reopen the database with a compatible DuckDB version.",
     "fact_results": [
-     true,
+     false,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1699,7 +1806,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1736,7 +1843,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1806,13 +1918,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "No. Separate processes cannot concurrently write to the same native DuckDB file; use one server process to own it. The CLI server/client forms are `duckdb -listen <host:port> <database>` and `duckdb -remote <host:port>`.",
+    "response": "No. A native DuckDB file supports only one read-write process at a time; separate processes can’t directly write to it concurrently. Instead, run one process as the server and connect clients remotely, e.g. `duckdb -listen localhost:1234 my.db`, then `duckdb -remote localhost:1234`.",
     "fact_results": [
      true,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1830,7 +1946,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1952,16 +2068,20 @@
    "source_turn": 3,
    "recall_distance": 11,
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.5,
-    "accuracy": 0.5,
-    "response": "No. Closing a Python connection may not release the file lock while the live DuckDB instance still has the database attached. Switch the session to another database, then detach it—for example:\n\n```sql\nUSE memory;\nDETACH olddb;\n```",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "No. If the DuckDB instance is still alive, closing a Python connection may not release the attached database’s file lock. Switch the session to another database, then detach it—for example:\n\n```sql\nUSE memory;\nDETACH database_name;\n```\n\nUse another attached database instead of `memory` if needed.",
     "fact_results": [
      true,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1979,7 +2099,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2016,7 +2136,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2106,6 +2231,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2123,7 +2252,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2161,7 +2290,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2224,13 +2358,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "response": "The file was `warehouse.duckdb`. Checkpoint merging requires enough deletions that adjacent row groups’ surviving rows fit into one row group—about 50% deleted across two full groups.",
     "fact_results": [
      false,
      false
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2246,9 +2384,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2285,7 +2423,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2352,6 +2495,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2369,7 +2516,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2494,16 +2641,20 @@
    "recall_distance": 14,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.3333333333333333,
+    "accuracy": 0.3333333333333333,
+    "response": "The required storage version is **v1.0.0**. Separate writer processes can connect via the **PostgreSQL wire protocol** to a DuckDB server. Run **`DETACH database_name`** to release an attached local database’s locks while keeping the DuckDB instance alive.",
     "fact_results": [
      false,
      false,
-     false
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2519,9 +2670,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,

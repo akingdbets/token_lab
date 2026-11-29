@@ -109,13 +109,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "```sql\nLOAD httpfs;\nSET allowed_paths = ['s3://amber-lab/runs/kestrel/'];\nSET disabled_filesystems = 'LocalFileSystem';\nSET enable_external_access = false;\nSET lock_configuration = true;\n```",
+    "response": "```sql\nLOAD httpfs;\nSET allowed_paths = ['s3://amber-lab/runs/kestrel/'];\nSET enable_external_access = false;\nSET lock_configuration = true;\n```",
     "fact_results": [
      false,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -133,7 +137,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -170,7 +174,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -237,13 +246,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "No. Once activated, safe mode stays on for the session. It disables `.read` and filesystem-path autocomplete.",
+    "response": "No. Once safe mode is enabled, it can’t be turned off until you restart the CLI. The `.read` command and filesystem autocomplete are disabled.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -261,7 +274,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -298,7 +311,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -313,7 +331,8 @@
    "standalone_question": "For DuckDB CLI agent output with a whole-result row cap of 83, which dot command applies it, and what are the default byte and per-cell character limits?",
    "answer": "Use `.maxrows 83`. Agent mode defaults to a 10,000-byte whole-result limit and truncates cells at 500 characters.",
    "key_facts": [
-    "Apply the project's row cap with .maxrows 83.",
+    "The project's whole-result row cap is 83.",
+    ".maxrows sets how many rows are rendered whole.",
     "Agent mode defaults to 10,000 bytes for whole-result rendering and 500 characters per cell."
    ],
    "fact_meta": [
@@ -323,6 +342,11 @@
      "tags": [
       "setup"
      ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
     },
     {
      "source": "doc",
@@ -349,14 +373,19 @@
      "fact_idx": 0
     },
     {
-     "quote": "By default a result of up to 1,000 rows and 10,000 bytes is rendered whole; larger results show the first and last rows plus the total row count.",
+     "quote": "| `.maxrows count` | Rows rendered whole (`-1` for all) |",
      "page": "clients/cli/interactive-features.md",
      "fact_idx": 1
     },
     {
+     "quote": "By default a result of up to 1,000 rows and 10,000 bytes is rendered whole; larger results show the first and last rows plus the total row count.",
+     "page": "clients/cli/interactive-features.md",
+     "fact_idx": 2
+    },
+    {
      "quote": "Cells are truncated at 500 characters.",
      "page": "clients/cli/interactive-features.md",
-     "fact_idx": 1
+     "fact_idx": 2
     }
    ],
    "alt_evidence": [],
@@ -364,6 +393,14 @@
    "affects": null,
    "source_turn": null,
    "recall_distance": 1,
+   "review": {
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "수정 필요",
+    "memo": "[1차 전수] setup 혼합 분리: 질문이 묻는 문서 지식(dot 명령 .maxrows)이 setup 항목 안에만 있어 주 정확도에서 빠졌다. 사용자 값만 setup, 문서 부분은 source=doc 항목으로 → 반영함",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
+   },
    "closed_book_knowledge": {
     "correct": false,
     "accuracy_main": 0.0,
@@ -371,10 +408,15 @@
     "response": "UNKNOWN",
     "fact_results": [
      false,
+     false,
      false
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -392,7 +434,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -400,6 +442,7 @@
     "accuracy": 0.0,
     "response": "NOT FOUND",
     "fact_results": [
+     false,
      false,
      false
     ],
@@ -426,10 +469,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
-   },
-   "review": {
-    "target": []
+    "run_id": "20261129-124724"
    }
   },
   {
@@ -492,15 +532,19 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "The three are `autocomplete`, `tpch`, and `tpcds`. Update selected extensions with:\n\n```sql\nUPDATE EXTENSIONS ('extension1', 'extension2', 'extension3');\n```",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The statically linked extensions are `core_functions`, `json`, and `parquet`. To update only three named extensions, use:\n\n```sql\nUPDATE EXTENSIONS (extension1, extension2, extension3);\n```",
     "fact_results": [
      false,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -518,7 +562,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -555,7 +599,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -628,13 +677,17 @@
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "No. Once external access is disabled, the allow-list can’t be changed in place. Restart the worker with the new `s3://amber-lab/runs/ibis/` prefix configured, then disable external access again.",
+    "response": "No. Disabling external access is a one-way change for that DuckDB process. Restart or recreate the worker, configure the new `allowed_paths` prefix (`s3://amber-lab/runs/ibis/`) at startup, then disable external access again.",
     "fact_results": [
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -652,7 +705,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -689,7 +742,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -772,16 +830,20 @@
    "recall_distance": 1,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.3333333333333333,
-    "response": "```sql\nCREATE TEMPORARY SECRET drift_gate (\n  TYPE S3,\n  KEY_ID 'YOUR_ACCESS_KEY_ID',\n  SECRET 'YOUR_SECRET_ACCESS_KEY',\n  REGION 'YOUR_AWS_REGION',\n  SCOPE 's3://<project-current-permitted-remote-prefix>/'\n);\n```\n\nReplace the scope placeholder with the project’s actual permitted S3 prefix. Connection-scoped secrets are temporary; they do not persist after the connection closes.",
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "```sql\nCREATE TEMPORARY SECRET drift_gate (\n    TYPE S3,\n    KEY_ID 'YOUR_KEY_ID',\n    SECRET 'YOUR_SECRET_KEY',\n    REGION 'YOUR_REGION',\n    SCOPE 's3://YOUR_BUCKET/YOUR_PERMITTED_PREFIX/'\n);\n```\n\nReplace the scope with the project’s exact permitted prefix. A temporary secret is connection-scoped and **cannot** be persistent.",
     "fact_results": [
      true,
      false,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -799,7 +861,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -837,7 +899,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -852,7 +919,8 @@
    "standalone_question": "For a DuckDB diagnostic worker whose persistent-secret directory is /srv/runner/secrets-lynx, what SET initializes it, and can setting home_directory replace that configuration?",
    "answer": "Use:\n```sql\nSET secret_directory = '/srv/runner/secrets-lynx';\n```\nNo: setting home_directory has no effect on where secrets are stored, so it cannot replace that configuration.",
    "key_facts": [
-    "Initialize secret_directory to /srv/runner/secrets-lynx.",
+    "The diagnostic worker's secret directory is /srv/runner/secrets-lynx.",
+    "SET secret_directory changes the persistent-secret directory.",
     "Setting home_directory has no effect on where secrets are stored, so it cannot replace secret_directory."
    ],
    "fact_meta": [
@@ -862,6 +930,11 @@
      "tags": [
       "setup"
      ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
     },
     {
      "source": "doc",
@@ -887,9 +960,14 @@
      "fact_idx": 0
     },
     {
-     "quote": "Setting `home_directory` has **no effect** on where secrets are stored.",
+     "quote": "Change the directory with `SET secret_directory = 'path/to/my_secrets_dir';`.",
      "page": "configuration/secrets-manager.md",
      "fact_idx": 1
+    },
+    {
+     "quote": "Setting `home_directory` has **no effect** on where secrets are stored.",
+     "page": "configuration/secrets-manager.md",
+     "fact_idx": 2
     }
    ],
    "alt_evidence": [],
@@ -903,21 +981,26 @@
     ],
     "standalone_same_fact": "예",
     "verdict": "수정 필요",
-    "memo": "[1차] F1 이 묻지 않은 내용을 포함한다: 질문은 SET 문과 home_directory 대체 가능 여부만 묻는데 F1 에 '새 인스턴스마다 다시 설정' 이 함께 있다. F1 을 home_directory 무관 부분만으로 줄이거나 질문에 지속 여부를 추가 (지속 여부는 턴 17 recall 에서 묻고 있음) → 반영함",
+    "memo": "[1차] F1 이 묻지 않은 내용을 포함한다: 질문은 SET 문과 home_directory 대체 가능 여부만 묻는데 F1 에 '새 인스턴스마다 다시 설정' 이 함께 있다. F1 을 home_directory 무관 부분만으로 줄이거나 질문에 지속 여부를 추가 (지속 여부는 턴 17 recall 에서 묻고 있음) → 반영함. closed-book knowledge 로 맞힘 (사전 지식, 도메인 줄 재측정 기준). 제외하지 않고 분석에서 따로 집계 / [1차 전수] 추가 수정: setup 혼합 분리: 질문이 묻는 문서 지식(설정 이름 secret_directory)이 setup 항목 안에만 있어 주 정확도에서 빠졌다. 사용자 값만 setup, 문서 부분은 source=doc 항목으로 → 반영함",
     "reviewer": "Claude 1차 (사람 확인 전)",
-    "reviewed_at": "2026-11-29T03:30:59+00:00"
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    },
    "closed_book_knowledge": {
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "Use `SET secret_directory = '/srv/runner/secrets-lynx';`. No—`home_directory` is separate and does not replace that setting.",
+    "response": "```sql\nSET secret_directory = '/srv/runner/secrets-lynx';\n```\n\nNo. `home_directory` is a separate setting and does not replace `secret_directory`.",
     "fact_results": [
+     true,
      true,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -935,7 +1018,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-123314"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -943,6 +1026,7 @@
     "accuracy": 0.0,
     "response": "NOT FOUND",
     "fact_results": [
+     false,
      false,
      false
     ],
@@ -969,7 +1053,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-123314"
+    "run_id": "20261129-124724"
    }
   },
   {
@@ -1053,6 +1137,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1070,7 +1158,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1107,7 +1195,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1171,15 +1264,19 @@
    "recall_distance": 0,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "The example uses `my_init.sql`. Yes—`-cmd` can run configuration commands before the init script.",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The example uses `my_init.sql`. No—`-cmd` runs after the init script, so it can’t provide configuration that script needs.",
     "fact_results": [
      false,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1197,7 +1294,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1234,7 +1331,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1304,6 +1406,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1321,7 +1427,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1358,7 +1464,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1423,13 +1534,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "The example uses `*.txt`; both `read_text` and `read_blob` have a 4 GB maximum file size.",
+    "response": "The example uses the `*.txt` glob. Both `read_text` and `read_blob` have a 16 MB maximum file size.",
     "fact_results": [
      false,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1447,7 +1562,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1484,7 +1599,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1499,7 +1619,8 @@
    "standalone_question": "When the DuckDB CLI agent whole-result row cap changes from 83 to 127, what command applies it, and which values mean unlimited for rows versus bytes?",
    "answer": "Use `.maxrows 127`. Unlimited rows use `.maxrows -1`, whereas unlimited bytes use `.maxbytes 0`.",
    "key_facts": [
-    "The project's agent whole-result row cap is now 127, applied with .maxrows 127.",
+    "The agent whole-result row cap is now 127.",
+    ".maxrows applies the whole-result row cap.",
     "Unlimited rows use -1; unlimited bytes use 0."
    ],
    "fact_meta": [
@@ -1509,6 +1630,11 @@
      "tags": [
       "setup"
      ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
     },
     {
      "source": "doc",
@@ -1541,9 +1667,14 @@
      "fact_idx": 1
     },
     {
+     "quote": "| `.maxrows count` | Rows rendered whole (`-1` for all) |",
+     "page": "clients/cli/interactive-features.md",
+     "fact_idx": 2
+    },
+    {
      "quote": "| `.maxbytes count` | Bytes of rows rendered whole (`0` for all) |",
      "page": "clients/cli/interactive-features.md",
-     "fact_idx": 1
+     "fact_idx": 2
     }
    ],
    "alt_evidence": [],
@@ -1560,17 +1691,32 @@
    ],
    "source_turn": null,
    "recall_distance": 9,
+   "review": {
+    "target": [
+     "c: 턴 2 의존은 간접 채점 (턴 2 가 인용한 페이지만 같음)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "수정 필요",
+    "memo": "[1차] row cap 83→127 갱신, -1 대 0 무제한 표기 대비 원문 일치 / [1차 전수] OK 에서 바꿈: setup 혼합 분리: 질문이 묻는 문서 지식(dot 명령 .maxrows)이 setup 항목 안에만 있어 주 정확도에서 빠졌다. 사용자 값만 setup, 문서 부분은 source=doc 항목으로 → 반영함",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
+   },
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "Use `.maxrows 127`. Use `0` for unlimited rows and `-1` for unlimited bytes.",
     "fact_results": [
-     false,
+     true,
+     true,
      false
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1586,9 +1732,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1596,6 +1742,7 @@
     "accuracy": 0.0,
     "response": "NOT FOUND",
     "fact_results": [
+     false,
      false,
      false
     ],
@@ -1622,17 +1769,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
-   },
-   "review": {
-    "target": [
-     "c: 턴 2 의존은 간접 채점 (턴 2 가 인용한 페이지만 같음)"
-    ],
-    "standalone_same_fact": "예",
-    "verdict": "OK",
-    "memo": "[1차] row cap 83→127 갱신, -1 대 0 무제한 표기 대비 원문 일치",
-    "reviewer": "Claude 1차 (사람 확인 전)",
-    "reviewed_at": "2026-11-29T03:30:59+00:00"
+    "run_id": "20261129-124724"
    }
   },
   {
@@ -1703,13 +1840,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "```sql\nATTACH 'quack:quack.duckdb.org' AS quack (TOKEN 'your_token');\nCONNECT 'quack:quack.duckdb.org' AS quack (TOKEN 'your_token');\n\nUSE memory;\n```",
+    "response": "```sql\nATTACH 'quack:' AS quack (\n    TYPE quack,\n    HOST 'https://quack.duckdb.org',\n    TOKEN '<your-token>'\n);\n```\n\n`CONNECT` is the equivalent alternative:\n\n```sql\nCONNECT 'quack:' AS quack (\n    TYPE quack,\n    HOST 'https://quack.duckdb.org',\n    TOKEN '<your-token>'\n);\n```\n\nReturn to local execution with:\n\n```sql\nUSE memory;\n```",
     "fact_results": [
      false,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1727,7 +1868,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1860,6 +2001,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -1877,7 +2022,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1915,7 +2060,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -1986,13 +2136,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "The example uses `https://extensions.duckdb.org`. No—a 4xx response does not trigger automatic fallback.",
+    "response": "The URL is `https://extensions.duckdb.org`. No—a 4xx response does not trigger automatic fallback.",
     "fact_results": [
      false,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2010,7 +2164,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2047,7 +2201,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2114,13 +2273,17 @@
     "correct": false,
     "accuracy_main": 0.0,
     "accuracy": 0.0,
-    "response": "The example uses `output.md`. `.output` keeps directing successive query results to that file until changed or reset; `.once` directs only the next query result there, then reverts to the previous output destination.",
+    "response": "The example uses `output.md`. `.output` keeps sending successive query results to that file until redirected or reset; `.once` sends only the next query’s result there, then reverts.",
     "fact_results": [
      false,
      false
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2138,7 +2301,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2175,7 +2338,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2235,13 +2403,17 @@
     "correct": false,
     "accuracy_main": 0.5,
     "accuracy": 0.5,
-    "response": "It chose the name **Secret**. No—queries on another connection can’t see a connection-scoped secret.",
+    "response": "DuckDB calls it a **Secret**. A temporary Secret is scoped to its connection, so queries on another connection cannot see it.",
     "fact_results": [
      false,
      true
     ],
     "judge_skipped": null,
     "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2259,7 +2431,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2296,7 +2468,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   },
   {
@@ -2355,15 +2532,19 @@
    "recall_distance": 11,
    "closed_book_knowledge": {
     "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.0,
-    "response": "UNKNOWN",
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The directory is `~/.duckdb/stored_secrets`. The setting itself doesn’t automatically carry over to a new DuckDB instance; configure it again there.",
     "fact_results": [
      false,
-     false
+     true
     ],
-    "judge_skipped": "unknown",
-    "unknown": true,
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2379,9 +2560,9 @@
     "judge": "deepseek-flash",
     "judge_prompt": [
      "fact_judge_v3",
-     null
+     "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2510,6 +2691,10 @@
     ],
     "judge_skipped": "unknown",
     "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "DuckDB"
+    ],
     "empty": false,
     "model": "gpt-6-luna",
     "settings": {
@@ -2527,7 +2712,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-144735"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -2565,7 +2750,12 @@
     "run_id": "20261129-120427"
    },
    "review": {
-    "target": []
+    "target": [],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차 전수] 원문 대조 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:47:24+00:00"
    }
   }
  ],
@@ -2575,6 +2765,15 @@
    "by": "검수 결정 반영 (Claude 1차 판정, 손 수정)",
    "items": [
     "턴 6: key_fact [1] 과 정답에서 묻지 않은 '새 인스턴스마다 다시 설정' 을 뺌 (그 사실은 턴 17 recall 이 묻는다). 근거 인용도 home_directory 문장만. closed-book 재검사"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "by": "검수 결정 반영 (Claude 1차 전수 검토, 손 수정)",
+   "items": [
+    "턴 2: setup 혼합 분리: 질문이 묻는 문서 지식(dot 명령 .maxrows)이 setup 항목 안에만 있어 주 정확도에서 빠졌다. 사용자 값만 setup, 문서 부분은 source=doc 항목으로. closed-book 재검사",
+    "턴 6: setup 혼합 분리: 질문이 묻는 문서 지식(설정 이름 secret_directory)이 setup 항목 안에만 있어 주 정확도에서 빠졌다. 사용자 값만 setup, 문서 부분은 source=doc 항목으로. closed-book 재검사",
+    "턴 11: setup 혼합 분리: 질문이 묻는 문서 지식(dot 명령 .maxrows)이 setup 항목 안에만 있어 주 정확도에서 빠졌다. 사용자 값만 setup, 문서 부분은 source=doc 항목으로. closed-book 재검사"
    ]
   }
  ]
