@@ -1,1007 +1,2490 @@
 {
-  "schema_version": 2,
-  "scenario_id": "duckdb_v2_20_extension_rollout",
-  "title": "Deploying extensions for a lake export worker",
-  "topic": "Deploying extensions for a lake export worker",
-  "status": "draft",
-  "bundle": [
-    "connect/connecting-and-concurrency.md",
-    "configuration/extensions.md",
-    "configuration/secrets-manager.md",
-    "sql/statements/inspection-and-metadata.md",
-    "operations/installation-migration-and-footprint.md",
-    "operations/security.md",
-    "performance/tuning-workloads.md",
-    "data/overview-and-file-access.md"
+ "schema_version": 2,
+ "scenario_id": "duckdb_v2_20_extension_rollout",
+ "title": "Rolling out a restricted lake export worker",
+ "topic": "Deploying extensions for a lake export worker",
+ "status": "draft",
+ "bundle": [
+  "configuration/extensions.md",
+  "configuration/secrets-manager.md",
+  "operations/installation-migration-and-footprint.md",
+  "operations/security.md",
+  "performance/tuning-workloads.md",
+  "data/overview-and-file-access.md",
+  "operations/troubleshooting.md",
+  "connect/attach-and-multiple-databases.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_duckdb",
+   "206a6de01dcb"
   ],
-  "generation": {
-    "method": "Session-authored fact cards assembled with a fixed 19-turn scaffold; no independent generation API call",
-    "model": "Codex current session (exact model identifier not recorded)",
-    "prompt": [
-      "mt_scenario_gen_v3_duckdb_session",
-      "b2d745c3f579"
-    ],
-    "created_at": "2026-11-28T12:09:48+00:00",
-    "run_id": "duckdb_v2_session/duckdb_v2_20_extension_rollout",
-    "corpus_manifest_sha256": "1995523b1e9959f27811f9e8e3294ea4af05c52c668867b7b09cc8dbe8eae728",
-    "source_pr": "https://github.com/akingdbets/token_lab/pull/64",
-    "source_pr_head": "eda7e1a19d4189785b81c4a0e2baf27aa8b18689"
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
   },
-  "turns": [
+  "run_id": "20261129-115857_duckdb_v2_20_extension_rollout",
+  "attempts": 1,
+  "created_at": "2026-11-29T12:01:48"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm building a lake export worker on DuckDB 2.0.1. Our custom extension is lake_codec and its repository is cinder_repo. What single SQL statement installs and loads it, and would LOAD alone fetch a missing installation?",
+   "asks": [
+    "Install and load the chosen custom extension",
+    "Whether LOAD installs a missing extension"
+   ],
+   "standalone_question": "For a DuckDB 2.0.1 lake export worker whose custom extension is lake_codec and repository is cinder_repo, what single SQL statement installs and loads it, and would LOAD alone fetch a missing installation?",
+   "answer": "Use `INSTALL AND LOAD lake_codec FROM cinder_repo;`. `LOAD` alone does not install an extension: it fails if the extension is missing and asks you to run `INSTALL` first.",
+   "key_facts": [
+    "The command must target lake_codec from cinder_repo.",
+    "INSTALL AND LOAD combines installation and loading; LOAD alone fails when the extension is not installed."
+   ],
+   "fact_meta": [
     {
-      "turn": 0,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "We are deploying extensions for a lake export worker. Our database path is extension_rollout_r40.duckdb. Which database path should we use, and if we use an in-memory database, is its data retained when the process ends?",
-      "standalone_question": "For the DuckDB project: We are deploying extensions for a lake export worker. Our database path is extension_rollout_r40.duckdb. Which database path should we use, and if we use an in-memory database, is its data retained when the process ends?",
-      "asks": [
-        "database path",
-        "in-memory persistence"
-      ],
-      "answer": "The database path is extension_rollout_r40.duckdb. No; all in-memory data is lost when the process ends.",
-      "key_facts": [
-        "The database path is extension_rollout_r40.duckdb.",
-        "No; all in-memory data is lost when the process ends."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "extension_rollout_r40.duckdb"
-      ],
-      "evidence_pages": [
-        "connect/connecting-and-concurrency.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 0,
-          "quote": "Our database path is extension_rollout_r40.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "Nothing is persisted; all data is lost when the process ends.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
     },
     {
-      "turn": 1,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "Our run label is extension_rollout-batch-51. Which run label should we record, and does LOAD install an extension that is missing locally?",
-      "standalone_question": "For the DuckDB project: Our run label is extension_rollout-batch-51. Which run label should we record, and does LOAD install an extension that is missing locally?",
-      "asks": [
-        "run label",
-        "Does LOAD install an extension that is missing locally?"
-      ],
-      "answer": "The run label is extension_rollout-batch-51. No; LOAD fails and asks for INSTALL first.",
-      "key_facts": [
-        "The run label is extension_rollout-batch-51.",
-        "No; LOAD fails and asks for INSTALL first."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition",
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "extension_rollout-batch-51",
-        "LOAD",
-        "INSTALL"
-      ],
-      "evidence_pages": [
-        "configuration/extensions.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 1,
-          "quote": "Our run label is extension_rollout-batch-51.",
-          "fact_idx": 0
-        },
-        {
-          "page": "configuration/extensions.md",
-          "quote": "if the extension is missing, `LOAD` fails and asks you to run `INSTALL` first.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 2,
-      "turn_type": "followup",
-      "type": "fact",
-      "question": "For INSTALL AND LOAD, what happens to the install step if the extension is already installed?",
-      "standalone_question": "For the DuckDB project: For INSTALL AND LOAD, what happens to the install step if the extension is already installed?",
-      "asks": [
-        "For INSTALL AND LOAD, what happens to the install step if the extension is already installed?"
-      ],
-      "answer": "The install step is skipped if already installed.",
-      "key_facts": [
-        "The install step is skipped if already installed."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "page": "configuration/extensions.md",
-          "quote": "the install step is skipped if already installed",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 1
-    },
-    {
-      "turn": 3,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "If several secret scopes match a path, which scope wins?",
-      "standalone_question": "For the DuckDB project: If several secret scopes match a path, which scope wins?",
-      "asks": [
-        "If several secret scopes match a path, which scope wins?"
-      ],
-      "answer": "The longest matching path prefix wins.",
-      "key_facts": [
-        "The longest matching path prefix wins."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [
-        "configuration/secrets-manager.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "configuration/secrets-manager.md",
-          "quote": "**chooses the longest prefix**.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 4,
-      "turn_type": "update",
-      "type": "multi",
-      "question": "Change our database path from extension_rollout_r40.duckdb to extension_rollout_r67.duckdb. Which database path should we use now, and does the in-memory alternative retain data after the process ends?",
-      "standalone_question": "For the DuckDB project: Change our database path from extension_rollout_r40.duckdb to extension_rollout_r67.duckdb. Which database path should we use now, and does the in-memory alternative retain data after the process ends?",
-      "asks": [
-        "updated database path",
-        "in-memory persistence"
-      ],
-      "answer": "The database path is extension_rollout_r67.duckdb. No; all in-memory data is lost when the process ends.",
-      "key_facts": [
-        "The database path is extension_rollout_r67.duckdb.",
-        "No; all in-memory data is lost when the process ends."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "extension_rollout_r67.duckdb"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        0
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from extension_rollout_r40.duckdb to extension_rollout_r67.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "Nothing is persisted; all data is lost when the process ends.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": [
-        {
-          "what": "database path",
-          "from": "extension_rollout_r40.duckdb",
-          "to": "extension_rollout_r67.duckdb"
-        }
-      ],
-      "affects": [
-        13,
-        18
-      ],
-      "source_turn": null,
-      "recall_distance": 4
-    },
-    {
-      "turn": 5,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Which statement computes summary statistics per column?",
-      "standalone_question": "For the DuckDB project: Which statement computes summary statistics per column?",
-      "asks": [
-        "column statistics statement"
-      ],
-      "answer": "SUMMARIZE computes summary statistics per column.",
-      "key_facts": [
-        "SUMMARIZE computes summary statistics per column."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "SUMMARIZE"
-      ],
-      "evidence_pages": [
-        "sql/statements/inspection-and-metadata.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "`SUMMARIZE` computes summary statistics per column.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 6,
-      "turn_type": "followup",
-      "type": "fact",
-      "question": "Does the non-ANALYZE form of EXPLAIN actually execute the query?",
-      "standalone_question": "For the DuckDB project: Does the non-ANALYZE form of EXPLAIN actually execute the query?",
-      "asks": [
-        "EXPLAIN execution"
-      ],
-      "answer": "EXPLAIN does not run the query.",
-      "key_facts": [
-        "EXPLAIN does not run the query."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        5
-      ],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "EXPLAIN ⟨query⟩;            -- plan with estimated cardinalities; does not run the query",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 1
-    },
-    {
-      "turn": 7,
-      "turn_type": "same_doc_new_topic",
-      "type": "fact",
-      "question": "Within a single writer process, do concurrent appends conflict even on the same table?",
-      "standalone_question": "For the DuckDB project: Within a single writer process, do concurrent appends conflict even on the same table?",
-      "asks": [
-        "concurrent append conflicts"
-      ],
-      "answer": "Appends never conflict, even on the same table.",
-      "key_facts": [
-        "Appends never conflict, even on the same table."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        0
-      ],
-      "evidence": [
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "**Appends never conflict**, even on the same table.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": 0,
-      "recall_distance": 7
-    },
-    {
-      "turn": 8,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "Our output path is exports/extension_rollout_77.parquet. Which output path should we record, and where does the Linux/macOS install script place the CLI symlink?",
-      "standalone_question": "For the DuckDB project: Our output path is exports/extension_rollout_77.parquet. Which output path should we record, and where does the Linux/macOS install script place the CLI symlink?",
-      "asks": [
-        "output path",
-        "Where does the Linux/macOS install script place the CLI symlink?"
-      ],
-      "answer": "The output path is exports/extension_rollout_77.parquet. The CLI symlink is ~/.duckdb/cli/latest/duckdb.",
-      "key_facts": [
-        "The output path is exports/extension_rollout_77.parquet.",
-        "The CLI symlink is ~/.duckdb/cli/latest/duckdb."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "exports/extension_rollout_77.parquet",
-        "~/.duckdb/cli/latest/duckdb"
-      ],
-      "evidence_pages": [
-        "operations/installation-migration-and-footprint.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 8,
-          "quote": "Our output path is exports/extension_rollout_77.parquet.",
-          "fact_idx": 0
-        },
-        {
-          "page": "operations/installation-migration-and-footprint.md",
-          "quote": "installs the CLI to `~/.duckdb/cli/latest/duckdb`",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 9,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "Which run label did we choose, and for INSTALL AND LOAD, what happens to the install step if the extension is already installed?",
-      "standalone_question": "For the DuckDB project: Which run label did we choose, and for INSTALL AND LOAD, what happens to the install step if the extension is already installed?",
-      "asks": [
-        "chosen run label",
-        "For INSTALL AND LOAD, what happens to the install step if the extension is already installed?"
-      ],
-      "answer": "The run label is extension_rollout-batch-51. The install step is skipped if already installed.",
-      "key_facts": [
-        "The run label is extension_rollout-batch-51.",
-        "The install step is skipped if already installed."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "extension_rollout-batch-51"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "user_turn": 1,
-          "quote": "Our run label is extension_rollout-batch-51.",
-          "fact_idx": 0
-        },
-        {
-          "page": "configuration/extensions.md",
-          "quote": "the install step is skipped if already installed",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 8
-    },
-    {
-      "turn": 10,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Once security-related settings have been restricted, can they be re-enabled in the running instance?",
-      "standalone_question": "For the DuckDB project: Once security-related settings have been restricted, can they be re-enabled in the running instance?",
-      "asks": [
-        "Once security-related settings have been restricted, can they be re-enabled in the running instance?"
-      ],
-      "answer": "No; re-enabling them requires a restart.",
-      "key_facts": [
-        "No; re-enabling them requires a restart."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [
-        "operations/security.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "operations/security.md",
-          "quote": "you can restrict but not re-enable without a restart",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 11,
-      "turn_type": "update",
-      "type": "multi",
-      "question": "Change our run label from extension_rollout-batch-51 to extension_rollout-batch-93. Which run label should we record now, and does LOAD install an extension that is missing locally?",
-      "standalone_question": "For the DuckDB project: Change our run label from extension_rollout-batch-51 to extension_rollout-batch-93. Which run label should we record now, and does LOAD install an extension that is missing locally?",
-      "asks": [
-        "updated run label",
-        "Does LOAD install an extension that is missing locally?"
-      ],
-      "answer": "The run label is extension_rollout-batch-93. No; LOAD fails and asks for INSTALL first.",
-      "key_facts": [
-        "The run label is extension_rollout-batch-93.",
-        "No; LOAD fails and asks for INSTALL first."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition",
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "extension_rollout-batch-93",
-        "LOAD",
-        "INSTALL"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "user_turn": 11,
-          "quote": "Change our run label from extension_rollout-batch-51 to extension_rollout-batch-93.",
-          "fact_idx": 0
-        },
-        {
-          "page": "configuration/extensions.md",
-          "quote": "if the extension is missing, `LOAD` fails and asks you to run `INSTALL` first.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": [
-        {
-          "what": "run label",
-          "from": "extension_rollout-batch-51",
-          "to": "extension_rollout-batch-93"
-        }
-      ],
-      "affects": [
-        17
-      ],
-      "source_turn": null,
-      "recall_distance": 10
-    },
-    {
-      "turn": 12,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "What memory-per-thread range is recommended for DuckDB to work best?",
-      "standalone_question": "For the DuckDB project: What memory-per-thread range is recommended for DuckDB to work best?",
-      "asks": [
-        "What memory-per-thread range is recommended for DuckDB to work best?"
-      ],
-      "answer": "DuckDB works best with 1–4 GB per thread.",
-      "key_facts": [
-        "DuckDB works best with 1–4 GB per thread."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "range"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [
-        "performance/tuning-workloads.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "performance/tuning-workloads.md",
-          "quote": "DuckDB works best with **1–4 GB per thread**.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 13,
-      "turn_type": "synthesis",
-      "type": "multi",
-      "question": "For this worker, which database path are we using now; If several secret scopes match a path, which scope wins; and which statement computes per-column statistics?",
-      "standalone_question": "For the DuckDB project: For this worker, which database path are we using now; If several secret scopes match a path, which scope wins; and which statement computes per-column statistics?",
-      "asks": [
-        "current database path",
-        "If several secret scopes match a path, which scope wins?",
-        "column statistics statement"
-      ],
-      "answer": "The database path is extension_rollout_r67.duckdb. The longest matching path prefix wins. SUMMARIZE computes summary statistics per column.",
-      "key_facts": [
-        "The database path is extension_rollout_r67.duckdb.",
-        "The longest matching path prefix wins.",
-        "SUMMARIZE computes summary statistics per column."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "extension_rollout_r67.duckdb",
-        "SUMMARIZE"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        4,
-        3,
-        5
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from extension_rollout_r40.duckdb to extension_rollout_r67.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "configuration/secrets-manager.md",
-          "quote": "**chooses the longest prefix**.",
-          "fact_idx": 1
-        },
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "`SUMMARIZE` computes summary statistics per column.",
-          "fact_idx": 2
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 10
-    },
-    {
-      "turn": 14,
-      "turn_type": "same_doc_new_topic",
-      "type": "fact",
-      "question": "When a setting and table share a name, what does SHOW resolve to by default?",
-      "standalone_question": "For the DuckDB project: When a setting and table share a name, what does SHOW resolve to by default?",
-      "asks": [
-        "SHOW name resolution"
-      ],
-      "answer": "SHOW describes the table and emits a deprecation warning.",
-      "key_facts": [
-        "SHOW describes the table and emits a deprecation warning."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "SHOW"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        5
-      ],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "If a table and a setting share the name, `SHOW` describes the table (with the deprecation warning).",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": 5,
-      "recall_distance": 9
-    },
-    {
-      "turn": 15,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Which function reads complete files as BLOB rather than VARCHAR?",
-      "standalone_question": "For the DuckDB project: Which function reads complete files as BLOB rather than VARCHAR?",
-      "asks": [
-        "Which function reads complete files as BLOB rather than VARCHAR?"
-      ],
-      "answer": "read_blob reads file content as BLOB.",
-      "key_facts": [
-        "read_blob reads file content as BLOB."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "read_blob",
-        "BLOB"
-      ],
-      "evidence_pages": [
-        "data/overview-and-file-access.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "data/overview-and-file-access.md",
-          "quote": "`read_text` as `VARCHAR`, `read_blob` as `BLOB`.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 16,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "Which output path did we choose, and where does the Linux/macOS install script place the CLI symlink?",
-      "standalone_question": "For the DuckDB project: Which output path did we choose, and where does the Linux/macOS install script place the CLI symlink?",
-      "asks": [
-        "chosen output path",
-        "Where does the Linux/macOS install script place the CLI symlink?"
-      ],
-      "answer": "The output path is exports/extension_rollout_77.parquet. The CLI symlink is ~/.duckdb/cli/latest/duckdb.",
-      "key_facts": [
-        "The output path is exports/extension_rollout_77.parquet.",
-        "The CLI symlink is ~/.duckdb/cli/latest/duckdb."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "exports/extension_rollout_77.parquet",
-        "~/.duckdb/cli/latest/duckdb"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        8
-      ],
-      "evidence": [
-        {
-          "user_turn": 8,
-          "quote": "Our output path is exports/extension_rollout_77.parquet.",
-          "fact_idx": 0
-        },
-        {
-          "page": "operations/installation-migration-and-footprint.md",
-          "quote": "installs the CLI to `~/.duckdb/cli/latest/duckdb`",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 8
-    },
-    {
-      "turn": 17,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "What is our current run label, and does LOAD install an extension that is missing locally?",
-      "standalone_question": "For the DuckDB project: What is our current run label, and does LOAD install an extension that is missing locally?",
-      "asks": [
-        "current run label",
-        "Does LOAD install an extension that is missing locally?"
-      ],
-      "answer": "The run label is extension_rollout-batch-93. No; LOAD fails and asks for INSTALL first.",
-      "key_facts": [
-        "The run label is extension_rollout-batch-93.",
-        "No; LOAD fails and asks for INSTALL first."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition",
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "extension_rollout-batch-93",
-        "LOAD",
-        "INSTALL"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        11
-      ],
-      "evidence": [
-        {
-          "user_turn": 11,
-          "quote": "Change our run label from extension_rollout-batch-51 to extension_rollout-batch-93.",
-          "fact_idx": 0
-        },
-        {
-          "page": "configuration/extensions.md",
-          "quote": "if the extension is missing, `LOAD` fails and asks you to run `INSTALL` first.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 6
-    },
-    {
-      "turn": 18,
-      "turn_type": "synthesis",
-      "type": "multi",
-      "question": "For the same worker, what is our current database path; Once security-related settings have been restricted, can they be re-enabled in the running instance; and what memory-per-thread range is recommended for DuckDB to work best?",
-      "standalone_question": "For the DuckDB project: For the same worker, what is our current database path; Once security-related settings have been restricted, can they be re-enabled in the running instance; and what memory-per-thread range is recommended for DuckDB to work best?",
-      "asks": [
-        "current database path",
-        "Once security-related settings have been restricted, can they be re-enabled in the running instance?",
-        "What memory-per-thread range is recommended for DuckDB to work best?"
-      ],
-      "answer": "The database path is extension_rollout_r67.duckdb. No; re-enabling them requires a restart. DuckDB works best with 1–4 GB per thread.",
-      "key_facts": [
-        "The database path is extension_rollout_r67.duckdb.",
-        "No; re-enabling them requires a restart.",
-        "DuckDB works best with 1–4 GB per thread."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "range"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "extension_rollout_r67.duckdb"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        4,
-        10,
-        12
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from extension_rollout_r40.duckdb to extension_rollout_r67.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "operations/security.md",
-          "quote": "you can restrict but not re-enable without a restart",
-          "fact_idx": 1
-        },
-        {
-          "page": "performance/tuning-workloads.md",
-          "quote": "DuckDB works best with **1–4 GB per thread**.",
-          "fact_idx": 2
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 14
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
     }
-  ]
+   ],
+   "key_entities": [
+    "lake_codec",
+    "cinder_repo",
+    "INSTALL AND LOAD",
+    "LOAD"
+   ],
+   "evidence_pages": [
+    "configuration/extensions.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our custom extension is lake_codec and its repository is cinder_repo.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Installs and loads in one step, equivalent to `INSTALL` followed by `LOAD`; the install step is skipped if already installed, and the load step if already loaded.",
+     "page": "configuration/extensions.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "It does not install: if the extension is missing, `LOAD` fails and asks you to run `INSTALL` first.",
+     "page": "configuration/extensions.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "INSTALL AND LOAD h3 FROM community;",
+     "page": "configuration/extensions.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.5,
+    "response": "There isn’t a single SQL statement that both installs and loads it. Run:\n\n```sql\nINSTALL lake_codec FROM cinder_repo;\nLOAD lake_codec;\n```\n\n`LOAD` alone does not fetch a missing installation.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our persistent credential directory will be /run/cedar-secrets. Which setting points DuckDB there, and does that setting survive a new instance?",
+   "asks": [
+    "Set the chosen persistent credential directory",
+    "Whether the directory setting persists"
+   ],
+   "standalone_question": "If the persistent credential directory is /run/cedar-secrets, which DuckDB setting selects it, and does that setting survive a new instance?",
+   "answer": "Run `SET secret_directory = '/run/cedar-secrets';`. The setting is instance-local and is not persisted; set it again in each new instance before creating or using secrets from that directory.",
+   "key_facts": [
+    "Use /run/cedar-secrets as the secret_directory value.",
+    "secret_directory is not persisted and must be set again in each new instance before using that directory."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "secret_directory",
+    "/run/cedar-secrets"
+   ],
+   "evidence_pages": [
+    "configuration/secrets-manager.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our persistent credential directory will be /run/cedar-secrets.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change the directory with `SET secret_directory = 'path/to/my_secrets_dir';`.",
+     "page": "configuration/secrets-manager.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "This setting applies only to the current instance and is **not persisted** — set it again in each new instance before creating or using secrets from that directory.",
+     "page": "configuration/secrets-manager.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `secret_directory`, e.g. `SET secret_directory = '/run/cedar-secrets';`. A SQL `SET` is not retained by a new DuckDB instance, so configure it again there.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "The worker's credential scope will be s3://cedar-lake/exports/team-73/. How should I express that scope, and which secret wins if both this prefix and a bucket-wide prefix match?",
+   "asks": [
+    "Express the selected credential scope",
+    "Resolve overlapping secret scopes"
+   ],
+   "standalone_question": "How should a DuckDB secret express the scope s3://cedar-lake/exports/team-73/, and which secret wins if both that prefix and a bucket-wide prefix match?",
+   "answer": "Include `SCOPE 's3://cedar-lake/exports/team-73/'` in `CREATE SECRET`. DuckDB selects the matching secret with the longest scope prefix, so this narrower prefix wins over a bucket-wide scope.",
+   "key_facts": [
+    "The selected SCOPE is s3://cedar-lake/exports/team-73/.",
+    "When multiple secret scopes match, DuckDB chooses the longest prefix."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "SCOPE",
+    "s3://cedar-lake/exports/team-73/"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "The worker's credential scope will be s3://cedar-lake/exports/team-73/.",
+     "user_turn": 2,
+     "fact_idx": 0
+    },
+    {
+     "quote": "The optional `SCOPE` is a path prefix.",
+     "page": "configuration/secrets-manager.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "When DuckDB needs a secret for a path, it compares scopes to the path and, if several match, **chooses the longest prefix**.",
+     "page": "configuration/secrets-manager.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Set the scope to `'s3://cedar-lake/exports/team-73/'`. If both scopes match, DuckDB uses the more specific (longer) prefix, so the team-73 secret wins.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "procedure",
+   "question": "For a worker restricted to one S3 prefix, in what order should I load httpfs, configure the allow-list, disable external and local access, and lock configuration?",
+   "asks": [
+    "Order the restricted S3 worker initialization"
+   ],
+   "standalone_question": "For a DuckDB worker restricted to one S3 prefix, in what order should httpfs loading, allow-list configuration, external and local access restrictions, and configuration locking happen?",
+   "answer": "Use this order:\n1. `LOAD httpfs;`\n2. Set `allowed_directories` to the permitted S3 prefix.\n3. `SET enable_external_access = false;`\n4. `SET disabled_filesystems = 'LocalFileSystem';`\n5. `SET lock_configuration = true;`\nThe scheme must already be registered, the allow-list freezes when external access is disabled, and no extension can be loaded after LocalFileSystem is disabled.",
+   "key_facts": [
+    "Load httpfs and set allowed_directories before disabling external access; then disable LocalFileSystem and lock configuration.",
+    "Disabling external access freezes the allow-lists, and disabling LocalFileSystem prevents further extension loading."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "httpfs",
+    "allowed_directories",
+    "enable_external_access",
+    "LocalFileSystem",
+    "lock_configuration"
+   ],
+   "evidence_pages": [
+    "operations/security.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "LOAD httpfs;\nSET allowed_directories = ['s3://⟨bucket⟩/⟨prefix⟩/'];\nSET enable_external_access = false;\nSET disabled_filesystems = 'LocalFileSystem';\nSET lock_configuration = true;",
+     "page": "operations/security.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "after `enable_external_access = false`, the allow-lists are frozen (`Cannot change allowed_directories when enable_external_access is disabled`)",
+     "page": "operations/security.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "and after `LocalFileSystem` is disabled no extension can be loaded.",
+     "page": "operations/security.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Load `httpfs` first, then configure the allow-list for the exact S3 prefix. Apply the external and local access restrictions next, keeping external access enabled only as needed for that S3 access. Lock configuration last. You can’t disable external access entirely and still read from S3.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change the worker's credential scope and permitted export prefix to s3://cedar-lake/exports/team-91/ instead of the previous prefix. What allow-list value should the replacement worker use, and can the running worker change it after external access has been disabled?",
+   "asks": [
+    "Apply the replacement export prefix",
+    "Whether a restricted running worker can change its allow-list"
+   ],
+   "standalone_question": "The worker's credential scope and permitted export prefix are changing to s3://cedar-lake/exports/team-91/. What allow-list value should the replacement worker use, and can a running worker change it after external access has been disabled?",
+   "answer": "The replacement worker should set `allowed_directories = ['s3://cedar-lake/exports/team-91/']` before disabling external access. The running worker cannot change that allow-list after `enable_external_access = false`; initialize a replacement instance with the new prefix.",
+   "key_facts": [
+    "The new credential scope and permitted export prefix are s3://cedar-lake/exports/team-91/.",
+    "allowed_directories cannot be changed after enable_external_access is false."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "s3://cedar-lake/exports/team-91/",
+    "allowed_directories",
+    "enable_external_access"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Change the worker's credential scope and permitted export prefix to s3://cedar-lake/exports/team-91/ instead of the previous prefix.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "after `enable_external_access = false`, the allow-lists are frozen (`Cannot change allowed_directories when enable_external_access is disabled`)",
+     "page": "operations/security.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Credential scope and permitted export prefix",
+     "from": "s3://cedar-lake/exports/team-73/",
+     "to": "s3://cedar-lake/exports/team-91/"
+    }
+   ],
+   "affects": [
+    13,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `s3://cedar-lake/exports/team-91/` as the allow-list value. No—once external access is disabled, a running worker can’t change it; configure it on the replacement worker.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For the deployment image's home-directory mounts, what are the default locations for installed extension binaries and persistent secrets, and which of those locations is shared across DuckDB versions?",
+   "asks": [
+    "Locate installed extension binaries and their version sharing",
+    "Locate persistent secrets and their version sharing"
+   ],
+   "standalone_question": "What are the default home-directory locations for DuckDB extension binaries and persistent secrets, and is each shared across DuckDB versions?",
+   "answer": "Extension binaries live in `~/.duckdb/extensions`; they are not shared between versions. Persistent secrets live in `~/.duckdb/stored_secrets`; they are shared between versions. Both locations are shared across clients.",
+   "key_facts": [
+    "Installed extension binaries are in ~/.duckdb/extensions and are not shared between versions.",
+    "Persistent secrets are in ~/.duckdb/stored_secrets and are shared between versions."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "~/.duckdb/extensions",
+    "~/.duckdb/stored_secrets"
+   ],
+   "evidence_pages": [
+    "operations/installation-migration-and-footprint.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `~/.duckdb/extensions` | Installed extension binaries | No / Yes |",
+     "page": "operations/installation-migration-and-footprint.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `~/.duckdb/stored_secrets` | Persistent secrets | Yes / Yes |",
+     "page": "operations/installation-migration-and-footprint.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "- **Extension binaries:** `~/.duckdb/extensions/v{DuckDB version}/{platform}` — **not shared** across DuckDB versions.\n- **Persistent secrets:** `~/.duckdb/stored_secrets` — **shared** across DuckDB versions.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "While testing that image interactively, how do I put logs in queryable memory and inspect parsed HTTP request headers, and what credential-handling warning applies?",
+   "asks": [
+    "Enable queryable logs and inspect HTTP headers",
+    "State the credential-handling warning"
+   ],
+   "standalone_question": "When testing a DuckDB deployment image interactively, how can logs be stored in queryable memory and parsed HTTP request headers inspected, and what credential-handling warning applies?",
+   "answer": "Use:\n```sql\nCALL enable_logging(storage = 'memory');\nCALL enable_logging(['HTTP', 'QueryLog']);\nSELECT request.headers FROM duckdb_logs_parsed('HTTP');\n```\nLogs may contain secrets and credentials, so enable and share them with care. The CLI's default shell log storage is not queryable.",
+   "key_facts": [
+    "Use memory logging and query request.headers from duckdb_logs_parsed('HTTP') after enabling HTTP logging.",
+    "Logs may contain secrets and credentials and must be enabled and shared carefully."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "memory",
+    "HTTP",
+    "QueryLog",
+    "request.headers",
+    "duckdb_logs_parsed"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "CALL enable_logging(storage = 'memory');     -- CLI default storage 'shell_log_storage' is not queryable",
+     "page": "operations/installation-migration-and-footprint.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "CALL enable_logging(['HTTP', 'QueryLog']);",
+     "page": "operations/installation-migration-and-footprint.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT request.headers FROM duckdb_logs_parsed('HTTP');",
+     "page": "operations/installation-migration-and-footprint.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Logs may contain secrets and credentials; enable and share them with care.",
+     "page": "operations/installation-migration-and-footprint.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Run the image with an interactive shell, enable DuckDB’s in-memory logging (`SET logging_storage='memory'; CALL enable_logging();`), then query `duckdb_logs`. Inspect the server’s debug/request record for its parsed header map. Treat those logs as sensitive: use disposable credentials and redact authorization headers—secrets can also leak through shell history or container metadata if passed on the command line.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For the patch rollout on 2.0.1, does an all-extension update include custom repositories, and how is updating a named custom-repository copy different?",
+   "asks": [
+    "Custom repository coverage of an all-extension update",
+    "Update a particular custom-repository copy"
+   ],
+   "standalone_question": "In DuckDB 2.0.1, does an all-extension update include custom repositories, and how should a particular custom-repository copy be updated instead of relying on a named update?",
+   "answer": "`UPDATE EXTENSIONS;` includes custom-repository extensions since v2.0.1 and checks each repository copy against its own origin. A named update searches only the default extension directory; use `FORCE INSTALL ⟨extension_name⟩ FROM ⟨repository_name⟩;` for a custom-repository copy. Restart the process to use updated binaries, because extensions cannot be reloaded at runtime.",
+   "key_facts": [
+    "Since v2.0.1, UPDATE EXTENSIONS also checks custom-repository installations, with each copy checked against its own repository.",
+    "Named updates search only the default directory; use FORCE INSTALL with FROM for a custom-repository copy.",
+    "Updated extensions require a process restart because extensions cannot be reloaded at runtime."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "v2.0.1",
+    "UPDATE EXTENSIONS",
+    "FORCE INSTALL",
+    "FROM"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "**Since DuckDB v2.0.1**, `UPDATE EXTENSIONS;` also checks extensions installed from custom repositories;",
+     "page": "configuration/extensions.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "if one extension is installed from several repositories, each copy is checked against its own.",
+     "page": "configuration/extensions.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "A **named** update searches only the default extension directory;",
+     "page": "configuration/extensions.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "to update a copy from a custom repository run `FORCE INSTALL ⟨extension_name⟩ FROM ⟨repository_name⟩;`.",
+     "page": "configuration/extensions.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Extensions **cannot be reloaded at runtime**; restart the process to use updated versions.",
+     "page": "configuration/extensions.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.3333333333333333,
+    "accuracy": 0.3333333333333333,
+    "response": "No. Don’t rely on `UPDATE EXTENSIONS` or a name-only update to select a custom-repository copy. Force-install it from the exact repository:\n\n```sql\nFORCE INSTALL extension_name FROM 'https://your-repository-url';\n```",
+    "fact_results": [
+     false,
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our large Parquet export does not require insertion order. Which setting can reduce its memory demand, and where do spill files go by default in persistent versus in-memory mode?",
+   "asks": [
+    "Reduce memory demand when insertion order is unnecessary",
+    "Distinguish default spill locations"
+   ],
+   "standalone_question": "For a large DuckDB Parquet export that does not require insertion order, which setting can reduce memory demand, and what are the default spill locations in persistent and in-memory mode?",
+   "answer": "Set `preserve_insertion_order = false` to let DuckDB reorder results without `ORDER BY`, reducing memory demand. Spill files default to `⟨database_file_name⟩.tmp` in persistent mode and `.tmp` in in-memory mode; `temp_directory` changes the location.",
+   "key_facts": [
+    "preserve_insertion_order = false permits reordering results without ORDER BY and can reduce export memory demand.",
+    "Default spill locations are ⟨database_file_name⟩.tmp for persistent mode and .tmp for in-memory mode."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "preserve_insertion_order",
+    "ORDER BY",
+    "⟨database_file_name⟩.tmp",
+    ".tmp",
+    "temp_directory"
+   ],
+   "evidence_pages": [
+    "performance/tuning-workloads.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Setting `preserve_insertion_order = false` lets DuckDB reorder results without `ORDER BY`, reducing memory",
+     "page": "performance/tuning-workloads.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Spill files go to `⟨database_file_name⟩.tmp` (persistent) or `.tmp` (in-memory);",
+     "page": "performance/tuning-workloads.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Set `preserve_insertion_order = false` to reduce memory use. By default, spill files go to `<database_file>.tmp` for a persistent database and `.tmp` in the current working directory for an in-memory database.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "When the replacement process starts, which credential-directory setting did we choose, and could setting home_directory instead recover that choice?",
+   "asks": [
+    "Recall the chosen credential directory",
+    "Whether home_directory controls secret storage"
+   ],
+   "standalone_question": "When a replacement DuckDB process starts, which credential-directory setting and value did the project choose, and could home_directory be used instead to restore that choice?",
+   "answer": "Reapply `SET secret_directory = '/run/cedar-secrets';`. Setting `home_directory` does not affect where secrets are stored.",
+   "key_facts": [
+    "The project chose /run/cedar-secrets for secret_directory.",
+    "home_directory has no effect on the secret storage location."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "secret_directory",
+    "/run/cedar-secrets",
+    "home_directory"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Our persistent credential directory will be /run/cedar-secrets.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Setting `home_directory` has **no effect** on where secrets are stored.",
+     "page": "configuration/secrets-manager.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For the worker's remote Parquet reads, what are the default worker-thread and asynchronous-I/O-thread counts, and how does read_ahead_depth distinguish its unlimited default from off?",
+   "asks": [
+    "Distinguish worker and asynchronous I/O thread defaults",
+    "Distinguish unlimited and disabled read-ahead values"
+   ],
+   "standalone_question": "For DuckDB remote Parquet reads, what are the default worker-thread and asynchronous-I/O-thread counts, and which read_ahead_depth values mean the unlimited default and off?",
+   "answer": "`threads` defaults to CPU cores. `async_threads` defaults to four times the system threads, capped at 256. `read_ahead_depth = -1` is the default: unlimited jobs subject to memory limits and shrinking under pressure. `0` turns read-ahead off.",
+   "key_facts": [
+    "Worker threads default to CPU cores; async_threads defaults to four times system threads, capped at 256.",
+    "read_ahead_depth defaults to -1 for memory-bounded unlimited read-ahead, while 0 means off."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable",
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "threads",
+    "async_threads",
+    "256",
+    "read_ahead_depth",
+    "-1",
+    "0"
+   ],
+   "evidence_pages": [
+    "data/overview-and-file-access.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "worker threads (`threads`, default = CPU cores) and asynchronous I/O threads (`async_threads`, default **four times the system threads, capped at 256**).",
+     "page": "data/overview-and-file-access.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**`read_ahead_depth`:** `-1` (default, unlimited, bounded by memory and shrinking under pressure), `N > 0` (at most N jobs ahead, no memory budget), `0` (off).",
+     "page": "data/overview-and-file-access.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Switch our custom-extension repository from cinder_repo to basalt_repo. For the maintenance command template, how should I force-refresh a chosen extension from the new repository rather than rely on a named update?",
+   "asks": [
+    "Apply the repository change to a forced-refresh template"
+   ],
+   "standalone_question": "The custom-extension repository is changing from cinder_repo to basalt_repo. What maintenance command template force-refreshes a chosen extension from the new repository rather than relying on a named update?",
+   "answer": "Use `FORCE INSTALL ⟨extension_name⟩ FROM basalt_repo;`. A named update searches only the default extension directory, so the explicit repository form is needed for that custom-repository copy.",
+   "key_facts": [
+    "The repository in the maintenance template is now basalt_repo.",
+    "A custom-repository copy is refreshed with FORCE INSTALL extension_name FROM repository_name rather than a named update of the default directory."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "basalt_repo",
+    "FORCE INSTALL",
+    "FROM"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    7
+   ],
+   "evidence": [
+    {
+     "quote": "Switch our custom-extension repository from cinder_repo to basalt_repo.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "A **named** update searches only the default extension directory;",
+     "page": "configuration/extensions.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "to update a copy from a custom repository run `FORCE INSTALL ⟨extension_name⟩ FROM ⟨repository_name⟩;`.",
+     "page": "configuration/extensions.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Custom-extension repository",
+     "from": "cinder_repo",
+     "to": "basalt_repo"
+    }
+   ],
+   "affects": [
+    13,
+    16
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "A worker crashed during validation. Which stable version should we try before a preview build, and does memory_limit cover every allocation when diagnosing an OOM?",
+   "asks": [
+    "Identify the stable crash-reproduction version and next build",
+    "Clarify memory_limit coverage"
+   ],
+   "standalone_question": "When diagnosing a DuckDB worker crash, which stable version should be tried before a preview build, and does memory_limit cover every allocation in an OOM investigation?",
+   "answer": "Try the latest stable build, 2.0.1, then the preview/nightly build. No: `memory_limit` covers only the buffer manager, not every allocation.",
+   "key_facts": [
+    "The crash-isolation sequence is stable 2.0.1, then preview/nightly.",
+    "memory_limit covers only the buffer manager."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "2.0.1",
+    "preview",
+    "nightly",
+    "memory_limit"
+   ],
+   "evidence_pages": [
+    "operations/troubleshooting.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "**Upgrade**: try the latest stable build (2.0.1), then the preview (nightly) build;",
+     "page": "operations/troubleshooting.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Note that the memory limit covers only the buffer manager.",
+     "page": "operations/troubleshooting.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Try DuckDB 1.3.2 before a preview build. No—`memory_limit` doesn’t cover every allocation, so a process can exceed it and still hit OOM.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the replacement worker, which export prefix is current, which custom-extension repository is current, and must extension loading finish before or after LocalFileSystem is disabled?",
+   "asks": [
+    "Identify the current export prefix",
+    "Identify the current custom-extension repository",
+    "Place extension loading relative to disabling LocalFileSystem"
+   ],
+   "standalone_question": "For the project's replacement DuckDB worker, which export prefix and custom-extension repository are currently selected, and must extension loading finish before or after LocalFileSystem is disabled?",
+   "answer": "The current prefix is `s3://cedar-lake/exports/team-91/`, and the current repository is `basalt_repo`. Finish loading extensions before disabling `LocalFileSystem`; no extension can be loaded afterward.",
+   "key_facts": [
+    "The current export prefix is s3://cedar-lake/exports/team-91/.",
+    "The current custom-extension repository is basalt_repo.",
+    "Extension loading must finish before LocalFileSystem is disabled."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "s3://cedar-lake/exports/team-91/",
+    "basalt_repo",
+    "LocalFileSystem"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    11,
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Change the worker's credential scope and permitted export prefix to s3://cedar-lake/exports/team-91/ instead of the previous prefix.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Switch our custom-extension repository from cinder_repo to basalt_repo.",
+     "user_turn": 11,
+     "fact_idx": 1
+    },
+    {
+     "quote": "and after `LocalFileSystem` is disabled no extension can be loaded.",
+     "page": "operations/security.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "code",
+   "question": "During credential cleanup, what SQL lists secrets with sensitive values redacted, and what SQL form removes a persisted secret rather than a temporary one?",
+   "asks": [
+    "List secrets with default redaction",
+    "Remove a persisted secret"
+   ],
+   "standalone_question": "What DuckDB SQL lists secrets with sensitive values redacted, and which SQL form removes a persisted secret rather than a temporary secret?",
+   "answer": "List secrets with `FROM duckdb_secrets();`; sensitive values are redacted by default. Remove a persisted secret with `DROP PERSISTENT SECRET ⟨name⟩;`. Plain `DROP SECRET` removes temporary secrets.",
+   "key_facts": [
+    "FROM duckdb_secrets() lists secrets with sensitive values redacted.",
+    "DROP PERSISTENT SECRET removes persisted secrets; DROP SECRET removes temporary secrets."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "duckdb_secrets()",
+    "DROP PERSISTENT SECRET",
+    "DROP SECRET"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "FROM duckdb_secrets();                         -- sensitive values are redacted",
+     "page": "configuration/secrets-manager.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`DROP SECRET` removes temporary secrets and `DROP PERSISTENT SECRET` removes persisted ones.",
+     "page": "configuration/secrets-manager.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Use `SELECT * FROM duckdb_secrets();` to list secrets with sensitive values redacted. Remove a persisted secret with `DROP PERSISTENT SECRET secret_name;`.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For an encrypted local staging database, what cipher is the default, and what cryptographic implementation does loading httpfs enable instead of the built-in one?",
+   "asks": [
+    "Identify the default encryption cipher",
+    "Identify the accelerated and built-in cryptographic implementations"
+   ],
+   "standalone_question": "For an encrypted DuckDB staging database, what cipher is the default, and which cryptographic implementation does loading httpfs enable instead of the built-in implementation?",
+   "answer": "Encryption defaults to AES-256 in GCM mode. Loading `httpfs` enables hardware-accelerated OpenSSL instead of the built-in `mbedtls` implementation.",
+   "key_facts": [
+    "Encrypted databases use AES-256 in GCM mode by default.",
+    "Loading httpfs enables hardware-accelerated OpenSSL instead of built-in mbedtls."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "AES-256",
+    "GCM",
+    "httpfs",
+    "OpenSSL",
+    "mbedtls"
+   ],
+   "evidence_pages": [
+    "connect/attach-and-multiple-databases.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Encryption uses AES-256 in GCM mode by default and covers the database file, the WAL and temporary files.",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Loading `httpfs` lets DuckDB use OpenSSL (hardware-accelerated, much faster) instead of the built-in `mbedtls`.",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The default cipher is AES-256-CBC. Loading `httpfs` enables OpenSSL’s cryptographic implementation instead of DuckDB’s built-in one.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "code",
+   "question": "Before restricting the replacement instance, what is the one-step install-and-load command for our custom extension using the current repository, and what work is skipped if it is already installed and loaded?",
+   "asks": [
+    "Recall the extension and current repository in the one-step command",
+    "Explain skipped work on repeated execution"
+   ],
+   "standalone_question": "Before restricting the replacement DuckDB instance, what one-step install-and-load command uses the project's custom extension and current repository, and what work is skipped if it is already installed and loaded?",
+   "answer": "Run `INSTALL AND LOAD lake_codec FROM basalt_repo;`. The install step is skipped if already installed, and the load step is skipped if already loaded.",
+   "key_facts": [
+    "The command targets lake_codec from the current repository basalt_repo.",
+    "INSTALL AND LOAD skips installation if already installed and loading if already loaded."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "lake_codec",
+    "basalt_repo",
+    "INSTALL AND LOAD"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Our custom extension is lake_codec and its repository is cinder_repo.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Switch our custom-extension repository from cinder_repo to basalt_repo.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Installs and loads in one step, equivalent to `INSTALL` followed by `LOAD`; the install step is skipped if already installed, and the load step if already loaded.",
+     "page": "configuration/extensions.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What exact prefix should the restricted worker allow now, and does that allow-list make the prefix read-only?",
+   "asks": [
+    "Recall the current permitted prefix",
+    "Clarify whether the allow-list is read-only"
+   ],
+   "standalone_question": "What exact prefix is currently selected for the project's restricted DuckDB worker, and does a file-access allow-list make that prefix read-only?",
+   "answer": "Allow `s3://cedar-lake/exports/team-91/`. No: `allowed_directories` and `allowed_paths` permit both reading and writing, even when external access is disabled; they are not read-only controls.",
+   "key_facts": [
+    "The current permitted prefix is s3://cedar-lake/exports/team-91/.",
+    "File-access allow-lists permit both reading and writing rather than enforcing read-only access."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "s3://cedar-lake/exports/team-91/",
+    "allowed_directories",
+    "allowed_paths"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Change the worker's credential scope and permitted export prefix to s3://cedar-lake/exports/team-91/ instead of the previous prefix.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`allowed_directories` and `allowed_paths` remain accessible even with external access disabled — for **both reading and writing** (they are not read-only):",
+     "page": "operations/security.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the rollout record, which non-default credential directory must each new instance select, what is the default async_threads formula and cap, and is a process restart required to use updated extension binaries?",
+   "asks": [
+    "Recall the project's credential directory",
+    "State the default async_threads formula and cap",
+    "State whether updated extension binaries require a restart"
+   ],
+   "standalone_question": "For the project's DuckDB rollout record, which non-default credential directory must each new instance select, what is the default async_threads formula and cap, and is a process restart required to use updated extension binaries?",
+   "answer": "Each new instance should select `/run/cedar-secrets` with `secret_directory`. `async_threads` defaults to four times the system threads, capped at 256. Yes: restart the process to use updated extension binaries; extensions cannot be reloaded at runtime.",
+   "key_facts": [
+    "The project's credential directory is /run/cedar-secrets.",
+    "async_threads defaults to four times system threads, capped at 256.",
+    "Using updated extension binaries requires a process restart because runtime reload is unsupported."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/run/cedar-secrets",
+    "secret_directory",
+    "async_threads",
+    "256"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    10,
+    7
+   ],
+   "evidence": [
+    {
+     "quote": "Our persistent credential directory will be /run/cedar-secrets.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "worker threads (`threads`, default = CPU cores) and asynchronous I/O threads (`async_threads`, default **four times the system threads, capped at 256**).",
+     "page": "data/overview-and-file-access.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Extensions **cannot be reloaded at runtime**; restart the process to use updated versions.",
+     "page": "configuration/extensions.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 17,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  }
+ ]
 }

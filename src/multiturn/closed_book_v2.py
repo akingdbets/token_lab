@@ -131,7 +131,7 @@ def check_scenario(s: dict, answer, judge, run_id: str, out_rows: list, prompt, 
                 "correct": main == 1.0, "accuracy_main": main, "accuracy": acc, "response": r["response"],
                 "fact_results": r["fact_results"], "judge_skipped": r["judge_skipped"],
                 **({"unknown": r["unknown"]} if kind == "knowledge" else {"not_found": r["not_found"],
-                                                                         "answer_prompt": ["mt_answer_v2", prompt.sha256]}),
+                                                                         "answer_prompt": [f"mt_answer_{prompt.version}", prompt.sha256]}),
                 "empty": r["empty"], "model": r["model"], "settings": answer.sampling_info(), "judge": judge.model,
                 "judge_prompt": [r.get("judge_prompt_version") or JUDGE_VERSION, r.get("judge_prompt_hash")],
                 "run_id": run_id}
@@ -157,11 +157,13 @@ def main(argv=None):
     ap.add_argument("scenarios", nargs="+")
     ap.add_argument("--missing-only", action="store_true", help="결과가 없는 턴만 검사")
     ap.add_argument("--workers", type=int, default=1, help="시나리오 단위 동시 실행 수 (시나리오마다 LLM 객체를 따로 만든다)")
+    ap.add_argument("--answer-prompt", default=ANSWER_PROMPT_VERSION,
+                    help="grounded 답변 지시문 src/prompts/mt_answer_<버전>.md (DuckDB 는 v2_duckdb, 실험과 같은 버전을 쓴다)")
     a = ap.parse_args(argv)
     from concurrent.futures import ThreadPoolExecutor
 
     from multiturn.prompt import load_mt_prompt
-    prompt = load_mt_prompt(ANSWER_PROMPT_VERSION)
+    prompt = load_mt_prompt(a.answer_prompt)
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = CFG.results_dir / "closed_book_v2" / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -185,7 +187,7 @@ def main(argv=None):
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     ans_usd, judge_usd = _usd(rows)
     out = {"run_id": run_id, "scenarios": summary, "answer_usd_nocache": ans_usd, "judge_usd_nocache": judge_usd,
-           "settings": answer.sampling_info(), "answer_prompt": ["mt_answer_v2", prompt.sha256],
+           "settings": answer.sampling_info(), "answer_prompt": [f"mt_answer_{prompt.version}", prompt.sha256],
            "judge_version": JUDGE_VERSION}
     (out_dir / "summary.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(out, ensure_ascii=False, indent=1))

@@ -1,1008 +1,2348 @@
 {
-  "schema_version": 2,
-  "scenario_id": "duckdb_v2_11_frame_pipeline",
-  "title": "Building a DataFrame and Arrow pipeline",
-  "topic": "Building a DataFrame and Arrow pipeline",
-  "status": "draft",
-  "bundle": [
-    "connect/connecting-and-concurrency.md",
-    "clients/python/dataframes-and-arrow.md",
-    "clients/python/relational-api.md",
-    "sql/statements/inspection-and-metadata.md",
-    "clients/python/getting-started.md",
-    "clients/python/expressions-udfs-and-types.md",
-    "clients/python/integrations.md",
-    "data/parquet.md"
+ "schema_version": 2,
+ "scenario_id": "duckdb_v2_11_frame_pipeline",
+ "title": "A stateful DataFrame-to-Arrow export pipeline",
+ "topic": "Building a DataFrame and Arrow pipeline",
+ "status": "draft",
+ "bundle": [
+  "clients/python/dataframes-and-arrow.md",
+  "clients/python/relational-api.md",
+  "clients/python/getting-started.md",
+  "clients/python/expressions-udfs-and-types.md",
+  "clients/python/integrations.md",
+  "data/parquet.md",
+  "data/csv/reading-and-writing-csv.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_duckdb",
+   "206a6de01dcb"
   ],
-  "generation": {
-    "method": "Session-authored fact cards assembled with a fixed 19-turn scaffold; no independent generation API call",
-    "model": "Codex current session (exact model identifier not recorded)",
-    "prompt": [
-      "mt_scenario_gen_v3_duckdb_session",
-      "b2d745c3f579"
-    ],
-    "created_at": "2026-11-28T12:09:48+00:00",
-    "run_id": "duckdb_v2_session/duckdb_v2_11_frame_pipeline",
-    "corpus_manifest_sha256": "1995523b1e9959f27811f9e8e3294ea4af05c52c668867b7b09cc8dbe8eae728",
-    "source_pr": "https://github.com/akingdbets/token_lab/pull/64",
-    "source_pr_head": "eda7e1a19d4189785b81c4a0e2baf27aa8b18689"
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
   },
-  "turns": [
+  "run_id": "20261129-115336_duckdb_v2_11_frame_pipeline",
+  "attempts": 2,
+  "created_at": "2026-11-29T11:58:56"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm building a pandas-to-Arrow pipeline. Our input DataFrame variable is cobalt_frame. How can I select all its rows through SQL without registering it?",
+   "asks": [
+    "Query the chosen DataFrame variable without registration"
+   ],
+   "standalone_question": "How can I select all rows from the pandas DataFrame variable cobalt_frame through SQL without registering it?",
+   "answer": "With the variable visible at the call site:\n```python\nimport duckdb\ncon = duckdb.connect()\nrel = con.sql(\"SELECT * FROM cobalt_frame\")\n```\nDuckDB resolves the DataFrame through a replacement scan.",
+   "key_facts": [
+    "The pipeline's input DataFrame variable is cobalt_frame.",
+    "A visible pandas DataFrame can be queried by variable name through a replacement scan without registration."
+   ],
+   "fact_meta": [
     {
-      "turn": 0,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "We are building a dataframe and arrow pipeline. Our database path is frame_pipeline_r31.duckdb. Which database path should we use, and if we use an in-memory database, is its data retained when the process ends?",
-      "standalone_question": "For the DuckDB project: We are building a dataframe and arrow pipeline. Our database path is frame_pipeline_r31.duckdb. Which database path should we use, and if we use an in-memory database, is its data retained when the process ends?",
-      "asks": [
-        "database path",
-        "in-memory persistence"
-      ],
-      "answer": "The database path is frame_pipeline_r31.duckdb. No; all in-memory data is lost when the process ends.",
-      "key_facts": [
-        "The database path is frame_pipeline_r31.duckdb.",
-        "No; all in-memory data is lost when the process ends."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "frame_pipeline_r31.duckdb"
-      ],
-      "evidence_pages": [
-        "connect/connecting-and-concurrency.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 0,
-          "quote": "Our database path is frame_pipeline_r31.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "Nothing is persisted; all data is lost when the process ends.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
     },
     {
-      "turn": 1,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "Our run label is frame_pipeline-batch-42. Which run label should we record, and must a Python DataFrame be registered before DuckDB can query it by its variable name?",
-      "standalone_question": "For the DuckDB project: Our run label is frame_pipeline-batch-42. Which run label should we record, and must a Python DataFrame be registered before DuckDB can query it by its variable name?",
-      "asks": [
-        "run label",
-        "Must a Python DataFrame be registered before DuckDB can query it by its variable name?"
-      ],
-      "answer": "The run label is frame_pipeline-batch-42. No; replacement scans find Python objects by variable name without registration.",
-      "key_facts": [
-        "The run label is frame_pipeline-batch-42.",
-        "No; replacement scans find Python objects by variable name without registration."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "frame_pipeline-batch-42"
-      ],
-      "evidence_pages": [
-        "clients/python/dataframes-and-arrow.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 1,
-          "quote": "Our run label is frame_pipeline-batch-42.",
-          "fact_idx": 0
-        },
-        {
-          "page": "clients/python/dataframes-and-arrow.md",
-          "quote": "DuckDB finds Python objects by their variable name through **replacement scans**, so no registration is needed:",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 2,
-      "turn_type": "followup",
-      "type": "fact",
-      "question": "Does con.execute() return a relation in the same way as con.sql()?",
-      "standalone_question": "For the DuckDB project: Does con.execute() return a relation in the same way as con.sql()?",
-      "asks": [
-        "Does con.execute() return a relation in the same way as con.sql()?"
-      ],
-      "answer": "No; con.execute() returns results on the connection, whereas con.sql() returns a relation.",
-      "key_facts": [
-        "No; con.execute() returns results on the connection, whereas con.sql() returns a relation."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "con.sql()",
-        "con.execute()"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "page": "clients/python/dataframes-and-arrow.md",
-          "quote": "`con.sql()`, `con.table()`, readers and relational methods return **relations**; `con.execute()` (DB-API) returns results on the connection.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 1
-    },
-    {
-      "turn": 3,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Does building a relation immediately execute it and retain its data?",
-      "standalone_question": "For the DuckDB project: Does building a relation immediately execute it and retain its data?",
-      "asks": [
-        "Does building a relation immediately execute it and retain its data?"
-      ],
-      "answer": "No; building a relation binds names and types, runs nothing, and holds no data.",
-      "key_facts": [
-        "No; building a relation binds names and types, runs nothing, and holds no data."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [
-        "clients/python/relational-api.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "clients/python/relational-api.md",
-          "quote": "Building a relation runs nothing: DuckDB binds the text once to learn column names and types and holds no data.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 4,
-      "turn_type": "update",
-      "type": "multi",
-      "question": "Change our database path from frame_pipeline_r31.duckdb to frame_pipeline_r58.duckdb. Which database path should we use now, and does the in-memory alternative retain data after the process ends?",
-      "standalone_question": "For the DuckDB project: Change our database path from frame_pipeline_r31.duckdb to frame_pipeline_r58.duckdb. Which database path should we use now, and does the in-memory alternative retain data after the process ends?",
-      "asks": [
-        "updated database path",
-        "in-memory persistence"
-      ],
-      "answer": "The database path is frame_pipeline_r58.duckdb. No; all in-memory data is lost when the process ends.",
-      "key_facts": [
-        "The database path is frame_pipeline_r58.duckdb.",
-        "No; all in-memory data is lost when the process ends."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "frame_pipeline_r58.duckdb"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        0
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from frame_pipeline_r31.duckdb to frame_pipeline_r58.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "Nothing is persisted; all data is lost when the process ends.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": [
-        {
-          "what": "database path",
-          "from": "frame_pipeline_r31.duckdb",
-          "to": "frame_pipeline_r58.duckdb"
-        }
-      ],
-      "affects": [
-        13,
-        18
-      ],
-      "source_turn": null,
-      "recall_distance": 4
-    },
-    {
-      "turn": 5,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Which statement computes summary statistics per column?",
-      "standalone_question": "For the DuckDB project: Which statement computes summary statistics per column?",
-      "asks": [
-        "column statistics statement"
-      ],
-      "answer": "SUMMARIZE computes summary statistics per column.",
-      "key_facts": [
-        "SUMMARIZE computes summary statistics per column."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "SUMMARIZE"
-      ],
-      "evidence_pages": [
-        "sql/statements/inspection-and-metadata.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "`SUMMARIZE` computes summary statistics per column.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 6,
-      "turn_type": "followup",
-      "type": "fact",
-      "question": "Does the non-ANALYZE form of EXPLAIN actually execute the query?",
-      "standalone_question": "For the DuckDB project: Does the non-ANALYZE form of EXPLAIN actually execute the query?",
-      "asks": [
-        "EXPLAIN execution"
-      ],
-      "answer": "EXPLAIN does not run the query.",
-      "key_facts": [
-        "EXPLAIN does not run the query."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        5
-      ],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "EXPLAIN ⟨query⟩;            -- plan with estimated cardinalities; does not run the query",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 1
-    },
-    {
-      "turn": 7,
-      "turn_type": "same_doc_new_topic",
-      "type": "fact",
-      "question": "Within a single writer process, do concurrent appends conflict even on the same table?",
-      "standalone_question": "For the DuckDB project: Within a single writer process, do concurrent appends conflict even on the same table?",
-      "asks": [
-        "concurrent append conflicts"
-      ],
-      "answer": "Appends never conflict, even on the same table.",
-      "key_facts": [
-        "Appends never conflict, even on the same table."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        0
-      ],
-      "evidence": [
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "**Appends never conflict**, even on the same table.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": 0,
-      "recall_distance": 7
-    },
-    {
-      "turn": 8,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "Our output path is exports/frame_pipeline_68.parquet. Which output path should we record, and what minimum Python version is required for DuckDB 2.0?",
-      "standalone_question": "For the DuckDB project: Our output path is exports/frame_pipeline_68.parquet. Which output path should we record, and what minimum Python version is required for DuckDB 2.0?",
-      "asks": [
-        "output path",
-        "What minimum Python version is required for DuckDB 2.0?"
-      ],
-      "answer": "The output path is exports/frame_pipeline_68.parquet. DuckDB 2.0 requires Python 3.11 or newer.",
-      "key_facts": [
-        "The output path is exports/frame_pipeline_68.parquet.",
-        "DuckDB 2.0 requires Python 3.11 or newer."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "range"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "exports/frame_pipeline_68.parquet"
-      ],
-      "evidence_pages": [
-        "clients/python/getting-started.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 8,
-          "quote": "Our output path is exports/frame_pipeline_68.parquet.",
-          "fact_idx": 0
-        },
-        {
-          "page": "clients/python/getting-started.md",
-          "quote": "DuckDB 2.0 **requires Python 3.11 or newer**",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 9,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "Which run label did we choose, and does con.execute() return a relation in the same way as con.sql()?",
-      "standalone_question": "For the DuckDB project: Which run label did we choose, and does con.execute() return a relation in the same way as con.sql()?",
-      "asks": [
-        "chosen run label",
-        "Does con.execute() return a relation in the same way as con.sql()?"
-      ],
-      "answer": "The run label is frame_pipeline-batch-42. No; con.execute() returns results on the connection, whereas con.sql() returns a relation.",
-      "key_facts": [
-        "The run label is frame_pipeline-batch-42.",
-        "No; con.execute() returns results on the connection, whereas con.sql() returns a relation."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "frame_pipeline-batch-42",
-        "con.sql()",
-        "con.execute()"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "user_turn": 1,
-          "quote": "Our run label is frame_pipeline-batch-42.",
-          "fact_idx": 0
-        },
-        {
-          "page": "clients/python/dataframes-and-arrow.md",
-          "quote": "`con.sql()`, `con.table()`, readers and relational methods return **relations**; `con.execute()` (DB-API) returns results on the connection.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 8
-    },
-    {
-      "turn": 10,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "For the Python appender, when does a with block flush buffered rows?",
-      "standalone_question": "For the DuckDB project: For the Python appender, when does a with block flush buffered rows?",
-      "asks": [
-        "For the Python appender, when does a with block flush buffered rows?"
-      ],
-      "answer": "It flushes on successful exit from the with block.",
-      "key_facts": [
-        "It flushes on successful exit from the with block."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "with"
-      ],
-      "evidence_pages": [
-        "clients/python/expressions-udfs-and-types.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "clients/python/expressions-udfs-and-types.md",
-          "quote": "A `with` block flushes on successful exit:",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 11,
-      "turn_type": "update",
-      "type": "multi",
-      "question": "Change our run label from frame_pipeline-batch-42 to frame_pipeline-batch-84. Which run label should we record now, and must a Python DataFrame be registered before DuckDB can query it by its variable name?",
-      "standalone_question": "For the DuckDB project: Change our run label from frame_pipeline-batch-42 to frame_pipeline-batch-84. Which run label should we record now, and must a Python DataFrame be registered before DuckDB can query it by its variable name?",
-      "asks": [
-        "updated run label",
-        "Must a Python DataFrame be registered before DuckDB can query it by its variable name?"
-      ],
-      "answer": "The run label is frame_pipeline-batch-84. No; replacement scans find Python objects by variable name without registration.",
-      "key_facts": [
-        "The run label is frame_pipeline-batch-84.",
-        "No; replacement scans find Python objects by variable name without registration."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "frame_pipeline-batch-84"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "user_turn": 11,
-          "quote": "Change our run label from frame_pipeline-batch-42 to frame_pipeline-batch-84.",
-          "fact_idx": 0
-        },
-        {
-          "page": "clients/python/dataframes-and-arrow.md",
-          "quote": "DuckDB finds Python objects by their variable name through **replacement scans**, so no registration is needed:",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": [
-        {
-          "what": "run label",
-          "from": "frame_pipeline-batch-42",
-          "to": "frame_pipeline-batch-84"
-        }
-      ],
-      "affects": [
-        17
-      ],
-      "source_turn": null,
-      "recall_distance": 10
-    },
-    {
-      "turn": 12,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Which PySpark versions are the Spark API's covered functions tested against?",
-      "standalone_question": "For the DuckDB project: Which PySpark versions are the Spark API's covered functions tested against?",
-      "asks": [
-        "Which PySpark versions are the Spark API's covered functions tested against?"
-      ],
-      "answer": "They are tested against PySpark 4.2.0 and 3.5.9.",
-      "key_facts": [
-        "They are tested against PySpark 4.2.0 and 3.5.9."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [
-        "clients/python/integrations.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "clients/python/integrations.md",
-          "quote": "Covered functions are tested against **PySpark 4.2.0 and 3.5.9**.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 13,
-      "turn_type": "synthesis",
-      "type": "multi",
-      "question": "For this worker, which database path are we using now; Does building a relation immediately execute it and retain its data; and which statement computes per-column statistics?",
-      "standalone_question": "For the DuckDB project: For this worker, which database path are we using now; Does building a relation immediately execute it and retain its data; and which statement computes per-column statistics?",
-      "asks": [
-        "current database path",
-        "Does building a relation immediately execute it and retain its data?",
-        "column statistics statement"
-      ],
-      "answer": "The database path is frame_pipeline_r58.duckdb. No; building a relation binds names and types, runs nothing, and holds no data. SUMMARIZE computes summary statistics per column.",
-      "key_facts": [
-        "The database path is frame_pipeline_r58.duckdb.",
-        "No; building a relation binds names and types, runs nothing, and holds no data.",
-        "SUMMARIZE computes summary statistics per column."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "frame_pipeline_r58.duckdb",
-        "SUMMARIZE"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        4,
-        3,
-        5
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from frame_pipeline_r31.duckdb to frame_pipeline_r58.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "clients/python/relational-api.md",
-          "quote": "Building a relation runs nothing: DuckDB binds the text once to learn column names and types and holds no data.",
-          "fact_idx": 1
-        },
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "`SUMMARIZE` computes summary statistics per column.",
-          "fact_idx": 2
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 10
-    },
-    {
-      "turn": 14,
-      "turn_type": "same_doc_new_topic",
-      "type": "fact",
-      "question": "When a setting and table share a name, what does SHOW resolve to by default?",
-      "standalone_question": "For the DuckDB project: When a setting and table share a name, what does SHOW resolve to by default?",
-      "asks": [
-        "SHOW name resolution"
-      ],
-      "answer": "SHOW describes the table and emits a deprecation warning.",
-      "key_facts": [
-        "SHOW describes the table and emits a deprecation warning."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "SHOW"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        5
-      ],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "If a table and a setting share the name, `SHOW` describes the table (with the deprecation warning).",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": 5,
-      "recall_distance": 9
-    },
-    {
-      "turn": 15,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "What is the default Parquet ROW_GROUP_SIZE in rows?",
-      "standalone_question": "For the DuckDB project: What is the default Parquet ROW_GROUP_SIZE in rows?",
-      "asks": [
-        "What is the default Parquet ROW_GROUP_SIZE in rows?"
-      ],
-      "answer": "The default ROW_GROUP_SIZE is 122880 rows.",
-      "key_facts": [
-        "The default ROW_GROUP_SIZE is 122880 rows."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "ROW_GROUP_SIZE",
-        "122880"
-      ],
-      "evidence_pages": [
-        "data/parquet.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "data/parquet.md",
-          "quote": "`ROW_GROUP_SIZE` | `122880` rows (minimum = vector size 2,048)",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 16,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "Which output path did we choose, and what minimum Python version is required for DuckDB 2.0?",
-      "standalone_question": "For the DuckDB project: Which output path did we choose, and what minimum Python version is required for DuckDB 2.0?",
-      "asks": [
-        "chosen output path",
-        "What minimum Python version is required for DuckDB 2.0?"
-      ],
-      "answer": "The output path is exports/frame_pipeline_68.parquet. DuckDB 2.0 requires Python 3.11 or newer.",
-      "key_facts": [
-        "The output path is exports/frame_pipeline_68.parquet.",
-        "DuckDB 2.0 requires Python 3.11 or newer."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "range"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "exports/frame_pipeline_68.parquet"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        8
-      ],
-      "evidence": [
-        {
-          "user_turn": 8,
-          "quote": "Our output path is exports/frame_pipeline_68.parquet.",
-          "fact_idx": 0
-        },
-        {
-          "page": "clients/python/getting-started.md",
-          "quote": "DuckDB 2.0 **requires Python 3.11 or newer**",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 8
-    },
-    {
-      "turn": 17,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "What is our current run label, and must a Python DataFrame be registered before DuckDB can query it by its variable name?",
-      "standalone_question": "For the DuckDB project: What is our current run label, and must a Python DataFrame be registered before DuckDB can query it by its variable name?",
-      "asks": [
-        "current run label",
-        "Must a Python DataFrame be registered before DuckDB can query it by its variable name?"
-      ],
-      "answer": "The run label is frame_pipeline-batch-84. No; replacement scans find Python objects by variable name without registration.",
-      "key_facts": [
-        "The run label is frame_pipeline-batch-84.",
-        "No; replacement scans find Python objects by variable name without registration."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "frame_pipeline-batch-84"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        11
-      ],
-      "evidence": [
-        {
-          "user_turn": 11,
-          "quote": "Change our run label from frame_pipeline-batch-42 to frame_pipeline-batch-84.",
-          "fact_idx": 0
-        },
-        {
-          "page": "clients/python/dataframes-and-arrow.md",
-          "quote": "DuckDB finds Python objects by their variable name through **replacement scans**, so no registration is needed:",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 6
-    },
-    {
-      "turn": 18,
-      "turn_type": "synthesis",
-      "type": "multi",
-      "question": "For the same worker, what is our current database path; For the Python appender, when does a with block flush buffered rows; and which PySpark versions are the Spark API's covered functions tested against?",
-      "standalone_question": "For the DuckDB project: For the same worker, what is our current database path; For the Python appender, when does a with block flush buffered rows; and which PySpark versions are the Spark API's covered functions tested against?",
-      "asks": [
-        "current database path",
-        "For the Python appender, when does a with block flush buffered rows?",
-        "Which PySpark versions are the Spark API's covered functions tested against?"
-      ],
-      "answer": "The database path is frame_pipeline_r58.duckdb. It flushes on successful exit from the with block. They are tested against PySpark 4.2.0 and 3.5.9.",
-      "key_facts": [
-        "The database path is frame_pipeline_r58.duckdb.",
-        "It flushes on successful exit from the with block.",
-        "They are tested against PySpark 4.2.0 and 3.5.9."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "frame_pipeline_r58.duckdb",
-        "with"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        4,
-        10,
-        12
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from frame_pipeline_r31.duckdb to frame_pipeline_r58.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "clients/python/expressions-udfs-and-types.md",
-          "quote": "A `with` block flushes on successful exit:",
-          "fact_idx": 1
-        },
-        {
-          "page": "clients/python/integrations.md",
-          "quote": "Covered functions are tested against **PySpark 4.2.0 and 3.5.9**.",
-          "fact_idx": 2
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 14
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
     }
-  ]
+   ],
+   "key_entities": [
+    "cobalt_frame",
+    "replacement scans"
+   ],
+   "evidence_pages": [
+    "clients/python/dataframes-and-arrow.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our input DataFrame variable is cobalt_frame.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "DuckDB finds Python objects by their variable name through **replacement scans**, so no registration is needed:",
+     "page": "clients/python/dataframes-and-arrow.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Only variables visible at the location of the `sql()`/`execute()` call are found; set `python_scan_all_frames` to `true` to also search calling functions.",
+     "page": "clients/python/dataframes-and-arrow.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```python\nimport duckdb\n\nresult = duckdb.sql(\"SELECT * FROM cobalt_frame\").df()\n```\n\nDuckDB can query the DataFrame by its variable name without registering it.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm reserving held_cobalt_47 as our eventual snapshot table name. Before creating that table, does merely building a relation capture rows, or will repeated reads see changes to its source?",
+   "asks": [
+    "Record the snapshot table name",
+    "Explain whether relation construction captures data"
+   ],
+   "standalone_question": "With held_cobalt_47 reserved as a future snapshot table name, does building a DuckDB relation capture rows, or do repeated reads see source changes?",
+   "answer": "The reserved table name is `held_cobalt_47`. Building a relation does not capture rows: it binds names and types but holds no data. Each read executes the query again and sees current data.",
+   "key_facts": [
+    "The reserved snapshot table name is held_cobalt_47.",
+    "Building a relation holds no data, and every read reruns its query against current data."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "held_cobalt_47"
+   ],
+   "evidence_pages": [
+    "clients/python/relational-api.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "I'm reserving held_cobalt_47 as our eventual snapshot table name.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Building a relation runs nothing: DuckDB binds the text once to learn column names and types and holds no data.",
+     "page": "clients/python/relational-api.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "The query runs when an output method reads the relation, and **again on every read**, so each read sees current data.",
+     "page": "clients/python/relational-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Building a DuckDB relation does not capture rows; it’s lazy, so repeated reads can see source changes. To preserve a snapshot, materialize it as `held_cobalt_47`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "For the streaming stage, our Arrow output batch limit is 737 rows. How should I read a relation in batches without first materializing its entire result?",
+   "asks": [
+    "Stream relation results with the chosen Arrow batch limit"
+   ],
+   "standalone_question": "How should a DuckDB relation be streamed as Arrow batches with a limit of 737 rows per batch rather than materializing the whole result first?",
+   "answer": "```python\nwith rel.to_arrow_reader(batch_size=737) as reader:\n    for batch in reader:\n        process(batch)\n```\nA relation's reader streams, and each batch contains at most 737 rows.",
+   "key_facts": [
+    "The chosen Arrow output batch limit is 737 rows.",
+    "Use the relation's to_arrow_reader(batch_size=...) to stream batches rather than materializing the whole result."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range"
+     ]
+    }
+   ],
+   "key_entities": [
+    "737",
+    "to_arrow_reader",
+    "batch_size"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "our Arrow output batch limit is 737 rows.",
+     "user_turn": 2,
+     "fact_idx": 0
+    },
+    {
+     "quote": "On relations the reader streams; on a `con.execute()` result the rows are copied first and a `UserWarning` recommends `con.sql(query).to_arrow_table()`.",
+     "page": "clients/python/dataframes-and-arrow.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`to_arrow_reader(batch_size)` yields at most `batch_size` rows per batch (default **131072**); `arrow()` is an older relation-only name.",
+     "page": "clients/python/dataframes-and-arrow.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `to_arrow_table()`, `to_arrow_reader()` (alias `arrow`) | Arrow; `fetch_arrow_table`, `fetch_arrow_reader`, `fetch_record_batch` are deprecated aliases |",
+     "page": "clients/python/relational-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 2,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.5,
+    "response": "Use `fetch_record_batch` with the desired batch size, then iterate the reader:\n\n```python\nreader = relation.fetch_record_batch(rows_per_batch=737)\nfor batch in reader:\n    process(batch)\n```",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our deployment image may still have Python 3.10. What minimum Python version does DuckDB 2.0 require, and what happens if pip installs duckdb on that older interpreter?",
+   "asks": [
+    "Identify the minimum Python version",
+    "Explain pip behavior on Python 3.10"
+   ],
+   "standalone_question": "What minimum Python version does DuckDB 2.0 require, and what happens when pip installs duckdb on Python 3.10?",
+   "answer": "DuckDB 2.0 requires Python 3.11 or newer. On Python 3.10, pip silently installs a 1.x release rather than reporting an error.",
+   "key_facts": [
+    "DuckDB 2.0 requires Python 3.11 or newer.",
+    "On Python 3.10, pip silently installs a 1.x release rather than erroring."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "3.11",
+    "3.10",
+    "1.x"
+   ],
+   "evidence_pages": [
+    "clients/python/getting-started.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "DuckDB 2.0 **requires Python 3.11 or newer**; free-threaded CPython builds are not supported.",
+     "page": "clients/python/getting-started.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "On Python 3.10, `pip` does not error — it silently installs a 1.x release (with `--pre`, a 1.x dev build).",
+     "page": "clients/python/getting-started.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "DuckDB 2.0 requires Python 3.11 or newer. On Python 3.10, `pip install duckdb` skips 2.0 and installs the latest compatible 1.x release.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change our Arrow output batch limit from 737 to 1536 rows. Show the revised reader call, and tell me whether I can issue another query on its connection while the reader is only partly consumed.",
+   "asks": [
+    "Apply the revised Arrow batch limit",
+    "Explain connection availability during a partial read"
+   ],
+   "standalone_question": "After changing the Arrow output batch limit from 737 to 1536 rows, what reader call should be used, and can another query run on its connection while the reader is partly consumed?",
+   "answer": "Use `rel.to_arrow_reader(batch_size=1536)`. While the reader is partially read, another query on that connection raises `ResourceInUseException`.",
+   "key_facts": [
+    "The Arrow output batch limit is now 1536 rows.",
+    "Other queries on the same connection raise ResourceInUseException while an Arrow reader is partially read."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "1536",
+    "to_arrow_reader",
+    "ResourceInUseException"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    2
+   ],
+   "evidence": [
+    {
+     "quote": "Change our Arrow output batch limit from 737 to 1536 rows.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "While a reader is partially read, other queries on its connection raise `ResourceInUseException`.",
+     "page": "clients/python/dataframes-and-arrow.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Arrow output batch limit",
+     "from": 737,
+     "to": 1536
+    }
+   ],
+   "affects": [
+    14,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 2,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 0.5,
+    "response": "Use `reader.read_next_batch()` repeatedly until EOF. No—the connection is occupied while the reader is partly consumed; finish or close it before running another query on that connection.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which snapshot table name did we reserve, and which client-memory method would keep a count at zero if I capture an empty source before inserting two rows?",
+   "asks": [
+    "Recall the snapshot table name",
+    "Identify how to freeze the empty-source count"
+   ],
+   "standalone_question": "What snapshot table name did the project reserve, and which DuckDB relation method holds an empty-source count at zero in client memory after two rows are subsequently inserted?",
+   "answer": "The reserved name is `held_cobalt_47`. Use `held = counted.materialize()` before the inserts. A fresh read of the original count relation returns `[(2,)]`, while `held.fetchall()` still returns `[(0,)]`.",
+   "key_facts": [
+    "The reserved snapshot table name is held_cobalt_47.",
+    "materialize() freezes the count in client memory, so the held result remains [(0,)] after two rows are inserted."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "held_cobalt_47",
+    "materialize()",
+    "[(0,)]",
+    "[(2,)]"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "I'm reserving held_cobalt_47 as our eventual snapshot table name.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`materialize()` runs once and returns a relation over rows held in client memory (it replaces the removed `execute()`; `create_view()` refuses a materialized relation):",
+     "page": "clients/python/relational-api.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "print(counted.fetchall(), held.fetchall())   # [(2,)] [(0,)]",
+     "page": "clients/python/relational-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm prototyping a mirror string UDF that joins each string to its ASCII reversal with a supplied separator. Show a vectorized implementation and registration, and state the maximum number of rows in one UDF input batch.",
+   "asks": [
+    "Implement and register the vectorized mirror UDF",
+    "State the UDF input batch maximum"
+   ],
+   "standalone_question": "How can a vectorized mirror string UDF join each string to its ASCII reversal using a separator, and what is the maximum number of rows in one DuckDB Arrow UDF input batch?",
+   "answer": "```python\nimport pyarrow as pa\nfrom pyarrow import compute as pc\nfrom duckdb.sqltypes import VARCHAR\n\ndef mirror(strings: pa.Array, sep: pa.Array) -> pa.Array:\n    return pc.binary_join_element_wise(strings, pc.ascii_reverse(strings), sep)\n\ncon.create_function(\n    \"mirror\", mirror, [VARCHAR, VARCHAR],\n    return_type=VARCHAR, type=\"arrow\"\n)\n```\nArrow UDF input batches are `pyarrow.ChunkedArray` batches of at most 2048 rows.",
+   "key_facts": [
+    "The mirror implementation uses binary_join_element_wise with ascii_reverse and registers two VARCHAR arguments and a VARCHAR result with type=\"arrow\".",
+    "Arrow UDF input batches contain at most 2048 rows, independently of the output reader's batch limit."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "mirror",
+    "pc.binary_join_element_wise",
+    "pc.ascii_reverse",
+    "VARCHAR",
+    "2048",
+    "pyarrow.ChunkedArray"
+   ],
+   "evidence_pages": [
+    "clients/python/expressions-udfs-and-types.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "    return pc.binary_join_element_wise(strings, pc.ascii_reverse(strings), sep)",
+     "page": "clients/python/expressions-udfs-and-types.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "duckdb.create_function(\"mirror\", mirror, [VARCHAR, VARCHAR], return_type=VARCHAR, type=\"arrow\")",
+     "page": "clients/python/expressions-udfs-and-types.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `type` | `'native'` (default, one tuple at a time) or `'arrow'` (batches of `pyarrow.ChunkedArray`, at most 2048 rows; much more efficient) |",
+     "page": "clients/python/expressions-udfs-and-types.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Use Arrow compute kernels to reverse each string and join it to the original:\n\n```python\nimport pyarrow.compute as pc\n\ndef mirror(strings):\n    return pc.binary_join_element_wise(\n        strings, pc.utf8_reverse(strings), \"|\"\n    )\n```\n\nA DuckDB Arrow UDF input batch contains at most **2,048 rows**.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For a catalog relation with a category column, show a concrete call that writes category-partitioned Parquet directories. What happens if I set overwrite=False and the output already exists?",
+   "asks": [
+    "Write category-partitioned Parquet output",
+    "Explain refusal to overwrite an existing output"
+   ],
+   "standalone_question": "How can a catalog relation with a category column write category-partitioned Parquet directories, and what happens when overwrite=False encounters an existing output?",
+   "answer": "```python\nrel.write_parquet(\"items_by_category\", partition_by=[\"category\"])\n```\nThe category layout uses Hive-partitioned directories. With `overwrite=False`, an existing output causes `IOException` rather than being replaced.",
+   "key_facts": [
+    "A concrete category-partitioned export is rel.write_parquet(\"items_by_category\", partition_by=[\"category\"]).",
+    "overwrite=False raises IOException if the output already exists."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "items_by_category",
+    "category",
+    "partition_by",
+    "overwrite=False",
+    "IOException"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "rel.write_parquet(\"items_by_category\", partition_by=[\"category\"])",
+     "page": "clients/python/relational-api.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Options mirror [`COPY ... TO`](../../sql/statements/copy-and-export.md). `overwrite` maps to `OVERWRITE_OR_IGNORE`: omitted or `True` replaces an existing file, **`False` raises `IOException`** (changed in 2.0).",
+     "page": "clients/python/relational-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 6,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Write the relation to a directory partitioned by `category`, for example:\n\n```python\nrelation.write_parquet(\"output/\", partition_by=[\"category\"], overwrite=False)\n```\n\nThis creates Parquet files under directories such as `category=value/`. With `overwrite=False`, an existing output is not replaced; the write fails with an error.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our CSV export target is landing_29.csv. Separately, an upstream CSV has a bad inferred type; what reader setting makes type detection sample the entire input rather than only an initial sample?",
+   "asks": [
+    "Record the CSV export target",
+    "Force CSV detection to sample the entire input"
+   ],
+   "standalone_question": "With landing_29.csv chosen as the CSV export target, what CSV reader setting makes type detection sample an entire upstream input?",
+   "answer": "The export target is `landing_29.csv`. For the upstream read, use `sample_size=-1`, for example `con.read_csv(input_path, sample_size=-1)`.",
+   "key_facts": [
+    "The CSV export target is landing_29.csv.",
+    "sample_size=-1 makes CSV detection sample the entire input."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "landing_29.csv",
+    "sample_size",
+    "-1"
+   ],
+   "evidence_pages": [
+    "data/csv/reading-and-writing-csv.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our CSV export target is landing_29.csv.",
+     "user_turn": 8,
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT * FROM read_csv('my_csv_file.csv', sample_size = -1);                   -- wrong type detected",
+     "page": "data/csv/reading-and-writing-csv.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Set the CSV reader’s type-detection sample to **100% of rows** (`samplingRatio = 1.0`).",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "To avoid confusing the two inference paths, how many rows does CSV detection sample by default, and how many does pandas object-column analysis sample by default?",
+   "asks": [
+    "State the default CSV detection sample",
+    "State the default pandas object-column sample"
+   ],
+   "standalone_question": "What are the default row sample sizes for DuckDB CSV type detection and pandas object-column analysis?",
+   "answer": "CSV detection defaults to 20480 rows through `sample_size`. pandas `object`-column analysis defaults to 1000 rows through `pandas_analyze_sample`.",
+   "key_facts": [
+    "The default CSV detection sample_size is 20480 rows.",
+    "The default pandas object-column analysis sample is 1000 rows."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "sample_size",
+    "20480",
+    "1000",
+    "pandas_analyze_sample"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    8,
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "| `sample_size` | Rows sampled for detection | `20480` |",
+     "page": "data/csv/reading-and-writing-csv.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`object`-dtype columns are analyzed on a sample to pick the target type; the sample size defaults to **1000** rows.",
+     "page": "clients/python/dataframes-and-arrow.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "DuckDB samples 20,480 rows; pandas object-column analysis samples 1,000 rows.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Replace our CSV export target landing_29.csv with landing_83.csv. What relation-method call writes to the new target while refusing to replace an existing file?",
+   "asks": [
+    "Apply the new CSV target with overwrite protection"
+   ],
+   "standalone_question": "After replacing the CSV export target landing_29.csv with landing_83.csv, what relation-method call writes to the new target without replacing an existing file?",
+   "answer": "```python\nrel.write_csv(\"landing_83.csv\", overwrite=False)\n```\nIf the target already exists, this raises `IOException`.",
+   "key_facts": [
+    "The CSV export target is now landing_83.csv.",
+    "write_csv(..., overwrite=False) refuses replacement by raising IOException for an existing file."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "landing_83.csv",
+    "write_csv",
+    "overwrite=False",
+    "IOException"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    7
+   ],
+   "evidence": [
+    {
+     "quote": "Replace our CSV export target landing_29.csv with landing_83.csv.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Options mirror [`COPY ... TO`](../../sql/statements/copy-and-export.md). `overwrite` maps to `OVERWRITE_OR_IGNORE`: omitted or `True` replaces an existing file, **`False` raises `IOException`** (changed in 2.0).",
+     "page": "clients/python/relational-api.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `write_csv(...)` (alias `to_csv`), `write_parquet(...)` (alias `to_parquet`) | Write files |",
+     "page": "clients/python/relational-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "CSV export target",
+     "from": "landing_29.csv",
+     "to": "landing_83.csv"
+    }
+   ],
+   "affects": [
+    11,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 3,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`relation.write_csv(\"landing_83.csv\", overwrite=False)`",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which CSV path should the retry worker use now, and what exception should it expect if our refusal-to-overwrite call finds that path already present?",
+   "asks": [
+    "Recall the current CSV target",
+    "Identify the existing-file exception"
+   ],
+   "standalone_question": "What is the project's current CSV export path, and which exception does its refusal-to-overwrite relation call raise when that file already exists?",
+   "answer": "Use `landing_83.csv`. The protected write raises `IOException` when that file already exists.",
+   "key_facts": [
+    "The retry worker must use landing_83.csv.",
+    "An existing target with overwrite=False raises IOException."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "landing_83.csv",
+    "overwrite=False",
+    "IOException"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    10,
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Replace our CSV export target landing_29.csv with landing_83.csv.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Options mirror [`COPY ... TO`](../../sql/statements/copy-and-export.md). `overwrite` maps to `OVERWRITE_OR_IGNORE`: omitted or `True` replaces an existing file, **`False` raises `IOException`** (changed in 2.0).",
+     "page": "clients/python/relational-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For an isolated Parquet smoke test, show a small generated-series export using zstd and an explicit row-group size. What is the minimum permitted row-group size in rows?",
+   "asks": [
+    "Show a generated-series Parquet export with explicit settings",
+    "State the minimum row-group size"
+   ],
+   "standalone_question": "What is a concrete generated-series Parquet export using zstd and an explicit row-group size, and what minimum row-group size is permitted?",
+   "answer": "```sql\nCOPY (FROM generate_series(100_000)) TO 'test.parquet'\n(FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 100_000);\n```\nThe minimum row-group size is 2048 rows, the vector size.",
+   "key_facts": [
+    "A concrete export writes generate_series(100_000) to test.parquet with zstd and ROW_GROUP_SIZE 100_000.",
+    "The minimum Parquet ROW_GROUP_SIZE is 2048 rows."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "generate_series(100_000)",
+    "test.parquet",
+    "zstd",
+    "ROW_GROUP_SIZE",
+    "100_000",
+    "2048"
+   ],
+   "evidence_pages": [
+    "data/parquet.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "COPY (FROM generate_series(100_000)) TO 'test.parquet' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 100_000);",
+     "page": "data/parquet.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `ROW_GROUP_SIZE` | `122880` rows (minimum = vector size 2,048) |",
+     "page": "data/parquet.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "```sql\nCOPY (SELECT * FROM generate_series(1, 1000000) AS t(i))\nTO 'series.parquet'\n(FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE 100000);\n```\n\nThe minimum permitted row-group size is **2,048 rows**.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a separate two-row tensor smoke test, I select feature_0, feature_1, and label with label = 1. Using column_stack for the features, what tensor dtypes should I use, and what feature shape and label values result?",
+   "asks": [
+    "Choose feature and label tensor dtypes",
+    "Give the two-row tensor shape and labels"
+   ],
+   "standalone_question": "For two selected rows containing feature_0, feature_1, and label with label = 1, what tensor dtypes should column_stack-based feature construction and label construction use, and what shape and label values result?",
+   "answer": "Construct features with `dtype=torch.float32` and labels with `dtype=torch.int64`. With two rows and two feature columns, the feature shape is `torch.Size([2, 2])` and the labels are `tensor([1, 1])`.",
+   "key_facts": [
+    "The tensor conversion uses torch.float32 features and torch.int64 labels.",
+    "The two-row, two-feature test produces torch.Size([2, 2]) and tensor([1, 1])."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "torch.float32",
+    "torch.int64",
+    "torch.Size([2, 2])",
+    "tensor([1, 1])"
+   ],
+   "evidence_pages": [
+    "clients/python/integrations.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "        dtype=torch.float32,",
+     "page": "clients/python/integrations.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "    labels = torch.tensor(batch.column(2).to_numpy(), dtype=torch.int64)",
+     "page": "clients/python/integrations.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "    print(features.shape, labels)      # torch.Size([2, 2]) tensor([1, 1])",
+     "page": "clients/python/integrations.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `torch.float32` for the features and `torch.long` (`int64`) for the labels. The feature tensor has shape `(2, 2)`; the label tensor has shape `(2,)` with values `[1, 1]`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the production tensor stream, what Arrow output batch limit are we using now, what is the independent maximum input batch size for the vectorized UDF, and how should a side query obtain a connection while the stream is active?",
+   "asks": [
+    "Recall the current Arrow output batch limit",
+    "State the independent Arrow UDF input maximum",
+    "Identify the connection mechanism for an active-stream side query"
+   ],
+   "standalone_question": "What Arrow output batch limit did the project most recently choose, what independent maximum input batch size applies to its vectorized UDF, and how should a side query obtain a connection while a tensor stream is active?",
+   "answer": "The production Arrow output limit is 1536 rows per batch. Arrow UDF inputs independently contain at most 2048 rows. Run the side query through `con.cursor()`, which provides another connection rather than reusing the connection held by the active reader.",
+   "key_facts": [
+    "The current Arrow output batch limit is 1536 rows.",
+    "Arrow UDF input batches have an independent maximum of 2048 rows.",
+    "Use cursor() for a separate connection while an active Arrow stream blocks queries on its original connection."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "1536",
+    "2048",
+    "cursor()"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    6,
+    13
+   ],
+   "evidence": [
+    {
+     "quote": "Change our Arrow output batch limit from 737 to 1536 rows.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `type` | `'native'` (default, one tuple at a time) or `'arrow'` (batches of `pyarrow.ChunkedArray`, at most 2048 rows; much more efficient) |",
+     "page": "clients/python/expressions-udfs-and-types.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`to_arrow_reader` streams instead of materializing the whole result; while the loop holds the reader, other queries on that connection are refused (use a `cursor()`).",
+     "page": "clients/python/integrations.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For numeric parameter tests, what types are inferred for Decimal(\"12.5\") and 2**63, and how do I explicitly force the integer 5 to TINYINT?",
+   "asks": [
+    "Identify the inferred numeric parameter types",
+    "Force an integer parameter to TINYINT"
+   ],
+   "standalone_question": "What DuckDB types are inferred for Python Decimal(\"12.5\") and 2**63, and how can the integer 5 be explicitly passed as TINYINT?",
+   "answer": "`Decimal(\"12.5\")` maps to `DECIMAL(3,1)`, and `2**63` maps to `UBIGINT`. Force the small integer with:\n```python\nduckdb.Value(5, duckdb.sqltypes.TINYINT)\n```",
+   "key_facts": [
+    "Decimal(\"12.5\") maps to DECIMAL(3,1).",
+    "2**63 maps to UBIGINT.",
+    "duckdb.Value(5, TINYINT) explicitly forces the value 5 to TINYINT."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "Decimal(\"12.5\")",
+    "DECIMAL(3,1)",
+    "2**63",
+    "UBIGINT",
+    "duckdb.Value(5, TINYINT)",
+    "TINYINT"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Notes: `Decimal(\"12.5\")` is `DECIMAL(3,1)`; `2**63` is `UBIGINT`.",
+     "page": "clients/python/dataframes-and-arrow.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Notes: `Decimal(\"12.5\")` is `DECIMAL(3,1)`; `2**63` is `UBIGINT`.",
+     "page": "clients/python/dataframes-and-arrow.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "con.execute(\"SELECT typeof(?), typeof(?), typeof(?)\", [5, 2**64, duckdb.Value(5, TINYINT)]).fetchall()",
+     "page": "clients/python/dataframes-and-arrow.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 15,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.6666666666666666,
+    "accuracy": 0.6666666666666666,
+    "response": "`Decimal(\"12.5\")` is inferred as `DECIMAL(3,1)`, and `2**63` as `HUGEINT`. Explicitly pass 5 as `duckdb.Value(5, duckdb.sqltypes.TINYINT)`.",
+    "fact_results": [
+     true,
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which input DataFrame variable did we choose at the start, and if a native DuckDB table has that same SQL name with no registered object involved, which source wins?",
+   "asks": [
+    "Recall the original input DataFrame variable",
+    "Resolve a native-table versus replacement-scan name collision"
+   ],
+   "standalone_question": "What input DataFrame variable did the project originally choose, and does a native DuckDB table or the DataFrame replacement scan win a same-name SQL lookup when no registered object is involved?",
+   "answer": "The input variable is `cobalt_frame`. A native DuckDB table with that name wins over the DataFrame replacement scan.",
+   "key_facts": [
+    "The original input DataFrame variable is cobalt_frame.",
+    "Native DuckDB tables and views take precedence over replacement scans when no registered object takes priority."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "cobalt_frame",
+    "replacement scans"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Our input DataFrame variable is cobalt_frame.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Name precedence: objects registered with `register()` → native DuckDB tables and views → replacement scans.",
+     "page": "clients/python/dataframes-and-arrow.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the final configuration assertions, which CSV output path is current, which Arrow output batch limit is current, and what minimum Parquet row-group size must I use instead of blindly reusing that batch limit?",
+   "asks": [
+    "Recall the current CSV output path",
+    "Recall the current Arrow output batch limit",
+    "State the minimum Parquet row-group size"
+   ],
+   "standalone_question": "What are the project's current CSV output path and Arrow output batch limit, and what minimum Parquet row-group size must be respected rather than reusing the Arrow batch limit?",
+   "answer": "Assert the CSV path is `landing_83.csv` and the Arrow output batch limit is 1536 rows. Parquet row groups must have a configured size of at least 2048 rows; the Arrow batch limit is below that minimum.",
+   "key_facts": [
+    "The current CSV output path is landing_83.csv.",
+    "The current Arrow output batch limit is 1536 rows.",
+    "The minimum Parquet row-group size is 2048 rows, so the smaller Arrow batch limit cannot be reused as ROW_GROUP_SIZE."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "landing_83.csv",
+    "1536",
+    "2048",
+    "ROW_GROUP_SIZE"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    10,
+    4,
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "Replace our CSV export target landing_29.csv with landing_83.csv.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change our Arrow output batch limit from 737 to 1536 rows.",
+     "user_turn": 4,
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `ROW_GROUP_SIZE` | `122880` rows (minimum = vector size 2,048) |",
+     "page": "data/parquet.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  }
+ ]
 }

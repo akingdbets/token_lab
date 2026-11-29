@@ -1,999 +1,2240 @@
 {
-  "schema_version": 2,
-  "scenario_id": "duckdb_v2_15_window_metrics",
-  "title": "Computing temporal dashboard metrics",
-  "topic": "Computing temporal dashboard metrics",
-  "status": "draft",
-  "bundle": [
-    "connect/connecting-and-concurrency.md",
-    "sql/functions/window.md",
-    "sql/data-types/date-and-time.md",
-    "sql/statements/inspection-and-metadata.md",
-    "sql/functions/timestamp.md",
-    "sql/functions/date-and-time.md",
-    "sql/query-syntax/grouping-and-filtering.md",
-    "sql/functions/aggregate.md"
+ "schema_version": 2,
+ "scenario_id": "duckdb_v2_15_window_metrics",
+ "title": "Temporal dashboard windows and reporting buckets",
+ "topic": "Computing temporal dashboard metrics",
+ "status": "draft",
+ "bundle": [
+  "sql/functions/window.md",
+  "sql/data-types/date-and-time.md",
+  "sql/functions/timestamp.md",
+  "sql/functions/date-and-time.md",
+  "sql/query-syntax/grouping-and-filtering.md",
+  "sql/functions/aggregate.md",
+  "sql/statements/pivot-and-unpivot.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_duckdb",
+   "206a6de01dcb"
   ],
-  "generation": {
-    "method": "Session-authored fact cards assembled with a fixed 19-turn scaffold; no independent generation API call",
-    "model": "Codex current session (exact model identifier not recorded)",
-    "prompt": [
-      "mt_scenario_gen_v3_duckdb_session",
-      "b2d745c3f579"
-    ],
-    "created_at": "2026-11-28T12:09:48+00:00",
-    "run_id": "duckdb_v2_session/duckdb_v2_15_window_metrics",
-    "corpus_manifest_sha256": "1995523b1e9959f27811f9e8e3294ea4af05c52c668867b7b09cc8dbe8eae728",
-    "source_pr": "https://github.com/akingdbets/token_lab/pull/64",
-    "source_pr_head": "eda7e1a19d4189785b81c4a0e2baf27aa8b18689"
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
   },
-  "turns": [
+  "run_id": "20261129-115413_duckdb_v2_15_window_metrics",
+  "attempts": 2,
+  "created_at": "2026-11-29T11:59:02"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm building a temporal dashboard with gaps in its daily observations. Our trailing lookback is 11 days. What window-frame fragment includes that lookback through the current date, and why should it be value-based rather than row-count-based?",
+   "asks": [
+    "Write the chosen trailing frame",
+    "Explain its behavior with missing days"
+   ],
+   "standalone_question": "For a dashboard with gaps in daily observations and a trailing lookback of 11 days, what window-frame fragment includes that lookback through the current date, and why should it be value-based rather than row-count-based?",
+   "answer": "Use `RANGE BETWEEN INTERVAL 11 DAYS PRECEDING AND CURRENT ROW`, with the date as the single window ordering expression. `RANGE` measures a value delta, so missing days do not turn the lookback into a fixed number of observations.",
+   "key_facts": [
+    "The chosen frame is RANGE BETWEEN INTERVAL 11 DAYS PRECEDING AND CURRENT ROW.",
+    "RANGE uses a value delta and handles missing days naturally, unlike a row-count frame."
+   ],
+   "fact_meta": [
     {
-      "turn": 0,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "We are computing temporal dashboard metrics. Our database path is window_metrics_r35.duckdb. Which database path should we use, and if we use an in-memory database, is its data retained when the process ends?",
-      "standalone_question": "For the DuckDB project: We are computing temporal dashboard metrics. Our database path is window_metrics_r35.duckdb. Which database path should we use, and if we use an in-memory database, is its data retained when the process ends?",
-      "asks": [
-        "database path",
-        "in-memory persistence"
-      ],
-      "answer": "The database path is window_metrics_r35.duckdb. No; all in-memory data is lost when the process ends.",
-      "key_facts": [
-        "The database path is window_metrics_r35.duckdb.",
-        "No; all in-memory data is lost when the process ends."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "window_metrics_r35.duckdb"
-      ],
-      "evidence_pages": [
-        "connect/connecting-and-concurrency.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 0,
-          "quote": "Our database path is window_metrics_r35.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "Nothing is persisted; all data is lost when the process ends.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
     },
     {
-      "turn": 1,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "Our run label is window_metrics-batch-46. Which run label should we record, and when a window omits PARTITION BY, what forms its partition?",
-      "standalone_question": "For the DuckDB project: Our run label is window_metrics-batch-46. Which run label should we record, and when a window omits PARTITION BY, what forms its partition?",
-      "asks": [
-        "run label",
-        "When a window omits PARTITION BY, what forms its partition?"
-      ],
-      "answer": "The run label is window_metrics-batch-46. The whole relation is one partition.",
-      "key_facts": [
-        "The run label is window_metrics-batch-46.",
-        "The whole relation is one partition."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "window_metrics-batch-46"
-      ],
-      "evidence_pages": [
-        "sql/functions/window.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 1,
-          "quote": "Our run label is window_metrics-batch-46.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/functions/window.md",
-          "quote": "Without it the whole relation is one partition.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 2,
-      "turn_type": "followup",
-      "type": "fact",
-      "question": "Which clause allows several window functions to reuse a named window and its data layout?",
-      "standalone_question": "For the DuckDB project: Which clause allows several window functions to reuse a named window and its data layout?",
-      "asks": [
-        "Which clause allows several window functions to reuse a named window and its data layout?"
-      ],
-      "answer": "The WINDOW clause defines named windows that share the data layout.",
-      "key_facts": [
-        "The WINDOW clause defines named windows that share the data layout."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "WINDOW"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "page": "sql/functions/window.md",
-          "quote": "The `WINDOW` clause defines named windows shared by several functions via `OVER ⟨name⟩`",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 1
-    },
-    {
-      "turn": 3,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Which three independent components store an INTERVAL?",
-      "standalone_question": "For the DuckDB project: Which three independent components store an INTERVAL?",
-      "asks": [
-        "Which three independent components store an INTERVAL?"
-      ],
-      "answer": "An INTERVAL stores months, days, and microseconds independently.",
-      "key_facts": [
-        "An INTERVAL stores months, days, and microseconds independently."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [
-        "sql/data-types/date-and-time.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/data-types/date-and-time.md",
-          "quote": "three independent components — **months, days, microseconds**",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 4,
-      "turn_type": "update",
-      "type": "multi",
-      "question": "Change our database path from window_metrics_r35.duckdb to window_metrics_r62.duckdb. Which database path should we use now, and does the in-memory alternative retain data after the process ends?",
-      "standalone_question": "For the DuckDB project: Change our database path from window_metrics_r35.duckdb to window_metrics_r62.duckdb. Which database path should we use now, and does the in-memory alternative retain data after the process ends?",
-      "asks": [
-        "updated database path",
-        "in-memory persistence"
-      ],
-      "answer": "The database path is window_metrics_r62.duckdb. No; all in-memory data is lost when the process ends.",
-      "key_facts": [
-        "The database path is window_metrics_r62.duckdb.",
-        "No; all in-memory data is lost when the process ends."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "window_metrics_r62.duckdb"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        0
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from window_metrics_r35.duckdb to window_metrics_r62.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "Nothing is persisted; all data is lost when the process ends.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": [
-        {
-          "what": "database path",
-          "from": "window_metrics_r35.duckdb",
-          "to": "window_metrics_r62.duckdb"
-        }
-      ],
-      "affects": [
-        13,
-        18
-      ],
-      "source_turn": null,
-      "recall_distance": 4
-    },
-    {
-      "turn": 5,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Which statement computes summary statistics per column?",
-      "standalone_question": "For the DuckDB project: Which statement computes summary statistics per column?",
-      "asks": [
-        "column statistics statement"
-      ],
-      "answer": "SUMMARIZE computes summary statistics per column.",
-      "key_facts": [
-        "SUMMARIZE computes summary statistics per column."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "SUMMARIZE"
-      ],
-      "evidence_pages": [
-        "sql/statements/inspection-and-metadata.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "`SUMMARIZE` computes summary statistics per column.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 6,
-      "turn_type": "followup",
-      "type": "fact",
-      "question": "Does the non-ANALYZE form of EXPLAIN actually execute the query?",
-      "standalone_question": "For the DuckDB project: Does the non-ANALYZE form of EXPLAIN actually execute the query?",
-      "asks": [
-        "EXPLAIN execution"
-      ],
-      "answer": "EXPLAIN does not run the query.",
-      "key_facts": [
-        "EXPLAIN does not run the query."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        5
-      ],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "EXPLAIN ⟨query⟩;            -- plan with estimated cardinalities; does not run the query",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 1
-    },
-    {
-      "turn": 7,
-      "turn_type": "same_doc_new_topic",
-      "type": "fact",
-      "question": "Within a single writer process, do concurrent appends conflict even on the same table?",
-      "standalone_question": "For the DuckDB project: Within a single writer process, do concurrent appends conflict even on the same table?",
-      "asks": [
-        "concurrent append conflicts"
-      ],
-      "answer": "Appends never conflict, even on the same table.",
-      "key_facts": [
-        "Appends never conflict, even on the same table."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        0
-      ],
-      "evidence": [
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "**Appends never conflict**, even on the same table.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": 0,
-      "recall_distance": 7
-    },
-    {
-      "turn": 8,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "Our output path is exports/window_metrics_72.parquet. Which output path should we record, and for TIMESTAMP '1992-03-22 01:02:03' + INTERVAL 5 DAY, what timestamp is returned?",
-      "standalone_question": "For the DuckDB project: Our output path is exports/window_metrics_72.parquet. Which output path should we record, and for TIMESTAMP '1992-03-22 01:02:03' + INTERVAL 5 DAY, what timestamp is returned?",
-      "asks": [
-        "output path",
-        "For TIMESTAMP '1992-03-22 01:02:03' + INTERVAL 5 DAY, what timestamp is returned?"
-      ],
-      "answer": "The output path is exports/window_metrics_72.parquet. The result is 1992-03-27 01:02:03.",
-      "key_facts": [
-        "The output path is exports/window_metrics_72.parquet.",
-        "The result is 1992-03-27 01:02:03."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "example"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "exports/window_metrics_72.parquet",
-        "1992-03-27 01:02:03"
-      ],
-      "evidence_pages": [
-        "sql/functions/timestamp.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 8,
-          "quote": "Our output path is exports/window_metrics_72.parquet.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/functions/timestamp.md",
-          "quote": "`TIMESTAMP '1992-03-22 01:02:03' + INTERVAL 5 DAY` | `1992-03-27 01:02:03`",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 9,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "Which run label did we choose, and which clause allows several window functions to reuse a named window and its data layout?",
-      "standalone_question": "For the DuckDB project: Which run label did we choose, and which clause allows several window functions to reuse a named window and its data layout?",
-      "asks": [
-        "chosen run label",
-        "Which clause allows several window functions to reuse a named window and its data layout?"
-      ],
-      "answer": "The run label is window_metrics-batch-46. The WINDOW clause defines named windows that share the data layout.",
-      "key_facts": [
-        "The run label is window_metrics-batch-46.",
-        "The WINDOW clause defines named windows that share the data layout."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "window_metrics-batch-46",
-        "WINDOW"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "user_turn": 1,
-          "quote": "Our run label is window_metrics-batch-46.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/functions/window.md",
-          "quote": "The `WINDOW` clause defines named windows shared by several functions via `OVER ⟨name⟩`",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 8
-    },
-    {
-      "turn": 10,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "For date_add(DATE '1992-09-15', INTERVAL 2 MONTH), what timestamp is returned?",
-      "standalone_question": "For the DuckDB project: For date_add(DATE '1992-09-15', INTERVAL 2 MONTH), what timestamp is returned?",
-      "asks": [
-        "For date_add(DATE '1992-09-15', INTERVAL 2 MONTH), what timestamp is returned?"
-      ],
-      "answer": "The result is 1992-11-15 00:00:00.",
-      "key_facts": [
-        "The result is 1992-11-15 00:00:00."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "example"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "1992-11-15 00:00:00"
-      ],
-      "evidence_pages": [
-        "sql/functions/date-and-time.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/functions/date-and-time.md",
-          "quote": "`date_add(DATE '1992-09-15', INTERVAL 2 MONTH)` | `1992-11-15 00:00:00`",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 11,
-      "turn_type": "update",
-      "type": "multi",
-      "question": "Change our run label from window_metrics-batch-46 to window_metrics-batch-88. Which run label should we record now, and when a window omits PARTITION BY, what forms its partition?",
-      "standalone_question": "For the DuckDB project: Change our run label from window_metrics-batch-46 to window_metrics-batch-88. Which run label should we record now, and when a window omits PARTITION BY, what forms its partition?",
-      "asks": [
-        "updated run label",
-        "When a window omits PARTITION BY, what forms its partition?"
-      ],
-      "answer": "The run label is window_metrics-batch-88. The whole relation is one partition.",
-      "key_facts": [
-        "The run label is window_metrics-batch-88.",
-        "The whole relation is one partition."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "window_metrics-batch-88"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "user_turn": 11,
-          "quote": "Change our run label from window_metrics-batch-46 to window_metrics-batch-88.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/functions/window.md",
-          "quote": "Without it the whole relation is one partition.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": [
-        {
-          "what": "run label",
-          "from": "window_metrics-batch-46",
-          "to": "window_metrics-batch-88"
-        }
-      ],
-      "affects": [
-        17
-      ],
-      "source_turn": null,
-      "recall_distance": 10
-    },
-    {
-      "turn": 12,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Does HAVING filter input rows before aggregation or groups after aggregation?",
-      "standalone_question": "For the DuckDB project: Does HAVING filter input rows before aggregation or groups after aggregation?",
-      "asks": [
-        "Does HAVING filter input rows before aggregation or groups after aggregation?"
-      ],
-      "answer": "HAVING filters groups after aggregation.",
-      "key_facts": [
-        "HAVING filters groups after aggregation."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [
-        "sql/query-syntax/grouping-and-filtering.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/query-syntax/grouping-and-filtering.md",
-          "quote": "Filters **groups after** aggregation",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 13,
-      "turn_type": "synthesis",
-      "type": "multi",
-      "question": "For this worker, which database path are we using now; Which three independent components store an INTERVAL; and which statement computes per-column statistics?",
-      "standalone_question": "For the DuckDB project: For this worker, which database path are we using now; Which three independent components store an INTERVAL; and which statement computes per-column statistics?",
-      "asks": [
-        "current database path",
-        "Which three independent components store an INTERVAL?",
-        "column statistics statement"
-      ],
-      "answer": "The database path is window_metrics_r62.duckdb. An INTERVAL stores months, days, and microseconds independently. SUMMARIZE computes summary statistics per column.",
-      "key_facts": [
-        "The database path is window_metrics_r62.duckdb.",
-        "An INTERVAL stores months, days, and microseconds independently.",
-        "SUMMARIZE computes summary statistics per column."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "window_metrics_r62.duckdb",
-        "SUMMARIZE"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        4,
-        3,
-        5
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from window_metrics_r35.duckdb to window_metrics_r62.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/data-types/date-and-time.md",
-          "quote": "three independent components — **months, days, microseconds**",
-          "fact_idx": 1
-        },
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "`SUMMARIZE` computes summary statistics per column.",
-          "fact_idx": 2
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 10
-    },
-    {
-      "turn": 14,
-      "turn_type": "same_doc_new_topic",
-      "type": "fact",
-      "question": "When a setting and table share a name, what does SHOW resolve to by default?",
-      "standalone_question": "For the DuckDB project: When a setting and table share a name, what does SHOW resolve to by default?",
-      "asks": [
-        "SHOW name resolution"
-      ],
-      "answer": "SHOW describes the table and emits a deprecation warning.",
-      "key_facts": [
-        "SHOW describes the table and emits a deprecation warning."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "SHOW"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        5
-      ],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "If a table and a setting share the name, `SHOW` describes the table (with the deprecation warning).",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": 5,
-      "recall_distance": 9
-    },
-    {
-      "turn": 15,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "What value does any_value(arg) select?",
-      "standalone_question": "For the DuckDB project: What value does any_value(arg) select?",
-      "asks": [
-        "What value does any_value(arg) select?"
-      ],
-      "answer": "It selects the first non-NULL value.",
-      "key_facts": [
-        "It selects the first non-NULL value."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "NULL"
-      ],
-      "evidence_pages": [
-        "sql/functions/aggregate.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/functions/aggregate.md",
-          "quote": "`any_value(arg)` | First non-`NULL` value",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 16,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "Which output path did we choose, and for TIMESTAMP '1992-03-22 01:02:03' + INTERVAL 5 DAY, what timestamp is returned?",
-      "standalone_question": "For the DuckDB project: Which output path did we choose, and for TIMESTAMP '1992-03-22 01:02:03' + INTERVAL 5 DAY, what timestamp is returned?",
-      "asks": [
-        "chosen output path",
-        "For TIMESTAMP '1992-03-22 01:02:03' + INTERVAL 5 DAY, what timestamp is returned?"
-      ],
-      "answer": "The output path is exports/window_metrics_72.parquet. The result is 1992-03-27 01:02:03.",
-      "key_facts": [
-        "The output path is exports/window_metrics_72.parquet.",
-        "The result is 1992-03-27 01:02:03."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "example"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "exports/window_metrics_72.parquet",
-        "1992-03-27 01:02:03"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        8
-      ],
-      "evidence": [
-        {
-          "user_turn": 8,
-          "quote": "Our output path is exports/window_metrics_72.parquet.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/functions/timestamp.md",
-          "quote": "`TIMESTAMP '1992-03-22 01:02:03' + INTERVAL 5 DAY` | `1992-03-27 01:02:03`",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 8
-    },
-    {
-      "turn": 17,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "What is our current run label, and when a window omits PARTITION BY, what forms its partition?",
-      "standalone_question": "For the DuckDB project: What is our current run label, and when a window omits PARTITION BY, what forms its partition?",
-      "asks": [
-        "current run label",
-        "When a window omits PARTITION BY, what forms its partition?"
-      ],
-      "answer": "The run label is window_metrics-batch-88. The whole relation is one partition.",
-      "key_facts": [
-        "The run label is window_metrics-batch-88.",
-        "The whole relation is one partition."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "window_metrics-batch-88"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        11
-      ],
-      "evidence": [
-        {
-          "user_turn": 11,
-          "quote": "Change our run label from window_metrics-batch-46 to window_metrics-batch-88.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/functions/window.md",
-          "quote": "Without it the whole relation is one partition.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 6
-    },
-    {
-      "turn": 18,
-      "turn_type": "synthesis",
-      "type": "multi",
-      "question": "For the same worker, what is our current database path; For date_add(DATE '1992-09-15', INTERVAL 2 MONTH), what timestamp is returned; and does HAVING filter input rows before aggregation or groups after aggregation?",
-      "standalone_question": "For the DuckDB project: For the same worker, what is our current database path; For date_add(DATE '1992-09-15', INTERVAL 2 MONTH), what timestamp is returned; and does HAVING filter input rows before aggregation or groups after aggregation?",
-      "asks": [
-        "current database path",
-        "For date_add(DATE '1992-09-15', INTERVAL 2 MONTH), what timestamp is returned?",
-        "Does HAVING filter input rows before aggregation or groups after aggregation?"
-      ],
-      "answer": "The database path is window_metrics_r62.duckdb. The result is 1992-11-15 00:00:00. HAVING filters groups after aggregation.",
-      "key_facts": [
-        "The database path is window_metrics_r62.duckdb.",
-        "The result is 1992-11-15 00:00:00.",
-        "HAVING filters groups after aggregation."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "example"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "window_metrics_r62.duckdb",
-        "1992-11-15 00:00:00"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        4,
-        10,
-        12
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from window_metrics_r35.duckdb to window_metrics_r62.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/functions/date-and-time.md",
-          "quote": "`date_add(DATE '1992-09-15', INTERVAL 2 MONTH)` | `1992-11-15 00:00:00`",
-          "fact_idx": 1
-        },
-        {
-          "page": "sql/query-syntax/grouping-and-filtering.md",
-          "quote": "Filters **groups after** aggregation",
-          "fact_idx": 2
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 14
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
     }
-  ]
+   ],
+   "key_entities": [
+    "RANGE",
+    "CURRENT ROW",
+    "11 days"
+   ],
+   "evidence_pages": [
+    "sql/functions/window.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our trailing lookback is 11 days.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "A `RANGE` frame handles missing days naturally; `GROUPS` counts distinct order values without date arithmetic.",
+     "page": "sql/functions/window.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `RANGE BETWEEN INTERVAL '11' DAY PRECEDING AND CURRENT ROW`. `RANGE` is value-based, so it covers the 11-day date interval even when observations are missing; `ROWS` would count prior records instead.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our dashboard zone is Pacific/Chatham. What setting should I issue for zone-aware daily bins, and does TIMESTAMPTZ preserve that zone name in each stored value?",
+   "asks": [
+    "Set the dashboard time zone",
+    "Explain whether the zone name is stored"
+   ],
+   "standalone_question": "For zone-aware daily dashboard bins in Pacific/Chatham, what setting should I issue, and does TIMESTAMPTZ preserve that zone name in each stored value?",
+   "answer": "Issue `SET TimeZone = 'Pacific/Chatham';`. `TIMESTAMPTZ` stores an instant, not a time-zone name; its binning, arithmetic and formatting use the configured time zone.",
+   "key_facts": [
+    "Set TimeZone to Pacific/Chatham for this dashboard.",
+    "TIMESTAMPTZ stores an instant rather than a zone name, and zone-aware binning uses the configured time zone."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "TimeZone",
+    "Pacific/Chatham",
+    "TIMESTAMPTZ"
+   ],
+   "evidence_pages": [
+    "sql/data-types/date-and-time.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our dashboard zone is Pacific/Chatham.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "\"Aware\" means binning, arithmetic and formatting use the configured time zone.",
+     "page": "sql/data-types/date-and-time.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Despite its name, `TIMESTAMP WITH TIME ZONE` **stores no time zone**:",
+     "page": "sql/data-types/date-and-time.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.5,
+    "response": "Issue `SET TIME ZONE 'Pacific/Chatham';`. `TIMESTAMPTZ` stores an instant, not the zone name; the session time zone controls how it’s displayed.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For that zone-aware setup, why can `FROM times WHERE t <= '2025-08-30'` select different rows after switching between HST and America/New_York?",
+   "asks": [
+    "Explain the cutoff's zone dependence"
+   ],
+   "standalone_question": "For a zone-aware timestamp column t, why can `FROM times WHERE t <= '2025-08-30'` select different rows after switching between HST and America/New_York?",
+   "answer": "The date cutoff is promoted to `TIMESTAMPTZ` as midnight in the current time zone. Midnight on `2025-08-30` therefore denotes different instants in `HST` and `America/New_York`, changing which rows satisfy the comparison.",
+   "key_facts": [
+    "The 2025-08-30 cutoff becomes midnight in the current time zone, so switching between HST and America/New_York can change the selected rows."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "2025-08-30",
+    "HST",
+    "America/New_York",
+    "TIMESTAMPTZ"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "**`DATE` → `TIMESTAMPTZ` promotion** uses midnight *in the current time zone*",
+     "page": "sql/data-types/date-and-time.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The date-only literal is interpreted as midnight in the session time zone before it’s compared with the zone-aware column. Midnight on 2025-08-30 is a different instant in HST than in America/New_York, so rows near that cutoff can change. For that date, the cutoffs differ by six hours.",
+    "fact_results": [
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a dashboard duration check, what do date_diff and date_sub return in hours from TIMESTAMP '1992-09-30 23:59:59' to TIMESTAMP '1992-10-01 01:58:00', and why do they differ?",
+   "asks": [
+    "Give the two hour results and their interpretation"
+   ],
+   "standalone_question": "What do date_diff and date_sub return in hours from TIMESTAMP '1992-09-30 23:59:59' to TIMESTAMP '1992-10-01 01:58:00', and why do they differ?",
+   "answer": "`date_diff('hour', start, end)` returns `2`, counting hour boundaries. `date_sub('hour', start, end)` returns `1`, counting whole elapsed hours.",
+   "key_facts": [
+    "For these timestamps, date_diff returns 2 hour boundaries while date_sub returns 1 whole elapsed hour."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "date_diff",
+    "date_sub",
+    "2",
+    "1"
+   ],
+   "evidence_pages": [
+    "sql/functions/timestamp.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `date_diff(part, start, end)` | `date_diff('hour', TIMESTAMP '1992-09-30 23:59:59', TIMESTAMP '1992-10-01 01:58:00')` | `2` (boundaries) |",
+     "page": "sql/functions/timestamp.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `date_sub(part, start, end)` | same arguments | `1` (whole elapsed hours) |",
+     "page": "sql/functions/timestamp.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`date_diff('hour', start, end)` returns **2**; `date_sub('hour', start, end)` returns **1**. `date_diff` counts hour boundaries crossed, while `date_sub` counts complete hours elapsed. The interval is 1 hour, 58 minutes, and 1 second.",
+    "fact_results": [
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change our trailing lookback from 11 days to 8 days. What is the revised frame fragment, still using elapsed date distance rather than observation count?",
+   "asks": [
+    "Revise the trailing frame"
+   ],
+   "standalone_question": "Change the dashboard's trailing lookback from 11 days to 8 days. What frame fragment uses elapsed date distance rather than observation count?",
+   "answer": "`RANGE BETWEEN INTERVAL 8 DAYS PRECEDING AND CURRENT ROW`. Keep `RANGE`, since the bounds describe a delta on the date ordering value rather than a count of rows.",
+   "key_facts": [
+    "The revised frame uses an 8-day preceding bound through CURRENT ROW.",
+    "RANGE expresses a value delta rather than a row count."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "8 days",
+    "RANGE",
+    "CURRENT ROW"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change our trailing lookback from 11 days to 8 days.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "A `RANGE` frame handles missing days naturally; `GROUPS` counts distinct order values without date arithmetic.",
+     "page": "sql/functions/window.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Trailing dashboard lookback",
+     "from": "11 days",
+     "to": "8 days"
+    }
+   ],
+   "affects": [
+    8,
+    14
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "```python\nframe = frame.loc[frame.index >= frame.index.max() - pd.Timedelta(days=8)]\n```",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "In that frame's CURRENT ROW boundary, do duplicate ordering dates include their peers? How would CURRENT ROW differ under ROWS?",
+   "asks": [
+    "Compare peer inclusion under RANGE and ROWS"
+   ],
+   "standalone_question": "At the dashboard's chosen value-based frame's CURRENT ROW boundary, do duplicate ordering dates include their peers, and how would CURRENT ROW differ under ROWS?",
+   "answer": "Under `RANGE`, `CURRENT ROW` includes all peers with the same ordering date. Under `ROWS`, that boundary includes only the current row itself.",
+   "key_facts": [
+    "CURRENT ROW includes all peers for RANGE, but only the current row itself for ROWS."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "CURRENT ROW",
+    "RANGE",
+    "ROWS"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "The `CURRENT ROW` boundary includes all **peers** for `RANGE`/`GROUPS` but only the row itself for `ROWS`.",
+     "page": "sql/functions/window.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Yes. With a value-based `RANGE` frame, `CURRENT ROW` includes all rows tied on the ordering date. With `ROWS`, it ends at the current physical row, so tied-date peers aren’t all included automatically.",
+    "fact_results": [
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "I'm considering shared window definitions for the dashboard. In the Generation History example with named windows seven and three, what symmetric day bounds does each use, and what execution benefit can sharing a named window provide?",
+   "asks": [
+    "Give the example's named-window bounds",
+    "Explain the sharing benefit"
+   ],
+   "standalone_question": "In the Generation History example with named windows seven and three, what symmetric day bounds does each use, and what execution benefit can sharing a named window provide?",
+   "answer": "`seven` spans 3 days preceding through 3 days following; `three` spans 1 day preceding through 1 day following. Sharing named windows lets functions share the data layout, which can be faster.",
+   "key_facts": [
+    "The example's seven window uses ±3 days, while three uses ±1 day.",
+    "Named windows allow functions to share the data layout for faster execution."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "seven",
+    "three",
+    "INTERVAL 3 DAYS",
+    "INTERVAL 1 DAYS"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "              RANGE BETWEEN INTERVAL 3 DAYS PRECEDING AND INTERVAL 3 DAYS FOLLOWING),",
+     "page": "sql/functions/window.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "              RANGE BETWEEN INTERVAL 1 DAYS PRECEDING AND INTERVAL 1 DAYS FOLLOWING)",
+     "page": "sql/functions/window.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The `WINDOW` clause defines named windows shared by several functions via `OVER ⟨name⟩`, avoiding repetition and letting functions share the data layout (faster).",
+     "page": "sql/functions/window.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 6,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "`seven` uses 7 days preceding and following; `three` uses 3 days preceding and following. Sharing a named window can let the engine reuse its ordering or computation, reducing repeated work.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our reporting bucket is 13 minutes. Show its interval argument for time_bucket; separately, as an alignment test, what does time_bucket(INTERVAL '2 weeks', DATE '1992-04-20', DATE '1992-04-01') return?",
+   "asks": [
+    "Write the reporting bucket interval",
+    "Evaluate the explicit-origin alignment test"
+   ],
+   "standalone_question": "For a reporting bucket of 13 minutes, show its interval argument for time_bucket; what does time_bucket(INTERVAL '2 weeks', DATE '1992-04-20', DATE '1992-04-01') return?",
+   "answer": "Use `INTERVAL 13 MINUTES` for the reporting bucket. The explicit-origin two-week test returns `1992-04-15`.",
+   "key_facts": [
+    "The reporting bucket interval is 13 minutes.",
+    "The explicit-origin two-week time_bucket example returns 1992-04-15."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "13 minutes",
+    "time_bucket",
+    "1992-04-15"
+   ],
+   "evidence_pages": [
+    "sql/functions/date-and-time.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our reporting bucket is 13 minutes.",
+     "user_turn": 7,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `time_bucket(width, date[, origin])` | `time_bucket(INTERVAL '2 weeks', DATE '1992-04-20', DATE '1992-04-01')` | `1992-04-15` |",
+     "page": "sql/functions/date-and-time.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `INTERVAL '13 minutes'` as the bucket argument. The given call returns `1992-04-15`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What trailing frame are we using now, and why does it still mean the right thing when daily observations are missing?",
+   "asks": [
+    "Recall the current trailing frame",
+    "Explain missing-day behavior"
+   ],
+   "standalone_question": "For the temporal dashboard, what trailing frame reflects the team's current lookback, and why does it retain the intended date-distance meaning when daily observations are missing?",
+   "answer": "Use `RANGE BETWEEN INTERVAL 8 DAYS PRECEDING AND CURRENT ROW`. `RANGE` follows date-value distance, so missing dates do not make it count a fixed number of observations.",
+   "key_facts": [
+    "The current lookback is 8 days, expressed as the preceding bound through CURRENT ROW.",
+    "RANGE handles missing days naturally by using a value delta."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "8 days",
+    "RANGE",
+    "CURRENT ROW"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Change our trailing lookback from 11 days to 8 days.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "A `RANGE` frame handles missing days naturally; `GROUPS` counts distinct order values without date arithmetic.",
+     "page": "sql/functions/window.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "new",
+   "type": "code",
+   "question": "Our per-service leaderboard keeps 4 rows. If row_number() is already selected as function_rank within each service, what post-window filter should I add to retain that many rows without a subquery?",
+   "asks": [
+    "Write the leaderboard post-window filter"
+   ],
+   "standalone_question": "For a per-service leaderboard that keeps 4 rows, with row_number() selected as function_rank within each service, what post-window filter retains that many rows without a subquery?",
+   "answer": "Add `QUALIFY function_rank <= 4`. `QUALIFY` can filter a window function using its `SELECT` alias, without introducing a subquery.",
+   "key_facts": [
+    "The leaderboard filter uses the chosen limit of 4 rows: function_rank <= 4.",
+    "QUALIFY filters window results and may reference their SELECT alias."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "4",
+    "function_rank",
+    "QUALIFY"
+   ],
+   "evidence_pages": [
+    "sql/query-syntax/grouping-and-filtering.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our per-service leaderboard keeps 4 rows.",
+     "user_turn": 9,
+     "fact_idx": 0
+    },
+    {
+     "quote": "It comes after the `WINDOW` clause and before `ORDER BY`; the window function may be in `QUALIFY` itself or referenced by its `SELECT` alias.",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`QUALIFY function_rank <= 4`",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change the per-service leaderboard from 4 rows to 6 rows. What should its alias-based post-window filter be now?",
+   "asks": [
+    "Revise the leaderboard filter"
+   ],
+   "standalone_question": "Change a per-service leaderboard from 4 rows to 6 rows. Using the window-result alias previously selected for ranking, what should its post-window filter be now?",
+   "answer": "`QUALIFY function_rank <= 6`. The revised limit is six rows per service, and `QUALIFY` can reference the selected window-result alias.",
+   "key_facts": [
+    "The revised leaderboard limit is 6 rows.",
+    "Use QUALIFY function_rank <= 6 to filter the selected window rank alias."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "6",
+    "QUALIFY",
+    "function_rank"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    9
+   ],
+   "evidence": [
+    {
+     "quote": "Change the per-service leaderboard from 4 rows to 6 rows.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "It comes after the `WINDOW` clause and before `ORDER BY`; the window function may be in `QUALIFY` itself or referenced by its `SELECT` alias.",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Per-service leaderboard row limit",
+     "from": "4 rows",
+     "to": "6 rows"
+    }
+   ],
+   "affects": [
+    14
+   ],
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.5,
+    "response": "Filter the ranking alias to `<= 6`—for example, `WHERE rank_num <= 6`.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "fact",
+   "question": "For a DST regression test with timezone set to Europe/Amsterdam, what does TIMESTAMPTZ '2025-03-29 02:30:00+01' + INTERVAL '1 day' produce, and how is the nonexistent local time handled?",
+   "asks": [
+    "Evaluate the DST-gap addition and explain adjustment"
+   ],
+   "standalone_question": "With timezone set to Europe/Amsterdam, what does TIMESTAMPTZ '2025-03-29 02:30:00+01' + INTERVAL '1 day' produce, and how is the nonexistent local time handled?",
+   "answer": "It produces `2025-03-30 03:30:00+02`. Across the DST gap, DuckDB moves forward to the next valid time, following PostgreSQL.",
+   "key_facts": [
+    "The Amsterdam DST example returns 2025-03-30 03:30:00+02, moving forward to a valid time."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "Europe/Amsterdam",
+    "2025-03-30 03:30:00+02"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "SELECT TIMESTAMPTZ '2025-03-29 02:30:00+01' + INTERVAL '1 day';   -- 2025-03-30 03:30:00+02",
+     "page": "sql/functions/timestamp.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- When adding calendar intervals across a DST gap, DuckDB follows PostgreSQL and moves forward to the next valid time:",
+     "page": "sql/functions/timestamp.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 3,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "It produces `2025-03-30 03:30:00+02`. The intended local time, `02:30`, doesn’t exist because of the DST jump; PostgreSQL uses the pre-transition offset, so it resolves to `03:30` CEST.",
+    "fact_results": [
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a deterministic dashboard legend, what does `list(DISTINCT x ORDER BY x DESC)` return for x values 1, 2, 2, 3? Could I instead order that DISTINCT aggregate by a separate y column that is not an aggregate argument?",
+   "asks": [
+    "Evaluate the ordered distinct list",
+    "Check the separate ordering-column restriction"
+   ],
+   "standalone_question": "What does `list(DISTINCT x ORDER BY x DESC)` return for x values 1, 2, 2, 3, and may that DISTINCT aggregate instead order by a separate y column that is not an aggregate argument?",
+   "answer": "The list is `[3, 2, 1]`. No: in a `DISTINCT` aggregate, all `ORDER BY` expressions must appear in the aggregate argument list; ordering only by the separate `y` column causes a binder error.",
+   "key_facts": [
+    "The ordered distinct list example returns [3, 2, 1].",
+    "A DISTINCT aggregate cannot order by an expression absent from its argument list."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "list(DISTINCT x ORDER BY x DESC)",
+    "[3, 2, 1]",
+    "DISTINCT",
+    "ORDER BY"
+   ],
+   "evidence_pages": [
+    "sql/functions/aggregate.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "SELECT list(DISTINCT x ORDER BY x DESC) FROM (VALUES (1), (2), (2), (3)) t(x);              -- [3, 2, 1]",
+     "page": "sql/functions/aggregate.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "-- Binder Error: In a DISTINCT aggregate, ORDER BY expressions must appear in the argument list",
+     "page": "sql/functions/aggregate.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "It returns `[3, 2, 1]`. No: with `DISTINCT`, the ordering expression must be an aggregate argument, so a separate `y` column cannot be used.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For the wide dashboard export, consider `PIVOT cities ON year USING sum(population) AS total, max(population) AS max GROUP BY country`, with years 2000, 2010, 2020. What output column names does it generate, and would a FILTER on a USING aggregate actually restrict its input?",
+   "asks": [
+    "Name the example pivot columns",
+    "Check FILTER behavior inside USING"
+   ],
+   "standalone_question": "For `PIVOT cities ON year USING sum(population) AS total, max(population) AS max GROUP BY country`, with years 2000, 2010, 2020, what output column names are generated, and does FILTER on a USING aggregate restrict its input?",
+   "answer": "The columns are `country`, `2000_total`, `2000_max`, `2010_total`, `2010_max`, `2020_total`, `2020_max`. A `FILTER` on a `USING` aggregate is currently silently ignored, so it does not restrict that aggregate's input.",
+   "key_facts": [
+    "The example produces country plus 2000_total, 2000_max, 2010_total, 2010_max, 2020_total and 2020_max.",
+    "FILTER clauses on PIVOT USING aggregates are currently silently ignored."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "country",
+    "2000_total",
+    "2000_max",
+    "2010_total",
+    "2010_max",
+    "2020_total",
+    "2020_max",
+    "FILTER",
+    "USING"
+   ],
+   "evidence_pages": [
+    "sql/statements/pivot-and-unpivot.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "-- columns: country, 2000_total, 2000_max, 2010_total, 2010_max, 2020_total, 2020_max",
+     "page": "sql/statements/pivot-and-unpivot.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`FILTER` clauses on `USING` aggregates are currently **silently ignored**.",
+     "page": "sql/statements/pivot-and-unpivot.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The columns are `country`, `2000_total`, `2000_max`, `2010_total`, `2010_max`, `2020_total`, and `2020_max`. A `FILTER` on a `USING` aggregate is ignored; it does not restrict the aggregate’s input.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the dashboard query handoff, what is our current trailing lookback, how many rows does each service's leaderboard keep now, and which clause filters the selected rank alias without a subquery?",
+   "asks": [
+    "Recall the current trailing lookback",
+    "Recall the current leaderboard row limit",
+    "Identify the alias-based window filter clause"
+   ],
+   "standalone_question": "For the temporal dashboard query handoff, what trailing lookback did the team most recently choose, what per-service leaderboard row limit did it most recently choose, and which clause filters a selected window-rank alias without a subquery?",
+   "answer": "The current trailing lookback is 8 days. Each service's leaderboard keeps 6 rows. Use `QUALIFY` to filter the selected window-rank alias.",
+   "key_facts": [
+    "The current trailing lookback is 8 days.",
+    "The current per-service leaderboard limit is 6 rows.",
+    "QUALIFY filters a selected window-function alias without a subquery."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "8 days",
+    "6 rows",
+    "QUALIFY"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    9,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Change our trailing lookback from 11 days to 8 days.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change the per-service leaderboard from 4 rows to 6 rows.",
+     "user_turn": 10,
+     "fact_idx": 1
+    },
+    {
+     "quote": "It comes after the `WINDOW` clause and before `ORDER BY`; the window function may be in `QUALIFY` itself or referenced by its `SELECT` alias.",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which dashboard zone did we choose, and is that zone name actually stored inside each aware timestamp?",
+   "asks": [
+    "Recall the dashboard zone",
+    "Recall whether aware timestamps store zone names"
+   ],
+   "standalone_question": "What time zone did the team choose for the temporal dashboard, and does an aware timestamp store that zone name in each value?",
+   "answer": "The dashboard zone is `Pacific/Chatham`. No: `TIMESTAMPTZ` stores an instant rather than a zone name; the configured zone controls zone-aware binning, arithmetic and formatting.",
+   "key_facts": [
+    "The chosen dashboard zone is Pacific/Chatham.",
+    "TIMESTAMPTZ does not store a time-zone name."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "Pacific/Chatham",
+    "TIMESTAMPTZ"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Our dashboard zone is Pacific/Chatham.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Despite its name, `TIMESTAMP WITH TIME ZONE` **stores no time zone**:",
+     "page": "sql/data-types/date-and-time.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What reporting bucket width did we settle on, and what date did our explicit-origin two-week alignment test return?",
+   "asks": [
+    "Recall the reporting bucket width",
+    "Recall the alignment-test result"
+   ],
+   "standalone_question": "For the temporal dashboard, what reporting bucket width did the team choose, and what date resulted from the explicit-origin two-week alignment test previously discussed?",
+   "answer": "The reporting bucket width is 13 minutes. The explicit-origin two-week alignment test returned `1992-04-15`.",
+   "key_facts": [
+    "The reporting bucket width is 13 minutes.",
+    "The explicit-origin two-week alignment test returns 1992-04-15."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "13 minutes",
+    "1992-04-15"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    7
+   ],
+   "evidence": [
+    {
+     "quote": "Our reporting bucket is 13 minutes.",
+     "user_turn": 7,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `time_bucket(width, date[, origin])` | `time_bucket(INTERVAL '2 weeks', DATE '1992-04-20', DATE '1992-04-01')` | `1992-04-15` |",
+     "page": "sql/functions/date-and-time.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the export's final checks: does an aggregate FILTER inside the wide pivot take effect, which aggregate modifier can instead implement per-column conditions in a fixed-column grouped export, and what exact descending distinct legend list did our test produce?",
+   "asks": [
+    "Recall FILTER behavior inside PIVOT",
+    "Identify the fixed-column conditional aggregate modifier",
+    "Recall the deterministic legend-test result"
+   ],
+   "standalone_question": "For the dashboard export, does an aggregate FILTER inside PIVOT take effect, which aggregate modifier implements per-column conditions in a fixed-column grouped export, and what descending distinct legend list resulted from the previously discussed test?",
+   "answer": "A `FILTER` inside a pivot's `USING` aggregate is silently ignored. For a fixed-column grouped export, use ordinary aggregates with `FILTER (WHERE ...)` to restrict each aggregate's input separately. The descending distinct legend test produced `[3, 2, 1]`.",
+   "key_facts": [
+    "FILTER clauses on PIVOT USING aggregates are silently ignored.",
+    "Ordinary aggregate FILTER (WHERE ...) restricts input separately for each aggregate and supports static pivots.",
+    "The descending distinct legend test produced [3, 2, 1]."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "FILTER",
+    "USING",
+    "FILTER (WHERE ...)",
+    "[3, 2, 1]"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    9,
+    12,
+    13
+   ],
+   "evidence": [
+    {
+     "quote": "`FILTER` clauses on `USING` aggregates are currently **silently ignored**.",
+     "page": "sql/statements/pivot-and-unpivot.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`FILTER (WHERE ...)` after an aggregate restricts the rows fed to that aggregate only (the `WHERE` keyword is optional):",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**Static pivots:** `count(i) FILTER (year = 2022) AS \"2022\", ...` produces one column per value.",
+     "page": "sql/query-syntax/grouping-and-filtering.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "SELECT list(DISTINCT x ORDER BY x DESC) FROM (VALUES (1), (2), (2), (3)) t(x);              -- [3, 2, 1]",
+     "page": "sql/functions/aggregate.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  }
+ ]
 }

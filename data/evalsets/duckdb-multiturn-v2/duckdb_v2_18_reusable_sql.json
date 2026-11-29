@@ -1,996 +1,2339 @@
 {
-  "schema_version": 2,
-  "scenario_id": "duckdb_v2_18_reusable_sql",
-  "title": "Packaging reusable reporting SQL",
-  "topic": "Packaging reusable reporting SQL",
-  "status": "draft",
-  "bundle": [
-    "connect/connecting-and-concurrency.md",
-    "sql/statements/views-macros-and-types.md",
-    "sql/dialect/introduction-and-compatibility.md",
-    "sql/statements/inspection-and-metadata.md",
-    "sql/dialect/friendly-sql.md",
-    "sql/expressions.md",
-    "sql/functions/text-and-pattern-matching.md",
-    "sql/data-types/numeric-text-and-binary.md"
+ "schema_version": 2,
+ "scenario_id": "duckdb_v2_18_reusable_sql",
+ "title": "A reusable reporting macro package",
+ "topic": "Packaging reusable reporting SQL",
+ "status": "draft",
+ "bundle": [
+  "sql/statements/views-macros-and-types.md",
+  "sql/dialect/introduction-and-compatibility.md",
+  "sql/dialect/friendly-sql.md",
+  "sql/expressions.md",
+  "sql/functions/text-and-pattern-matching.md",
+  "sql/data-types/numeric-text-and-binary.md",
+  "sql/functions/list-array-and-lambda.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_duckdb",
+   "206a6de01dcb"
   ],
-  "generation": {
-    "method": "Session-authored fact cards assembled with a fixed 19-turn scaffold; no independent generation API call",
-    "model": "Codex current session (exact model identifier not recorded)",
-    "prompt": [
-      "mt_scenario_gen_v3_duckdb_session",
-      "b2d745c3f579"
-    ],
-    "created_at": "2026-11-28T12:09:48+00:00",
-    "run_id": "duckdb_v2_session/duckdb_v2_18_reusable_sql",
-    "corpus_manifest_sha256": "1995523b1e9959f27811f9e8e3294ea4af05c52c668867b7b09cc8dbe8eae728",
-    "source_pr": "https://github.com/akingdbets/token_lab/pull/64",
-    "source_pr_head": "eda7e1a19d4189785b81c4a0e2baf27aa8b18689"
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
   },
-  "turns": [
+  "run_id": "20261129-115617_duckdb_v2_18_reusable_sql",
+  "attempts": 1,
+  "created_at": "2026-11-29T11:58:58"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm packaging reusable reporting SQL. Call our gate macro report_gate and set its threshold to 7300. Show a scalar macro with parameter n that returns whether n reaches that threshold, and say whether it can be called in WHERE.",
+   "asks": [
+    "Define the project's gate macro",
+    "State whether the scalar macro works in WHERE"
+   ],
+   "standalone_question": "For reusable reporting SQL, call the gate macro report_gate and set its threshold to 7300. Show a scalar macro with parameter n that returns whether n reaches that threshold, and say whether it can be called in WHERE.",
+   "answer": "```sql\nCREATE MACRO report_gate(n) AS n >= 7300;\n```\nYes. A scalar macro can be used in WHERE wherever its expression is valid.",
+   "key_facts": [
+    "The project macro is report_gate, with parameter n and threshold 7300.",
+    "A scalar macro evaluates to a value and can be used in WHERE."
+   ],
+   "fact_meta": [
     {
-      "turn": 0,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "We are packaging reusable reporting sql. Our database path is reusable_sql_r38.duckdb. Which database path should we use, and if we use an in-memory database, is its data retained when the process ends?",
-      "standalone_question": "For the DuckDB project: We are packaging reusable reporting sql. Our database path is reusable_sql_r38.duckdb. Which database path should we use, and if we use an in-memory database, is its data retained when the process ends?",
-      "asks": [
-        "database path",
-        "in-memory persistence"
-      ],
-      "answer": "The database path is reusable_sql_r38.duckdb. No; all in-memory data is lost when the process ends.",
-      "key_facts": [
-        "The database path is reusable_sql_r38.duckdb.",
-        "No; all in-memory data is lost when the process ends."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "reusable_sql_r38.duckdb"
-      ],
-      "evidence_pages": [
-        "connect/connecting-and-concurrency.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 0,
-          "quote": "Our database path is reusable_sql_r38.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "Nothing is persisted; all data is lost when the process ends.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
     },
     {
-      "turn": 1,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "Our run label is reusable_sql-batch-49. Which run label should we record, and are views materialized, or does their query run each time they are referenced?",
-      "standalone_question": "For the DuckDB project: Our run label is reusable_sql-batch-49. Which run label should we record, and are views materialized, or does their query run each time they are referenced?",
-      "asks": [
-        "run label",
-        "Are views materialized, or does their query run each time they are referenced?"
-      ],
-      "answer": "The run label is reusable_sql-batch-49. Views are not materialized; their query runs on every reference.",
-      "key_facts": [
-        "The run label is reusable_sql-batch-49.",
-        "Views are not materialized; their query runs on every reference."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "reusable_sql-batch-49"
-      ],
-      "evidence_pages": [
-        "sql/statements/views-macros-and-types.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 1,
-          "quote": "Our run label is reusable_sql-batch-49.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/statements/views-macros-and-types.md",
-          "quote": "Views are **not materialized**: the query runs every time the view is referenced.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 2,
-      "turn_type": "followup",
-      "type": "fact",
-      "question": "Can a macro overload be added after the macro has already been created?",
-      "standalone_question": "For the DuckDB project: Can a macro overload be added after the macro has already been created?",
-      "asks": [
-        "Can a macro overload be added after the macro has already been created?"
-      ],
-      "answer": "No; all overloads must be defined at creation.",
-      "key_facts": [
-        "No; all overloads must be defined at creation."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "page": "sql/statements/views-macros-and-types.md",
-          "quote": "Overloads must all be defined at creation",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 1
-    },
-    {
-      "turn": 3,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "May an unquoted identifier start with a digit?",
-      "standalone_question": "For the DuckDB project: May an unquoted identifier start with a digit?",
-      "asks": [
-        "May an unquoted identifier start with a digit?"
-      ],
-      "answer": "No; an unquoted identifier cannot start with a digit.",
-      "key_facts": [
-        "No; an unquoted identifier cannot start with a digit."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [
-        "sql/dialect/introduction-and-compatibility.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/dialect/introduction-and-compatibility.md",
-          "quote": "must not start with a digit or special character",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 4,
-      "turn_type": "update",
-      "type": "multi",
-      "question": "Change our database path from reusable_sql_r38.duckdb to reusable_sql_r65.duckdb. Which database path should we use now, and does the in-memory alternative retain data after the process ends?",
-      "standalone_question": "For the DuckDB project: Change our database path from reusable_sql_r38.duckdb to reusable_sql_r65.duckdb. Which database path should we use now, and does the in-memory alternative retain data after the process ends?",
-      "asks": [
-        "updated database path",
-        "in-memory persistence"
-      ],
-      "answer": "The database path is reusable_sql_r65.duckdb. No; all in-memory data is lost when the process ends.",
-      "key_facts": [
-        "The database path is reusable_sql_r65.duckdb.",
-        "No; all in-memory data is lost when the process ends."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "reusable_sql_r65.duckdb"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        0
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from reusable_sql_r38.duckdb to reusable_sql_r65.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "Nothing is persisted; all data is lost when the process ends.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": [
-        {
-          "what": "database path",
-          "from": "reusable_sql_r38.duckdb",
-          "to": "reusable_sql_r65.duckdb"
-        }
-      ],
-      "affects": [
-        13,
-        18
-      ],
-      "source_turn": null,
-      "recall_distance": 4
-    },
-    {
-      "turn": 5,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Which statement computes summary statistics per column?",
-      "standalone_question": "For the DuckDB project: Which statement computes summary statistics per column?",
-      "asks": [
-        "column statistics statement"
-      ],
-      "answer": "SUMMARIZE computes summary statistics per column.",
-      "key_facts": [
-        "SUMMARIZE computes summary statistics per column."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "SUMMARIZE"
-      ],
-      "evidence_pages": [
-        "sql/statements/inspection-and-metadata.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "`SUMMARIZE` computes summary statistics per column.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 6,
-      "turn_type": "followup",
-      "type": "fact",
-      "question": "Does the non-ANALYZE form of EXPLAIN actually execute the query?",
-      "standalone_question": "For the DuckDB project: Does the non-ANALYZE form of EXPLAIN actually execute the query?",
-      "asks": [
-        "EXPLAIN execution"
-      ],
-      "answer": "EXPLAIN does not run the query.",
-      "key_facts": [
-        "EXPLAIN does not run the query."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        5
-      ],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "EXPLAIN ⟨query⟩;            -- plan with estimated cardinalities; does not run the query",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 1
-    },
-    {
-      "turn": 7,
-      "turn_type": "same_doc_new_topic",
-      "type": "fact",
-      "question": "Within a single writer process, do concurrent appends conflict even on the same table?",
-      "standalone_question": "For the DuckDB project: Within a single writer process, do concurrent appends conflict even on the same table?",
-      "asks": [
-        "concurrent append conflicts"
-      ],
-      "answer": "Appends never conflict, even on the same table.",
-      "key_facts": [
-        "Appends never conflict, even on the same table."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        0
-      ],
-      "evidence": [
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "**Appends never conflict**, even on the same table.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": 0,
-      "recall_distance": 7
-    },
-    {
-      "turn": 8,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "Our output path is exports/reusable_sql_75.parquet. Which output path should we record, and which two-argument aggregate retrieves the largest n argument values without a window subquery?",
-      "standalone_question": "For the DuckDB project: Our output path is exports/reusable_sql_75.parquet. Which output path should we record, and which two-argument aggregate retrieves the largest n argument values without a window subquery?",
-      "asks": [
-        "output path",
-        "Which two-argument aggregate retrieves the largest n argument values without a window subquery?"
-      ],
-      "answer": "The output path is exports/reusable_sql_75.parquet. Use max(arg, n).",
-      "key_facts": [
-        "The output path is exports/reusable_sql_75.parquet.",
-        "Use max(arg, n)."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "exports/reusable_sql_75.parquet",
-        "max(arg, n)"
-      ],
-      "evidence_pages": [
-        "sql/dialect/friendly-sql.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 8,
-          "quote": "Our output path is exports/reusable_sql_75.parquet.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/dialect/friendly-sql.md",
-          "quote": "`max(arg, n)`",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 9,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "Which run label did we choose, and can a macro overload be added after the macro has already been created?",
-      "standalone_question": "For the DuckDB project: Which run label did we choose, and can a macro overload be added after the macro has already been created?",
-      "asks": [
-        "chosen run label",
-        "Can a macro overload be added after the macro has already been created?"
-      ],
-      "answer": "The run label is reusable_sql-batch-49. No; all overloads must be defined at creation.",
-      "key_facts": [
-        "The run label is reusable_sql-batch-49.",
-        "No; all overloads must be defined at creation."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "reusable_sql-batch-49"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "user_turn": 1,
-          "quote": "Our run label is reusable_sql-batch-49.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/statements/views-macros-and-types.md",
-          "quote": "Overloads must all be defined at creation",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 8
-    },
-    {
-      "turn": 10,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "What does TRY(expr) return for an input row that causes an expression error?",
-      "standalone_question": "For the DuckDB project: What does TRY(expr) return for an input row that causes an expression error?",
-      "asks": [
-        "What does TRY(expr) return for an input row that causes an expression error?"
-      ],
-      "answer": "TRY returns NULL for that row.",
-      "key_facts": [
-        "TRY returns NULL for that row."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "NULL"
-      ],
-      "evidence_pages": [
-        "sql/expressions.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/expressions.md",
-          "quote": "`TRY(expr)` turns errors caused by input rows into `NULL` for those rows:",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 11,
-      "turn_type": "update",
-      "type": "multi",
-      "question": "Change our run label from reusable_sql-batch-49 to reusable_sql-batch-91. Which run label should we record now, and are views materialized, or does their query run each time they are referenced?",
-      "standalone_question": "For the DuckDB project: Change our run label from reusable_sql-batch-49 to reusable_sql-batch-91. Which run label should we record now, and are views materialized, or does their query run each time they are referenced?",
-      "asks": [
-        "updated run label",
-        "Are views materialized, or does their query run each time they are referenced?"
-      ],
-      "answer": "The run label is reusable_sql-batch-91. Views are not materialized; their query runs on every reference.",
-      "key_facts": [
-        "The run label is reusable_sql-batch-91.",
-        "Views are not materialized; their query runs on every reference."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "reusable_sql-batch-91"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "user_turn": 11,
-          "quote": "Change our run label from reusable_sql-batch-49 to reusable_sql-batch-91.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/statements/views-macros-and-types.md",
-          "quote": "Views are **not materialized**: the query runs every time the view is referenced.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": [
-        {
-          "what": "run label",
-          "from": "reusable_sql-batch-49",
-          "to": "reusable_sql-batch-91"
-        }
-      ],
-      "affects": [
-        17
-      ],
-      "source_turn": null,
-      "recall_distance": 10
-    },
-    {
-      "turn": 12,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Which regular expression engine does DuckDB use?",
-      "standalone_question": "For the DuckDB project: Which regular expression engine does DuckDB use?",
-      "asks": [
-        "Which regular expression engine does DuckDB use?"
-      ],
-      "answer": "DuckDB uses RE2.",
-      "key_facts": [
-        "DuckDB uses RE2."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [
-        "sql/functions/text-and-pattern-matching.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/functions/text-and-pattern-matching.md",
-          "quote": "DuckDB uses the **RE2** engine.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 13,
-      "turn_type": "synthesis",
-      "type": "multi",
-      "question": "For this worker, which database path are we using now; May an unquoted identifier start with a digit; and which statement computes per-column statistics?",
-      "standalone_question": "For the DuckDB project: For this worker, which database path are we using now; May an unquoted identifier start with a digit; and which statement computes per-column statistics?",
-      "asks": [
-        "current database path",
-        "May an unquoted identifier start with a digit?",
-        "column statistics statement"
-      ],
-      "answer": "The database path is reusable_sql_r65.duckdb. No; an unquoted identifier cannot start with a digit. SUMMARIZE computes summary statistics per column.",
-      "key_facts": [
-        "The database path is reusable_sql_r65.duckdb.",
-        "No; an unquoted identifier cannot start with a digit.",
-        "SUMMARIZE computes summary statistics per column."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "reusable_sql_r65.duckdb",
-        "SUMMARIZE"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        4,
-        3,
-        5
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from reusable_sql_r38.duckdb to reusable_sql_r65.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/dialect/introduction-and-compatibility.md",
-          "quote": "must not start with a digit or special character",
-          "fact_idx": 1
-        },
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "`SUMMARIZE` computes summary statistics per column.",
-          "fact_idx": 2
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 10
-    },
-    {
-      "turn": 14,
-      "turn_type": "same_doc_new_topic",
-      "type": "fact",
-      "question": "When a setting and table share a name, what does SHOW resolve to by default?",
-      "standalone_question": "For the DuckDB project: When a setting and table share a name, what does SHOW resolve to by default?",
-      "asks": [
-        "SHOW name resolution"
-      ],
-      "answer": "SHOW describes the table and emits a deprecation warning.",
-      "key_facts": [
-        "SHOW describes the table and emits a deprecation warning."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "SHOW"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        5
-      ],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "If a table and a setting share the name, `SHOW` describes the table (with the deprecation warning).",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": 5,
-      "recall_distance": 9
-    },
-    {
-      "turn": 15,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "In DECIMAL(WIDTH, SCALE), what does SCALE count?",
-      "standalone_question": "For the DuckDB project: In DECIMAL(WIDTH, SCALE), what does SCALE count?",
-      "asks": [
-        "In DECIMAL(WIDTH, SCALE), what does SCALE count?"
-      ],
-      "answer": "SCALE counts digits after the decimal point.",
-      "key_facts": [
-        "SCALE counts digits after the decimal point."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "SCALE"
-      ],
-      "evidence_pages": [
-        "sql/data-types/numeric-text-and-binary.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/data-types/numeric-text-and-binary.md",
-          "quote": "`SCALE` digits after the point.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 16,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "Which output path did we choose, and which two-argument aggregate retrieves the largest n argument values without a window subquery?",
-      "standalone_question": "For the DuckDB project: Which output path did we choose, and which two-argument aggregate retrieves the largest n argument values without a window subquery?",
-      "asks": [
-        "chosen output path",
-        "Which two-argument aggregate retrieves the largest n argument values without a window subquery?"
-      ],
-      "answer": "The output path is exports/reusable_sql_75.parquet. Use max(arg, n).",
-      "key_facts": [
-        "The output path is exports/reusable_sql_75.parquet.",
-        "Use max(arg, n)."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "exports/reusable_sql_75.parquet",
-        "max(arg, n)"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        8
-      ],
-      "evidence": [
-        {
-          "user_turn": 8,
-          "quote": "Our output path is exports/reusable_sql_75.parquet.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/dialect/friendly-sql.md",
-          "quote": "`max(arg, n)`",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 8
-    },
-    {
-      "turn": 17,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "What is our current run label, and are views materialized, or does their query run each time they are referenced?",
-      "standalone_question": "For the DuckDB project: What is our current run label, and are views materialized, or does their query run each time they are referenced?",
-      "asks": [
-        "current run label",
-        "Are views materialized, or does their query run each time they are referenced?"
-      ],
-      "answer": "The run label is reusable_sql-batch-91. Views are not materialized; their query runs on every reference.",
-      "key_facts": [
-        "The run label is reusable_sql-batch-91.",
-        "Views are not materialized; their query runs on every reference."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "reusable_sql-batch-91"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        11
-      ],
-      "evidence": [
-        {
-          "user_turn": 11,
-          "quote": "Change our run label from reusable_sql-batch-49 to reusable_sql-batch-91.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/statements/views-macros-and-types.md",
-          "quote": "Views are **not materialized**: the query runs every time the view is referenced.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 6
-    },
-    {
-      "turn": 18,
-      "turn_type": "synthesis",
-      "type": "multi",
-      "question": "For the same worker, what is our current database path; What does TRY(expr) return for an input row that causes an expression error; and which regular expression engine does DuckDB use?",
-      "standalone_question": "For the DuckDB project: For the same worker, what is our current database path; What does TRY(expr) return for an input row that causes an expression error; and which regular expression engine does DuckDB use?",
-      "asks": [
-        "current database path",
-        "What does TRY(expr) return for an input row that causes an expression error?",
-        "Which regular expression engine does DuckDB use?"
-      ],
-      "answer": "The database path is reusable_sql_r65.duckdb. TRY returns NULL for that row. DuckDB uses RE2.",
-      "key_facts": [
-        "The database path is reusable_sql_r65.duckdb.",
-        "TRY returns NULL for that row.",
-        "DuckDB uses RE2."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "reusable_sql_r65.duckdb",
-        "NULL"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        4,
-        10,
-        12
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from reusable_sql_r38.duckdb to reusable_sql_r65.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/expressions.md",
-          "quote": "`TRY(expr)` turns errors caused by input rows into `NULL` for those rows:",
-          "fact_idx": 1
-        },
-        {
-          "page": "sql/functions/text-and-pattern-matching.md",
-          "quote": "DuckDB uses the **RE2** engine.",
-          "fact_idx": 2
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 14
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
     }
-  ]
+   ],
+   "key_entities": [
+    "report_gate",
+    "n",
+    "7300",
+    "CREATE MACRO",
+    "WHERE"
+   ],
+   "evidence_pages": [
+    "sql/statements/views-macros-and-types.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Call our gate macro report_gate and set its threshold to 7300.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Show a scalar macro with parameter n that returns whether n reaches that threshold, and say whether it can be called in WHERE.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Scalar macros** evaluate to a value (expression or scalar subquery); usable wherever the expression is, e.g. in `SELECT` and `WHERE`.",
+     "page": "sql/statements/views-macros-and-types.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nCREATE MACRO report_gate(n) AS (n >= 7300);\n\nSELECT *\nFROM reports\nWHERE report_gate(amount);\n```\n\nYes. As a scalar macro, `report_gate` can be called in a `WHERE` clause.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "code",
+   "question": "For report labels, our literal prefix is rack~. Using format, show how to append 33 padded to four decimal digits, and give the resulting label.",
+   "asks": [
+    "Format the prefixed, zero-padded report label"
+   ],
+   "standalone_question": "For report labels with literal prefix rack~, use format to append 33 padded to four decimal digits and give the resulting label.",
+   "answer": "```sql\nSELECT format('{}{:04d}', 'rack~', 33) AS label;\n```\nThe result is `rack~0033`.",
+   "key_facts": [
+    "The project's literal report-label prefix is rack~.",
+    "The format specifier {:04d} formats 33 as 0033."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rack~",
+    "format",
+    "{:04d}",
+    "33",
+    "0033"
+   ],
+   "evidence_pages": [
+    "sql/functions/text-and-pattern-matching.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "For report labels, our literal prefix is rack~.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT format('{:04d}', 33);                                       -- 0033",
+     "page": "sql/functions/text-and-pattern-matching.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "rack~0033",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For a time label, what does printf('%02d:%02d:%02d %s', 12, 3, 16, 'AM') produce? Also, if an optional label fragment is NULL, how do concat and || differ?",
+   "asks": [
+    "Evaluate the printf time label",
+    "Compare NULL handling in concatenation"
+   ],
+   "standalone_question": "What does printf('%02d:%02d:%02d %s', 12, 3, 16, 'AM') produce, and how do concat and || differ when an optional label fragment is NULL?",
+   "answer": "The time label is `12:03:16 AM`. `concat` skips NULL inputs, while `||` returns NULL if either input is NULL.",
+   "key_facts": [
+    "The printf expression produces 12:03:16 AM.",
+    "concat skips NULL inputs, whereas || propagates NULL."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "printf",
+    "12:03:16 AM",
+    "concat",
+    "||",
+    "NULL"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "SELECT printf('%02d:%02d:%02d %s', 12, 3, 16, 'AM');               -- 12:03:16 AM",
+     "page": "sql/functions/text-and-pattern-matching.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`concat(value, ...)`, `concat_ws(sep, ...)` | Concatenate, skipping `NULL`s",
+     "page": "sql/functions/text-and-pattern-matching.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Concatenate; any `NULL` → `NULL`",
+     "page": "sql/functions/text-and-pattern-matching.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`printf('%02d:%02d:%02d %s', 12, 3, 16, 'AM')` produces `12:03:16 AM`.\n\nWith a NULL optional label, `concat()` skips the NULL fragment; `||` makes the whole concatenation NULL.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "The financial-report macros will accept DECIMAL amounts. What precision and scale does bare DECIMAL actually mean, and does dividing two decimals stay exact fixed-point?",
+   "asks": [
+    "Identify the bare DECIMAL default",
+    "Explain decimal division's result category"
+   ],
+   "standalone_question": "For financial-report macros accepting DECIMAL amounts, what precision and scale does bare DECIMAL mean, and does dividing two decimals stay exact fixed-point?",
+   "answer": "Bare `DECIMAL` means `DECIMAL(18,3)`: 18 total digits, including 3 fractional digits. Decimal division uses floating point and returns a floating-point type, not exact fixed-point.",
+   "key_facts": [
+    "Bare DECIMAL is DECIMAL(18,3), not an unconstrained decimal.",
+    "Division of decimals uses floating point and returns a floating-point type."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "DECIMAL",
+    "DECIMAL(18,3)"
+   ],
+   "evidence_pages": [
+    "sql/data-types/numeric-text-and-binary.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "-- DECIMAL(18,3)  DECIMAL(18,3)  DECIMAL(10,0)  DECIMAL(10,0)",
+     "page": "sql/data-types/numeric-text-and-binary.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "A bare `DECIMAL` is **not unconstrained** (unlike PostgreSQL/Oracle): it is `DECIMAL(18, 3)`, rounding to 3 fractional digits with at most 15 integer digits.",
+     "page": "sql/data-types/numeric-text-and-binary.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Division of decimals uses floating point** and returns a floating-point type.",
+     "page": "sql/data-types/numeric-text-and-binary.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "There’s no portable default: bare `DECIMAL` is dialect-specific—for example, SQL Server means `DECIMAL(18,0)`, while PostgreSQL treats it as unconstrained `NUMERIC`. Division is not guaranteed to remain exact fixed-point: non-terminating results must be rounded, and the database determines the result scale. Specify precision and scale explicitly, and define the rounding rule.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change report_gate's threshold from 7300 to 9107. Show the replacement definition, and explain why plain CREATE MACRO is not sufficient when the macro already exists.",
+   "asks": [
+    "Replace the gate definition under the new threshold",
+    "Explain why replacement syntax is needed"
+   ],
+   "standalone_question": "Change the existing report_gate macro's threshold from 7300 to 9107. Show the replacement definition, and explain why plain CREATE MACRO is not sufficient when the macro already exists.",
+   "answer": "```sql\nCREATE OR REPLACE MACRO report_gate(n) AS n >= 9107;\n```\nRedefining an existing macro without `OR REPLACE` fails.",
+   "key_facts": [
+    "report_gate now uses threshold 9107 instead of 7300.",
+    "Redefining an existing macro requires OR REPLACE rather than a plain duplicate CREATE MACRO."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "report_gate",
+    "7300",
+    "9107",
+    "OR REPLACE",
+    "CREATE MACRO"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change report_gate's threshold from 7300 to 9107.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`OR REPLACE` and `IF NOT EXISTS` are mutually exclusive; redefining without `OR REPLACE` fails.",
+     "page": "sql/statements/views-macros-and-types.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Gate macro threshold",
+     "from": 7300,
+     "to": 9107
+    }
+   ],
+   "affects": [
+    5,
+    9,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "I don’t have the existing macro body, so I can’t reproduce its full definition. Replace its `7300` threshold with `9107` and use:\n\n```sql\nCREATE OR REPLACE MACRO report_gate AS (\n  -- existing expression or query, with threshold 9107\n);\n```\n\nPlain `CREATE MACRO` attempts to create a new macro and can fail if `report_gate` already exists. `CREATE OR REPLACE MACRO` replaces the existing definition.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "Show a SELECT that calls our gate with a named argument set to its current threshold. Why must that call not use = for the argument assignment?",
+   "asks": [
+    "Call the current gate using a named argument",
+    "Explain the incorrect equals syntax"
+   ],
+   "standalone_question": "Show a SELECT calling the project's gate macro with its named parameter set to the currently selected threshold, and explain why = must not be used for named-argument assignment.",
+   "answer": "```sql\nSELECT report_gate(n := 9107);\n```\nNamed arguments use `:=`. In a macro call, `=` is a comparison and silently supplies a positional boolean instead.",
+   "key_facts": [
+    "The call uses report_gate with parameter n set to the current threshold 9107.",
+    "Named arguments use :=; = instead forms a comparison passed as a positional boolean."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "report_gate",
+    "n",
+    "9107",
+    ":=",
+    "="
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Call our gate macro report_gate and set its threshold to 7300.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Show a scalar macro with parameter n that returns whether n reaches that threshold, and say whether it can be called in WHERE.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change report_gate's threshold from 7300 to 9107.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Arguments are passed positionally or by name with **`:=`**.",
+     "page": "sql/statements/views-macros-and-types.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Do **not** use `=` — in a macro call it is a comparison, silently turning the argument into a positional boolean.",
+     "page": "sql/statements/views-macros-and-types.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 5,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "```sql\nSELECT gate(threshold => selected_threshold);\n```\n\nUse `=>` for named-argument assignment; `=` is an equality operator, not the argument-binding syntax.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "A report row has a = NULL, b = 42, and c = true. With COLUMNS(['a', 'b', 'c']), how do coalesce without UNPACK and coalesce with UNPACK differ in output shape and result?",
+   "asks": [
+    "Compare per-column and unpacked coalesce"
+   ],
+   "standalone_question": "For a report row with a = NULL, b = 42, and c = true, how do coalesce(COLUMNS(['a', 'b', 'c'])) and coalesce with UNPACK differ in output shape and result?",
+   "answer": "Without `UNPACK`, `coalesce(COLUMNS(['a', 'b', 'c']))` produces three output columns. With `coalesce(UNPACK(COLUMNS(['a', 'b', 'c'])))`, the columns become arguments to one call, producing one result: `42`.",
+   "key_facts": [
+    "coalesce applied directly to the selected COLUMNS produces three columns.",
+    "UNPACK expands the selected columns into one coalesce call, whose result in this example is 42."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "coalesce",
+    "COLUMNS",
+    "UNPACK",
+    "42"
+   ],
+   "evidence_pages": [
+    "sql/dialect/friendly-sql.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "SELECT coalesce(COLUMNS(['a', 'b', 'c'])) AS result FROM (SELECT NULL a, 42 b, true c);          -- 3 columns",
+     "page": "sql/dialect/friendly-sql.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT coalesce(UNPACK(COLUMNS(['a', 'b', 'c']))) AS result FROM (SELECT NULL AS a, 42 AS b, true AS c);   -- 42",
+     "page": "sql/dialect/friendly-sql.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`COLUMNS(...)` expands per column, so it yields three outputs: `NULL`, `42`, `true`. With `UNPACK`, the columns become arguments to one `coalesce`, yielding the first non-NULL value, `42`—provided the SQL engine can coerce the argument types.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For a fixed reporting view, show the catalog query that retrieves the definition of view1. If I rename that view, are views depending on it updated automatically?",
+   "asks": [
+    "Retrieve a view definition",
+    "Explain dependent views after a rename"
+   ],
+   "standalone_question": "Show the catalog query retrieving the definition of view1, and state whether renaming that view automatically updates views depending on it.",
+   "answer": "```sql\nSELECT sql FROM duckdb_views() WHERE view_name = 'view1';\n```\nNo. Views depending on a renamed view are not updated automatically.",
+   "key_facts": [
+    "The definition query selects sql from duckdb_views() filtered by view_name = 'view1'.",
+    "Renaming a view does not automatically update dependent views."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "sql",
+    "duckdb_views()",
+    "view_name",
+    "view1"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "SELECT sql FROM duckdb_views() WHERE view_name = 'view1';   -- view definition",
+     "page": "sql/statements/views-macros-and-types.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "views that depend on a renamed view are **not** updated automatically.",
+     "page": "sql/statements/views-macros-and-types.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "In PostgreSQL:\n\n```sql\nSELECT definition\nFROM pg_views\nWHERE schemaname = 'public'\n  AND viewname = 'view1';\n```\n\nRenaming the view does not break dependent views: PostgreSQL tracks dependencies by object identity, so they continue to work and their displayed definitions use the new name.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I need a generic conditional_add(col, nr) helper for report columns: add only when typeof(col) is INTEGER, otherwise leave col alone. Show the type-preserving macro pattern.",
+   "asks": [
+    "Define the type-preserving conditional addition macro"
+   ],
+   "standalone_question": "Show a generic conditional_add(col, nr) macro that adds only when typeof(col) is INTEGER, otherwise leaves col alone, while preserving the column's type.",
+   "answer": "```sql\nCREATE MACRO conditional_add(col, nr) AS\n    CASE\n        WHEN typeof(col) == 'INTEGER'\n            THEN cast_to_type(col::INTEGER + nr, col)\n        ELSE col\n    END;\n```\n`cast_to_type` casts the computed branch back to the type of `col`.",
+   "key_facts": [
+    "The INTEGER branch uses cast_to_type(col::INTEGER + nr, col), while the other branch returns col."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "conditional_add",
+    "col",
+    "nr",
+    "INTEGER",
+    "cast_to_type"
+   ],
+   "evidence_pages": [
+    "sql/expressions.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "WHEN typeof(col) == 'INTEGER' THEN cast_to_type(col::INTEGER + nr, col)",
+     "page": "sql/expressions.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "ELSE col",
+     "page": "sql/expressions.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "```r\nconditional_add <- function(col, nr) {\n  if (typeof(col) == \"integer\") col + as.integer(nr) else col\n}\n```\n\nR has functions rather than macros; this helper leaves non-integer columns unchanged and keeps integer columns integer.",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What are the name and current threshold of the gate we chose, and can I use that scalar helper directly as a WHERE predicate?",
+   "asks": [
+    "Recall the gate name and current threshold",
+    "Confirm scalar-macro use in WHERE"
+   ],
+   "standalone_question": "What are the project's selected gate macro name and current threshold, and can that scalar helper be used directly as a WHERE predicate?",
+   "answer": "The gate is `report_gate`, and its current threshold is `9107`. Yes, a scalar macro can be used in `WHERE` wherever its expression is valid.",
+   "key_facts": [
+    "The project gate is report_gate and now uses threshold 9107.",
+    "Scalar macros can be used in WHERE."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "report_gate",
+    "9107",
+    "WHERE"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Call our gate macro report_gate and set its threshold to 7300.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change report_gate's threshold from 7300 to 9107.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Scalar macros** evaluate to a value (expression or scalar subquery); usable wherever the expression is, e.g. in `SELECT` and `WHERE`.",
+     "page": "sql/statements/views-macros-and-types.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change our report-label prefix from rack~ to bay^. Keep the four-digit decimal padding. Show the updated format call for 33 and its result.",
+   "asks": [
+    "Apply the changed prefix to the formatted report label"
+   ],
+   "standalone_question": "Change the report-label prefix from rack~ to bay^, keep four-digit decimal padding, and show the updated format call for 33 and its result.",
+   "answer": "```sql\nSELECT format('{}{:04d}', 'bay^', 33) AS label;\n```\nThe result is `bay^0033`.",
+   "key_facts": [
+    "The project's report-label prefix is now bay^ instead of rack~.",
+    "Keeping {:04d} formats 33 as 0033."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rack~",
+    "bay^",
+    "format",
+    "{:04d}",
+    "33",
+    "0033"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Change our report-label prefix from rack~ to bay^.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT format('{:04d}', 33);                                       -- 0033",
+     "page": "sql/functions/text-and-pattern-matching.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Report-label literal prefix",
+     "from": "rack~",
+     "to": "bay^"
+    }
+   ],
+   "affects": [
+    16
+   ],
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`f\"bay^{33:04d}\"` → `bay^0033`",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Before I freeze the amount helpers, remind me what bare DECIMAL expands to and whether decimal division preserves exact fixed-point arithmetic.",
+   "asks": [
+    "Recall the bare DECIMAL default",
+    "Recall decimal division behavior"
+   ],
+   "standalone_question": "For the reporting amount helpers, what does bare DECIMAL expand to, and does decimal division preserve exact fixed-point arithmetic?",
+   "answer": "Bare `DECIMAL` expands to `DECIMAL(18,3)`. Decimal division does not preserve exact fixed-point arithmetic: it uses floating point and returns a floating-point type.",
+   "key_facts": [
+    "Bare DECIMAL is DECIMAL(18,3).",
+    "Decimal division uses floating point rather than exact fixed-point arithmetic."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "DECIMAL",
+    "DECIMAL(18,3)"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "-- DECIMAL(18,3)  DECIMAL(18,3)  DECIMAL(10,0)  DECIMAL(10,0)",
+     "page": "sql/data-types/numeric-text-and-binary.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Division of decimals uses floating point** and returns a floating-point type.",
+     "page": "sql/data-types/numeric-text-and-binary.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Bare `DECIMAL` expands to `DECIMAL(18,3)`. Decimal division does **not** preserve exact fixed-point arithmetic; it produces a floating-point result.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "A report helper will clean lists. Does list_distinct preserve order or retain NULLs? Also, with unchanged sort settings, what does list_sort([1, 3, NULL, 5, NULL, -5]) return?",
+   "asks": [
+    "Explain list_distinct order and NULL handling",
+    "Evaluate the default list_sort example"
+   ],
+   "standalone_question": "Does list_distinct preserve order or retain NULLs, and with unchanged sort settings what does list_sort([1, 3, NULL, 5, NULL, -5]) return?",
+   "answer": "`list_distinct` removes duplicates and NULLs, and does not preserve order. The sort result is `[-5, 1, 3, 5, NULL, NULL]`; the default is `ASC NULLS LAST`.",
+   "key_facts": [
+    "list_distinct removes NULLs and does not preserve order.",
+    "Default list_sort ordering is ASC NULLS LAST, giving [-5, 1, 3, 5, NULL, NULL] for the supplied list."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "list_distinct",
+    "NULL",
+    "list_sort",
+    "ASC NULLS LAST",
+    "[-5, 1, 3, 5, NULL, NULL]"
+   ],
+   "evidence_pages": [
+    "sql/functions/list-array-and-lambda.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "`list_distinct(list)` | Remove duplicates **and `NULL`s**; order not preserved",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`list_sort` behaves like `ORDER BY`; default **`ASC NULLS LAST`** (changeable via the default-order settings).",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "SELECT list_sort([1, 3, NULL, 5, NULL, -5]);               -- [-5, 1, 3, 5, NULL, NULL]",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`list_distinct` does not preserve order and removes `NULL`s. With the default sort settings, `list_sort([1, 3, NULL, 5, NULL, -5])` returns `[-5, 1, 3, 5, NULL, NULL]`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`list_distinct` does not preserve order and removes `NULL` values. With the unchanged defaults—`default_order = ASC` and `default_null_order = NULLS LAST`—`list_sort([1, 3, NULL, 5, NULL, -5])` returns `[-5, 1, 3, 5, NULL, NULL]`; sorting retains both `NULL`s.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "not_found": false,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "While porting reporting formulas from PostgreSQL, what do 1 / 2 and 1 // 2 return in DuckDB? Separately, does sum on an empty group give zero?",
+   "asks": [
+    "Compare ordinary and integer division",
+    "Identify sum's empty-group result"
+   ],
+   "standalone_question": "When porting reporting formulas from PostgreSQL to DuckDB, what do 1 / 2 and 1 // 2 return, and does sum on an empty group give zero?",
+   "answer": "`1 / 2` returns `0.5`; `1 // 2` returns `0`. `sum` on an empty group returns `NULL`, not zero.",
+   "key_facts": [
+    "DuckDB returns 0.5 for 1 / 2 and 0 for 1 // 2.",
+    "sum on an empty group returns NULL rather than zero."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "1 / 2",
+    "1 // 2",
+    "0.5",
+    "0",
+    "sum",
+    "NULL"
+   ],
+   "evidence_pages": [
+    "sql/dialect/introduction-and-compatibility.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `1 / 2` | `0` (integer division) | `0.5` (use `1 // 2` for `0`) |",
+     "page": "sql/dialect/introduction-and-compatibility.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`sum`, `list` and `string_agg` on **empty groups return `NULL`** (not `0`, `[]`, `''`), per the SQL standard.",
+     "page": "sql/dialect/introduction-and-compatibility.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "In DuckDB, `1 / 2` returns `0.5`, while `1 // 2` returns `0`. `sum` over no rows returns `NULL`, not zero.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For report-label cleanup, what does regexp_extract return when nothing matches? And what does regexp_replace('hello', '[lo]', '-') return without a global option?",
+   "asks": [
+    "Identify the regex extraction no-match result",
+    "Evaluate a non-global regex replacement"
+   ],
+   "standalone_question": "For report-label cleanup, what does regexp_extract return when nothing matches, and what does regexp_replace('hello', '[lo]', '-') return without a global option?",
+   "answer": "`regexp_extract` returns an empty string, not NULL, when nothing matches. The replacement returns `he-lo`, because only the first match is replaced by default.",
+   "key_facts": [
+    "regexp_extract returns an empty string rather than NULL on no match.",
+    "regexp_replace('hello', '[lo]', '-') returns he-lo, replacing only the first match."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "regexp_extract",
+    "NULL",
+    "regexp_replace",
+    "he-lo"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Unlike PostgreSQL's `regexp_substr`, `regexp_extract` returns an empty string (not `NULL`) when nothing matches.",
+     "page": "sql/functions/text-and-pattern-matching.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `regexp_replace(s, pattern, replacement[, options])` | `regexp_replace('hello', '[lo]', '-')` | `he-lo` (first match only) |",
+     "page": "sql/functions/text-and-pattern-matching.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`regexp_extract` returns an empty string when nothing matches. Without a global option, `regexp_replace('hello', '[lo]', '-')` returns `'he-lo'`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What did we call our gate macro, and will that non-temporary macro persist in the database file for the reporting package?",
+   "asks": [
+    "Recall the project's gate macro name",
+    "Confirm non-temporary macro persistence"
+   ],
+   "standalone_question": "What is the gate macro name selected for this reporting package, and does a non-temporary macro persist in the database file?",
+   "answer": "The gate macro is `report_gate`. Yes: macros are persisted in the database file unless they are declared `TEMPORARY`.",
+   "key_facts": [
+    "The project's gate macro is named report_gate.",
+    "Macros persist in the database file unless TEMPORARY."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "report_gate",
+    "TEMPORARY"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Call our gate macro report_gate and set its threshold to 7300.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Macros are schema objects and are **persisted** in a database file unless `TEMPORARY`.",
+     "page": "sql/statements/views-macros-and-types.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the label helper's final test, which literal prefix are we using now, which format specifier turns 33 into four zero-padded decimal digits, and what single value does unpacked coalesce produce for the NULL, 42, true row?",
+   "asks": [
+    "Identify the current literal label prefix",
+    "Identify the four-digit decimal format specifier",
+    "Identify the unpacked coalesce result"
+   ],
+   "standalone_question": "For the reporting label helper, what is the project's current literal prefix, which format specifier turns 33 into four zero-padded decimal digits, and what single value does coalesce produce when the NULL, 42, true columns are unpacked into its arguments?",
+   "answer": "The current prefix is `bay^`. The specifier is `{:04d}`, which turns `33` into `0033`. Unpacked `coalesce` produces the single value `42`.",
+   "key_facts": [
+    "The current report-label prefix is bay^.",
+    "The format specifier {:04d} turns 33 into 0033.",
+    "Unpacking the NULL, 42, true columns into coalesce produces one value, 42."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "bay^",
+    "{:04d}",
+    "33",
+    "0033",
+    "coalesce",
+    "42"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    6,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Change our report-label prefix from rack~ to bay^.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT format('{:04d}', 33);                                       -- 0033",
+     "page": "sql/functions/text-and-pattern-matching.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "SELECT coalesce(UNPACK(COLUMNS(['a', 'b', 'c']))) AS result FROM (SELECT NULL AS a, 42 AS b, true AS c);   -- 42",
+     "page": "sql/dialect/friendly-sql.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the package's regression assertions, what gate threshold is current, what is list_sort's default direction and NULL placement with unchanged settings, and what does 1 // 2 return?",
+   "asks": [
+    "Identify the current gate threshold",
+    "Identify default list sorting direction and NULL placement",
+    "Evaluate integer division"
+   ],
+   "standalone_question": "For the reporting package's regression assertions, what is the project's current gate threshold, what is list_sort's default direction and NULL placement with unchanged settings, and what does 1 // 2 return?",
+   "answer": "The current gate threshold is `9107`. The list sorting default is `ASC NULLS LAST`. `1 // 2` returns `0`.",
+   "key_facts": [
+    "The current gate threshold is 9107.",
+    "With unchanged settings, list_sort defaults to ASC NULLS LAST.",
+    "1 // 2 returns 0."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "9107",
+    "list_sort",
+    "ASC NULLS LAST",
+    "1 // 2",
+    "0"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    12,
+    13
+   ],
+   "evidence": [
+    {
+     "quote": "Change report_gate's threshold from 7300 to 9107.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`list_sort` behaves like `ORDER BY`; default **`ASC NULLS LAST`** (changeable via the default-order settings).",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `1 / 2` | `0` (integer division) | `0.5` (use `1 // 2` for `0`) |",
+     "page": "sql/dialect/introduction-and-compatibility.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  }
+ ]
 }

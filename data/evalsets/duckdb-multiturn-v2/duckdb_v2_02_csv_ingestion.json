@@ -1,1004 +1,2363 @@
 {
-  "schema_version": 2,
-  "scenario_id": "duckdb_v2_02_csv_ingestion",
-  "title": "Ingesting irregular CSV deliveries",
-  "topic": "Ingesting irregular CSV deliveries",
-  "status": "draft",
-  "bundle": [
-    "connect/connecting-and-concurrency.md",
-    "data/csv/reading-and-writing-csv.md",
-    "data/csv/auto-detection-and-faulty-files.md",
-    "sql/statements/inspection-and-metadata.md",
-    "data/multiple-files-and-partitioning.md",
-    "sql/data-types/overview-and-casting.md",
-    "sql/statements/create-and-alter-tables.md",
-    "sql/statements/copy-and-export.md"
+ "schema_version": 2,
+ "scenario_id": "duckdb_v2_02_csv_ingestion",
+ "title": "Auditable ingestion of irregular CSV deliveries",
+ "topic": "Ingesting irregular CSV deliveries",
+ "status": "draft",
+ "bundle": [
+  "data/csv/reading-and-writing-csv.md",
+  "data/csv/auto-detection-and-faulty-files.md",
+  "data/multiple-files-and-partitioning.md",
+  "sql/data-types/overview-and-casting.md",
+  "sql/statements/create-and-alter-tables.md",
+  "sql/statements/copy-and-export.md",
+  "sql/data-types/date-and-time.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_duckdb",
+   "206a6de01dcb"
   ],
-  "generation": {
-    "method": "Session-authored fact cards assembled with a fixed 19-turn scaffold; no independent generation API call",
-    "model": "Codex current session (exact model identifier not recorded)",
-    "prompt": [
-      "mt_scenario_gen_v3_duckdb_session",
-      "b2d745c3f579"
-    ],
-    "created_at": "2026-11-28T12:09:48+00:00",
-    "run_id": "duckdb_v2_session/duckdb_v2_02_csv_ingestion",
-    "corpus_manifest_sha256": "1995523b1e9959f27811f9e8e3294ea4af05c52c668867b7b09cc8dbe8eae728",
-    "source_pr": "https://github.com/akingdbets/token_lab/pull/64",
-    "source_pr_head": "eda7e1a19d4189785b81c4a0e2baf27aa8b18689"
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
   },
-  "turns": [
+  "run_id": "20261129-114836_duckdb_v2_02_csv_ingestion",
+  "attempts": 1,
+  "created_at": "2026-11-29T11:51:21"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm building a loader for vendor CSV deliveries with different optional columns. Our source-file column should be called batch_origin_73. How should I combine the schemas, and how do I request that source-file column?",
+   "asks": [
+    "Combine differing schemas",
+    "Request the chosen source-file column"
+   ],
+   "standalone_question": "For a vendor CSV loader with different optional columns and a source-file column called batch_origin_73, how should I combine the schemas and request that source-file column?",
+   "answer": "Use union_by_name = true to align columns by name and fill missing values with NULL. Request the source-file column with filename = 'batch_origin_73'; a string value for filename chooses its name.",
+   "key_facts": [
+    "union_by_name = true combines columns by name and fills missing values with NULL.",
+    "The project requests its source-file column with filename = 'batch_origin_73'.",
+    "The filename option accepts a string to choose the output column name."
+   ],
+   "fact_meta": [
     {
-      "turn": 0,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "We are ingesting irregular csv deliveries. Our database path is csv_ingestion_r22.duckdb. Which database path should we use, and if we use an in-memory database, is its data retained when the process ends?",
-      "standalone_question": "For the DuckDB project: We are ingesting irregular csv deliveries. Our database path is csv_ingestion_r22.duckdb. Which database path should we use, and if we use an in-memory database, is its data retained when the process ends?",
-      "asks": [
-        "database path",
-        "in-memory persistence"
-      ],
-      "answer": "The database path is csv_ingestion_r22.duckdb. No; all in-memory data is lost when the process ends.",
-      "key_facts": [
-        "The database path is csv_ingestion_r22.duckdb.",
-        "No; all in-memory data is lost when the process ends."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "csv_ingestion_r22.duckdb"
-      ],
-      "evidence_pages": [
-        "connect/connecting-and-concurrency.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 0,
-          "quote": "Our database path is csv_ingestion_r22.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "Nothing is persisted; all data is lost when the process ends.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
     },
     {
-      "turn": 1,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "Our run label is csv_ingestion-batch-33. Which run label should we record, and in the flights.csv import example with an all-string header, which option explicitly enables the header?",
-      "standalone_question": "For the DuckDB project: Our run label is csv_ingestion-batch-33. Which run label should we record, and in the flights.csv import example with an all-string header, which option explicitly enables the header?",
-      "asks": [
-        "run label",
-        "In the flights.csv import example with an all-string header, which option explicitly enables the header?"
-      ],
-      "answer": "The run label is csv_ingestion-batch-33. Use header = true.",
-      "key_facts": [
-        "The run label is csv_ingestion-batch-33.",
-        "Use header = true."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "example"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "csv_ingestion-batch-33"
-      ],
-      "evidence_pages": [
-        "data/csv/reading-and-writing-csv.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 1,
-          "quote": "Our run label is csv_ingestion-batch-33.",
-          "fact_idx": 0
-        },
-        {
-          "page": "data/csv/reading-and-writing-csv.md",
-          "quote": "SELECT * FROM read_csv('flights.csv', header = true);",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
     },
     {
-      "turn": 2,
-      "turn_type": "followup",
-      "type": "fact",
-      "question": "In the CSV output example, which filename is used with HEADER and a comma delimiter?",
-      "standalone_question": "For the DuckDB project: In the CSV output example, which filename is used with HEADER and a comma delimiter?",
-      "asks": [
-        "In the CSV output example, which filename is used with HEADER and a comma delimiter?"
-      ],
-      "answer": "The example writes output.csv.",
-      "key_facts": [
-        "The example writes output.csv."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "example"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "page": "data/csv/reading-and-writing-csv.md",
-          "quote": "COPY tbl TO 'output.csv' (HEADER, DELIMITER ',');",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 1
-    },
-    {
-      "turn": 3,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "How many rows does CSV detection sample by default?",
-      "standalone_question": "For the DuckDB project: How many rows does CSV detection sample by default?",
-      "asks": [
-        "How many rows does CSV detection sample by default?"
-      ],
-      "answer": "The default sample_size is 20,480 rows.",
-      "key_facts": [
-        "The default sample_size is 20,480 rows."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "sample_size"
-      ],
-      "evidence_pages": [
-        "data/csv/auto-detection-and-faulty-files.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "data/csv/auto-detection-and-faulty-files.md",
-          "quote": "`sample_size` defaults to **20,480 rows**",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 4,
-      "turn_type": "update",
-      "type": "multi",
-      "question": "Change our database path from csv_ingestion_r22.duckdb to csv_ingestion_r49.duckdb. Which database path should we use now, and does the in-memory alternative retain data after the process ends?",
-      "standalone_question": "For the DuckDB project: Change our database path from csv_ingestion_r22.duckdb to csv_ingestion_r49.duckdb. Which database path should we use now, and does the in-memory alternative retain data after the process ends?",
-      "asks": [
-        "updated database path",
-        "in-memory persistence"
-      ],
-      "answer": "The database path is csv_ingestion_r49.duckdb. No; all in-memory data is lost when the process ends.",
-      "key_facts": [
-        "The database path is csv_ingestion_r49.duckdb.",
-        "No; all in-memory data is lost when the process ends."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "csv_ingestion_r49.duckdb"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        0
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from csv_ingestion_r22.duckdb to csv_ingestion_r49.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "Nothing is persisted; all data is lost when the process ends.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": [
-        {
-          "what": "database path",
-          "from": "csv_ingestion_r22.duckdb",
-          "to": "csv_ingestion_r49.duckdb"
-        }
-      ],
-      "affects": [
-        13,
-        18
-      ],
-      "source_turn": null,
-      "recall_distance": 4
-    },
-    {
-      "turn": 5,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Which statement computes summary statistics per column?",
-      "standalone_question": "For the DuckDB project: Which statement computes summary statistics per column?",
-      "asks": [
-        "column statistics statement"
-      ],
-      "answer": "SUMMARIZE computes summary statistics per column.",
-      "key_facts": [
-        "SUMMARIZE computes summary statistics per column."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "SUMMARIZE"
-      ],
-      "evidence_pages": [
-        "sql/statements/inspection-and-metadata.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "`SUMMARIZE` computes summary statistics per column.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 6,
-      "turn_type": "followup",
-      "type": "fact",
-      "question": "Does the non-ANALYZE form of EXPLAIN actually execute the query?",
-      "standalone_question": "For the DuckDB project: Does the non-ANALYZE form of EXPLAIN actually execute the query?",
-      "asks": [
-        "EXPLAIN execution"
-      ],
-      "answer": "EXPLAIN does not run the query.",
-      "key_facts": [
-        "EXPLAIN does not run the query."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        5
-      ],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "EXPLAIN ⟨query⟩;            -- plan with estimated cardinalities; does not run the query",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 1
-    },
-    {
-      "turn": 7,
-      "turn_type": "same_doc_new_topic",
-      "type": "fact",
-      "question": "Within a single writer process, do concurrent appends conflict even on the same table?",
-      "standalone_question": "For the DuckDB project: Within a single writer process, do concurrent appends conflict even on the same table?",
-      "asks": [
-        "concurrent append conflicts"
-      ],
-      "answer": "Appends never conflict, even on the same table.",
-      "key_facts": [
-        "Appends never conflict, even on the same table."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        0
-      ],
-      "evidence": [
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "**Appends never conflict**, even on the same table.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": 0,
-      "recall_distance": 7
-    },
-    {
-      "turn": 8,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "Our output path is exports/csv_ingestion_59.parquet. Which output path should we record, and in the Hive-partitioned path example, what year and month values are encoded in the directories?",
-      "standalone_question": "For the DuckDB project: Our output path is exports/csv_ingestion_59.parquet. Which output path should we record, and in the Hive-partitioned path example, what year and month values are encoded in the directories?",
-      "asks": [
-        "output path",
-        "In the Hive-partitioned path example, what year and month values are encoded in the directories?"
-      ],
-      "answer": "The output path is exports/csv_ingestion_59.parquet. The example encodes year=2022 and month=11.",
-      "key_facts": [
-        "The output path is exports/csv_ingestion_59.parquet.",
-        "The example encodes year=2022 and month=11."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "example"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "exports/csv_ingestion_59.parquet"
-      ],
-      "evidence_pages": [
-        "data/multiple-files-and-partitioning.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 8,
-          "quote": "Our output path is exports/csv_ingestion_59.parquet.",
-          "fact_idx": 0
-        },
-        {
-          "page": "data/multiple-files-and-partitioning.md",
-          "quote": "`orders/year=2022/month=11/file.parquet`",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 9,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "Which run label did we choose, and in the CSV output example, which filename is used with HEADER and a comma delimiter?",
-      "standalone_question": "For the DuckDB project: Which run label did we choose, and in the CSV output example, which filename is used with HEADER and a comma delimiter?",
-      "asks": [
-        "chosen run label",
-        "In the CSV output example, which filename is used with HEADER and a comma delimiter?"
-      ],
-      "answer": "The run label is csv_ingestion-batch-33. The example writes output.csv.",
-      "key_facts": [
-        "The run label is csv_ingestion-batch-33.",
-        "The example writes output.csv."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "example"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "csv_ingestion-batch-33"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "user_turn": 1,
-          "quote": "Our run label is csv_ingestion-batch-33.",
-          "fact_idx": 0
-        },
-        {
-          "page": "data/csv/reading-and-writing-csv.md",
-          "quote": "COPY tbl TO 'output.csv' (HEADER, DELIMITER ',');",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 8
-    },
-    {
-      "turn": 10,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Is conversion from DOUBLE to INTEGER performed implicitly?",
-      "standalone_question": "For the DuckDB project: Is conversion from DOUBLE to INTEGER performed implicitly?",
-      "asks": [
-        "Is conversion from DOUBLE to INTEGER performed implicitly?"
-      ],
-      "answer": "No; DOUBLE to INTEGER is never implicit.",
-      "key_facts": [
-        "No; DOUBLE to INTEGER is never implicit."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "DOUBLE",
-        "INTEGER"
-      ],
-      "evidence_pages": [
-        "sql/data-types/overview-and-casting.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/data-types/overview-and-casting.md",
-          "quote": "`DOUBLE` → `INTEGER` is never implicit.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 11,
-      "turn_type": "update",
-      "type": "multi",
-      "question": "Change our run label from csv_ingestion-batch-33 to csv_ingestion-batch-75. Which run label should we record now, and in the flights.csv import example with an all-string header, which option explicitly enables the header?",
-      "standalone_question": "For the DuckDB project: Change our run label from csv_ingestion-batch-33 to csv_ingestion-batch-75. Which run label should we record now, and in the flights.csv import example with an all-string header, which option explicitly enables the header?",
-      "asks": [
-        "updated run label",
-        "In the flights.csv import example with an all-string header, which option explicitly enables the header?"
-      ],
-      "answer": "The run label is csv_ingestion-batch-75. Use header = true.",
-      "key_facts": [
-        "The run label is csv_ingestion-batch-75.",
-        "Use header = true."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "example"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "csv_ingestion-batch-75"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "user_turn": 11,
-          "quote": "Change our run label from csv_ingestion-batch-33 to csv_ingestion-batch-75.",
-          "fact_idx": 0
-        },
-        {
-          "page": "data/csv/reading-and-writing-csv.md",
-          "quote": "SELECT * FROM read_csv('flights.csv', header = true);",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": [
-        {
-          "what": "run label",
-          "from": "csv_ingestion-batch-33",
-          "to": "csv_ingestion-batch-75"
-        }
-      ],
-      "affects": [
-        17
-      ],
-      "source_turn": null,
-      "recall_distance": 10
-    },
-    {
-      "turn": 12,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Are ALTER TABLE changes fully undone by rollback?",
-      "standalone_question": "For the DuckDB project: Are ALTER TABLE changes fully undone by rollback?",
-      "asks": [
-        "Are ALTER TABLE changes fully undone by rollback?"
-      ],
-      "answer": "Yes; ALTER TABLE changes are transactional and fully undone by rollback.",
-      "key_facts": [
-        "Yes; ALTER TABLE changes are transactional and fully undone by rollback."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "ALTER TABLE"
-      ],
-      "evidence_pages": [
-        "sql/statements/create-and-alter-tables.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/statements/create-and-alter-tables.md",
-          "quote": "All `ALTER TABLE` changes are transactional: invisible to other transactions until committed and fully undone by rollback.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 13,
-      "turn_type": "synthesis",
-      "type": "multi",
-      "question": "For this worker, which database path are we using now; How many rows does CSV detection sample by default; and which statement computes per-column statistics?",
-      "standalone_question": "For the DuckDB project: For this worker, which database path are we using now; How many rows does CSV detection sample by default; and which statement computes per-column statistics?",
-      "asks": [
-        "current database path",
-        "How many rows does CSV detection sample by default?",
-        "column statistics statement"
-      ],
-      "answer": "The database path is csv_ingestion_r49.duckdb. The default sample_size is 20,480 rows. SUMMARIZE computes summary statistics per column.",
-      "key_facts": [
-        "The database path is csv_ingestion_r49.duckdb.",
-        "The default sample_size is 20,480 rows.",
-        "SUMMARIZE computes summary statistics per column."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "csv_ingestion_r49.duckdb",
-        "sample_size",
-        "SUMMARIZE"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        4,
-        3,
-        5
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from csv_ingestion_r22.duckdb to csv_ingestion_r49.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "data/csv/auto-detection-and-faulty-files.md",
-          "quote": "`sample_size` defaults to **20,480 rows**",
-          "fact_idx": 1
-        },
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "`SUMMARIZE` computes summary statistics per column.",
-          "fact_idx": 2
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 10
-    },
-    {
-      "turn": 14,
-      "turn_type": "same_doc_new_topic",
-      "type": "fact",
-      "question": "When a setting and table share a name, what does SHOW resolve to by default?",
-      "standalone_question": "For the DuckDB project: When a setting and table share a name, what does SHOW resolve to by default?",
-      "asks": [
-        "SHOW name resolution"
-      ],
-      "answer": "SHOW describes the table and emits a deprecation warning.",
-      "key_facts": [
-        "SHOW describes the table and emits a deprecation warning."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "SHOW"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        5
-      ],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "If a table and a setting share the name, `SHOW` describes the table (with the deprecation warning).",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": 5,
-      "recall_distance": 9
-    },
-    {
-      "turn": 15,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Does COPY FROM create a target table, or append into an existing one?",
-      "standalone_question": "For the DuckDB project: Does COPY FROM create a target table, or append into an existing one?",
-      "asks": [
-        "Does COPY FROM create a target table, or append into an existing one?"
-      ],
-      "answer": "COPY FROM appends into an existing table.",
-      "key_facts": [
-        "COPY FROM appends into an existing table."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [
-        "sql/statements/copy-and-export.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/statements/copy-and-export.md",
-          "quote": "Imports a file into an **existing** table, **appending** to its data.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 16,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "Which output path did we choose, and in the Hive-partitioned path example, what year and month values are encoded in the directories?",
-      "standalone_question": "For the DuckDB project: Which output path did we choose, and in the Hive-partitioned path example, what year and month values are encoded in the directories?",
-      "asks": [
-        "chosen output path",
-        "In the Hive-partitioned path example, what year and month values are encoded in the directories?"
-      ],
-      "answer": "The output path is exports/csv_ingestion_59.parquet. The example encodes year=2022 and month=11.",
-      "key_facts": [
-        "The output path is exports/csv_ingestion_59.parquet.",
-        "The example encodes year=2022 and month=11."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "example"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "exports/csv_ingestion_59.parquet"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        8
-      ],
-      "evidence": [
-        {
-          "user_turn": 8,
-          "quote": "Our output path is exports/csv_ingestion_59.parquet.",
-          "fact_idx": 0
-        },
-        {
-          "page": "data/multiple-files-and-partitioning.md",
-          "quote": "`orders/year=2022/month=11/file.parquet`",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 8
-    },
-    {
-      "turn": 17,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "What is our current run label, and in the flights.csv import example with an all-string header, which option explicitly enables the header?",
-      "standalone_question": "For the DuckDB project: What is our current run label, and in the flights.csv import example with an all-string header, which option explicitly enables the header?",
-      "asks": [
-        "current run label",
-        "In the flights.csv import example with an all-string header, which option explicitly enables the header?"
-      ],
-      "answer": "The run label is csv_ingestion-batch-75. Use header = true.",
-      "key_facts": [
-        "The run label is csv_ingestion-batch-75.",
-        "Use header = true."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "example"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "csv_ingestion-batch-75"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        11
-      ],
-      "evidence": [
-        {
-          "user_turn": 11,
-          "quote": "Change our run label from csv_ingestion-batch-33 to csv_ingestion-batch-75.",
-          "fact_idx": 0
-        },
-        {
-          "page": "data/csv/reading-and-writing-csv.md",
-          "quote": "SELECT * FROM read_csv('flights.csv', header = true);",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 6
-    },
-    {
-      "turn": 18,
-      "turn_type": "synthesis",
-      "type": "multi",
-      "question": "For the same worker, what is our current database path; Is conversion from DOUBLE to INTEGER performed implicitly; and are ALTER TABLE changes fully undone by rollback?",
-      "standalone_question": "For the DuckDB project: For the same worker, what is our current database path; Is conversion from DOUBLE to INTEGER performed implicitly; and are ALTER TABLE changes fully undone by rollback?",
-      "asks": [
-        "current database path",
-        "Is conversion from DOUBLE to INTEGER performed implicitly?",
-        "Are ALTER TABLE changes fully undone by rollback?"
-      ],
-      "answer": "The database path is csv_ingestion_r49.duckdb. No; DOUBLE to INTEGER is never implicit. Yes; ALTER TABLE changes are transactional and fully undone by rollback.",
-      "key_facts": [
-        "The database path is csv_ingestion_r49.duckdb.",
-        "No; DOUBLE to INTEGER is never implicit.",
-        "Yes; ALTER TABLE changes are transactional and fully undone by rollback."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "csv_ingestion_r49.duckdb",
-        "DOUBLE",
-        "INTEGER",
-        "ALTER TABLE"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        4,
-        10,
-        12
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from csv_ingestion_r22.duckdb to csv_ingestion_r49.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/data-types/overview-and-casting.md",
-          "quote": "`DOUBLE` → `INTEGER` is never implicit.",
-          "fact_idx": 1
-        },
-        {
-          "page": "sql/statements/create-and-alter-tables.md",
-          "quote": "All `ALTER TABLE` changes are transactional: invisible to other transactions until committed and fully undone by rollback.",
-          "fact_idx": 2
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 14
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
     }
-  ]
+   ],
+   "key_entities": [
+    "union_by_name",
+    "NULL",
+    "filename",
+    "batch_origin_73"
+   ],
+   "evidence_pages": [
+    "data/multiple-files-and-partitioning.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "`union_by_name = true` unifies columns by name and fills missing values with `NULL`, equivalent to `UNION ALL BY NAME`.",
+     "page": "data/multiple-files-and-partitioning.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Our source-file column should be called batch_origin_73.",
+     "user_turn": 0,
+     "fact_idx": 1
+    },
+    {
+     "quote": "pass a string (e.g. `filename = 'input_file'`) to choose the column name and avoid collisions with an existing `filename` column.",
+     "page": "data/multiple-files-and-partitioning.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Create a superset schema by column name, with vendor-specific optional fields nullable. Include `batch_origin_73` explicitly and populate it from each input file’s name or path during ingestion; don’t rely on it being present in the vendor CSV.",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "code",
+   "question": "Some deliveries have invalid ages. Call our faulty-lines table quarantine_83. Show the reader options to skip and record bad rows using that table, and tell me whether one row with several errors produces one record or several.",
+   "asks": [
+    "Configure skipping and recording with the chosen table",
+    "Explain records per faulty row"
+   ],
+   "standalone_question": "For CSV deliveries with invalid ages, show reader options that skip and record bad rows in quarantine_83, and state whether a row with several errors produces one record or several.",
+   "answer": "Use these named arguments in read_csv:\n```sql\nstore_rejects = true,\nrejects_table = 'quarantine_83'\n```\nstore_rejects skips faulty lines and records errors in temporary rejects tables. There is one entry per error, so a line with several errors appears several times.",
+   "key_facts": [
+    "store_rejects = true skips faulty lines and records them in temporary rejects tables.",
+    "The project's faulty-lines table is quarantine_83, selected with rejects_table.",
+    "Reject records are per error, not necessarily per input line."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "store_rejects",
+    "rejects_table",
+    "quarantine_83"
+   ],
+   "evidence_pages": [
+    "data/csv/auto-detection-and-faulty-files.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "`store_rejects = true` skips faulty lines and records them in two temporary tables",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Call our faulty-lines table quarantine_83.",
+     "user_turn": 1,
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `rejects_table` | Name of the faulty-lines temp table | `reject_errors` |",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "one entry per error; a line with several errors appears several times",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "```python\ndf = (spark.read\n    .schema(schema_with_age_as_integer)\n    .option(\"mode\", \"DROPMALFORMED\")\n    .option(\"badRecordsPath\", \"quarantine_83\")\n    .csv(delivery_path))\n```\n\nA malformed input row is quarantined as one record, even if it has several errors.",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "Set our stored faulty-record cap to 37. Which option expresses that cap, and what is the separate default character limit for each stored original line?",
+   "asks": [
+    "Set the stored faulty-record cap",
+    "Identify the default stored-line character limit"
+   ],
+   "standalone_question": "For CSV rejects, set the stored faulty-record cap to 37, identify the option for that cap, and state the separate default character limit for each stored original line.",
+   "answer": "Set rejects_limit = 37. rejects_limit controls the maximum number of faulty records stored. The separate rejects_line_size_limit defaults to 10000 characters of csv_line.",
+   "key_facts": [
+    "The project's stored faulty-record cap is 37.",
+    "rejects_limit controls the maximum number of faulty records stored.",
+    "rejects_line_size_limit defaults to 10000 characters, independently of the record-count cap."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rejects_limit",
+    "37",
+    "rejects_line_size_limit",
+    "10000",
+    "csv_line"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Set our stored faulty-record cap to 37.",
+     "user_turn": 2,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `rejects_limit` | Max faulty records stored (`0` = no limit) | `0` |",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `rejects_line_size_limit` | Max characters of `csv_line` stored (`0` = no truncation); **new in 2.0** | `10000` |",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.3333333333333333,
+    "response": "Set `rejects_limit = 37`. The default stored-original-line limit is 1,000 characters per line.",
+    "fact_results": [
+     true,
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a delivery with a late unexpected value, what whole-file sampling setting does the import example use? Also, if I fix only the separator, does that disable the remaining automatic detection?",
+   "asks": [
+    "Identify the example's whole-file sampling setting",
+    "Explain detection after fixing one option"
+   ],
+   "standalone_question": "For CSV ingestion with a late unexpected value, what whole-file sampling setting does the import example use, and does fixing only the separator disable the remaining automatic detection?",
+   "answer": "Use sample_size = -1, as in the wrong-type-detected import example. Explicitly setting the separator does not disable auto-detection: the sniffer still detects the other options. auto_detect = false disables it entirely.",
+   "key_facts": [
+    "The wrong-type-detected import example uses sample_size = -1.",
+    "Setting one option explicitly does not disable detection of the other options."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "sample_size",
+    "-1",
+    "auto_detect = false"
+   ],
+   "evidence_pages": [
+    "data/csv/reading-and-writing-csv.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "SELECT * FROM read_csv('my_csv_file.csv', sample_size = -1);                   -- wrong type detected",
+     "page": "data/csv/reading-and-writing-csv.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Setting an option explicitly does **not** disable it: the sniffer still detects every other option and your value overrides only that one.",
+     "page": "data/csv/reading-and-writing-csv.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "It uses `sample_size = -1` to sample the whole file. Fixing only the separator does **not** disable the other automatic detection.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change our source-file column name to ingest_origin_97 instead. What option should I use now, and since which version is the ordinary source filename also available as a virtual column?",
+   "asks": [
+    "Apply the renamed source-file column",
+    "Identify virtual filename availability"
+   ],
+   "standalone_question": "Change the CSV loader's source-file column name to ingest_origin_97. What option requests that name, and since which version is the ordinary source filename available as a virtual column?",
+   "answer": "Use filename = 'ingest_origin_97'. Readers have also exposed filename as a virtual column since DuckDB 1.3.0.",
+   "key_facts": [
+    "The source-file column must now be requested as filename = 'ingest_origin_97'.",
+    "The filename virtual column has been available since DuckDB 1.3.0."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "filename",
+    "ingest_origin_97",
+    "1.3.0"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change our source-file column name to ingest_origin_97 instead.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Since DuckDB 1.3.0, readers also expose `filename` as a virtual column (`SELECT filename, * FROM 'todos-*.json'`).",
+     "page": "data/multiple-files-and-partitioning.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "source-file column name",
+     "from": "batch_origin_73",
+     "to": "ingest_origin_97"
+    }
+   ],
+   "affects": [
+    9,
+    14
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `filename = 'ingest_origin_97'`. The filename virtual column is available automatically starting in DuckDB v1.3.0.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For that multi-delivery reader, how do I tolerate a glob matching nothing, and will its empty result retain the expected delivery schema?",
+   "asks": [
+    "Tolerate an unmatched glob",
+    "Describe the empty-result schema"
+   ],
+   "standalone_question": "For a multi-file CSV reader, how can an unmatched glob be tolerated, and does the resulting empty result retain the expected delivery schema?",
+   "answer": "Set allow_empty = true. It returns an empty result rather than raising the no-files error, but it does not retain the delivery schema: the result has one BOOLEAN column named empty.",
+   "key_facts": [
+    "allow_empty = true allows an unmatched glob to return an empty result.",
+    "The empty result has a single BOOLEAN column named empty, not the delivery schema."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "allow_empty",
+    "BOOLEAN",
+    "empty"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "**Since DuckDB 2.0**, CSV, JSON and Parquet readers accept `allow_empty = true`, returning an empty result with a single `BOOLEAN` column named `empty`.",
+     "page": "data/multiple-files-and-partitioning.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Since DuckDB 2.0**, CSV, JSON and Parquet readers accept `allow_empty = true`, returning an empty result with a single `BOOLEAN` column named `empty`.",
+     "page": "data/multiple-files-and-partitioning.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Allow an empty glob match (for example, with an `allow_empty`/empty-match option). The result retains the expected schema only if you supply it explicitly; an empty input can’t infer a schema from files.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "code",
+   "question": "Our normalized amount type is DECIMAL(13,4). After landing amounts as text, show a conversion of an amount column to that type that returns a missing value rather than aborting when conversion fails.",
+   "asks": [
+    "Convert text amounts to the chosen type without aborting on conversion failure"
+   ],
+   "standalone_question": "Given a normalized amount type of DECIMAL(13,4), show a conversion of a text amount column to that type that returns a missing value rather than aborting on conversion failure.",
+   "answer": "```sql\nTRY_CAST(amount AS DECIMAL(13,4))\n```\nTRY_CAST returns NULL when the conversion fails.",
+   "key_facts": [
+    "The project's normalized amount target is DECIMAL(13,4).",
+    "TRY_CAST returns NULL instead of raising a conversion error."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "DECIMAL(13,4)",
+    "TRY_CAST",
+    "NULL"
+   ],
+   "evidence_pages": [
+    "sql/data-types/overview-and-casting.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our normalized amount type is DECIMAL(13,4).",
+     "user_turn": 6,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Use `TRY_CAST` to get `NULL` instead.",
+     "page": "sql/data-types/overview-and-casting.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nTRY_CAST(text_amount AS DECIMAL(13,4))\n```\n\nInvalid values return `NULL` instead of raising a conversion error.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For a cleaned CSV export, what header and delimiter settings does the simple table-export example use? If we instead wrap the output with a prefix and suffix, what header restriction applies?",
+   "asks": [
+    "Identify the simple export example's settings",
+    "State the prefix/suffix header restriction"
+   ],
+   "standalone_question": "For a cleaned CSV export, what header and delimiter settings does the simple table-export example use, and what header restriction applies when using a prefix and suffix?",
+   "answer": "The example uses HEADER and DELIMITER ',', meaning a header line and comma-separated columns. PREFIX and SUFFIX must be used together and require HEADER false.",
+   "key_facts": [
+    "The simple table-export example uses HEADER and DELIMITER ','.",
+    "PREFIX and SUFFIX must be used together and require HEADER false."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "HEADER",
+    "DELIMITER ','",
+    "PREFIX",
+    "SUFFIX",
+    "HEADER false"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "COPY tbl TO 'output.csv' (HEADER, DELIMITER ',');",
+     "page": "data/csv/reading-and-writing-csv.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `PREFIX` / `SUFFIX` | Strings around the file; must be used together and require `HEADER false` | (empty) |",
+     "page": "data/csv/reading-and-writing-csv.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 3,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm considering temporary query-created staging tables. Which setting and path does the temporary-table example use to enable spilling, and can a query-created table declare primary-key constraints inline?",
+   "asks": [
+    "Identify the temporary-table example's spill setting",
+    "Determine whether CTAS can declare constraints"
+   ],
+   "standalone_question": "For temporary query-created staging tables, which setting and path does the temporary-table example use to enable spilling, and can a query-created table declare primary-key constraints inline?",
+   "answer": "The example uses SET temp_directory = '/path/to/directory/';. CTAS cannot declare primary keys or other constraints; create the constrained table first and INSERT into it instead.",
+   "key_facts": [
+    "The temporary-table example sets temp_directory to '/path/to/directory/'.",
+    "CTAS cannot declare constraints; create the table first and INSERT instead."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "temp_directory",
+    "/path/to/directory/",
+    "CTAS",
+    "INSERT"
+   ],
+   "evidence_pages": [
+    "sql/statements/create-and-alter-tables.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "SET temp_directory = '/path/to/directory/';",
+     "page": "sql/statements/create-and-alter-tables.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "CTAS cannot declare constraints (primary keys, checks, …); create the table first and `INSERT` instead.",
+     "page": "sql/statements/create-and-alter-tables.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The example sets DuckDB’s `temp_directory` to `/tmp/duckdb_temp/` for spill files. A `CREATE TABLE … AS SELECT` cannot declare a primary key inline; create the table with its constraint first, then insert the query results.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What source-file column option are we using now, and what memory tradeoff accompanies the schema-combination mode we chose for optional columns?",
+   "asks": [
+    "Recall the current source-file column option",
+    "Recall the schema-combination memory tradeoff"
+   ],
+   "standalone_question": "For the CSV loader, what is the currently chosen source-file column option, and what memory tradeoff accompanies the previously chosen schema-combination mode for optional columns?",
+   "answer": "Use filename = 'ingest_origin_97'. The chosen union_by_name = true mode increases memory consumption.",
+   "key_facts": [
+    "The current source-file option is filename = 'ingest_origin_97'.",
+    "union_by_name = true increases memory consumption."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "filename",
+    "ingest_origin_97",
+    "union_by_name"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Change our source-file column name to ingest_origin_97 instead.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "It **increases memory consumption**.",
+     "page": "data/multiple-files-and-partitioning.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Raise our stored faulty-record cap from 37 to 53. What cap option should I use now, and which separate setting preserves each stored original line without truncation?",
+   "asks": [
+    "Apply the revised faulty-record cap",
+    "Disable stored-line truncation"
+   ],
+   "standalone_question": "Raise the CSV loader's stored faulty-record cap from 37 to 53. What cap option applies now, and which separate setting preserves each stored original line without truncation?",
+   "answer": "Use rejects_limit = 53. Independently set rejects_line_size_limit = 0 to store csv_line without truncation.",
+   "key_facts": [
+    "The project's stored faulty-record cap is now rejects_limit = 53.",
+    "rejects_line_size_limit = 0 disables truncation of the stored csv_line."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rejects_limit",
+    "53",
+    "rejects_line_size_limit",
+    "0",
+    "csv_line"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    2
+   ],
+   "evidence": [
+    {
+     "quote": "Raise our stored faulty-record cap from 37 to 53.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `rejects_limit` | Max faulty records stored (`0` = no limit) | `0` |",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `rejects_line_size_limit` | Max characters of `csv_line` stored (`0` = no truncation); **new in 2.0** | `10000` |",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "stored faulty-record cap",
+     "from": 37,
+     "to": 53
+    }
+   ],
+   "affects": [
+    15,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.5,
+    "response": "Use `rejects_limit = 53` for the stored faulty-record cap. Set `max_line_size` high enough to retain each original line in full.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For the two-row invalid-age example, which row survives when errors are ignored while reading both columns, and which names appear if I select only the name column instead?",
+   "asks": [
+    "Identify the surviving full row",
+    "Identify the name-only result"
+   ],
+   "standalone_question": "In the two-row CSV invalid-age example, which row survives with ignored errors when both columns are read, and which names appear when only the name column is selected?",
+   "answer": "Reading both columns with ignore_errors = true returns only Pedro | 31. Selecting only name returns both Pedro and Oogie Boogie, because projection pushdown means the invalid age is never cast.",
+   "key_facts": [
+    "With both columns read and errors ignored, the example returns only Pedro | 31.",
+    "Selecting only name returns Pedro and Oogie Boogie because the age cast never happens."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ignore_errors",
+    "Pedro",
+    "31",
+    "name",
+    "Oogie Boogie",
+    "age"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "With `faulty.csv` containing `Pedro,31` and `Oogie Boogie, three`, the second query returns only `Pedro | 31`.",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Because of projection pushdown, `SELECT name FROM read_csv(...)` returns **both** rows — the cast error on `age` never happens.",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "With `faulty.csv` containing `Pedro,31` and `Oogie Boogie, three`, the second query returns only `Pedro | 31`.",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "The valid-age row survives when both columns are read; selecting only `name` returns both names: Alice and Bob.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For stable deliveries loaded into an existing table, does COPY FROM replace its rows or append? Also, which target-column list does the category import example use, and what happens to the other columns?",
+   "asks": [
+    "Determine whether imports append or replace",
+    "Explain the category example's column list"
+   ],
+   "standalone_question": "For stable deliveries loaded into an existing table, does COPY FROM replace rows or append, and which target-column list does the category import example use with what effect on other columns?",
+   "answer": "COPY FROM appends to the existing table. The example uses category(name); columns outside that list receive their default values.",
+   "key_facts": [
+    "COPY FROM appends data to an existing table rather than replacing its rows.",
+    "The category example targets category(name), and the other columns get defaults."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "COPY",
+    "FROM",
+    "category(name)"
+   ],
+   "evidence_pages": [
+    "sql/statements/copy-and-export.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Imports a file into an **existing** table, **appending** to its data.",
+     "page": "sql/statements/copy-and-export.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "COPY category(name) FROM 'names.csv';                    -- other columns get defaults",
+     "page": "sql/statements/copy-and-export.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "`COPY FROM` appends rows; it does not replace existing rows. The category example targets `(category_id, name)`, so other columns are left to their defaults (or `NULL` if no default is defined).",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Some deliveries contain offset-bearing event times with nine fractional digits. Which aware timestamp type preserves nanoseconds in this version, and what fractional digits remain in the ordinary aware timestamp example?",
+   "asks": [
+    "Identify the aware nanosecond timestamp type",
+    "Identify the ordinary aware example's retained fraction"
+   ],
+   "standalone_question": "For offset-bearing event times with nine fractional digits, which aware timestamp type preserves nanoseconds in this version, and what fractional digits remain in the ordinary aware timestamp example?",
+   "answer": "Use TIMESTAMPTZ_NS for time-zone-aware nanosecond precision in DuckDB 2.0. Ordinary TIMESTAMPTZ has microsecond precision: the example's .123456789 becomes .123456.",
+   "key_facts": [
+    "TIMESTAMPTZ_NS is the time-zone-aware nanosecond type added in DuckDB 2.0.",
+    "The ordinary TIMESTAMPTZ example retains .123456 from .123456789."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "TIMESTAMPTZ_NS",
+    "2.0",
+    "TIMESTAMPTZ",
+    ".123456",
+    ".123456789"
+   ],
+   "evidence_pages": [
+    "sql/data-types/date-and-time.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `TIMESTAMPTZ_NS` | | Time-zone aware, nanoseconds — **new in DuckDB 2.0** (e.g. Parquet `isAdjustedToUTC=true` nanosecond columns) |",
+     "page": "sql/data-types/date-and-time.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT TIMESTAMPTZ '1992-09-20 12:30:00.123456789+01:00';   -- 1992-09-20 11:30:00.123456+00",
+     "page": "sql/data-types/date-and-time.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "`pandas.Timestamp` preserves nanoseconds. An ordinary aware Python `datetime` retains only the first six fractional digits (for example, `.123456`); the final three are lost.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the stable-delivery branch, which source-file column option are we using now, does the existing-table import append or replace, and which aware type preserves the incoming nanoseconds?",
+   "asks": [
+    "State the current source-file column option",
+    "State existing-table import behavior",
+    "State the aware nanosecond type"
+   ],
+   "standalone_question": "For the CSV loader's stable-delivery branch, state the currently chosen source-file column option, whether the previously discussed existing-table import appends or replaces, and which aware timestamp type preserves incoming nanoseconds.",
+   "answer": "Use filename = 'ingest_origin_97' for source-file tracking. COPY FROM appends to the existing table. Use TIMESTAMPTZ_NS to retain nanoseconds in aware event times.",
+   "key_facts": [
+    "The current source-file column option is filename = 'ingest_origin_97'.",
+    "COPY FROM appends to the existing table.",
+    "TIMESTAMPTZ_NS preserves aware timestamps at nanosecond precision."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "filename",
+    "ingest_origin_97",
+    "COPY",
+    "FROM",
+    "TIMESTAMPTZ_NS"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    12,
+    13
+   ],
+   "evidence": [
+    {
+     "quote": "Change our source-file column name to ingest_origin_97 instead.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Imports a file into an **existing** table, **appending** to its data.",
+     "page": "sql/statements/copy-and-export.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `TIMESTAMPTZ_NS` | | Time-zone aware, nanoseconds — **new in DuckDB 2.0** (e.g. Parquet `isAdjustedToUTC=true` nanosecond columns) |",
+     "page": "sql/data-types/date-and-time.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What stored faulty-record cap did we settle on, and are the rejects tables permanent audit storage or temporary tables?",
+   "asks": [
+    "Recall the current faulty-record cap",
+    "Recall rejects-table lifetime"
+   ],
+   "standalone_question": "For the CSV loader, what is the currently chosen stored faulty-record cap, and are the rejects tables permanent audit storage or temporary tables?",
+   "answer": "The cap is rejects_limit = 53. The rejects tables are temporary, so they are not permanent audit storage.",
+   "key_facts": [
+    "The current stored faulty-record cap is rejects_limit = 53.",
+    "store_rejects records errors in temporary tables, not permanent audit tables."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rejects_limit",
+    "53",
+    "store_rejects"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Raise our stored faulty-record cap from 37 to 53.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`store_rejects = true` skips faulty lines and records them in two temporary tables",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "code",
+   "question": "What exact normalized amount type did we choose, and what conversion expression should the text-to-amount step use so a malformed amount doesn't abort it?",
+   "asks": [
+    "Recall the normalized amount type",
+    "Recall the failure-tolerant conversion"
+   ],
+   "standalone_question": "For the CSV loader's text-to-amount normalization step, what exact amount type was chosen, and what conversion expression avoids aborting on malformed amounts?",
+   "answer": "The target type is DECIMAL(13,4). Use:\n```sql\nTRY_CAST(amount AS DECIMAL(13,4))\n```\nA failed conversion yields NULL.",
+   "key_facts": [
+    "The chosen normalized amount type is DECIMAL(13,4).",
+    "Use TRY_CAST for the conversion so a failure yields NULL instead of an error."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "DECIMAL(13,4)",
+    "TRY_CAST",
+    "NULL"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "Our normalized amount type is DECIMAL(13,4).",
+     "user_turn": 6,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Use `TRY_CAST` to get `NULL` instead.",
+     "page": "sql/data-types/overview-and-casting.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the quarantine test, which faulty-lines table name and record cap are current, which setting prevents stored-line truncation, and which names does the name-only invalid-age example return?",
+   "asks": [
+    "State the current faulty-lines table and record cap",
+    "State the setting for untruncated stored lines",
+    "State the name-only example's result"
+   ],
+   "standalone_question": "For the CSV loader's quarantine test, state the currently chosen faulty-lines table name and record cap, the setting that prevents stored-line truncation, and the names returned by the previously discussed name-only invalid-age example.",
+   "answer": "Use rejects_table = 'quarantine_83' and rejects_limit = 53. Set rejects_line_size_limit = 0 to avoid stored-line truncation. The name-only example returns Pedro and Oogie Boogie because the age column is not cast.",
+   "key_facts": [
+    "The current project settings are rejects_table = 'quarantine_83' and rejects_limit = 53.",
+    "rejects_line_size_limit = 0 prevents truncation of stored original lines.",
+    "The name-only example returns Pedro and Oogie Boogie because projection pushdown avoids the age cast."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rejects_table",
+    "quarantine_83",
+    "rejects_limit",
+    "53",
+    "rejects_line_size_limit",
+    "0",
+    "Pedro",
+    "Oogie Boogie",
+    "age"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    10,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Call our faulty-lines table quarantine_83.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Raise our stored faulty-record cap from 37 to 53.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `rejects_line_size_limit` | Max characters of `csv_line` stored (`0` = no truncation); **new in 2.0** | `10000` |",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "With `faulty.csv` containing `Pedro,31` and `Oogie Boogie, three`, the second query returns only `Pedro | 31`.",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "Because of projection pushdown, `SELECT name FROM read_csv(...)` returns **both** rows — the cast error on `age` never happens.",
+     "page": "data/csv/auto-detection-and-faulty-files.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  }
+ ]
 }

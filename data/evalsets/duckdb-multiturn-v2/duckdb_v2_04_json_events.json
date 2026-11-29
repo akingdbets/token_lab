@@ -1,1004 +1,2343 @@
 {
-  "schema_version": 2,
-  "scenario_id": "duckdb_v2_04_json_events",
-  "title": "Loading and normalizing JSON events",
-  "topic": "Loading and normalizing JSON events",
-  "status": "draft",
-  "bundle": [
-    "connect/connecting-and-concurrency.md",
-    "data/json/loading-and-writing-json.md",
-    "data/json/json-type-and-functions.md",
-    "sql/statements/inspection-and-metadata.md",
-    "sql/functions/list-array-and-lambda.md",
-    "sql/data-types/nested-types.md",
-    "sql/expressions.md",
-    "sql/data-types/variant-and-geometry.md"
+ "schema_version": 2,
+ "scenario_id": "duckdb_v2_04_json_events",
+ "title": "An event landing and normalization pipeline",
+ "topic": "Loading and normalizing JSON events",
+ "status": "draft",
+ "bundle": [
+  "data/json/loading-and-writing-json.md",
+  "data/json/json-type-and-functions.md",
+  "sql/functions/list-array-and-lambda.md",
+  "sql/data-types/nested-types.md",
+  "sql/expressions.md",
+  "sql/data-types/variant-and-geometry.md",
+  "sql/functions/struct-map-and-union.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_duckdb",
+   "206a6de01dcb"
   ],
-  "generation": {
-    "method": "Session-authored fact cards assembled with a fixed 19-turn scaffold; no independent generation API call",
-    "model": "Codex current session (exact model identifier not recorded)",
-    "prompt": [
-      "mt_scenario_gen_v3_duckdb_session",
-      "b2d745c3f579"
-    ],
-    "created_at": "2026-11-28T12:09:48+00:00",
-    "run_id": "duckdb_v2_session/duckdb_v2_04_json_events",
-    "corpus_manifest_sha256": "1995523b1e9959f27811f9e8e3294ea4af05c52c668867b7b09cc8dbe8eae728",
-    "source_pr": "https://github.com/akingdbets/token_lab/pull/64",
-    "source_pr_head": "eda7e1a19d4189785b81c4a0e2baf27aa8b18689"
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
   },
-  "turns": [
+  "run_id": "20261129-114836_duckdb_v2_04_json_events",
+  "attempts": 2,
+  "created_at": "2026-11-29T11:53:47"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm building an event normalization pipeline. Our input glob is 'dropzone/otter-*.ndjson' and our landing table is otter_raw. Show the landing-table creation SQL that preserves each event as JSON without schema detection.",
+   "asks": [
+    "Create the configured raw JSON landing table"
+   ],
+   "standalone_question": "Create an event landing table using input glob 'dropzone/otter-*.ndjson' and table name otter_raw, preserving each event as JSON without schema detection.",
+   "answer": "CREATE TABLE otter_raw AS\nSELECT * FROM read_ndjson_objects('dropzone/otter-*.ndjson');\n\nThe raw-object reader returns each value in a JSON column without detecting a relational schema.",
+   "key_facts": [
+    "Use input glob 'dropzone/otter-*.ndjson' and landing table otter_raw.",
+    "read_ndjson_objects reads newline-delimited values as a JSON column without schema detection."
+   ],
+   "fact_meta": [
     {
-      "turn": 0,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "We are loading and normalizing json events. Our database path is json_events_r24.duckdb. Which database path should we use, and if we use an in-memory database, is its data retained when the process ends?",
-      "standalone_question": "For the DuckDB project: We are loading and normalizing json events. Our database path is json_events_r24.duckdb. Which database path should we use, and if we use an in-memory database, is its data retained when the process ends?",
-      "asks": [
-        "database path",
-        "in-memory persistence"
-      ],
-      "answer": "The database path is json_events_r24.duckdb. No; all in-memory data is lost when the process ends.",
-      "key_facts": [
-        "The database path is json_events_r24.duckdb.",
-        "No; all in-memory data is lost when the process ends."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "json_events_r24.duckdb"
-      ],
-      "evidence_pages": [
-        "connect/connecting-and-concurrency.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 0,
-          "quote": "Our database path is json_events_r24.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "Nothing is persisted; all data is lost when the process ends.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
     },
     {
-      "turn": 1,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "Our run label is json_events-batch-35. Which run label should we record, and which JSON reader returns each raw JSON value without schema detection?",
-      "standalone_question": "For the DuckDB project: Our run label is json_events-batch-35. Which run label should we record, and which JSON reader returns each raw JSON value without schema detection?",
-      "asks": [
-        "run label",
-        "Which JSON reader returns each raw JSON value without schema detection?"
-      ],
-      "answer": "The run label is json_events-batch-35. read_json_objects returns each value as a JSON column without schema detection.",
-      "key_facts": [
-        "The run label is json_events-batch-35.",
-        "read_json_objects returns each value as a JSON column without schema detection."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "json_events-batch-35",
-        "JSON"
-      ],
-      "evidence_pages": [
-        "data/json/loading-and-writing-json.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 1,
-          "quote": "Our run label is json_events-batch-35.",
-          "fact_idx": 0
-        },
-        {
-          "page": "data/json/loading-and-writing-json.md",
-          "quote": "`read_json_objects(filename)` returns each JSON value as a `JSON` column without schema detection",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 2,
-      "turn_type": "followup",
-      "type": "fact",
-      "question": "Does JSON extraction use 0-based or 1-based indexes?",
-      "standalone_question": "For the DuckDB project: Does JSON extraction use 0-based or 1-based indexes?",
-      "asks": [
-        "Does JSON extraction use 0-based or 1-based indexes?"
-      ],
-      "answer": "JSON uses 0-based indexing.",
-      "key_facts": [
-        "JSON uses 0-based indexing."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "page": "data/json/loading-and-writing-json.md",
-          "quote": "**JSON uses 0-based indexing**",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 1
-    },
-    {
-      "turn": 3,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "How is the JSON logical type physically stored?",
-      "standalone_question": "For the DuckDB project: How is the JSON logical type physically stored?",
-      "asks": [
-        "How is the JSON logical type physically stored?"
-      ],
-      "answer": "JSON is physically stored as VARCHAR.",
-      "key_facts": [
-        "JSON is physically stored as VARCHAR."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "JSON",
-        "VARCHAR"
-      ],
-      "evidence_pages": [
-        "data/json/json-type-and-functions.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "data/json/json-type-and-functions.md",
-          "quote": "`JSON` is logically a `VARCHAR` restricted to valid JSON, and is physically stored as `VARCHAR`.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 4,
-      "turn_type": "update",
-      "type": "multi",
-      "question": "Change our database path from json_events_r24.duckdb to json_events_r51.duckdb. Which database path should we use now, and does the in-memory alternative retain data after the process ends?",
-      "standalone_question": "For the DuckDB project: Change our database path from json_events_r24.duckdb to json_events_r51.duckdb. Which database path should we use now, and does the in-memory alternative retain data after the process ends?",
-      "asks": [
-        "updated database path",
-        "in-memory persistence"
-      ],
-      "answer": "The database path is json_events_r51.duckdb. No; all in-memory data is lost when the process ends.",
-      "key_facts": [
-        "The database path is json_events_r51.duckdb.",
-        "No; all in-memory data is lost when the process ends."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "json_events_r51.duckdb"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        0
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from json_events_r24.duckdb to json_events_r51.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "Nothing is persisted; all data is lost when the process ends.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": [
-        {
-          "what": "database path",
-          "from": "json_events_r24.duckdb",
-          "to": "json_events_r51.duckdb"
-        }
-      ],
-      "affects": [
-        13,
-        18
-      ],
-      "source_turn": null,
-      "recall_distance": 4
-    },
-    {
-      "turn": 5,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Which statement computes summary statistics per column?",
-      "standalone_question": "For the DuckDB project: Which statement computes summary statistics per column?",
-      "asks": [
-        "column statistics statement"
-      ],
-      "answer": "SUMMARIZE computes summary statistics per column.",
-      "key_facts": [
-        "SUMMARIZE computes summary statistics per column."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "SUMMARIZE"
-      ],
-      "evidence_pages": [
-        "sql/statements/inspection-and-metadata.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "`SUMMARIZE` computes summary statistics per column.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 6,
-      "turn_type": "followup",
-      "type": "fact",
-      "question": "Does the non-ANALYZE form of EXPLAIN actually execute the query?",
-      "standalone_question": "For the DuckDB project: Does the non-ANALYZE form of EXPLAIN actually execute the query?",
-      "asks": [
-        "EXPLAIN execution"
-      ],
-      "answer": "EXPLAIN does not run the query.",
-      "key_facts": [
-        "EXPLAIN does not run the query."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        5
-      ],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "EXPLAIN ⟨query⟩;            -- plan with estimated cardinalities; does not run the query",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 1
-    },
-    {
-      "turn": 7,
-      "turn_type": "same_doc_new_topic",
-      "type": "fact",
-      "question": "Within a single writer process, do concurrent appends conflict even on the same table?",
-      "standalone_question": "For the DuckDB project: Within a single writer process, do concurrent appends conflict even on the same table?",
-      "asks": [
-        "concurrent append conflicts"
-      ],
-      "answer": "Appends never conflict, even on the same table.",
-      "key_facts": [
-        "Appends never conflict, even on the same table."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        0
-      ],
-      "evidence": [
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "**Appends never conflict**, even on the same table.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": 0,
-      "recall_distance": 7
-    },
-    {
-      "turn": 8,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "Our output path is exports/json_events_61.parquet. Which output path should we record, and are LIST element indexes 0-based or 1-based?",
-      "standalone_question": "For the DuckDB project: Our output path is exports/json_events_61.parquet. Which output path should we record, and are LIST element indexes 0-based or 1-based?",
-      "asks": [
-        "output path",
-        "Are LIST element indexes 0-based or 1-based?"
-      ],
-      "answer": "The output path is exports/json_events_61.parquet. LIST indexes are 1-based.",
-      "key_facts": [
-        "The output path is exports/json_events_61.parquet.",
-        "LIST indexes are 1-based."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "exports/json_events_61.parquet"
-      ],
-      "evidence_pages": [
-        "sql/functions/list-array-and-lambda.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 8,
-          "quote": "Our output path is exports/json_events_61.parquet.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/functions/list-array-and-lambda.md",
-          "quote": "`list[index]` is **1-based**",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 9,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "Which run label did we choose, and does JSON extraction use 0-based or 1-based indexes?",
-      "standalone_question": "For the DuckDB project: Which run label did we choose, and does JSON extraction use 0-based or 1-based indexes?",
-      "asks": [
-        "chosen run label",
-        "Does JSON extraction use 0-based or 1-based indexes?"
-      ],
-      "answer": "The run label is json_events-batch-35. JSON uses 0-based indexing.",
-      "key_facts": [
-        "The run label is json_events-batch-35.",
-        "JSON uses 0-based indexing."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "json_events-batch-35"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "user_turn": 1,
-          "quote": "Our run label is json_events-batch-35.",
-          "fact_idx": 0
-        },
-        {
-          "page": "data/json/loading-and-writing-json.md",
-          "quote": "**JSON uses 0-based indexing**",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 8
-    },
-    {
-      "turn": 10,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Are DuckDB ARRAY values fixed-length or variable-length?",
-      "standalone_question": "For the DuckDB project: Are DuckDB ARRAY values fixed-length or variable-length?",
-      "asks": [
-        "Are DuckDB ARRAY values fixed-length or variable-length?"
-      ],
-      "answer": "DuckDB arrays are fixed-length.",
-      "key_facts": [
-        "DuckDB arrays are fixed-length."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [
-        "sql/data-types/nested-types.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/data-types/nested-types.md",
-          "quote": "DuckDB arrays are fixed-length (unlike PostgreSQL's)",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 11,
-      "turn_type": "update",
-      "type": "multi",
-      "question": "Change our run label from json_events-batch-35 to json_events-batch-77. Which run label should we record now, and which JSON reader returns each raw JSON value without schema detection?",
-      "standalone_question": "For the DuckDB project: Change our run label from json_events-batch-35 to json_events-batch-77. Which run label should we record now, and which JSON reader returns each raw JSON value without schema detection?",
-      "asks": [
-        "updated run label",
-        "Which JSON reader returns each raw JSON value without schema detection?"
-      ],
-      "answer": "The run label is json_events-batch-77. read_json_objects returns each value as a JSON column without schema detection.",
-      "key_facts": [
-        "The run label is json_events-batch-77.",
-        "read_json_objects returns each value as a JSON column without schema detection."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "json_events-batch-77",
-        "JSON"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "user_turn": 11,
-          "quote": "Change our run label from json_events-batch-35 to json_events-batch-77.",
-          "fact_idx": 0
-        },
-        {
-          "page": "data/json/loading-and-writing-json.md",
-          "quote": "`read_json_objects(filename)` returns each JSON value as a `JSON` column without schema detection",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": [
-        {
-          "what": "run label",
-          "from": "json_events-batch-35",
-          "to": "json_events-batch-77"
-        }
-      ],
-      "affects": [
-        17
-      ],
-      "source_turn": null,
-      "recall_distance": 10
-    },
-    {
-      "turn": 12,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "What does TRY(expr) return for an input row that causes an expression error?",
-      "standalone_question": "For the DuckDB project: What does TRY(expr) return for an input row that causes an expression error?",
-      "asks": [
-        "What does TRY(expr) return for an input row that causes an expression error?"
-      ],
-      "answer": "TRY returns NULL for that row.",
-      "key_facts": [
-        "TRY returns NULL for that row."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "NULL"
-      ],
-      "evidence_pages": [
-        "sql/expressions.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/expressions.md",
-          "quote": "`TRY(expr)` turns errors caused by input rows into `NULL` for those rows:",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 13,
-      "turn_type": "synthesis",
-      "type": "multi",
-      "question": "For this worker, which database path are we using now; How is the JSON logical type physically stored; and which statement computes per-column statistics?",
-      "standalone_question": "For the DuckDB project: For this worker, which database path are we using now; How is the JSON logical type physically stored; and which statement computes per-column statistics?",
-      "asks": [
-        "current database path",
-        "How is the JSON logical type physically stored?",
-        "column statistics statement"
-      ],
-      "answer": "The database path is json_events_r51.duckdb. JSON is physically stored as VARCHAR. SUMMARIZE computes summary statistics per column.",
-      "key_facts": [
-        "The database path is json_events_r51.duckdb.",
-        "JSON is physically stored as VARCHAR.",
-        "SUMMARIZE computes summary statistics per column."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "json_events_r51.duckdb",
-        "JSON",
-        "VARCHAR",
-        "SUMMARIZE"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        4,
-        3,
-        5
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from json_events_r24.duckdb to json_events_r51.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "data/json/json-type-and-functions.md",
-          "quote": "`JSON` is logically a `VARCHAR` restricted to valid JSON, and is physically stored as `VARCHAR`.",
-          "fact_idx": 1
-        },
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "`SUMMARIZE` computes summary statistics per column.",
-          "fact_idx": 2
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 10
-    },
-    {
-      "turn": 14,
-      "turn_type": "same_doc_new_topic",
-      "type": "fact",
-      "question": "When a setting and table share a name, what does SHOW resolve to by default?",
-      "standalone_question": "For the DuckDB project: When a setting and table share a name, what does SHOW resolve to by default?",
-      "asks": [
-        "SHOW name resolution"
-      ],
-      "answer": "SHOW describes the table and emits a deprecation warning.",
-      "key_facts": [
-        "SHOW describes the table and emits a deprecation warning."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "SHOW"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        5
-      ],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "If a table and a setting share the name, `SHOW` describes the table (with the deprecation warning).",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": 5,
-      "recall_distance": 9
-    },
-    {
-      "turn": 15,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Is VARIANT stored as typed binary data or as JSON text?",
-      "standalone_question": "For the DuckDB project: Is VARIANT stored as typed binary data or as JSON text?",
-      "asks": [
-        "Is VARIANT stored as typed binary data or as JSON text?"
-      ],
-      "answer": "VARIANT stores typed binary data with per-value type information.",
-      "key_facts": [
-        "VARIANT stores typed binary data with per-value type information."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "VARIANT"
-      ],
-      "evidence_pages": [
-        "sql/data-types/variant-and-geometry.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/data-types/variant-and-geometry.md",
-          "quote": "`VARIANT` stores typed **binary** data where each value carries its own type information",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 16,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "Which output path did we choose, and are LIST element indexes 0-based or 1-based?",
-      "standalone_question": "For the DuckDB project: Which output path did we choose, and are LIST element indexes 0-based or 1-based?",
-      "asks": [
-        "chosen output path",
-        "Are LIST element indexes 0-based or 1-based?"
-      ],
-      "answer": "The output path is exports/json_events_61.parquet. LIST indexes are 1-based.",
-      "key_facts": [
-        "The output path is exports/json_events_61.parquet.",
-        "LIST indexes are 1-based."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "exports/json_events_61.parquet"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        8
-      ],
-      "evidence": [
-        {
-          "user_turn": 8,
-          "quote": "Our output path is exports/json_events_61.parquet.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/functions/list-array-and-lambda.md",
-          "quote": "`list[index]` is **1-based**",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 8
-    },
-    {
-      "turn": 17,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "What is our current run label, and which JSON reader returns each raw JSON value without schema detection?",
-      "standalone_question": "For the DuckDB project: What is our current run label, and which JSON reader returns each raw JSON value without schema detection?",
-      "asks": [
-        "current run label",
-        "Which JSON reader returns each raw JSON value without schema detection?"
-      ],
-      "answer": "The run label is json_events-batch-77. read_json_objects returns each value as a JSON column without schema detection.",
-      "key_facts": [
-        "The run label is json_events-batch-77.",
-        "read_json_objects returns each value as a JSON column without schema detection."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "json_events-batch-77",
-        "JSON"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        11
-      ],
-      "evidence": [
-        {
-          "user_turn": 11,
-          "quote": "Change our run label from json_events-batch-35 to json_events-batch-77.",
-          "fact_idx": 0
-        },
-        {
-          "page": "data/json/loading-and-writing-json.md",
-          "quote": "`read_json_objects(filename)` returns each JSON value as a `JSON` column without schema detection",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 6
-    },
-    {
-      "turn": 18,
-      "turn_type": "synthesis",
-      "type": "multi",
-      "question": "For the same worker, what is our current database path; Are DuckDB ARRAY values fixed-length or variable-length; and what does TRY(expr) return for an input row that causes an expression error?",
-      "standalone_question": "For the DuckDB project: For the same worker, what is our current database path; Are DuckDB ARRAY values fixed-length or variable-length; and what does TRY(expr) return for an input row that causes an expression error?",
-      "asks": [
-        "current database path",
-        "Are DuckDB ARRAY values fixed-length or variable-length?",
-        "What does TRY(expr) return for an input row that causes an expression error?"
-      ],
-      "answer": "The database path is json_events_r51.duckdb. DuckDB arrays are fixed-length. TRY returns NULL for that row.",
-      "key_facts": [
-        "The database path is json_events_r51.duckdb.",
-        "DuckDB arrays are fixed-length.",
-        "TRY returns NULL for that row."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "json_events_r51.duckdb",
-        "NULL"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        4,
-        10,
-        12
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from json_events_r24.duckdb to json_events_r51.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/data-types/nested-types.md",
-          "quote": "DuckDB arrays are fixed-length (unlike PostgreSQL's)",
-          "fact_idx": 1
-        },
-        {
-          "page": "sql/expressions.md",
-          "quote": "`TRY(expr)` turns errors caused by input rows into `NULL` for those rows:",
-          "fact_idx": 2
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 14
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
     }
-  ]
+   ],
+   "key_entities": [
+    "dropzone/otter-*.ndjson",
+    "otter_raw",
+    "read_ndjson_objects",
+    "JSON"
+   ],
+   "evidence_pages": [
+    "data/json/loading-and-writing-json.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our input glob is 'dropzone/otter-*.ndjson' and our landing table is otter_raw.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`read_json_objects(filename)` returns each JSON value as a `JSON` column without schema detection;",
+     "page": "data/json/loading-and-writing-json.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`read_ndjson_objects` (format `newline_delimited`) and `read_json_objects_auto` (format `auto`) are aliases.",
+     "page": "data/json/loading-and-writing-json.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.5,
+    "response": "```sql\nCREATE OR REFRESH STREAMING TABLE otter_raw AS\nSELECT * FROM STREAM read_files(\n  'dropzone/otter-*.ndjson',\n  format => 'json',\n  schema => 'event VARIANT'\n);\n```",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "code",
+   "question": "Our numeric event field is latency_q7. For an event held in j, show a whole-document transformation to a struct containing that field as DOUBLE, tolerating absent keys and bad numeric strings.",
+   "asks": [
+    "Transform the configured numeric field permissively"
+   ],
+   "standalone_question": "For an event held in j, show a whole-document transformation to a struct containing latency_q7 as DOUBLE, tolerating absent keys and bad numeric strings.",
+   "answer": "SELECT json_transform(j, '{\"latency_q7\":\"DOUBLE\"}');\n\nThe resulting struct has a latency_q7 field. Missing keys and failed casts become NULL.",
+   "key_facts": [
+    "The project numeric event field is latency_q7.",
+    "json_transform converts a document to nested types; missing keys and failed casts become NULL."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "latency_q7",
+    "DOUBLE",
+    "json_transform",
+    "NULL"
+   ],
+   "evidence_pages": [
+    "data/json/json-type-and-functions.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our numeric event field is latency_q7.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`json_transform(json, structure)` (alias `from_json`) converts the whole document to `STRUCT`/`LIST` using a structure in the form returned by `json_structure`.",
+     "page": "data/json/json-type-and-functions.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Missing keys become `NULL`; failed casts give `NULL`, while `json_transform_strict` (alias `from_json_strict`) raises an error.",
+     "page": "data/json/json-type-and-functions.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\njson_transform(j, '{\"latency_q7\": \"DOUBLE\"}')\n```\n\nMissing or unparseable `latency_q7` values become `NULL`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For the validation branch, what happens in the strict transformation example that requests family as TINYINT when its value is \"anatidae\"?",
+   "asks": [
+    "Explain the strict transformation failure"
+   ],
+   "standalone_question": "What happens in a strict JSON transformation requesting family as TINYINT when its value is \"anatidae\"?",
+   "answer": "json_transform_strict raises an error rather than returning NULL for the failed cast: `Invalid Input Error: Failed to cast value: \"anatidae\"`.",
+   "key_facts": [
+    "The strict transformation of family to TINYINT fails with a cast error for \"anatidae\"."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "json_transform_strict",
+    "family",
+    "TINYINT",
+    "anatidae"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "SELECT json_transform_strict(j, '{\"family\": \"TINYINT\", \"coolness\": \"DOUBLE\"}') FROM example;",
+     "page": "data/json/json-type-and-functions.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "-- Invalid Input Error: Failed to cast value: \"anatidae\"",
+     "page": "data/json/json-type-and-functions.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "It fails with a conversion error: `\"anatidae\"` cannot be converted to `TINYINT`.",
+    "fact_results": [
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "code",
+   "question": "The batch normalizer already has a numeric list called samples. Our keep cutoff is 23. Show an expression that keeps only elements strictly greater than our cutoff, using the default DuckDB 2.0 lambda syntax.",
+   "asks": [
+    "Filter samples with the configured cutoff and default lambda syntax"
+   ],
+   "standalone_question": "For numeric list samples and keep cutoff 23, show an expression that keeps only elements strictly greater than the cutoff using default DuckDB 2.0 lambda syntax.",
+   "answer": "list_filter(samples, lambda x: x > 23)\n\nUse the explicit `lambda x: ...` form; single-arrow lambdas are disabled by default in DuckDB 2.0.",
+   "key_facts": [
+    "The keep cutoff is 23, with a strict greater-than comparison.",
+    "list_filter retains elements whose lambda is true, and DuckDB 2.0 defaults to explicit lambda syntax rather than single-arrow syntax."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "samples",
+    "23",
+    "list_filter",
+    "lambda x:",
+    "DuckDB 2.0"
+   ],
+   "evidence_pages": [
+    "sql/functions/list-array-and-lambda.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our keep cutoff is 23.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "keeps only elements strictly greater than our cutoff",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `list_filter(list, lambda)` (`array_filter`, `filter`) | Keep elements where the lambda is true |",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**DuckDB 2.0 disables it by default** (`lambda_syntax = 'default'` allows only `lambda x : ...`).",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`list_filter(samples, lambda x: x > 23)`",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change our keep cutoff from 23 to 37; keep the comparison strict. What is the revised samples-filter expression?",
+   "asks": [
+    "Revise the samples filter for the changed cutoff"
+   ],
+   "standalone_question": "Change the numeric-list keep cutoff from 23 to 37 while retaining a strict greater-than comparison. What is the revised filter expression?",
+   "answer": "list_filter(samples, lambda x: x > 37)",
+   "key_facts": [
+    "The new keep cutoff is 37, still using strict greater-than.",
+    "Use list_filter with an explicit lambda to retain matching samples."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "37",
+    "samples",
+    "list_filter"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Change our keep cutoff from 23 to 37; keep the comparison strict.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `list_filter(list, lambda)` (`array_filter`, `filter`) | Keep elements where the lambda is true |",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Strict samples keep cutoff",
+     "from": 23,
+     "to": 37
+    }
+   ],
+   "affects": [
+    15,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "`len(numeric_list) > 37`",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For a tiny export smoke test, what does COPY write by default, and what SQL writes range(3), named n, to 'output.json' as a single JSON array?",
+   "asks": [
+    "Identify the default JSON export layout",
+    "Write the single-array smoke-test export"
+   ],
+   "standalone_question": "For JSON export with COPY, what layout is written by default, and what SQL writes range(3), named n, to 'output.json' as a single JSON array?",
+   "answer": "The default JSON export is newline-delimited JSON. For a single array:\n\nCOPY (SELECT * FROM range(3) tbl(n)) TO 'output.json' (ARRAY);",
+   "key_facts": [
+    "COPY TO writes newline-delimited JSON by default.",
+    "The range(3) export example uses ARRAY to write a single JSON array to output.json."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "COPY",
+    "range(3)",
+    "output.json",
+    "ARRAY"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "`COPY ... TO` writes **newline-delimited JSON by default**; `ARRAY` (or `ARRAY true`) writes a single JSON array.",
+     "page": "data/json/loading-and-writing-json.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "COPY (SELECT * FROM range(3) tbl(n)) TO 'output.json' (ARRAY);",
+     "page": "data/json/loading-and-writing-json.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 5,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "By default, `COPY` writes newline-delimited JSON—one object per row. To write a single JSON array:\n\n```sql\nCOPY (SELECT * FROM range(3) AS t(n))\nTO 'output.json' (FORMAT JSON, ARRAY true);\n```",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm considering MAP for optional normalized attributes. In the examples with key1 and key2, what does a missing bracket lookup return, and what does map_extract return for missing key3?",
+   "asks": [
+    "Compare missing MAP lookups with brackets and map_extract"
+   ],
+   "standalone_question": "For a MAP with key1 and key2, what does a missing bracket lookup return, and what does map_extract return for missing key3?",
+   "answer": "A missing bracket lookup returns NULL. `map_extract` for missing key3 returns an empty list, `[]`, rather than NULL.",
+   "key_facts": [
+    "A missing MAP bracket lookup returns NULL.",
+    "The map_extract example for missing key3 returns []."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "MAP",
+    "NULL",
+    "map_extract",
+    "key3",
+    "[]"
+   ],
+   "evidence_pages": [
+    "sql/data-types/nested-types.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "SELECT MAP {'key1': 5, 'key2': 43}['key1'];          -- 5 (map_extract_value); missing key → NULL",
+     "page": "sql/data-types/nested-types.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT map_extract(MAP {'key1': 5, 'key2': 43}, 'key3');   -- [] (also element_at)",
+     "page": "sql/data-types/nested-types.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "A missing bracket lookup returns `NULL`; `map_extract` for missing `key3` returns an empty list (`[]`).",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "recall",
+   "type": "code",
+   "question": "I need to recreate the raw landing table. What SQL uses the input glob and table name we picked, still avoiding schema detection?",
+   "asks": [
+    "Recreate the configured raw landing table without schema detection"
+   ],
+   "standalone_question": "What SQL recreates the event project's raw landing table using its previously chosen input glob and table name, without schema detection?",
+   "answer": "CREATE TABLE otter_raw AS\nSELECT * FROM read_ndjson_objects('dropzone/otter-*.ndjson');",
+   "key_facts": [
+    "Use otter_raw and the chosen input glob 'dropzone/otter-*.ndjson'.",
+    "Use the raw newline-delimited object reader to preserve JSON without schema detection."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "otter_raw",
+    "dropzone/otter-*.ndjson",
+    "read_ndjson_objects"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Our input glob is 'dropzone/otter-*.ndjson' and our landing table is otter_raw.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`read_json_objects(filename)` returns each JSON value as a `JSON` column without schema detection;",
+     "page": "data/json/loading-and-writing-json.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`read_ndjson_objects` (format `newline_delimited`) and `read_json_objects_auto` (format `auto`) are aliases.",
+     "page": "data/json/loading-and-writing-json.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "update",
+   "type": "code",
+   "question": "The producer moved: replace our input glob with 'dropzone/stoat-*.ndjson'. Leave the landing-table name alone. What is the revised raw landing-table creation SQL?",
+   "asks": [
+    "Revise raw landing-table creation for the moved producer"
+   ],
+   "standalone_question": "Replace the event input glob with 'dropzone/stoat-*.ndjson', keeping the previously chosen landing-table name. What is the revised SQL that preserves raw events without schema detection?",
+   "answer": "CREATE TABLE otter_raw AS\nSELECT * FROM read_ndjson_objects('dropzone/stoat-*.ndjson');",
+   "key_facts": [
+    "The input glob is now 'dropzone/stoat-*.ndjson'.",
+    "The unchanged landing-table name is otter_raw.",
+    "The raw newline-delimited object reader still avoids schema detection."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "dropzone/stoat-*.ndjson",
+    "otter_raw",
+    "read_ndjson_objects"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "replace our input glob with 'dropzone/stoat-*.ndjson'.",
+     "user_turn": 8,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Our input glob is 'dropzone/otter-*.ndjson' and our landing table is otter_raw.",
+     "user_turn": 0,
+     "fact_idx": 1
+    },
+    {
+     "quote": "`read_json_objects(filename)` returns each JSON value as a `JSON` column without schema detection;",
+     "page": "data/json/loading-and-writing-json.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "`read_ndjson_objects` (format `newline_delimited`) and `read_json_objects_auto` (format `auto`) are aliases.",
+     "page": "data/json/loading-and-writing-json.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Event input glob",
+     "from": "dropzone/otter-*.ndjson",
+     "to": "dropzone/stoat-*.ndjson"
+    }
+   ],
+   "affects": [
+    13
+   ],
+   "source_turn": null,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For that raw reader, is ignore_errors usable with every format, and what is the default maximum_object_size in bytes?",
+   "asks": [
+    "Identify the format restriction on ignore_errors",
+    "Give the default maximum object size"
+   ],
+   "standalone_question": "For the raw JSON object reader, is ignore_errors usable with every format, and what is the default maximum_object_size in bytes?",
+   "answer": "No. `ignore_errors` is supported only with `newline_delimited`. The default `maximum_object_size` is 16777216 bytes.",
+   "key_facts": [
+    "ignore_errors applies only to newline_delimited input, not every format.",
+    "maximum_object_size defaults to 16777216 bytes."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "ignore_errors",
+    "newline_delimited",
+    "maximum_object_size",
+    "16777216"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "| `ignore_errors` | Ignore parse errors (only with `newline_delimited`) | `false` |",
+     "page": "data/json/loading-and-writing-json.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `maximum_object_size` | Max object size in bytes | `16777216` |",
+     "page": "data/json/loading-and-writing-json.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "No. `ignore_errors` is only supported with newline-delimited JSON. The default `maximum_object_size` is 16,777,216 bytes (16 MiB).",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For row-level normalization failures, what does TRY('abc'::INTEGER) return, and can I also wrap a scalar subquery in TRY?",
+   "asks": [
+    "Evaluate the failed conversion inside TRY",
+    "Determine whether TRY can wrap a scalar subquery"
+   ],
+   "standalone_question": "What does TRY('abc'::INTEGER) return, and can TRY wrap a scalar subquery?",
+   "answer": "`TRY('abc'::INTEGER)` returns NULL. TRY cannot wrap a scalar subquery.",
+   "key_facts": [
+    "TRY('abc'::INTEGER) returns NULL.",
+    "TRY cannot wrap scalar subqueries."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "TRY",
+    "abc",
+    "INTEGER",
+    "NULL"
+   ],
+   "evidence_pages": [
+    "sql/expressions.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "SELECT TRY('abc'::INTEGER);       -- NULL",
+     "page": "sql/expressions.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "aggregates, or scalar subqueries.",
+     "page": "sql/expressions.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "It returns `NULL`. No—`TRY` cannot wrap a scalar subquery.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "Before typed normalization, I want to distinguish JSON mutation operations. For {\"a\": 1}, what does json_set do when setting missing $.b to JSON text '2', and what does json_insert do when inserting '9' at existing $.a?",
+   "asks": [
+    "Evaluate setting a missing JSON key",
+    "Evaluate inserting an existing JSON key"
+   ],
+   "standalone_question": "For JSON {\"a\": 1}, what does json_set do when setting missing $.b to JSON text '2', and what does json_insert do when inserting '9' at existing $.a?",
+   "answer": "`json_set('{\"a\": 1}', '$.b', '2')` returns `{\"a\":1,\"b\":2}`. `json_insert('{\"a\": 1}', '$.a', '9')` leaves the object unchanged as `{\"a\":1}` because the key already exists.",
+   "key_facts": [
+    "json_set adds missing b with value 2, producing {\"a\":1,\"b\":2}.",
+    "json_insert does not overwrite existing a, so the result remains {\"a\":1}."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "json_set",
+    "json_insert",
+    "{\"a\":1,\"b\":2}",
+    "{\"a\":1}"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "SELECT json_set('{\"a\": 1}', '$.b', '2');            -- {\"a\":1,\"b\":2}  (insert or overwrite)",
+     "page": "data/json/json-type-and-functions.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "SELECT json_insert('{\"a\": 1}', '$.a', '9');         -- {\"a\":1}        (only if missing)",
+     "page": "data/json/json-type-and-functions.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Assuming `'2'` and `'9'` are ordinary SQL text arguments, `json_set` adds `\"b\":\"2\"` (text is stored as a JSON string), while `json_insert` leaves existing `$.a` unchanged. Use `json('2')` if you want the number `2`.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm testing a VARIANT-backed event branch. For ['A', 'B']::VARIANT, show the extraction call for the first element and its result; is index 0 accepted?",
+   "asks": [
+    "Extract the first VARIANT list element",
+    "Determine whether VARIANT index zero is valid"
+   ],
+   "standalone_question": "For ['A', 'B']::VARIANT, show the extraction call for the first element and its result; is index 0 accepted?",
+   "answer": "`variant_extract(['A', 'B']::VARIANT, 1)` returns A. VARIANT list extraction is 1-based; index 0 raises an error.",
+   "key_facts": [
+    "variant_extract(['A', 'B']::VARIANT, 1) returns A.",
+    "VARIANT list extraction is 1-based and index 0 errors."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "variant_extract",
+    "['A', 'B']::VARIANT",
+    "1",
+    "A",
+    "0"
+   ],
+   "evidence_pages": [
+    "sql/data-types/variant-and-geometry.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "SELECT variant_extract(['A', 'B']::VARIANT, 1);                                         -- A",
+     "page": "sql/data-types/variant-and-geometry.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `variant_extract(v, field)` | Field or **1-based** list element as `VARIANT` (index 0 errors); chainable |",
+     "page": "sql/data-types/variant-and-geometry.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "`GET(['A', 'B']::VARIANT, 0)` returns `\"A\"`. Yes, index `0` is accepted.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the integration assertions, which input glob and landing-table name are current, how does our raw-object reading differ from records = false, and which index selects the first item in JSON versus a native list?",
+   "asks": [
+    "Give the current input glob and landing-table name",
+    "Distinguish raw JSON object reading from records = false",
+    "Compare first-element JSON and native-list indexes"
+   ],
+   "standalone_question": "For the event pipeline, which input glob and landing-table name are currently configured, how does raw-object reading differ from records = false, and which index selects the first item in JSON versus a native list?",
+   "answer": "1. The current input glob is 'dropzone/stoat-*.ndjson'; the landing table remains otter_raw.\n2. The raw-object reader returns a JSON column without schema detection. `records = false` keeps each top-level value in a column named json, but an object is represented as a STRUCT rather than necessarily raw JSON.\n3. JSON uses index 0 for the first item; a native LIST uses index 1.",
+   "key_facts": [
+    "The current input glob is 'dropzone/stoat-*.ndjson' and the landing table is otter_raw.",
+    "Raw-object reading returns JSON without schema detection, whereas records = false retains one json column with objects represented as STRUCT values.",
+    "JSON indexing is 0-based, while native LIST indexing is 1-based."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "dropzone/stoat-*.ndjson",
+    "otter_raw",
+    "records = false",
+    "JSON",
+    "STRUCT",
+    "LIST"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    1,
+    3,
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "replace our input glob with 'dropzone/stoat-*.ndjson'.",
+     "user_turn": 8,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Our input glob is 'dropzone/otter-*.ndjson' and our landing table is otter_raw.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`read_json_objects(filename)` returns each JSON value as a `JSON` column without schema detection;",
+     "page": "data/json/loading-and-writing-json.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`records = false` keeps each top-level value as one column named `json` (a `STRUCT` for objects)",
+     "page": "data/json/loading-and-writing-json.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "JSON indexing is **0-based**.",
+     "page": "data/json/json-type-and-functions.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "`list[index]` is **1-based** (negative indexes count from the end).",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a normalized struct {'a': 1, 'b': 2}, what does struct_update with b := 3, c := 4 produce, and could struct_insert perform that same overwrite of b?",
+   "asks": [
+    "Evaluate the struct update example",
+    "Determine whether struct_insert can overwrite an existing field"
+   ],
+   "standalone_question": "For struct {'a': 1, 'b': 2}, what does struct_update with b := 3, c := 4 produce, and could struct_insert perform that same overwrite of b?",
+   "answer": "`struct_update({'a': 1, 'b': 2}, b := 3, c := 4)` produces `{'a': 1, 'b': 3, 'c': 4}`. No: struct_insert adds fields only; it cannot overwrite an existing field such as b.",
+   "key_facts": [
+    "The struct_update example produces {'a': 1, 'b': 3, 'c': 4}.",
+    "struct_insert is add-only, so it cannot perform the overwrite of existing b."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "struct_update",
+    "{'a': 1, 'b': 3, 'c': 4}",
+    "struct_insert"
+   ],
+   "evidence_pages": [
+    "sql/functions/struct-map-and-union.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `struct_update(struct, name := any, ...)` | `struct_update({'a': 1, 'b': 2}, b := 3, c := 4)` | `{'a': 1, 'b': 3, 'c': 4}` (add or update) |",
+     "page": "sql/functions/struct-map-and-union.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `struct_insert(struct, name := any, ...)` | `struct_insert({'a': 1}, b := 2)` | `{'a': 1, 'b': 2}` (add only) |",
+     "page": "sql/functions/struct-map-and-union.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "It produces `{'a': 1, 'b': 3, 'c': 4}`. No—`struct_insert` adds a field; it doesn’t overwrite the existing `b`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "code",
+   "question": "What is our current samples-filter expression, including the revised keep cutoff and the default lambda form?",
+   "asks": [
+    "Recover the current samples-filter expression"
+   ],
+   "standalone_question": "What expression filters the numeric list using the event project's revised strict keep cutoff and DuckDB's default lambda form?",
+   "answer": "list_filter(samples, lambda x: x > 37)",
+   "key_facts": [
+    "The revised filter keeps samples strictly greater than 37.",
+    "Use list_filter with the explicit lambda form, not the disabled-by-default single-arrow form."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "samples",
+    "37",
+    "list_filter"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Change our keep cutoff from 23 to 37; keep the comparison strict.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `list_filter(list, lambda)` (`array_filter`, `filter`) | Keep elements where the lambda is true |",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**DuckDB 2.0 disables it by default** (`lambda_syntax = 'default'` allows only `lambda x : ...`).",
+     "page": "sql/functions/list-array-and-lambda.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 12,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "code",
+   "question": "Recover the tolerant transformation for our chosen numeric event field from j, still targeting DOUBLE. What happens to an absent field or a failed cast?",
+   "asks": [
+    "Recover the configured numeric-field transformation",
+    "State its absent-key and failed-cast behavior"
+   ],
+   "standalone_question": "For an event in j, recover the tolerant transformation of the project's chosen numeric event field to DOUBLE, and state what happens to an absent field or a failed cast.",
+   "answer": "SELECT json_transform(j, '{\"latency_q7\":\"DOUBLE\"}');\n\nBoth an absent key and a failed cast produce NULL for the field.",
+   "key_facts": [
+    "The transformation must target the project field latency_q7.",
+    "json_transform with DOUBLE yields NULL for missing keys and failed casts."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "latency_q7",
+    "json_transform",
+    "DOUBLE",
+    "NULL"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Our numeric event field is latency_q7.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Missing keys become `NULL`; failed casts give `NULL`, while `json_transform_strict` (alias `from_json_strict`) raises an error.",
+     "page": "data/json/json-type-and-functions.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the final regression assertions, what strict keep cutoff are we using now, what does the tolerant whole-document transformation do on a failed cast, and what call returned the first element in the two-letter VARIANT test?",
+   "asks": [
+    "Give the current strict keep cutoff",
+    "State tolerant whole-document failed-cast behavior",
+    "Recover the first-element VARIANT example call and result"
+   ],
+   "standalone_question": "For the event project's final regression assertions, what strict keep cutoff is currently configured, what does the tolerant whole-document transformation do on a failed cast, and what call returned the first element in the earlier two-letter VARIANT test?",
+   "answer": "1. Keep values strictly greater than 37.\n2. A failed cast in json_transform produces NULL rather than raising the strict-transform error.\n3. `variant_extract(['A', 'B']::VARIANT, 1)` returns A.",
+   "key_facts": [
+    "The current keep condition is strictly greater than 37.",
+    "The tolerant json_transform returns NULL for failed casts.",
+    "variant_extract(['A', 'B']::VARIANT, 1) returns A."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "37",
+    "json_transform",
+    "NULL",
+    "variant_extract",
+    "['A', 'B']::VARIANT",
+    "A"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    4,
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "Change our keep cutoff from 23 to 37; keep the comparison strict.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Missing keys become `NULL`; failed casts give `NULL`, while `json_transform_strict` (alias `from_json_strict`) raises an error.",
+     "page": "data/json/json-type-and-functions.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "SELECT variant_extract(['A', 'B']::VARIANT, 1);                                         -- A",
+     "page": "sql/data-types/variant-and-geometry.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  }
+ ]
 }

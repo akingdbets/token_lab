@@ -1,1006 +1,2516 @@
 {
-  "schema_version": 2,
-  "scenario_id": "duckdb_v2_05_multi_database",
-  "title": "Operating attached analytical databases",
-  "topic": "Operating attached analytical databases",
-  "status": "draft",
-  "bundle": [
-    "connect/connecting-and-concurrency.md",
-    "connect/attach-and-multiple-databases.md",
-    "sql/statements/transactions-and-maintenance.md",
-    "sql/statements/inspection-and-metadata.md",
-    "sql/statements/copy-and-export.md",
-    "configuration/settings-and-pragmas.md",
-    "operations/installation-migration-and-footprint.md",
-    "operations/troubleshooting.md"
+ "schema_version": 2,
+ "scenario_id": "duckdb_v2_05_multi_database",
+ "title": "Operating a multi-file analytics workspace",
+ "topic": "Operating attached analytical databases",
+ "status": "draft",
+ "bundle": [
+  "connect/attach-and-multiple-databases.md",
+  "sql/statements/transactions-and-maintenance.md",
+  "sql/statements/copy-and-export.md",
+  "configuration/settings-and-pragmas.md",
+  "operations/installation-migration-and-footprint.md",
+  "operations/troubleshooting.md",
+  "connect/connecting-and-concurrency.md",
+  "sql/statements/inspection-and-metadata.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_duckdb",
+   "206a6de01dcb"
   ],
-  "generation": {
-    "method": "Session-authored fact cards assembled with a fixed 19-turn scaffold; no independent generation API call",
-    "model": "Codex current session (exact model identifier not recorded)",
-    "prompt": [
-      "mt_scenario_gen_v3_duckdb_session",
-      "b2d745c3f579"
-    ],
-    "created_at": "2026-11-28T12:09:48+00:00",
-    "run_id": "duckdb_v2_session/duckdb_v2_05_multi_database",
-    "corpus_manifest_sha256": "1995523b1e9959f27811f9e8e3294ea4af05c52c668867b7b09cc8dbe8eae728",
-    "source_pr": "https://github.com/akingdbets/token_lab/pull/64",
-    "source_pr_head": "eda7e1a19d4189785b81c4a0e2baf27aa8b18689"
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
   },
-  "turns": [
+  "run_id": "20261129-114836_duckdb_v2_05_multi_database",
+  "attempts": 1,
+  "created_at": "2026-11-29T11:51:39"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm building an attached-database analytics workspace on DuckDB 2.0. Our source file is kiln-archive.duckdb and its alias is kiln_src. Show its ATTACH statement, and show the storage-version option to use when creating files that DuckDB 1.5 must read.",
+   "asks": [
+    "Attach the project's source file",
+    "Select a storage version readable by DuckDB 1.5"
+   ],
+   "standalone_question": "On DuckDB 2.0, attach source file kiln-archive.duckdb as kiln_src, and show the storage-version option for creating files readable by DuckDB 1.5.",
+   "answer": "```sql\nATTACH 'kiln-archive.duckdb' AS kiln_src;\n-- For a newly created file that must remain readable by 1.5:\nATTACH 'file.db' (STORAGE_VERSION 'v1.5.0');\n```\nNew files otherwise use the latest storage version by default in DuckDB 2.0.",
+   "key_facts": [
+    "The source attachment uses kiln-archive.duckdb with alias kiln_src.",
+    "For new files readable by DuckDB 1.5, use STORAGE_VERSION 'v1.5.0' rather than the latest default."
+   ],
+   "fact_meta": [
     {
-      "turn": 0,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "We are operating attached analytical databases. Our database path is multi_database_r25.duckdb. Which database path should we use, and if we use an in-memory database, is its data retained when the process ends?",
-      "standalone_question": "For the DuckDB project: We are operating attached analytical databases. Our database path is multi_database_r25.duckdb. Which database path should we use, and if we use an in-memory database, is its data retained when the process ends?",
-      "asks": [
-        "database path",
-        "in-memory persistence"
-      ],
-      "answer": "The database path is multi_database_r25.duckdb. No; all in-memory data is lost when the process ends.",
-      "key_facts": [
-        "The database path is multi_database_r25.duckdb.",
-        "No; all in-memory data is lost when the process ends."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "multi_database_r25.duckdb"
-      ],
-      "evidence_pages": [
-        "connect/connecting-and-concurrency.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 0,
-          "quote": "Our database path is multi_database_r25.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "Nothing is persisted; all data is lost when the process ends.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
     },
     {
-      "turn": 1,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "Our run label is multi_database-batch-36. Which run label should we record, and can the current default database be detached without switching first?",
-      "standalone_question": "For the DuckDB project: Our run label is multi_database-batch-36. Which run label should we record, and can the current default database be detached without switching first?",
-      "asks": [
-        "run label",
-        "Can the current default database be detached without switching first?"
-      ],
-      "answer": "The run label is multi_database-batch-36. No; switch the default database before detaching it.",
-      "key_facts": [
-        "The run label is multi_database-batch-36.",
-        "No; switch the default database before detaching it."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "multi_database-batch-36"
-      ],
-      "evidence_pages": [
-        "connect/attach-and-multiple-databases.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 1,
-          "quote": "Our run label is multi_database-batch-36.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/attach-and-multiple-databases.md",
-          "quote": "You cannot detach the default database — switch first:",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 2,
-      "turn_type": "followup",
-      "type": "fact",
-      "question": "Does ALTER DATABASE old_name RENAME TO new_name work in DuckDB 2.0.0?",
-      "standalone_question": "For the DuckDB project: Does ALTER DATABASE old_name RENAME TO new_name work in DuckDB 2.0.0?",
-      "asks": [
-        "Does ALTER DATABASE old_name RENAME TO new_name work in DuckDB 2.0.0?"
-      ],
-      "answer": "No; DETACH and ATTACH again with a different alias.",
-      "key_facts": [
-        "No; DETACH and ATTACH again with a different alias."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition",
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "DETACH",
-        "ATTACH"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "page": "connect/attach-and-multiple-databases.md",
-          "quote": "To rename, `DETACH` and `ATTACH` again with a different alias.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 1
-    },
-    {
-      "turn": 3,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Does VACUUM reclaim space occupied by deleted rows?",
-      "standalone_question": "For the DuckDB project: Does VACUUM reclaim space occupied by deleted rows?",
-      "asks": [
-        "Does VACUUM reclaim space occupied by deleted rows?"
-      ],
-      "answer": "No; VACUUM does not reclaim space.",
-      "key_facts": [
-        "No; VACUUM does not reclaim space."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "VACUUM"
-      ],
-      "evidence_pages": [
-        "sql/statements/transactions-and-maintenance.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/statements/transactions-and-maintenance.md",
-          "quote": "**`VACUUM` does not reclaim space**",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 4,
-      "turn_type": "update",
-      "type": "multi",
-      "question": "Change our database path from multi_database_r25.duckdb to multi_database_r52.duckdb. Which database path should we use now, and does the in-memory alternative retain data after the process ends?",
-      "standalone_question": "For the DuckDB project: Change our database path from multi_database_r25.duckdb to multi_database_r52.duckdb. Which database path should we use now, and does the in-memory alternative retain data after the process ends?",
-      "asks": [
-        "updated database path",
-        "in-memory persistence"
-      ],
-      "answer": "The database path is multi_database_r52.duckdb. No; all in-memory data is lost when the process ends.",
-      "key_facts": [
-        "The database path is multi_database_r52.duckdb.",
-        "No; all in-memory data is lost when the process ends."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "multi_database_r52.duckdb"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        0
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from multi_database_r25.duckdb to multi_database_r52.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "Nothing is persisted; all data is lost when the process ends.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": [
-        {
-          "what": "database path",
-          "from": "multi_database_r25.duckdb",
-          "to": "multi_database_r52.duckdb"
-        }
-      ],
-      "affects": [
-        13,
-        18
-      ],
-      "source_turn": null,
-      "recall_distance": 4
-    },
-    {
-      "turn": 5,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Which statement computes summary statistics per column?",
-      "standalone_question": "For the DuckDB project: Which statement computes summary statistics per column?",
-      "asks": [
-        "column statistics statement"
-      ],
-      "answer": "SUMMARIZE computes summary statistics per column.",
-      "key_facts": [
-        "SUMMARIZE computes summary statistics per column."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "SUMMARIZE"
-      ],
-      "evidence_pages": [
-        "sql/statements/inspection-and-metadata.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "`SUMMARIZE` computes summary statistics per column.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 6,
-      "turn_type": "followup",
-      "type": "fact",
-      "question": "Does the non-ANALYZE form of EXPLAIN actually execute the query?",
-      "standalone_question": "For the DuckDB project: Does the non-ANALYZE form of EXPLAIN actually execute the query?",
-      "asks": [
-        "EXPLAIN execution"
-      ],
-      "answer": "EXPLAIN does not run the query.",
-      "key_facts": [
-        "EXPLAIN does not run the query."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        5
-      ],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "EXPLAIN ⟨query⟩;            -- plan with estimated cardinalities; does not run the query",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 1
-    },
-    {
-      "turn": 7,
-      "turn_type": "same_doc_new_topic",
-      "type": "fact",
-      "question": "Within a single writer process, do concurrent appends conflict even on the same table?",
-      "standalone_question": "For the DuckDB project: Within a single writer process, do concurrent appends conflict even on the same table?",
-      "asks": [
-        "concurrent append conflicts"
-      ],
-      "answer": "Appends never conflict, even on the same table.",
-      "key_facts": [
-        "Appends never conflict, even on the same table."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [],
-      "depends_on": [
-        0
-      ],
-      "evidence": [
-        {
-          "page": "connect/connecting-and-concurrency.md",
-          "quote": "**Appends never conflict**, even on the same table.",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": 0,
-      "recall_distance": 7
-    },
-    {
-      "turn": 8,
-      "turn_type": "new",
-      "type": "multi",
-      "question": "Our output path is exports/multi_database_62.parquet. Which output path should we record, and does COPY FROM create a target table, or append into an existing one?",
-      "standalone_question": "For the DuckDB project: Our output path is exports/multi_database_62.parquet. Which output path should we record, and does COPY FROM create a target table, or append into an existing one?",
-      "asks": [
-        "output path",
-        "Does COPY FROM create a target table, or append into an existing one?"
-      ],
-      "answer": "The output path is exports/multi_database_62.parquet. COPY FROM appends into an existing table.",
-      "key_facts": [
-        "The output path is exports/multi_database_62.parquet.",
-        "COPY FROM appends into an existing table."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "exports/multi_database_62.parquet"
-      ],
-      "evidence_pages": [
-        "sql/statements/copy-and-export.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "user_turn": 8,
-          "quote": "Our output path is exports/multi_database_62.parquet.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/statements/copy-and-export.md",
-          "quote": "Imports a file into an **existing** table, **appending** to its data.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 9,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "Which run label did we choose, and does ALTER DATABASE old_name RENAME TO new_name work in DuckDB 2.0.0?",
-      "standalone_question": "For the DuckDB project: Which run label did we choose, and does ALTER DATABASE old_name RENAME TO new_name work in DuckDB 2.0.0?",
-      "asks": [
-        "chosen run label",
-        "Does ALTER DATABASE old_name RENAME TO new_name work in DuckDB 2.0.0?"
-      ],
-      "answer": "The run label is multi_database-batch-36. No; DETACH and ATTACH again with a different alias.",
-      "key_facts": [
-        "The run label is multi_database-batch-36.",
-        "No; DETACH and ATTACH again with a different alias."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition",
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "multi_database-batch-36",
-        "DETACH",
-        "ATTACH"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "user_turn": 1,
-          "quote": "Our run label is multi_database-batch-36.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/attach-and-multiple-databases.md",
-          "quote": "To rename, `DETACH` and `ATTACH` again with a different alias.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 8
-    },
-    {
-      "turn": 10,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "What default wall-clock execution limit does max_execution_time impose?",
-      "standalone_question": "For the DuckDB project: What default wall-clock execution limit does max_execution_time impose?",
-      "asks": [
-        "What default wall-clock execution limit does max_execution_time impose?"
-      ],
-      "answer": "The default is 0, meaning no limit.",
-      "key_facts": [
-        "The default is 0, meaning no limit."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [
-        "configuration/settings-and-pragmas.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "configuration/settings-and-pragmas.md",
-          "quote": "`max_execution_time` | `0` (no limit)",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 11,
-      "turn_type": "update",
-      "type": "multi",
-      "question": "Change our run label from multi_database-batch-36 to multi_database-batch-78. Which run label should we record now, and can the current default database be detached without switching first?",
-      "standalone_question": "For the DuckDB project: Change our run label from multi_database-batch-36 to multi_database-batch-78. Which run label should we record now, and can the current default database be detached without switching first?",
-      "asks": [
-        "updated run label",
-        "Can the current default database be detached without switching first?"
-      ],
-      "answer": "The run label is multi_database-batch-78. No; switch the default database before detaching it.",
-      "key_facts": [
-        "The run label is multi_database-batch-78.",
-        "No; switch the default database before detaching it."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [
-            "setup",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "multi_database-batch-78"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        1
-      ],
-      "evidence": [
-        {
-          "user_turn": 11,
-          "quote": "Change our run label from multi_database-batch-36 to multi_database-batch-78.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/attach-and-multiple-databases.md",
-          "quote": "You cannot detach the default database — switch first:",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": [
-        {
-          "what": "run label",
-          "from": "multi_database-batch-36",
-          "to": "multi_database-batch-78"
-        }
-      ],
-      "affects": [
-        17
-      ],
-      "source_turn": null,
-      "recall_distance": 10
-    },
-    {
-      "turn": 12,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "Where does the Linux/macOS install script place the CLI symlink?",
-      "standalone_question": "For the DuckDB project: Where does the Linux/macOS install script place the CLI symlink?",
-      "asks": [
-        "Where does the Linux/macOS install script place the CLI symlink?"
-      ],
-      "answer": "The CLI symlink is ~/.duckdb/cli/latest/duckdb.",
-      "key_facts": [
-        "The CLI symlink is ~/.duckdb/cli/latest/duckdb."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "~/.duckdb/cli/latest/duckdb"
-      ],
-      "evidence_pages": [
-        "operations/installation-migration-and-footprint.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "operations/installation-migration-and-footprint.md",
-          "quote": "installs the CLI to `~/.duckdb/cli/latest/duckdb`",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 13,
-      "turn_type": "synthesis",
-      "type": "multi",
-      "question": "For this worker, which database path are we using now; Does VACUUM reclaim space occupied by deleted rows; and which statement computes per-column statistics?",
-      "standalone_question": "For the DuckDB project: For this worker, which database path are we using now; Does VACUUM reclaim space occupied by deleted rows; and which statement computes per-column statistics?",
-      "asks": [
-        "current database path",
-        "Does VACUUM reclaim space occupied by deleted rows?",
-        "column statistics statement"
-      ],
-      "answer": "The database path is multi_database_r52.duckdb. No; VACUUM does not reclaim space. SUMMARIZE computes summary statistics per column.",
-      "key_facts": [
-        "The database path is multi_database_r52.duckdb.",
-        "No; VACUUM does not reclaim space.",
-        "SUMMARIZE computes summary statistics per column."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "multi_database_r52.duckdb",
-        "VACUUM",
-        "SUMMARIZE"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        4,
-        3,
-        5
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from multi_database_r25.duckdb to multi_database_r52.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/statements/transactions-and-maintenance.md",
-          "quote": "**`VACUUM` does not reclaim space**",
-          "fact_idx": 1
-        },
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "`SUMMARIZE` computes summary statistics per column.",
-          "fact_idx": 2
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 10
-    },
-    {
-      "turn": 14,
-      "turn_type": "same_doc_new_topic",
-      "type": "fact",
-      "question": "When a setting and table share a name, what does SHOW resolve to by default?",
-      "standalone_question": "For the DuckDB project: When a setting and table share a name, what does SHOW resolve to by default?",
-      "asks": [
-        "SHOW name resolution"
-      ],
-      "answer": "SHOW describes the table and emits a deprecation warning.",
-      "key_facts": [
-        "SHOW describes the table and emits a deprecation warning."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition",
-            "confusable"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "SHOW"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        5
-      ],
-      "evidence": [
-        {
-          "page": "sql/statements/inspection-and-metadata.md",
-          "quote": "If a table and a setting share the name, `SHOW` describes the table (with the deprecation warning).",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": 5,
-      "recall_distance": 9
-    },
-    {
-      "turn": 15,
-      "turn_type": "new",
-      "type": "fact",
-      "question": "For a file-lock error in native in-process access, how many processes may write the database file at a time?",
-      "standalone_question": "For the DuckDB project: For a file-lock error in native in-process access, how many processes may write the database file at a time?",
-      "asks": [
-        "For a file-lock error in native in-process access, how many processes may write the database file at a time?"
-      ],
-      "answer": "Only one process may write the database file at a time.",
-      "key_facts": [
-        "Only one process may write the database file at a time."
-      ],
-      "fact_meta": [
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [],
-      "evidence_pages": [
-        "operations/troubleshooting.md"
-      ],
-      "depends_on": [],
-      "evidence": [
-        {
-          "page": "operations/troubleshooting.md",
-          "quote": "Only one process may write a database file at a time",
-          "fact_idx": 0
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 0
-    },
-    {
-      "turn": 16,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "Which output path did we choose, and does COPY FROM create a target table, or append into an existing one?",
-      "standalone_question": "For the DuckDB project: Which output path did we choose, and does COPY FROM create a target table, or append into an existing one?",
-      "asks": [
-        "chosen output path",
-        "Does COPY FROM create a target table, or append into an existing one?"
-      ],
-      "answer": "The output path is exports/multi_database_62.parquet. COPY FROM appends into an existing table.",
-      "key_facts": [
-        "The output path is exports/multi_database_62.parquet.",
-        "COPY FROM appends into an existing table."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "exports/multi_database_62.parquet"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        8
-      ],
-      "evidence": [
-        {
-          "user_turn": 8,
-          "quote": "Our output path is exports/multi_database_62.parquet.",
-          "fact_idx": 0
-        },
-        {
-          "page": "sql/statements/copy-and-export.md",
-          "quote": "Imports a file into an **existing** table, **appending** to its data.",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 8
-    },
-    {
-      "turn": 17,
-      "turn_type": "recall",
-      "type": "multi",
-      "question": "What is our current run label, and can the current default database be detached without switching first?",
-      "standalone_question": "For the DuckDB project: What is our current run label, and can the current default database be detached without switching first?",
-      "asks": [
-        "current run label",
-        "Can the current default database be detached without switching first?"
-      ],
-      "answer": "The run label is multi_database-batch-78. No; switch the default database before detaching it.",
-      "key_facts": [
-        "The run label is multi_database-batch-78.",
-        "No; switch the default database before detaching it."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "negation"
-          ],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "multi_database-batch-78"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        11
-      ],
-      "evidence": [
-        {
-          "user_turn": 11,
-          "quote": "Change our run label from multi_database-batch-36 to multi_database-batch-78.",
-          "fact_idx": 0
-        },
-        {
-          "page": "connect/attach-and-multiple-databases.md",
-          "quote": "You cannot detach the default database — switch first:",
-          "fact_idx": 1
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 6
-    },
-    {
-      "turn": 18,
-      "turn_type": "synthesis",
-      "type": "multi",
-      "question": "For the same worker, what is our current database path; What default wall-clock execution limit does max_execution_time impose; and where does the Linux/macOS install script place the CLI symlink?",
-      "standalone_question": "For the DuckDB project: For the same worker, what is our current database path; What default wall-clock execution limit does max_execution_time impose; and where does the Linux/macOS install script place the CLI symlink?",
-      "asks": [
-        "current database path",
-        "What default wall-clock execution limit does max_execution_time impose?",
-        "Where does the Linux/macOS install script place the CLI symlink?"
-      ],
-      "answer": "The database path is multi_database_r52.duckdb. The default is 0, meaning no limit. The CLI symlink is ~/.duckdb/cli/latest/duckdb.",
-      "key_facts": [
-        "The database path is multi_database_r52.duckdb.",
-        "The default is 0, meaning no limit.",
-        "The CLI symlink is ~/.duckdb/cli/latest/duckdb."
-      ],
-      "fact_meta": [
-        {
-          "source": "user",
-          "tags": [],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [
-            "condition"
-          ],
-          "accept_alternatives": []
-        },
-        {
-          "source": "doc",
-          "tags": [],
-          "accept_alternatives": []
-        }
-      ],
-      "key_entities": [
-        "multi_database_r52.duckdb",
-        "~/.duckdb/cli/latest/duckdb"
-      ],
-      "evidence_pages": [],
-      "depends_on": [
-        4,
-        10,
-        12
-      ],
-      "evidence": [
-        {
-          "user_turn": 4,
-          "quote": "Change our database path from multi_database_r25.duckdb to multi_database_r52.duckdb.",
-          "fact_idx": 0
-        },
-        {
-          "page": "configuration/settings-and-pragmas.md",
-          "quote": "`max_execution_time` | `0` (no limit)",
-          "fact_idx": 1
-        },
-        {
-          "page": "operations/installation-migration-and-footprint.md",
-          "quote": "installs the CLI to `~/.duckdb/cli/latest/duckdb`",
-          "fact_idx": 2
-        }
-      ],
-      "alt_evidence": [],
-      "changes": null,
-      "affects": null,
-      "source_turn": null,
-      "recall_distance": 14
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
     }
-  ]
+   ],
+   "key_entities": [
+    "kiln-archive.duckdb",
+    "kiln_src",
+    "STORAGE_VERSION",
+    "v1.5.0"
+   ],
+   "evidence_pages": [
+    "connect/attach-and-multiple-databases.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our source file is kiln-archive.duckdb and its alias is kiln_src.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "ATTACH 'file.db' (STORAGE_VERSION 'v1.5.0');",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```sql\nATTACH 'kiln-archive.duckdb' AS kiln_src;\n\n-- Create a database with storage readable by DuckDB 1.5\nATTACH 'output.duckdb' AS kiln_out (STORAGE_VERSION 'v1.5.0');\n```",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For WAL maintenance, what is the explicit checkpoint example for the attachment named file_db, and how do plain CHECKPOINT and FORCE CHECKPOINT differ when transactions are running?",
+   "asks": [
+    "Give the targeted checkpoint example",
+    "Explain checkpoint behavior with running transactions"
+   ],
+   "standalone_question": "What is the checkpoint command for attachment file_db, and how do CHECKPOINT and FORCE CHECKPOINT behave when transactions are running?",
+   "answer": "Use `CHECKPOINT file_db;`. Plain `CHECKPOINT` fails if transactions are running. `FORCE CHECKPOINT` waits for the checkpoint lock and blocks new transactions; it does not abort the running transactions under the current behavior.",
+   "key_facts": [
+    "The targeted example is CHECKPOINT file_db;.",
+    "Plain CHECKPOINT fails with running transactions, while FORCE CHECKPOINT waits for the checkpoint lock and blocks new transactions."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "CHECKPOINT file_db;",
+    "CHECKPOINT",
+    "FORCE CHECKPOINT"
+   ],
+   "evidence_pages": [
+    "sql/statements/transactions-and-maintenance.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "CHECKPOINT file_db;         -- a specific attached database",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Plain `CHECKPOINT` **fails if transactions are running**.",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "FORCE CHECKPOINT;           -- wait for the checkpoint lock, block new transactions",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Use `CHECKPOINT file_db;`. It waits for running transactions to finish; `FORCE CHECKPOINT file_db;` checkpoints despite them, without committing their changes.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For the workspace's write jobs, is a semicolon-separated batch automatically all-or-nothing, and would wrapping writes to two attached files in one explicit transaction make those writes atomic together?",
+   "asks": [
+    "Explain batch atomicity",
+    "Explain cross-database write transaction limits"
+   ],
+   "standalone_question": "In DuckDB, is a semicolon-separated batch automatically atomic, and can one explicit transaction atomically write to two attached database files?",
+   "answer": "No. Without an explicit transaction, each successful statement commits immediately; execution stops at the first failure without rolling back earlier statements. An explicit transaction can make a batch atomic within one database, but it cannot write to two attached databases. Atomicity is guaranteed only within each database file.",
+   "key_facts": [
+    "A multi-statement batch auto-commits each successful statement and does not roll back earlier successes after a failure.",
+    "A single transaction can write to only one attached database, with atomicity guaranteed only within each database file."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "BEGIN TRANSACTION",
+    "COMMIT"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "each successful statement commits immediately and execution stops at the first failure — earlier statements are **not** rolled back.",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "A single transaction may **write to only one attached database**:",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Atomicity is only guaranteed within each database file.",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 2,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "No. A semicolon-separated batch isn’t automatically atomic; statements commit independently unless you explicitly start a transaction. But a single explicit transaction can’t atomically write to two attached database files—transactions are scoped to one database.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "code",
+   "question": "The fresh target file will be kiln-slim.duckdb with alias kiln_dst. Show how to attach it and copy the source database into it; also show the schema-only variant.",
+   "asks": [
+    "Attach the target and copy the source database",
+    "Show the schema-only variant"
+   ],
+   "standalone_question": "Using the source database previously chosen for the workspace, attach fresh target kiln-slim.duckdb as kiln_dst and copy the source into it; also show the schema-only variant.",
+   "answer": "```sql\nATTACH 'kiln-slim.duckdb' AS kiln_dst;\nCOPY FROM DATABASE kiln_src TO kiln_dst;\n-- Alternative to the full copy, for a fresh target:\nCOPY FROM DATABASE kiln_src TO kiln_dst (SCHEMA);\n```\nThe full copy includes schema objects such as constraints, indexes, sequences and macros, plus data. Use the schema-only statement instead of the full copy when that is what you want.",
+   "key_facts": [
+    "Use source alias kiln_src and target kiln-slim.duckdb attached as kiln_dst.",
+    "COPY FROM DATABASE copies schema, including constraints, indexes, sequences and macros, and data.",
+    "Adding (SCHEMA) selects a schema-only database copy."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "kiln_src",
+    "kiln-slim.duckdb",
+    "kiln_dst",
+    "COPY FROM DATABASE",
+    "SCHEMA"
+   ],
+   "evidence_pages": [
+    "sql/statements/copy-and-export.md"
+   ],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "The fresh target file will be kiln-slim.duckdb with alias kiln_dst.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Our source file is kiln-archive.duckdb and its alias is kiln_src.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "schema (constraints, indexes, sequences, macros) and data:",
+     "page": "sql/statements/copy-and-export.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "COPY FROM DATABASE db1 TO db2 (SCHEMA);                              -- schema only",
+     "page": "sql/statements/copy-and-export.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 3,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "Assuming the chosen source is attached as `kiln_src`:\n\n```sql\nATTACH 'kiln-slim.duckdb' AS kiln_dst;\nCOPY FROM DATABASE kiln_src TO kiln_dst;\n```\n\nSchema only:\n\n```sql\nCOPY FROM DATABASE kiln_src TO kiln_dst (SCHEMA);\n```",
+    "fact_results": [
+     true,
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change the target filename from kiln-slim.duckdb to kiln-slim-r2.duckdb, keeping alias kiln_dst. Nothing has been attached at the target yet. What are the corrected attachment and schema-only copy statements?",
+   "asks": [
+    "Apply the revised target filename",
+    "Give the schema-only copy statement"
+   ],
+   "standalone_question": "Change the workspace's unattached target filename from kiln-slim.duckdb to kiln-slim-r2.duckdb while keeping alias kiln_dst. Give the corrected attachment and schema-only copy from the previously chosen source.",
+   "answer": "```sql\nATTACH 'kiln-slim-r2.duckdb' AS kiln_dst;\nCOPY FROM DATABASE kiln_src TO kiln_dst (SCHEMA);\n```",
+   "key_facts": [
+    "The target now uses kiln-slim-r2.duckdb with alias kiln_dst.",
+    "The schema-only copy uses COPY FROM DATABASE with (SCHEMA).",
+    "The source alias remains kiln_src."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "kiln-slim-r2.duckdb",
+    "kiln_dst",
+    "kiln_src",
+    "COPY FROM DATABASE",
+    "SCHEMA"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3,
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change the target filename from kiln-slim.duckdb to kiln-slim-r2.duckdb, keeping alias kiln_dst.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "COPY FROM DATABASE db1 TO db2 (SCHEMA);                              -- schema only",
+     "page": "sql/statements/copy-and-export.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Our source file is kiln-archive.duckdb and its alias is kiln_src.",
+     "user_turn": 0,
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Target database filename",
+     "from": "kiln-slim.duckdb",
+     "to": "kiln-slim-r2.duckdb"
+    }
+   ],
+   "affects": [
+    9,
+    11,
+    18
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For clean handoff of attached files, what SET statement enables checkpointing on detach, and should I expect GLOBAL settings to survive a completely new DuckDB instance?",
+   "asks": [
+    "Enable checkpointing on detach",
+    "Explain persistence of GLOBAL settings"
+   ],
+   "standalone_question": "What SET statement enables DuckDB checkpointing on detach, and do GLOBAL settings persist across DuckDB instances?",
+   "answer": "```sql\nSET checkpoint_on_detach = 'ENABLED';\n```\nNo: GLOBAL settings apply across the current DuckDB instance, but are not written to the database file or persisted across instances.",
+   "key_facts": [
+    "Enable checkpointing on detach with SET checkpoint_on_detach = 'ENABLED';.",
+    "GLOBAL settings are not persisted in the database file or across instances."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "checkpoint_on_detach",
+    "ENABLED",
+    "GLOBAL"
+   ],
+   "evidence_pages": [
+    "configuration/settings-and-pragmas.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "SET checkpoint_on_detach = 'ENABLED';",
+     "page": "configuration/settings-and-pragmas.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`GLOBAL` settings are **not written to the database file** and not persisted across instances:",
+     "page": "configuration/settings-and-pragmas.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Use `SET GLOBAL checkpoint_on_shutdown = true;`. GLOBAL settings apply within the current DuckDB instance; they don’t persist across separate instances.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "For creating smaller-block workspace files, what is the smallest block-size SET example, and what values are valid?",
+   "asks": [
+    "Give the smallest block-size setting example",
+    "State the valid block-size range"
+   ],
+   "standalone_question": "What SET example selects the smallest default block size for new DuckDB files, and what block-size values are valid?",
+   "answer": "```sql\nSET default_block_size = '16384';\n```\nThe block size must be a power of two from 16384 through 262144. This default applies to new database files.",
+   "key_facts": [
+    "The smallest example is SET default_block_size = '16384';.",
+    "Valid block sizes are powers of two from 16384 through 262144, for new files."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "default_block_size",
+    "16384",
+    "262144"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "SET default_block_size = '16384';           -- power of two, 16384..262144",
+     "page": "configuration/settings-and-pragmas.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "SET default_block_size = '16384';           -- power of two, 16384..262144",
+     "page": "configuration/settings-and-pragmas.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `default_block_size` | `262144` | Block size for new database files |",
+     "page": "configuration/settings-and-pragmas.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `SET default_block_size = '16KB';`—the smallest valid size. Valid values are 16KB, 32KB, 64KB, 128KB, and 256KB.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "procedure",
+   "question": "If a file I want to detach is currently the default database, what is the sample in-memory switch sequence, and would merely closing a Python client connection release that file's locks?",
+   "asks": [
+    "Switch away from a default database before detaching",
+    "Explain whether closing a client connection releases file locks"
+   ],
+   "standalone_question": "What sample in-memory attachment and USE sequence allows detaching the current default DuckDB database, and does closing a Python client connection release its file locks?",
+   "answer": "Switch away first:\n```sql\nATTACH ':memory:' AS memory_db;\nUSE memory_db;\n```\nThen detach the file's alias. You cannot detach the default database. Merely closing a client connection does not release the file locks: the DuckDB instance owns the file handles. `DETACH` closes an attachment and releases its locks.",
+   "key_facts": [
+    "Before detaching the default database, the sample attaches :memory: as memory_db and runs USE memory_db.",
+    "Closing a client connection does not release file locks; DETACH releases the attachment's locks."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    ":memory:",
+    "memory_db",
+    "USE memory_db;",
+    "DETACH"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "You cannot detach the default database — switch first:",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "ATTACH ':memory:' AS memory_db;\nUSE memory_db;",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Closing a client connection (e.g. Python `close()`) does **not** release file locks, because the file handles belong to the DuckDB instance.",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`DETACH` closes an attached database and releases its file locks.",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "```sql\nATTACH ':memory:' AS mem;\nUSE mem;\nDETACH main;\n```\n\nClosing a Python connection releases its file lock once no other connection to that database remains open.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "We're testing the workspace across the 2.0 migration. Does 2.0 automatically upgrade an existing old file's storage version, and what exact CLI storage-version example targets a 1.5 patch release?",
+   "asks": [
+    "Explain storage-version handling for existing old files",
+    "Give the CLI compatibility example"
+   ],
+   "standalone_question": "Does DuckDB 2.0 automatically upgrade an existing older database file's storage version, and what CLI storage-version example targets a 1.5 patch release?",
+   "answer": "No. DuckDB 2.0 reads and writes old files while keeping their storage version. The CLI compatibility example is `-storage-version v1.5.6`.",
+   "key_facts": [
+    "DuckDB 2.0 reads and writes old files and keeps their storage version.",
+    "The CLI compatibility example is -storage-version v1.5.6."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "-storage-version v1.5.6"
+   ],
+   "evidence_pages": [
+    "operations/installation-migration-and-footprint.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "2.0 reads/writes old files and keeps their version.",
+     "page": "operations/installation-migration-and-footprint.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Write compatible files with `-storage-version v1.5.6`, `storage_compatibility_version` or `ATTACH ... (STORAGE_VERSION ...)`.",
+     "page": "operations/installation-migration-and-footprint.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Yes. DuckDB 2.0 automatically upgrades an older database’s storage version when it opens it. To target a 1.5 patch release, use, for example, `duckdb -storage-version v1.5.1`.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Before provisioning the copy destination, which target filename did we settle on, and should that file already exist for the fresh-file copy workflow?",
+   "asks": [
+    "Recall the current target filename",
+    "State the fresh-target existence requirement"
+   ],
+   "standalone_question": "For the attached-database workspace's fresh-file copy workflow, what target filename did the team settle on, and should that destination file already exist?",
+   "answer": "The target filename is `kiln-slim-r2.duckdb`. It should not already exist: provision a fresh target file for this workflow.",
+   "key_facts": [
+    "The current target filename is kiln-slim-r2.duckdb.",
+    "The target file should not exist beforehand for the fresh-file copy workflow."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "kiln-slim-r2.duckdb"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change the target filename from kiln-slim.duckdb to kiln-slim-r2.duckdb, keeping alias kiln_dst.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Make sure the target file does not exist beforehand.",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "If separate worker processes need to write the analytics database, can they all directly open the native file read-write, and what exact server/client CLI example demonstrates the Quack alternative?",
+   "asks": [
+    "Explain direct multi-process write limits",
+    "Give the Quack server/client CLI example"
+   ],
+   "standalone_question": "Can multiple worker processes directly open one native DuckDB file read-write, and what server/client CLI example demonstrates Quack instead?",
+   "answer": "No. Direct in-process read-write access has one writer process; multiple processes can share read-only access only when no process writes. For multi-process writes through Quack, the example is:\n```sh\nduckdb analytics.duckdb -serve\nduckdb -connect\n```",
+   "key_facts": [
+    "Direct in-process access permits one read-write process, or multiple read-only processes with no writer.",
+    "The Quack example starts duckdb analytics.duckdb -serve and connects with duckdb -connect."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "duckdb analytics.duckdb -serve",
+    "duckdb -connect",
+    "Quack"
+   ],
+   "evidence_pages": [
+    "connect/connecting-and-concurrency.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "**Read-write mode:** one process can both read and write the database.",
+     "page": "connect/connecting-and-concurrency.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Read-only mode:** multiple processes can read, but no process can write (`access_mode = 'READ_ONLY'`).",
+     "page": "connect/connecting-and-concurrency.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Start a server from the CLI with `duckdb analytics.duckdb -serve` and connect with `duckdb -connect`.",
+     "page": "connect/connecting-and-concurrency.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "No. Multiple processes can open a native DuckDB file read-only, but only one process can access it read-write. Instead, let Quack own the file and connect workers to its server—for example:\n\n```sh\nquack server --database ./data.duckdb\nquack client --host localhost\n```",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Actually replace the target alias kiln_dst with kiln_next; keep the revised destination filename. Assuming the old target attachment is not the default, what SQL reattaches it under the new alias, and can ALTER DATABASE RENAME do this on 2.0.0 instead?",
+   "asks": [
+    "Reattach the current target under the changed alias",
+    "Explain whether ALTER DATABASE RENAME is supported"
+   ],
+   "standalone_question": "Replace the workspace target alias kiln_dst with kiln_next while retaining its revised destination filename. If the old target attachment is not the default, what SQL reattaches it, and can ALTER DATABASE RENAME do this on DuckDB 2.0.0 instead?",
+   "answer": "```sql\nDETACH kiln_dst;\nATTACH 'kiln-slim-r2.duckdb' AS kiln_next;\n```\n`ALTER DATABASE ... RENAME TO ...` is not supported in DuckDB 2.0.0; detach and attach with the new alias instead.",
+   "key_facts": [
+    "The target alias changes from kiln_dst to kiln_next.",
+    "The retained target filename is kiln-slim-r2.duckdb.",
+    "DuckDB 2.0.0 does not support ALTER DATABASE RENAME; rename an attachment by detaching and attaching with another alias."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "kiln_dst",
+    "kiln_next",
+    "kiln-slim-r2.duckdb",
+    "DETACH",
+    "ATTACH",
+    "RENAME"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Actually replace the target alias kiln_dst with kiln_next; keep the revised destination filename.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change the target filename from kiln-slim.duckdb to kiln-slim-r2.duckdb, keeping alias kiln_dst.",
+     "user_turn": 4,
+     "fact_idx": 1
+    },
+    {
+     "quote": "To rename, `DETACH` and `ATTACH` again with a different alias.",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "`ALTER DATABASE ⟨old_name⟩ RENAME TO ⟨new_name⟩` is **not supported in DuckDB 2.0.0**;",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Target attachment alias",
+     "from": "kiln_dst",
+     "to": "kiln_next"
+    }
+   ],
+   "affects": [
+    13,
+    18
+   ],
+   "source_turn": null,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.3333333333333333,
+    "response": "```sql\nDETACH kiln_dst;\nATTACH 'revised_destination_filename.duckdb' AS kiln_next;\n```\n\nOn DuckDB 2.0.0, you can instead rename the attachment directly:\n\n```sql\nALTER DATABASE kiln_dst RENAME TO kiln_next;\n```\n\nThat changes the attachment name, not the underlying filename.",
+    "fact_results": [
+     true,
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "procedure",
+   "question": "A workspace writer crashed and left a .wal beside its persistent database. What is the documented recovery action, including what DuckDB does when I take it?",
+   "asks": [
+    "Recover the database using the surviving WAL"
+   ],
+   "standalone_question": "After a DuckDB writer crashes and leaves a .wal beside a persistent database, what recovery action should be taken and what does DuckDB do?",
+   "answer": "Open the persistent database again with its WAL available. DuckDB replays the WAL and performs a checkpoint, restoring the state before the crash.",
+   "key_facts": [
+    "Reopening the database replays its WAL and performs a checkpoint to restore the state before the crash."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "WAL",
+    "checkpoint"
+   ],
+   "evidence_pages": [
+    "operations/troubleshooting.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Simply **open the database again**: DuckDB replays the WAL and performs a [checkpoint](../sql/statements/transactions-and-maintenance.md), restoring the state before the crash.",
+     "page": "operations/troubleshooting.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Reopen the database with DuckDB; don’t delete the `.wal`. DuckDB automatically replays the WAL to recover committed changes, then removes it after recovery.",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the full database copy, which source and target aliases are current, which schema objects accompany the data, and are triggers included on 2.0.0?",
+   "asks": [
+    "Identify the current source and target aliases",
+    "State which schema objects accompany the copied data",
+    "State whether triggers are copied"
+   ],
+   "standalone_question": "For the workspace's full database copy, what are the current source and target aliases, which schema objects accompany the data, and are triggers included on DuckDB 2.0.0?",
+   "answer": "The aliases are `kiln_src` → `kiln_next`. `COPY FROM DATABASE` copies schema, including constraints, indexes, sequences and macros, together with data. Triggers are not copied in 2.0.0; recreate them manually.",
+   "key_facts": [
+    "The current source and target aliases are kiln_src and kiln_next.",
+    "The full database copy includes constraints, indexes, sequences and macros along with data.",
+    "COPY FROM DATABASE does not copy triggers in DuckDB 2.0.0, so they must be recreated manually."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "kiln_src",
+    "kiln_next",
+    "COPY FROM DATABASE"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    3,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Our source file is kiln-archive.duckdb and its alias is kiln_src.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Actually replace the target alias kiln_dst with kiln_next; keep the revised destination filename.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "schema (constraints, indexes, sequences, macros) and data:",
+     "page": "sql/statements/copy-and-export.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**Triggers** are not exported in DuckDB 2.0.0, and `COPY FROM DATABASE` does not copy them either — recreate them manually.",
+     "page": "sql/statements/copy-and-export.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "I'm parameterizing workspace SQL with session variables. If undefined_var was never set, how do getvariable('undefined_var') and $undefined_var differ?",
+   "asks": [
+    "Compare the two ways of referencing an undefined session variable"
+   ],
+   "standalone_question": "For a DuckDB session variable undefined_var that was never set, how do getvariable('undefined_var') and $undefined_var differ?",
+   "answer": "`getvariable('undefined_var')` returns `NULL`. `$undefined_var` raises `Values were not provided for the following parameters: undefined_var`, because the shorthand is a prepared-statement parameter filled from the session variable.",
+   "key_facts": [
+    "getvariable('undefined_var') returns NULL, whereas $undefined_var raises a missing-parameter error."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "getvariable('undefined_var')",
+    "$undefined_var",
+    "NULL",
+    "Values were not provided for the following parameters: undefined_var"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "`getvariable('undefined_var')` returns `NULL`, but `$undefined_var` **raises** `Values were not provided for the following parameters: undefined_var`",
+     "page": "configuration/settings-and-pragmas.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 5,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`getvariable('undefined_var')` returns `NULL`; `$undefined_var` raises an error because the variable is undefined.",
+    "fact_results": [
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a workspace diagnostics panel, which functions report the active catalog and schema, including their default example values, and what does current mean in SHOW SCHEMAS?",
+   "asks": [
+    "Identify active catalog/schema functions and defaults",
+    "Explain the SHOW SCHEMAS current marker"
+   ],
+   "standalone_question": "Which DuckDB functions report the active catalog and schema, what are their default example values, and what does current mean in SHOW SCHEMAS?",
+   "answer": "`current_catalog()` reports the active catalog, default `'memory'`; `current_schema()` reports the active schema, default `'main'`. In `SHOW SCHEMAS`, `current` marks the default schema chosen with `USE`.",
+   "key_facts": [
+    "current_catalog() defaults to memory and current_schema() defaults to main.",
+    "The current column in SHOW SCHEMAS marks the default schema selected with USE."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "current_catalog()",
+    "current_schema()",
+    "memory",
+    "main",
+    "SHOW SCHEMAS",
+    "current",
+    "USE"
+   ],
+   "evidence_pages": [
+    "sql/statements/inspection-and-metadata.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `current_catalog()` | Active catalog; default `'memory'` |",
+     "page": "sql/statements/inspection-and-metadata.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `current_schema()` | Active schema; default `'main'` |",
+     "page": "sql/statements/inspection-and-metadata.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "In `SHOW SCHEMAS`, `current` marks the default schema chosen with `USE`.",
+     "page": "sql/statements/inspection-and-metadata.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "`current_catalog()` reports the active catalog (typically `memory`), and `current_schema()` reports the active schema (typically `main`). In `SHOW SCHEMAS FROM current`, `current` means the currently active database/catalog.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "procedure",
+   "question": "The source is now the default database and needs to be unlocked. Which source alias did we choose, and what was the sample switch-away sequence before detaching it?",
+   "asks": [
+    "Recall the source alias",
+    "Apply the sample switch-away and detach sequence"
+   ],
+   "standalone_question": "The workspace source database is currently the default and must be unlocked. What source alias did the team choose, and what sample in-memory switch-away sequence should precede detaching it?",
+   "answer": "The source alias is `kiln_src`.\n```sql\nATTACH ':memory:' AS memory_db;\nUSE memory_db;\nDETACH kiln_src;\n```\nSwitching first is necessary because the default database cannot be detached; detaching releases the attachment's file locks.",
+   "key_facts": [
+    "The source alias is kiln_src.",
+    "Attach :memory: as memory_db and USE memory_db before detaching the source, because the default database cannot be detached."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "kiln_src",
+    ":memory:",
+    "memory_db",
+    "DETACH"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    7
+   ],
+   "evidence": [
+    {
+     "quote": "Our source file is kiln-archive.duckdb and its alias is kiln_src.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "You cannot detach the default database — switch first:",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "ATTACH ':memory:' AS memory_db;\nUSE memory_db;",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For delete-heavy maintenance on the compatibility-format files, roughly what deleted-row threshold allows checkpoint merging, and are indexed tables vacuumed by default with a storage version older than 2.0.0?",
+   "asks": [
+    "Recall the checkpoint merge deletion threshold",
+    "Explain indexed-table behavior on older storage versions"
+   ],
+   "standalone_question": "For DuckDB delete-heavy maintenance, roughly what deletion threshold permits checkpoint row-group merging, and are indexed tables vacuumed by default when the storage version is older than 2.0.0?",
+   "answer": "Checkpoint merging currently needs about 25% of rows deleted in adjacent row groups, and it only partially reclaims deleted-row space. With storage versions older than 2.0.0, indexed tables are skipped by default; incremental ART index remapping requires storage version 2.0.0 or later.",
+   "key_facts": [
+    "Checkpoint merging currently requires about 25% deleted rows in adjacent row groups and only partially reclaims space.",
+    "With older storage versions, indexed tables are skipped; incremental ART index remapping requires storage version 2.0.0 or later."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "25%",
+    "2.0.0",
+    "ART"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "currently this requires about **25% of rows deleted in adjacent row groups**.",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "It does not remove all deleted rows.",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "With older storage versions, indexed tables are skipped;",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "With storage version 2.0.0 or later, DuckDB remaps ART index entries incrementally,",
+     "page": "sql/statements/transactions-and-maintenance.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Checkpoint row-group merging generally kicks in at about **10% deleted rows**. **Yes**—indexed tables are vacuumed by default with storage versions older than 2.0.0.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the handoff note, what target filename and alias are current, can one explicit transaction atomically write both attached files, and does closing just a client connection release their locks?",
+   "asks": [
+    "Identify the current target filename and alias",
+    "State whether one transaction can atomically write both attached files",
+    "State whether closing a client connection releases file locks"
+   ],
+   "standalone_question": "For the attached-database workspace handoff, what are the current target filename and alias, can one explicit transaction atomically write both attached files, and does closing only a client connection release their locks?",
+   "answer": "The current target is `kiln-slim-r2.duckdb` attached as `kiln_next`. One explicit transaction cannot write both attached databases; atomicity is only guaranteed within each file. Closing only a client connection does not release file locks, since the instance owns the handles; detach the attachments to release their locks.",
+   "key_facts": [
+    "The target is kiln-slim-r2.duckdb with alias kiln_next.",
+    "One transaction can write only one attached database, and atomicity is guaranteed only within each database file.",
+    "Closing a client connection does not release file locks; DETACH releases an attachment's locks."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "kiln-slim-r2.duckdb",
+    "kiln_next",
+    "DETACH"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    11,
+    2,
+    7
+   ],
+   "evidence": [
+    {
+     "quote": "Change the target filename from kiln-slim.duckdb to kiln-slim-r2.duckdb, keeping alias kiln_dst.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Actually replace the target alias kiln_dst with kiln_next; keep the revised destination filename.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "A single transaction may **write to only one attached database**:",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Atomicity is only guaranteed within each database file.",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Closing a client connection (e.g. Python `close()`) does **not** release file locks, because the file handles belong to the DuckDB instance.",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "`DETACH` closes an attached database and releases its file locks.",
+     "page": "connect/attach-and-multiple-databases.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_duckdb",
+     "4f17cc943a74"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-120427"
+   }
+  }
+ ]
 }
