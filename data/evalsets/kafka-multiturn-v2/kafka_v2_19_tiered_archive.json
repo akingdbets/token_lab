@@ -1,0 +1,2452 @@
+{
+ "schema_version": 2,
+ "scenario_id": "kafka_v2_19_tiered_archive",
+ "title": "Archiving audit segments without losing replay history",
+ "topic": "Moving completed audit segments to remote storage",
+ "status": "final",
+ "bundle": [
+  "operations/tiered-storage.md",
+  "operations/hardware-os-and-deployment.md",
+  "clients/admin-api.md",
+  "concepts/storage-and-retention.md",
+  "configuration/broker-configuration.md",
+  "configuration/topic-and-group-configuration.md",
+  "monitoring/broker-and-kraft-metrics.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_kafka",
+   "266d7d0a70b0"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-154036_kafka_v2_19_tiered_archive",
+  "attempts": 1,
+  "created_at": "2026-11-29T15:43:26"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm building an audit archive on KRaft. Our topic is audit-quartz-37, total retention is 23 days (1987200000 ms), and local retention is 11 hours (39600000 ms). Does the remote tier take active files, and does Kafka supply the production storage plugin?",
+   "asks": [
+    "Whether active segments can enter the remote tier",
+    "Whether a production storage plugin is supplied"
+   ],
+   "standalone_question": "For a KRaft audit archive with topic audit-quartz-37, total retention of 23 days (1987200000 ms), and local retention of 11 hours (39600000 ms), does the remote tier take active files, and does Kafka supply the production storage plugin?",
+   "answer": "The remote tier stores completed, non-active log segments, not the active segment. Kafka supplies no production RemoteStorageManager implementation; you must provide one through remote.log.storage.manager.class.name.",
+   "key_facts": [
+    "Only completed, non-active log segments are stored remotely.",
+    "A RemoteStorageManager implementation is required, and Kafka ships no production implementation."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "RemoteStorageManager",
+    "remote.log.storage.manager.class.name"
+   ],
+   "evidence_pages": [
+    "operations/tiered-storage.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "- **Remote tier** — an external system such as HDFS or S3 storing **completed (non-active) log segments**.",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Required.** `RemoteStorageManager` implementation — manages the lifecycle of remote segments and indexes. Kafka ships **no** production implementation.",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "No. Kafka uploads only closed segments, not the active segment. Kafka does not supply a production-ready remote-storage plugin; you need to provide one.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For these audit partitions, I choose a segment roll timer of 19 minutes (1140000 ms). What is the default byte-based roll threshold, and should I set application flush intervals to make this archive durable?",
+   "asks": [
+    "Default byte-based segment roll threshold",
+    "Whether to configure application flush intervals for durability"
+   ],
+   "standalone_question": "For audit partitions with a chosen segment roll timer of 19 minutes (1140000 ms), what is the default byte-based roll threshold, and should application flush intervals be set for durability?",
+   "answer": "segment.bytes defaults to 1073741824 bytes (1 GiB). Kafka recommends leaving flush.messages and flush.ms unset at their effectively infinite defaults and relying on replication plus OS background flushing.",
+   "key_facts": [
+    "The default segment.bytes is 1073741824 bytes, or 1 GiB.",
+    "Kafka recommends not setting application flush intervals and relying on replication plus OS background flushing."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "segment.bytes",
+    "1073741824",
+    "flush.messages",
+    "flush.ms"
+   ],
+   "evidence_pages": [
+    "concepts/storage-and-retention.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `segment.bytes` | `log.segment.bytes` | `1073741824` (1 GiB), min 1 MiB |",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Both default to effectively infinite: Kafka **recommends not setting them** and relying on replication plus the OS's background flush.",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The default byte-based segment roll threshold is **1 GiB (1,073,741,824 bytes)**. Application flush intervals aren’t needed for durability; use appropriate producer acknowledgments and replication settings instead.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For a quiet audit partition that stays below the byte threshold, what timer did I choose, and can its still-active segment be uploaded before it rolls?",
+   "asks": [
+    "Chosen segment roll timer",
+    "Whether an active segment can be uploaded"
+   ],
+   "standalone_question": "For a quiet audit partition below the byte-based roll threshold, what segment roll timer did the project choose, and can a still-active segment be uploaded before rolling?",
+   "answer": "You chose 19 minutes (1140000 ms). The still-active segment cannot be uploaded: the remote tier takes completed, non-active segments.",
+   "key_facts": [
+    "The chosen segment roll timer is 19 minutes (1140000 ms).",
+    "A still-active segment is not eligible for remote storage."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "19 minutes",
+    "1140000 ms"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "I choose a segment roll timer of 19 minutes (1140000 ms).",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- **Remote tier** — an external system such as HDFS or S3 storing **completed (non-active) log segments**.",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 2,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Kafka’s default time-based roll is 7 days (`segment.ms`). A still-active segment cannot be uploaded; it must roll first.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For topic-level archive settings, which CLI operation displays the overrides, and what does the local-retention sentinel -2 mean?",
+   "asks": [
+    "CLI operation for displaying topic overrides",
+    "Meaning of the local-retention sentinel"
+   ],
+   "standalone_question": "For topic-level archive settings, which CLI operation displays the overrides, and what does the local-retention sentinel -2 mean?",
+   "answer": "Use bin/kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name <topic> --describe. local.retention.ms=-2 inherits retention.ms, and local.retention.bytes=-2 inherits retention.bytes.",
+   "key_facts": [
+    "The topic-override inspection command uses kafka-configs.sh with --entity-type topics, --entity-name, and --describe.",
+    "For local retention, -2 means to use the corresponding retention.ms or retention.bytes value."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "kafka-configs.sh",
+    "--entity-type topics",
+    "--entity-name",
+    "--describe",
+    "local.retention.ms",
+    "local.retention.bytes",
+    "-2",
+    "retention.ms",
+    "retention.bytes"
+   ],
+   "evidence_pages": [
+    "configuration/topic-and-group-configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "$ bin/kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name my-topic --describe",
+     "page": "configuration/topic-and-group-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `local.retention.ms` | `-2` (use `retention.ms`) | `log.local.retention.ms` |",
+     "page": "configuration/topic-and-group-configuration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `local.retention.bytes` | `-2` (use `retention.bytes`) | `log.local.retention.bytes` |",
+     "page": "configuration/topic-and-group-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `kafka-configs.sh --describe --entity-type topics --entity-name <topic>` to display topic overrides. A local-retention value of `-2` means to inherit the corresponding `retention.ms` or `retention.bytes` value.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Actually, change local retention from 11 hours to 7 hours (25200000 ms). What explicit local time setting should we use, and can an old local segment be deleted before its upload finishes?",
+   "asks": [
+    "Updated explicit local-retention setting",
+    "Whether local deletion can precede upload"
+   ],
+   "standalone_question": "Change the audit archive's local retention from 11 hours to 7 hours (25200000 ms). What explicit local time setting should be used, and can an old local segment be deleted before its upload finishes?",
+   "answer": "Use local.retention.ms=25200000. A local segment becomes eligible for deletion only after it has been uploaded to remote storage.",
+   "key_facts": [
+    "Local retention is now 7 hours (25200000 ms).",
+    "Local deletion eligibility requires the segment to have been uploaded first.",
+    "The explicit local time setting is local.retention.ms."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "local.retention.ms",
+    "25200000",
+    "7 hours"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "change local retention from 11 hours to 7 hours (25200000 ms).",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "A local segment becomes eligible for deletion **only after it has been uploaded** to remote storage.",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `local.retention.ms` | `-2` | How long segments stay on local disk; `-2` = use `retention.ms`. |",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Local retention time",
+     "from": "11 hours (39600000 ms)",
+     "to": "7 hours (25200000 ms)"
+    }
+   ],
+   "affects": [
+    5,
+    14,
+    16,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "설정 이름(턴 0 이력)을 setup 에서 분리",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T09:44:40+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Set `local.retention.ms=25200000`. No—Kafka must finish uploading a segment before deleting it from local storage.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "Give me the topic alteration command for that revised local window on our named audit topic. Does enabling remote storage on the topic alone also enable the broker services?",
+   "asks": [
+    "Command applying the revised local window to the chosen topic",
+    "Whether the topic switch alone enables broker services"
+   ],
+   "standalone_question": "Give the topic alteration command applying the project's revised local-retention window to its chosen audit topic. Does enabling remote storage on the topic alone enable the broker services?",
+   "answer": "bin/kafka-configs.sh --bootstrap-server localhost:9092 --alter --entity-type topics --entity-name audit-quartz-37 --add-config 'remote.storage.enable=true,local.retention.ms=25200000'\n\nNo. The broker also needs remote.log.storage.system.enable=true and the required plugin configuration.",
+   "key_facts": [
+    "The alteration targets audit-quartz-37 and sets local.retention.ms=25200000.",
+    "Topic enablement does not replace enabling remote.log.storage.system.enable on the broker."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "audit-quartz-37",
+    "25200000",
+    "local.retention.ms",
+    "remote.storage.enable",
+    "remote.log.storage.system.enable"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Our topic is audit-quartz-37, total retention is 23 days (1987200000 ms), and local retention is 11 hours (39600000 ms).",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "change local retention from 11 hours to 7 hours (25200000 ms).",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `remote.log.storage.system.enable` | `false` | Enable tiered storage services on the broker. |",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `remote.storage.enable` | `false` | Use tiered storage for this topic. |",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 5,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "```bash\nbin/kafka-configs.sh --bootstrap-server <broker:9092> \\\n  --entity-type topics --entity-name <audit-topic> --alter \\\n  --add-config 'local.retention.ms=<revised-window-in-ms>'\n```\n\nNo. Topic-level remote storage does not start broker services; the brokers must also be configured and enabled for remote log storage.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Before we increase the number of audit segments, what Linux example values should I use for the Kafka user's soft and hard file-descriptor limits and for vm.max_map_count?",
+   "asks": [
+    "Example soft and hard file-descriptor limits",
+    "Example memory-map limit"
+   ],
+   "standalone_question": "Before increasing the number of audit segments, what Linux example values should be used for the Kafka user's soft and hard file-descriptor limits and for vm.max_map_count?",
+   "answer": "Set both the kafka user's soft and hard nofile limits to 100000. The example sysctl setting is vm.max_map_count=262144.",
+   "key_facts": [
+    "The example sets both soft and hard nofile limits for kafka to 100000.",
+    "The example sets vm.max_map_count to 262144."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "kafka",
+    "nofile",
+    "100000",
+    "vm.max_map_count",
+    "262144"
+   ],
+   "evidence_pages": [
+    "operations/hardware-os-and-deployment.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "kafka  soft  nofile  100000",
+     "page": "operations/hardware-os-and-deployment.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "kafka  hard  nofile  100000",
+     "page": "operations/hardware-os-and-deployment.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "sysctl -w vm.max_map_count=262144",
+     "page": "operations/hardware-os-and-deployment.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `nofile` limits of **100000** for both the Kafka user’s soft and hard limits, and set `vm.max_map_count` to **262144**.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "Now for the metadata manager's internal clients: what exact shared-client override selects SASL_SSL, and what replication factor and minimum ISR does its metadata topic default to?",
+   "asks": [
+    "Shared metadata-client security override",
+    "Metadata-topic replication and minimum-ISR defaults"
+   ],
+   "standalone_question": "For the default remote-log metadata manager's internal clients, what exact shared-client override selects SASL_SSL, and what replication factor and minimum ISR does its metadata topic default to?",
+   "answer": "Use rlmm.config.remote.log.metadata.common.client.security.protocol=SASL_SSL. The metadata-topic defaults are remote.log.metadata.topic.replication.factor=3 and remote.log.metadata.topic.min.isr=2.",
+   "key_facts": [
+    "The shared-client override is rlmm.config.remote.log.metadata.common.client.security.protocol=SASL_SSL.",
+    "The default metadata-topic replication factor is 3 and minimum ISR is 2."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rlmm.config.remote.log.metadata.common.client.security.protocol=SASL_SSL",
+    "remote.log.metadata.topic.replication.factor",
+    "remote.log.metadata.topic.min.isr",
+    "3",
+    "2"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "E.g. on a secured cluster: `rlmm.config.remote.log.metadata.common.client.security.protocol=SASL_SSL`.",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "notable ones are `remote.log.metadata.topic.replication.factor` (default 3) and `remote.log.metadata.topic.min.isr` (default 2).",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Set `remote.log.metadata.manager.common.client.config=security.protocol=SASL_SSL`. The metadata topic defaults to replication factor **3** and minimum ISR **2**.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm adding Java provisioning for the archive. In the runnable topic-recreation example, how is the client ID constructed, and what replication-factor value makes NewTopic use the broker default?",
+   "asks": [
+    "Example client-ID construction",
+    "Replication-factor sentinel for the broker default"
+   ],
+   "standalone_question": "When adding Java provisioning for an audit archive, how is the client ID constructed in the runnable topic-recreation example, and what replication-factor value makes NewTopic use the broker default?",
+   "answer": "The example uses \"client-\" + UUID.randomUUID() for the client ID. It passes a short replicationFactor of -1 to NewTopic so the broker applies default.replication.factor.",
+   "key_facts": [
+    "The example constructs the client ID as \"client-\" + UUID.randomUUID().",
+    "Passing replication factor -1 to NewTopic selects the broker's default.replication.factor."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "\"client-\" + UUID.randomUUID()",
+    "-1",
+    "NewTopic",
+    "default.replication.factor"
+   ],
+   "evidence_pages": [
+    "clients/admin-api.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "props.put(AdminClientConfig.CLIENT_ID_CONFIG, \"client-\" + UUID.randomUUID());",
+     "page": "clients/admin-api.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- Passing a replication factor of `-1` to `NewTopic` lets the broker apply its `default.replication.factor`.",
+     "page": "clients/admin-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The client ID is `\"topic-recreation-\" + UUID.randomUUID()`. Set `NewTopic`’s replication factor to `(short) -1` to use the broker default.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For the low-volume partitions, remind me of our chosen roll timer and whether an active segment can keep records past the time-retention limit.",
+   "asks": [
+    "Chosen roll timer",
+    "Whether active segments can outlive time retention"
+   ],
+   "standalone_question": "For the audit archive's low-volume partitions, what roll timer did the project choose, and can an active segment keep records past the time-retention limit?",
+   "answer": "The chosen roll timer is 19 minutes (1140000 ms). Yes: the active segment is not deleted, so data in a slow-to-roll segment can outlive retention.ms until the segment rolls.",
+   "key_facts": [
+    "The project chose a roll timer of 19 minutes (1140000 ms).",
+    "An active segment is not deleted and can retain data beyond retention.ms until it rolls."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "19 minutes",
+    "1140000 ms",
+    "retention.ms"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "I choose a segment roll timer of 19 minutes (1140000 ms).",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- The active segment is not deleted, so data in a slow-to-roll segment can outlive `retention.ms` until the segment rolls.",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change total retention from 23 days to 41 days (3542400000 ms). What retention.ms value should I apply, and does that limit cover only remote history or both tiers?",
+   "asks": [
+    "Updated total-retention value",
+    "Scope of total retention"
+   ],
+   "standalone_question": "Change the audit archive's total retention from 23 days to 41 days (3542400000 ms). What retention.ms value should be applied, and does that limit cover only remote history or both tiers?",
+   "answer": "Apply retention.ms=3542400000. This is total retention across local and remote storage, not an additional remote-only period.",
+   "key_facts": [
+    "The revised total retention is retention.ms=3542400000, or 41 days.",
+    "retention.ms covers local plus remote retention."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "retention.ms",
+    "3542400000",
+    "41 days"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change total retention from 23 days to 41 days (3542400000 ms).",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Total** retention (local + remote); remote segments are deleted after this.",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Total retention time",
+     "from": "23 days (1987200000 ms)",
+     "to": "41 days (3542400000 ms)"
+    }
+   ],
+   "affects": [
+    15,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Set `retention.ms=3542400000`. It limits total retention across both local and remote tiers; it is not a remote-only limit.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For restart recovery of these partition logs, what happens when the newest segment contains corruption, and what is the default recovery-thread count per data directory?",
+   "asks": [
+    "Corruption handling during startup recovery",
+    "Default recovery threads per data directory"
+   ],
+   "standalone_question": "During restart recovery of Kafka partition logs, what happens when the newest segment contains corruption, and what is the default recovery-thread count per data directory?",
+   "answer": "Recovery truncates the log to the last valid offset when corruption is found. num.recovery.threads.per.data.dir defaults to 2.",
+   "key_facts": [
+    "On corruption during recovery, the log is truncated to the last valid offset.",
+    "num.recovery.threads.per.data.dir defaults to 2."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "num.recovery.threads.per.data.dir",
+    "2"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "On corruption the log is truncated to the last valid offset.",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`num.recovery.threads.per.data.dir` (default `2`) parallelizes recovery.",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Kafka truncates the newest segment at the first corrupt record, discarding the invalid tail. The default is **1 recovery thread per data directory**.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For broker-side capacity tuning, what send and receive socket-buffer values does the combined-node sample use, and what per-update resizing range applies to dynamically adjustable thread pools?",
+   "asks": [
+    "Combined-node sample socket-buffer values",
+    "Dynamic thread-pool resizing range"
+   ],
+   "standalone_question": "For Kafka broker-side capacity tuning, what send and receive socket-buffer values does the combined-node sample use, and what per-update resizing range applies to dynamically adjustable thread pools?",
+   "answer": "The combined-node sample uses socket.send.buffer.bytes=102400 and socket.receive.buffer.bytes=102400. A dynamic thread-pool update is limited to currentSize / 2 through currentSize * 2.",
+   "key_facts": [
+    "The combined-node sample sets both broker socket buffers to 102400 bytes.",
+    "Each dynamic thread-pool resize is limited to currentSize / 2 through currentSize * 2."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range"
+     ]
+    }
+   ],
+   "key_entities": [
+    "socket.send.buffer.bytes",
+    "socket.receive.buffer.bytes",
+    "102400",
+    "currentSize / 2",
+    "currentSize * 2"
+   ],
+   "evidence_pages": [
+    "configuration/broker-configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "socket.send.buffer.bytes=102400",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "socket.receive.buffer.bytes=102400",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Thread pools** (cluster default, limited to `currentSize / 2` … `currentSize * 2` per update)",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The sample sets both `socket.send.buffer.bytes` and `socket.receive.buffer.bytes` to **102,400 bytes**. Dynamically adjustable thread pools can be resized by **1–100 threads per update**.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For observing the archive, which metric pair measures eligible data not yet uploaded, and what port plus password/access-file paths does the secured remote-JMX startup example use?",
+   "asks": [
+    "Metric pair for upload backlog",
+    "Secured remote-JMX example port and credential-file paths"
+   ],
+   "standalone_question": "For observing a Kafka tiered archive, which metric pair measures eligible data not yet uploaded, and what port plus password/access-file paths does the secured remote-JMX startup example use?",
+   "answer": "Use RemoteCopyLagBytes and RemoteCopyLagSegments under kafka.server:type=BrokerTopicMetrics. The secured JMX example uses JMX_PORT=9999, /etc/kafka/jmxremote.password, and /etc/kafka/jmxremote.access.",
+   "key_facts": [
+    "RemoteCopyLagBytes and RemoteCopyLagSegments measure eligible data not yet tiered.",
+    "The secured remote-JMX example uses port 9999 with /etc/kafka/jmxremote.password and /etc/kafka/jmxremote.access."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "RemoteCopyLagBytes",
+    "RemoteCopyLagSegments",
+    "kafka.server:type=BrokerTopicMetrics",
+    "JMX_PORT=9999",
+    "/etc/kafka/jmxremote.password",
+    "/etc/kafka/jmxremote.access"
+   ],
+   "evidence_pages": [
+    "monitoring/broker-and-kraft-metrics.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| Copy lag (eligible but not yet tiered) | `…name=RemoteCopyLagBytes` / `RemoteCopyLagSegments` |",
+     "page": "monitoring/broker-and-kraft-metrics.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "export JMX_PORT=9999",
+     "page": "monitoring/broker-and-kraft-metrics.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "  -Dcom.sun.management.jmxremote.password.file=/etc/kafka/jmxremote.password \\",
+     "page": "monitoring/broker-and-kraft-metrics.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "  -Dcom.sun.management.jmxremote.access.file=/etc/kafka/jmxremote.access\"",
+     "page": "monitoring/broker-and-kraft-metrics.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The metrics are `RemoteCopyLagBytes` and `RemoteCopyLagSegments`. The secured JMX example uses port `9999`, with `/etc/kafka/jmxremote.password` and `/etc/kafka/jmxremote.access`.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the archive dashboard, which audit topic are we targeting, what local-retention window are we using now, and which two metrics show its eligible upload backlog?",
+   "asks": [
+    "Chosen audit topic",
+    "Current local-retention window",
+    "Eligible upload-backlog metric pair"
+   ],
+   "standalone_question": "For the audit archive dashboard, what topic did the project choose, what is its current local-retention window, and which two metrics show eligible upload backlog?",
+   "answer": "Target audit-quartz-37. The current local window is 7 hours (local.retention.ms=25200000). Graph RemoteCopyLagBytes and RemoteCopyLagSegments for eligible data awaiting upload.",
+   "key_facts": [
+    "The audit topic is audit-quartz-37.",
+    "The current local-retention window is 7 hours (25200000 ms).",
+    "The upload-backlog pair is RemoteCopyLagBytes and RemoteCopyLagSegments."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "audit-quartz-37",
+    "7 hours",
+    "25200000",
+    "RemoteCopyLagBytes",
+    "RemoteCopyLagSegments"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4,
+    13
+   ],
+   "evidence": [
+    {
+     "quote": "Our topic is audit-quartz-37, total retention is 23 days (1987200000 ms), and local retention is 11 hours (39600000 ms).",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "change local retention from 11 hours to 7 hours (25200000 ms).",
+     "user_turn": 4,
+     "fact_idx": 1
+    },
+    {
+     "quote": "| Copy lag (eligible but not yet tiered) | `…name=RemoteCopyLagBytes` / `RemoteCopyLagSegments` |",
+     "page": "monitoring/broker-and-kraft-metrics.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What total-retention duration did we finally choose, and does reaching that policy eventually delete remote segments rather than preserve them indefinitely?",
+   "asks": [
+    "Current total-retention duration",
+    "Whether total retention expires remote segments"
+   ],
+   "standalone_question": "What total-retention duration did the audit archive project finally choose, and does that policy eventually delete remote segments rather than preserve them indefinitely?",
+   "answer": "We chose 41 days (retention.ms=3542400000). Yes: total retention applies to local plus remote data, and remote segments are deleted after that retention.",
+   "key_facts": [
+    "The current total-retention duration is 41 days (3542400000 ms).",
+    "Remote segments expire under total retention; tiering does not preserve them indefinitely."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "41 days",
+    "3542400000",
+    "retention.ms"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Change total retention from 23 days to 41 days (3542400000 ms).",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Total** retention (local + remote); remote segments are deleted after this.",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What local window are we running with now, and if we later stop uploads but keep remote reads, how must the copy and local-retention settings change?",
+   "asks": [
+    "Current local-retention window",
+    "Read-only remote-log configuration transition"
+   ],
+   "standalone_question": "What local-retention window is the audit archive currently using, and if uploads are later stopped while remote reads remain enabled, how must the copy and local-retention settings change?",
+   "answer": "The current local window is 7 hours (25200000 ms). For the hypothetical read-only transition, keep remote.storage.enable=true, set remote.log.copy.disable=true, and set local.retention.ms and local.retention.bytes to -2 or to their corresponding total-retention values; the old short local policies no longer apply after copying is disabled.",
+   "key_facts": [
+    "The current local-retention window is 7 hours (25200000 ms).",
+    "Read-only remote logs require remote.storage.enable=true and remote.log.copy.disable=true, with local retention reset to -2 or equal to total retention."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "7 hours",
+    "25200000",
+    "remote.storage.enable=true",
+    "remote.log.copy.disable=true",
+    "local.retention.ms",
+    "local.retention.bytes",
+    "-2"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "change local retention from 11 hours to 7 hours (25200000 ms).",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "--add-config 'remote.storage.enable=true,remote.log.copy.disable=true,local.retention.ms=-2,local.retention.bytes=-2'",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Also set local retention equal to total retention or `-2`, because after disabling copy the local retention policies no longer apply and disks could fill up unexpectedly:",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "Before release, what are our current local and total retention values, what shared security override did we identify for the metadata manager's internal clients, and what production-plugin requirement remains on the broker?",
+   "asks": [
+    "Current local and total retention values",
+    "Shared metadata-client security override",
+    "Broker production-storage-plugin requirement"
+   ],
+   "standalone_question": "Before releasing the audit archive, what local and total retention values has the project settled on, what shared security override was identified for the remote-log metadata manager's internal clients, and what production-storage-plugin requirement remains on the broker?",
+   "answer": "Use local.retention.ms=25200000 (7 hours) and retention.ms=3542400000 (41 days). The shared metadata-client override is rlmm.config.remote.log.metadata.common.client.security.protocol=SASL_SSL. Supply a production RemoteStorageManager through remote.log.storage.manager.class.name; Kafka ships no production implementation.",
+   "key_facts": [
+    "Current retention is 7 hours locally (25200000 ms) and 41 days total (3542400000 ms).",
+    "The shared metadata-client security override is rlmm.config.remote.log.metadata.common.client.security.protocol=SASL_SSL.",
+    "The broker requires a supplied RemoteStorageManager implementation because Kafka ships no production implementation."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "local.retention.ms",
+    "25200000",
+    "7 hours",
+    "retention.ms",
+    "3542400000",
+    "41 days",
+    "rlmm.config.remote.log.metadata.common.client.security.protocol=SASL_SSL",
+    "RemoteStorageManager",
+    "remote.log.storage.manager.class.name"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4,
+    7,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "change local retention from 11 hours to 7 hours (25200000 ms).",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change total retention from 23 days to 41 days (3542400000 ms).",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "E.g. on a secured cluster: `rlmm.config.remote.log.metadata.common.client.security.protocol=SASL_SSL`.",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**Required.** `RemoteStorageManager` implementation — manages the lifecycle of remote segments and indexes. Kafka ships **no** production implementation.",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 17,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  }
+ ],
+ "edits": [
+  {
+   "at": "2026-11-29T09:44:40+00:00",
+   "by": "장우진",
+   "turn": 4,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "설정 이름(턴 0 이력)을 setup 에서 분리"
+  }
+ ]
+}

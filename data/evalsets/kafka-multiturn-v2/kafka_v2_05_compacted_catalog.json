@@ -1,0 +1,2423 @@
+{
+ "schema_version": 2,
+ "scenario_id": "kafka_v2_05_compacted_catalog",
+ "title": "A Rebuildable Product Catalog",
+ "topic": "Maintaining a compacted product catalog",
+ "status": "final",
+ "bundle": [
+  "concepts/log-compaction.md",
+  "concepts/topics-partitions-offsets.md",
+  "getting-started/introduction.md",
+  "clients/admin-api.md",
+  "concepts/storage-and-retention.md",
+  "streams/state-stores-and-interactive-queries.md",
+  "streams/configuration.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_kafka",
+   "266d7d0a70b0"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-145159_kafka_v2_05_compacted_catalog",
+  "attempts": 1,
+  "created_at": "2026-11-29T14:54:42"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "We're building a keyed product catalog. Our topic is catalog-lichen, and our tombstone retention budget is 41 hours. Which cleanup policy preserves the latest product values without time-based segment deletion, and which topic setting implements our tombstone budget?",
+   "asks": [
+    "Choose the cleanup policy",
+    "Apply the chosen tombstone retention budget"
+   ],
+   "standalone_question": "For a keyed product catalog whose topic is catalog-lichen and whose tombstone retention budget is 41 hours, which cleanup policy preserves latest product values without time-based segment deletion, and which topic setting implements that budget?",
+   "answer": "Use cleanup.policy=compact on catalog-lichen, not delete,compact. Set delete.retention.ms=147600000, corresponding to your 41-hour tombstone budget.",
+   "key_facts": [
+    "The project topic is catalog-lichen and its chosen tombstone retention is 41 hours, implemented as delete.retention.ms=147600000.",
+    "Use cleanup.policy=compact; delete,compact also discards old segments by retention."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "catalog-lichen",
+    "41 hours",
+    "delete.retention.ms",
+    "cleanup.policy",
+    "compact",
+    "delete,compact"
+   ],
+   "evidence_pages": [
+    "concepts/log-compaction.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our topic is catalog-lichen, and our tombstone retention budget is 41 hours.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `delete.retention.ms` (`log.cleaner.delete.retention.ms`) | `86400000` (1 day) | Tombstone retention; also the time a consumer starting at offset 0 has to finish reading. |",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- `compact` — keep the latest value per key.",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- `delete,compact` — discard old segments by retention *and* compact the retained ones.",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Use `cleanup.policy=compact` to retain the latest value per key without time-based segment deletion. Set `delete.retention.ms=147600000` for a 41-hour tombstone retention budget.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "We'll start with 11 partitions. For one ordinary consumer group rebuilding the catalog, how many members can consume partitions concurrently, and is ordering guaranteed across the entire topic?",
+   "asks": [
+    "Determine the consumer parallelism ceiling",
+    "State the ordering scope"
+   ],
+   "standalone_question": "With 11 partitions, how many members of one ordinary consumer group can consume partitions concurrently while rebuilding a catalog, and is ordering guaranteed across the entire topic?",
+   "answer": "At most 11 members can consume partitions concurrently in that group. Ordering is guaranteed per partition, not across the whole topic.",
+   "key_facts": [
+    "The chosen 11 partitions allow at most 11 concurrently consuming members in one ordinary consumer group.",
+    "Ordering is guaranteed per partition, not across the topic."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "11",
+    "per partition"
+   ],
+   "evidence_pages": [
+    "concepts/topics-partitions-offsets.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "We'll start with 11 partitions.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- Partition count caps **consumer parallelism**: within a consumer group each partition is consumed by exactly one member (share groups relax this; see [Share groups](../clients/share-groups.md)).",
+     "page": "concepts/topics-partitions-offsets.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Ordering is guaranteed *per partition*, not across a topic.",
+     "page": "concepts/topics-partitions-offsets.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Up to 11 group members can consume concurrently—one per partition. Ordering is guaranteed within each partition, not across the entire topic.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For that partition-local ordering, does compaction renumber surviving offsets? In the concrete case where offsets 36 and 37 were removed and only 38 remains, what does a read starting at 36 return?",
+   "asks": [
+    "Explain whether compaction renumbers offsets",
+    "Resolve a read from a removed offset"
+   ],
+   "standalone_question": "Within a Kafka partition, does compaction renumber surviving offsets, and what does a read starting at 36 return if offsets 36 and 37 were removed and only 38 remains?",
+   "answer": "Compaction never changes surviving offsets. Reading from 36 returns the record at 38; in this case, 36, 37 and 38 are equivalent read positions.",
+   "key_facts": [
+    "Offsets never change, even after compaction.",
+    "If only offset 38 remains, a read from removed offset 36 returns the record at 38."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "36",
+    "37",
+    "38"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Offsets never change, even after compaction.",
+     "page": "concepts/topics-partitions-offsets.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Every offset remains a valid position even if its message was removed: a read from a removed offset returns the next message that does exist (e.g. offsets 36, 37 and 38 are equivalent if only 38 remains).",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 2,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "No. Compaction preserves offsets. A read starting at 36 skips the removed offsets and returns the record at offset 38.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our catalog will eventually feed recommendations. What is the concrete crawling-to-recommendations processing pipeline used to illustrate that kind of workload, and which Kafka API is intended for transformations, aggregations and joins?",
+   "asks": [
+    "Identify the illustrative processing pipeline",
+    "Identify the processing API"
+   ],
+   "standalone_question": "For a catalog feeding recommendations, what concrete crawling-to-recommendations processing pipeline illustrates that workload, and which Kafka API is intended for transformations, aggregations and joins?",
+   "answer": "The illustrative pipeline is crawling articles → normalizing → recommending. The Kafka Streams API provides stream processing with transformations, stateful aggregations and joins.",
+   "key_facts": [
+    "The illustrative pipeline is crawling articles → normalizing → recommending.",
+    "The Kafka Streams API is the API for transformations, stateful aggregations and joins."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "crawling articles → normalizing → recommending",
+    "Kafka Streams API"
+   ],
+   "evidence_pages": [
+    "getting-started/introduction.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| **Stream processing** | Multi-stage pipelines that consume, aggregate, enrich or transform topics into new topics (e.g. crawling articles → normalizing → recommending), often with Kafka Streams. |",
+     "page": "getting-started/introduction.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- **Kafka Streams API** — stream processing apps with transformations, stateful aggregations and joins, windowing and event-time processing ([Kafka Streams](../streams/introduction-and-quickstart.md)).",
+     "page": "getting-started/introduction.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "A crawler can fetch product pages, extract and publish catalog items to Kafka, then a recommendation service joins that catalog with user activity and computes recommendations. Kafka Streams is the API intended for stream transformations, aggregations, and joins.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change our tombstone retention budget from 41 hours to 53 hours. What millisecond value should replace it, and what is the delete-marker risk if a rebuild takes longer than that budget?",
+   "asks": [
+    "Apply the revised tombstone budget",
+    "Explain the risk of exceeding it"
+   ],
+   "standalone_question": "If the catalog's tombstone retention budget changes from 41 hours to 53 hours, what millisecond value should replace it, and what is the delete-marker risk if a rebuild takes longer than that budget?",
+   "answer": "Replace the old budget with delete.retention.ms=190800000, or 53 hours. A consumer that takes longer than that to reach the head can miss tombstones; delete-marker visibility is no longer guaranteed.",
+   "key_facts": [
+    "The tombstone budget changes from 41 hours to 53 hours, corresponding to delete.retention.ms=190800000.",
+    "A consumer that does not reach the head within delete.retention.ms can miss delete markers."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "41 hours",
+    "53 hours",
+    "delete.retention.ms"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Our topic is catalog-lichen, and our tombstone retention budget is 41 hours.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change our tombstone retention budget from 41 hours to 53 hours.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "A consumer lagging more than that can miss delete markers.",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "A consumer reading from the start sees at least the final state of all records in write order, and all tombstones **if** it reaches the head within `delete.retention.ms` (default 24 hours).",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Catalog tombstone retention budget",
+     "from": "41 hours",
+     "to": "53 hours"
+    }
+   ],
+   "affects": [
+    9,
+    13
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use **190,800,000 ms** (53 hours). If a rebuild takes longer, Kafka may remove the delete markers before the rebuild sees them, allowing deleted records to reappear.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "I'm sizing cleaner memory for the catalog. How many bytes does each deduplication-summary entry use, and how much log head can one iteration clean with an 8 GB cleaner buffer and 1 kB messages?",
+   "asks": [
+    "Give the cleaner summary entry size",
+    "Give the illustrative cleaning capacity"
+   ],
+   "standalone_question": "How many bytes does each Kafka cleaner deduplication-summary entry use, and how much log head can one iteration clean with an 8 GB cleaner buffer and 1 kB messages?",
+   "answer": "Each summary entry uses exactly 24 bytes. With an 8 GB cleaner buffer and 1 kB messages, one iteration can clean about 366 GB of log head.",
+   "key_facts": [
+    "The cleaner summary uses exactly 24 bytes per entry.",
+    "The 8 GB buffer example can clean about 366 GB of log head per iteration, assuming 1 kB messages."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "24 bytes per entry",
+    "8 GB",
+    "366 GB",
+    "1 kB"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "The summary is a space-compact hash table using **exactly 24 bytes per entry** — with 8 GB of cleaner buffer, one iteration can clean about 366 GB of log head (assuming 1 kB messages).",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The summary is a space-compact hash table using **exactly 24 bytes per entry** — with 8 GB of cleaner buffer, one iteration can clean about 366 GB of log head (assuming 1 kB messages).",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 5,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Each deduplication-summary entry uses **24 bytes** (16 for the key hash and 8 for the offset). An 8 GiB buffer holds about **358 million entries**; at 1 KiB per message, that’s roughly **341 GiB of log head** (assuming each message has a distinct key).",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm adding a Java provisioning utility for catalog topics. Which Admin interface should it use, and what kafka-clients dependency version does the dependency snippet show?",
+   "asks": [
+    "Identify the Admin entry point",
+    "Identify the dependency snippet version"
+   ],
+   "standalone_question": "For a Java utility provisioning Kafka catalog topics, which Admin interface should it use, and what kafka-clients dependency version does the dependency snippet show?",
+   "answer": "Use org.apache.kafka.clients.admin.Admin. The dependency snippet uses org.apache.kafka:kafka-clients:4.3.1; match the actual version to your cluster/client release.",
+   "key_facts": [
+    "The entry-point interface is org.apache.kafka.clients.admin.Admin.",
+    "The dependency snippet uses kafka-clients version 4.3.1, rather than prescribing it for every deployment."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "org.apache.kafka.clients.admin.Admin",
+    "kafka-clients",
+    "4.3.1"
+   ],
+   "evidence_pages": [
+    "clients/admin-api.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "The entry point is the interface `org.apache.kafka.clients.admin.Admin`; its configuration constants live in `org.apache.kafka.clients.admin.AdminClientConfig`.",
+     "page": "clients/admin-api.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "\t<version>4.3.1</version>",
+     "page": "clients/admin-api.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "(The version shown is the one the documentation's snippet uses; match it to your cluster/client release.)",
+     "page": "clients/admin-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For that utility's delete-and-recreate flow, why can creation still report that the topic exists after the deletion future completes, and what sleep does the sample retry loop use?",
+   "asks": [
+    "Explain the delete-and-recreate race",
+    "Give the sample retry sleep"
+   ],
+   "standalone_question": "In a Java Admin delete-and-recreate flow, why can topic creation still report that the topic exists after the deletion future completes, and what sleep does the sample retry loop use?",
+   "answer": "Topic deletion is asynchronous on the broker, so creation can still encounter TopicExistsException. The sample retries after TimeUnit.MILLISECONDS.sleep(1_000), a one-second sleep.",
+   "key_facts": [
+    "Broker-side topic deletion is asynchronous, so recreation may encounter TopicExistsException.",
+    "The sample retry loop sleeps for 1_000 milliseconds."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "TopicExistsException",
+    "TimeUnit.MILLISECONDS.sleep(1_000)"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "Creates topics with `admin.createTopics(List<NewTopic>)`, retrying while the broker still reports `TopicExistsException` (topic deletion is asynchronous on the broker).",
+     "page": "clients/admin-api.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "            TimeUnit.MILLISECONDS.sleep(1_000);",
+     "page": "clients/admin-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Deletion is asynchronous: the future can complete before the topic’s deletion has fully propagated, so creation may briefly see the old topic. The sample retry loop sleeps for **1 second (1,000 ms)**.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm checking the catalog's disk layout and capacity arithmetic. What is the first segment filename in the on-disk example, and is retention.bytes a topic-wide limit or a per-partition limit?",
+   "asks": [
+    "Identify the first segment filename",
+    "State the scope of the size-retention limit"
+   ],
+   "standalone_question": "For Kafka disk layout and capacity arithmetic, what is the first segment filename in the on-disk example, and is retention.bytes a topic-wide or per-partition limit?",
+   "answer": "The first segment is 00000000000000000000.log. retention.bytes is a per-partition limit; multiply it by the partition count for the topic total.",
+   "key_facts": [
+    "The example's first segment filename is 00000000000000000000.log.",
+    "retention.bytes limits each partition, not the topic as a whole."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "00000000000000000000.log",
+    "retention.bytes"
+   ],
+   "evidence_pages": [
+    "concepts/storage-and-retention.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Each partition directory contains **segment files** named after the offset of their first message: the first is `00000000000000000000.log`, and each following file starts roughly one maximum segment size later.",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "When set, the oldest segments are deleted until the **partition** is within the limit (multiply by partition count for the topic total).",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The first segment is `00000000000000000000.log`. `retention.bytes` is a per-partition limit, not a topic-wide limit.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For the rebuild timeout alert, what tombstone retention budget are we using now, and what is the unmodified Kafka default for that setting?",
+   "asks": [
+    "Recall the current project tombstone budget",
+    "Distinguish the Kafka default"
+   ],
+   "standalone_question": "For the catalog rebuild timeout alert, what tombstone retention budget has the team most recently chosen, and what is the unmodified Kafka default for the corresponding setting?",
+   "answer": "Our current budget is 53 hours, or delete.retention.ms=190800000. Kafka's default is 86400000 milliseconds, or one day.",
+   "key_facts": [
+    "The current project tombstone budget is 53 hours.",
+    "delete.retention.ms defaults to 86400000 milliseconds, or one day."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "53 hours",
+    "delete.retention.ms",
+    "86400000"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Change our tombstone retention budget from 41 hours to 53 hours.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `delete.retention.ms` (`log.cleaner.delete.retention.ms`) | `86400000` (1 day) | Tombstone retention; also the time a consumer starting at offset 0 has to finish reading. |",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change the planned partition count from 11 to 17 before our load test. If we make that increase on a populated topic using default key hashing, can we assume existing records move and per-key ordering survives the change?",
+   "asks": [
+    "Apply the revised partition count",
+    "Explain the key-ordering consequence on populated data"
+   ],
+   "standalone_question": "If the planned partition count changes from 11 to 17 on a populated Kafka topic using default key hashing, can we assume existing records move and per-key ordering survives the change?",
+   "answer": "The new planned count is 17, replacing 11. Existing data is not redistributed. Because the key-to-partition mapping can change, per-key ordering across the increase is not preserved.",
+   "key_facts": [
+    "The project's partition count changes from 11 to 17.",
+    "Increasing the partition count can change key mapping without redistributing existing data, so per-key ordering across the change is not preserved."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "11",
+    "17",
+    "hash(key) % number_of_partitions"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "We'll start with 11 partitions.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change the planned partition count from 11 to 17 before our load test.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "with `hash(key) % number_of_partitions`, keys can map to different partitions after the increase; existing data is not redistributed, so per-key ordering across the change is not preserved.",
+     "page": "concepts/topics-partitions-offsets.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Planned catalog partition count",
+     "from": "11",
+     "to": "17"
+    }
+   ],
+   "affects": [
+    13
+   ],
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 0.5,
+    "response": "No. Existing records stay in their original partitions; Kafka doesn’t move them when partitions are added. With default key hashing, the new partition count can route future records for a key to a different partition, so per-key ordering across old and new records isn’t guaranteed.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For rebuild resumability, which internal topic stores consumer-group commits, and does a consumer's position identify the last record read or the next record to read?",
+   "asks": [
+    "Identify the committed-offset topic",
+    "Define consumer position"
+   ],
+   "standalone_question": "For Kafka consumer-group rebuild resumability, which internal topic stores committed offsets, and does a consumer's position identify the last record read or the next record to read?",
+   "answer": "Consumer groups commit offsets to the internal compacted topic __consumer_offsets. A consumer's position is the offset of the next record to read.",
+   "key_facts": [
+    "Consumer groups commit offsets to __consumer_offsets.",
+    "A consumer's position is the offset of the next record to read."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "__consumer_offsets",
+    "next record to read"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Consumer groups **commit** offsets to the internal compacted topic `__consumer_offsets` so another member can resume after failure (see [Consumer](../clients/consumer.md#offsets-and-the-group-coordinator)).",
+     "page": "concepts/topics-partitions-offsets.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "A consumer's **position** in a partition is just the offset of the next record to read.",
+     "page": "concepts/topics-partitions-offsets.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Committed offsets are stored in Kafka’s `__consumer_offsets` topic. A consumer’s position is the offset of the **next record to read**.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "We'll name the materialized catalog store CatalogLichenView. Show the local key-value store lookup using that name, and tell me whether setting application.server alone provides remote query transport.",
+   "asks": [
+    "Show the named local store lookup",
+    "Explain whether remote transport is automatic"
+   ],
+   "standalone_question": "For a materialized catalog store named CatalogLichenView, show the local key-value store lookup and explain whether setting application.server alone provides remote query transport.",
+   "answer": "Local lookup:\n```java\nReadOnlyKeyValueStore<String, String> catalog =\n    streams.store(StoreQueryParameters.fromNameAndType(\n        \"CatalogLichenView\", QueryableStoreTypes.keyValueStore()));\n```\napplication.server advertises an endpoint; you must implement the RPC layer yourself.",
+   "key_facts": [
+    "The local lookup uses the project's store name CatalogLichenView.",
+    "Query a local key-value store through streams.store with StoreQueryParameters.fromNameAndType and QueryableStoreTypes.keyValueStore().",
+    "application.server does not supply network transport; the application must add an RPC layer."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "CatalogLichenView",
+    "StoreQueryParameters.fromNameAndType",
+    "QueryableStoreTypes.keyValueStore()",
+    "application.server"
+   ],
+   "evidence_pages": [
+    "streams/state-stores-and-interactive-queries.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "We'll name the materialized catalog store CatalogLichenView.",
+     "user_turn": 12,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Use `KafkaStreams#store(StoreQueryParameters.fromNameAndType(name, type))`.",
+     "page": "streams/state-stores-and-interactive-queries.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "        \"CountsKeyValueStore\", QueryableStoreTypes.keyValueStore()));",
+     "page": "streams/state-stores-and-interactive-queries.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "1. **Add an RPC layer** (REST, Thrift, custom) embedded in the app.",
+     "page": "streams/state-stores-and-interactive-queries.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "2. **Expose its endpoint** via `application.server` — a unique `host:port` per instance:",
+     "page": "streams/state-stores-and-interactive-queries.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```java\nReadOnlyKeyValueStore<String, Catalog> store = streams.store(\n    StoreQueryParameters.fromNameAndType(\n        \"CatalogLichenView\",\n        QueryableStoreTypes.keyValueStore()\n    )\n);\n\nCatalog catalog = store.get(key);\n```\n\nThis lookup reads the store **local to that Kafka Streams instance**. Setting `application.server` advertises the instance’s host and port for metadata-based routing; it does **not** provide remote query transport. To query a key owned by another instance, your application must expose an endpoint (for example, HTTP) and route the request to the host that owns the key.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the catalog deployment ticket, which topic name and tombstone budget are current, what partition count is current, and can a rebuild that exceeds that budget be guaranteed to see every delete marker?",
+   "asks": [
+    "Give the current topic name and tombstone budget",
+    "Give the current partition count",
+    "State the delete-marker guarantee for an over-budget rebuild"
+   ],
+   "standalone_question": "For the catalog deployment ticket, which project topic name and tombstone budget are current, what project partition count is current, and can a rebuild exceeding the chosen budget be guaranteed to see every delete marker?",
+   "answer": "The topic is catalog-lichen with a 53-hour tombstone budget, or delete.retention.ms=190800000. The current partition count is 17. No: a rebuild that exceeds the tombstone budget can miss delete markers.",
+   "key_facts": [
+    "The current topic is catalog-lichen and the tombstone budget is 53 hours.",
+    "The current partition count is 17.",
+    "A rebuild exceeding delete.retention.ms is not guaranteed to see all tombstones."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "catalog-lichen",
+    "53 hours",
+    "17",
+    "delete.retention.ms"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Our topic is catalog-lichen, and our tombstone retention budget is 41 hours.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change our tombstone retention budget from 41 hours to 53 hours.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change the planned partition count from 11 to 17 before our load test.",
+     "user_turn": 10,
+     "fact_idx": 1
+    },
+    {
+     "quote": "A consumer reading from the start sees at least the final state of all records in write order, and all tombstones **if** it reaches the head within `delete.retention.ms` (default 24 hours).",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For our Streams catalog projection, what are the default record-cache size and configuration key, and how does the default commit interval differ between ordinary processing and exactly_once_v2?",
+   "asks": [
+    "Give the record-cache key and default",
+    "Compare the default commit intervals"
+   ],
+   "standalone_question": "For a Kafka Streams catalog projection, what are the default record-cache size and configuration key, and how does the default commit interval differ between ordinary processing and exactly_once_v2?",
+   "answer": "statestore.cache.max.bytes defaults to 10485760 bytes, or 10 MiB, across all threads of an instance. commit.interval.ms defaults to 30000 ms normally and 100 ms with exactly_once_v2.",
+   "key_facts": [
+    "statestore.cache.max.bytes defaults to 10485760 bytes, or 10 MiB, across all threads.",
+    "commit.interval.ms defaults to 30000 ms normally, but 100 ms with exactly_once_v2."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "statestore.cache.max.bytes",
+    "10485760",
+    "10 MiB",
+    "commit.interval.ms",
+    "30000",
+    "100",
+    "exactly_once_v2"
+   ],
+   "evidence_pages": [
+    "streams/configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `statestore.cache.max.bytes` | `10485760` (10 MiB) | Record cache across all threads (`cache.max.bytes.buffering` is the older name). |",
+     "page": "streams/configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `commit.interval.ms` | `30000` (`100` with EOS) | Commit / flush frequency. |",
+     "page": "streams/configuration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`processing.guarantee`: `at_least_once` (**default**) or **`exactly_once_v2`** (requires brokers ≥ 2.5).",
+     "page": "streams/configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The record cache defaults to **10 MiB**, configured with `statestore.cache.max.bytes` (the older alias is `cache.max.bytes.buffering`). The default `commit.interval.ms` is **30 seconds** for ordinary processing and **100 ms** with `exactly_once_v2`.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What exact store name did we choose for the catalog lookup endpoint, and can that query interface mutate the store out of band?",
+   "asks": [
+    "Recall the chosen store name",
+    "State whether Interactive Queries allow mutation"
+   ],
+   "standalone_question": "What exact materialized store name did the project choose for its catalog lookup endpoint, and can Interactive Queries mutate that store out of band?",
+   "answer": "The store name is CatalogLichenView. Interactive Queries are read-only and cannot mutate the store out of band.",
+   "key_facts": [
+    "The chosen catalog store name is CatalogLichenView.",
+    "Interactive Queries are read-only and cannot mutate stores out of band."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "CatalogLichenView",
+    "read-only"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "We'll name the materialized catalog store CatalogLichenView.",
+     "user_turn": 12,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Queries are **read-only** — you can't mutate stores out of band.",
+     "page": "streams/state-stores-and-interactive-queries.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 3,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "I'm finishing the provisioning utility we discussed. What replication-factor sentinel does its sample creation loop use to defer to the broker default, and which exception does its delete-if-present step tolerate?",
+   "asks": [
+    "Recall the sample replication-factor sentinel",
+    "Identify the tolerated deletion exception"
+   ],
+   "standalone_question": "For the Java Admin provisioning utility's sample delete-and-recreate flow, what replication-factor sentinel does the creation loop use to defer to the broker default, and which exception does the delete-if-present step tolerate?",
+   "answer": "The sample uses replicationFactor = -1 so NewTopic uses the broker's default.replication.factor. The delete-if-present step tolerates UnknownTopicOrPartitionException.",
+   "key_facts": [
+    "The sample creation loop uses replication factor -1 to select the broker default.",
+    "The sample delete-if-present step tolerates UnknownTopicOrPartitionException."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "-1",
+    "default.replication.factor",
+    "UnknownTopicOrPartitionException"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "        short replicationFactor = -1;",
+     "page": "clients/admin-api.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- Passing a replication factor of `-1` to `NewTopic` lets the broker apply its `default.replication.factor`.",
+     "page": "clients/admin-api.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Calls `admin.deleteTopics(...)` and waits with `.all().get()`, tolerating `UnknownTopicOrPartitionException`.",
+     "page": "clients/admin-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The replication-factor sentinel is **`(short) -1`**, which defers to the broker default. The delete-if-present step tolerates **`UnknownTopicOrPartitionException`**.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the catalog projection's cache test, which named store are we querying, what default cache-size setting should the test expect, and what two competing triggers flush DSL cached data to the store and downstream?",
+   "asks": [
+    "Give the project's store name",
+    "Give the default cache-size setting",
+    "Identify the competing DSL cache flush triggers"
+   ],
+   "standalone_question": "For the catalog projection's cache test, which materialized store name did the project choose, what default cache-size setting should the test expect, and what two competing triggers flush DSL cached data to the store and downstream?",
+   "answer": "Query CatalogLichenView. Expect statestore.cache.max.bytes=10485760, or 10 MiB. DSL cached data is flushed to the store and forwarded downstream at the earliest of commit.interval.ms or cache pressure.",
+   "key_facts": [
+    "The project's store is CatalogLichenView.",
+    "The default cache-size setting is statestore.cache.max.bytes=10485760.",
+    "DSL cached data is flushed and forwarded at the earliest of commit.interval.ms or cache pressure."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "CatalogLichenView",
+    "statestore.cache.max.bytes",
+    "10485760",
+    "commit.interval.ms",
+    "cache pressure"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    12,
+    14
+   ],
+   "evidence": [
+    {
+     "quote": "We'll name the materialized catalog store CatalogLichenView.",
+     "user_turn": 12,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `statestore.cache.max.bytes` | `10485760` (10 MiB) | Record cache across all threads (`cache.max.bytes.buffering` is the older name). |",
+     "page": "streams/configuration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Data is flushed to the store and forwarded downstream at the **earliest** of `commit.interval.ms` or cache pressure.",
+     "page": "streams/state-stores-and-interactive-queries.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 5,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.3333333333333333,
+    "accuracy": 0.3333333333333333,
+    "response": "The materialized store is named `catalog-store`. The default cache setting is `cache.max.bytes.buffering = 10 MiB`; cached data flushes when the cache fills or when the commit interval expires.",
+    "fact_results": [
+     false,
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  }
+ ]
+}

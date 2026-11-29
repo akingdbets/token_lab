@@ -1,0 +1,2589 @@
+{
+ "schema_version": 2,
+ "scenario_id": "kafka_v2_11_mirror_failover",
+ "title": "Standby replication and offset readiness",
+ "topic": "Preparing cross-region replication and consumer failover",
+ "status": "draft",
+ "bundle": [
+  "operations/geo-replication-mirrormaker.md",
+  "concepts/replication.md",
+  "operations/topic-and-cluster-administration.md",
+  "clients/consumer.md",
+  "configuration/client-configuration.md",
+  "connect/overview-and-running.md",
+  "operations/quotas-and-multi-tenancy.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_kafka",
+   "266d7d0a70b0"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-150847_kafka_v2_11_mirror_failover",
+  "attempts": 2,
+  "created_at": "2026-11-29T15:13:39"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "code",
+   "question": "We're building a regional standby. Our source alias is cinder, our target alias is harbor, and our source topic is receipts-47. Assuming bootstrap brokers are configured, show the one-way replication settings and the minimum recommended task limit.",
+   "asks": [
+    "One-way flow settings",
+    "Minimum recommended task limit"
+   ],
+   "standalone_question": "For a regional standby with source alias cinder, target alias harbor, and source topic receipts-47, assuming bootstrap brokers are configured, show the one-way replication settings and minimum recommended task limit.",
+   "answer": "```properties\nclusters = cinder, harbor\ncinder->harbor.enabled = true\nharbor->cinder.enabled = false\ncinder->harbor.topics = receipts-47\ntasks.max = 2\n```\nTwo is the recommended minimum; higher values may be appropriate.",
+   "key_facts": [
+    "Use cinder as source, harbor as target, and receipts-47 as the selected source topic.",
+    "Enable the source-to-target flow explicitly; the reverse flow can remain disabled.",
+    "Set tasks.max to at least 2."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "cinder",
+    "harbor",
+    "receipts-47",
+    "tasks.max",
+    "2"
+   ],
+   "evidence_pages": [
+    "operations/geo-replication-mirrormaker.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our source alias is cinder, our target alias is harbor, and our source topic is receipts-47.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- `{source}->{target}.enabled = true` — flows are directional and **disabled by default**; enable both directions for bidirectional replication.",
+     "page": "operations/geo-replication-mirrormaker.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- **Connect settings** are used directly, without prefixes, e.g. `tasks.max = 5`.",
+     "page": "operations/geo-replication-mirrormaker.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "Defaults are fine except `tasks.max`: set it to **at least 2** (preferably higher, depending on hardware and partitions) to spread work across MirrorMaker processes.",
+     "page": "operations/geo-replication-mirrormaker.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "```properties\nclusters=cinder,harbor\ncinder->harbor.enabled=true\nharbor->cinder.enabled=false\ncinder->harbor.topics=^receipts-47$\n```\n\nSet `tasks.max=1` on the `cinder->harbor` MirrorSourceConnector.",
+    "fact_results": [
+     true,
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Before we rely on regional replication, what exact three-setting combination is the typical durable setup inside each cluster?",
+   "asks": [
+    "Typical durable replication configuration"
+   ],
+   "standalone_question": "What exact three-setting combination is the typical durable replication setup inside a Kafka cluster?",
+   "answer": "Replication factor 3, min.insync.replicas=2, and producers using acks=all.",
+   "key_facts": [
+    "The typical durable setup is replication factor 3, min.insync.replicas=2, and acks=all."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "3",
+    "min.insync.replicas=2",
+    "acks=all"
+   ],
+   "evidence_pages": [
+    "concepts/replication.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "The typical durable setup: **replication factor 3, `min.insync.replicas=2`, producers with `acks=all`**:",
+     "page": "concepts/replication.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`replication.factor=3`, `min.insync.replicas=2`, and producer `acks=all`.",
+    "fact_results": [
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "What is the sample topic-creation command illustrating that setup, including its sample topic name and partition count?",
+   "asks": [
+    "Sample durable topic-creation command"
+   ],
+   "standalone_question": "What sample topic-creation command illustrates the typical durable cluster setup, including the sample topic name and partition count?",
+   "answer": "```bash\nbin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic payments \\\n  --partitions 6 --replication-factor 3 --config min.insync.replicas=2\n```",
+   "key_facts": [
+    "The example creates payments with 6 partitions, replication factor 3, and min.insync.replicas=2 through localhost:9092."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "payments",
+    "6",
+    "localhost:9092",
+    "min.insync.replicas=2"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic payments \\",
+     "page": "concepts/replication.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "  --partitions 6 --replication-factor 3 --config min.insync.replicas=2",
+     "page": "concepts/replication.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "`kafka-topics.sh --create --topic my-topic --bootstrap-server localhost:9092 --partitions 3 --replication-factor 3`",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "code",
+   "question": "Our application group is settle-lynx. Show its group setting together with the sample consumer file's session timeout and heartbeat interval, rather than the reference-table defaults.",
+   "asks": [
+    "Application group setting",
+    "Sample consumer heartbeat and session settings"
+   ],
+   "standalone_question": "For application group settle-lynx, show its group setting and the sample consumer file's session timeout and heartbeat interval, rather than the reference-table defaults.",
+   "answer": "```properties\ngroup.id=settle-lynx\nsession.timeout.ms=30000\nheartbeat.interval.ms=10000\n```",
+   "key_facts": [
+    "The application group is settle-lynx.",
+    "The sample file uses session.timeout.ms=30000 and heartbeat.interval.ms=10000.",
+    "The group setting is group.id."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "settle-lynx",
+    "group.id",
+    "session.timeout.ms=30000",
+    "heartbeat.interval.ms=10000"
+   ],
+   "evidence_pages": [
+    "clients/consumer.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our application group is settle-lynx.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "session.timeout.ms=30000",
+     "page": "clients/consumer.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "heartbeat.interval.ms=10000",
+     "page": "clients/consumer.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `group.id` | `null` | Required for `subscribe()` and Kafka-based offset storage. |",
+     "page": "clients/consumer.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T10:18:34+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Actually, change our source topic from receipts-47 to receipts-83. With the default naming policy, what remote topic name should the standby consumer subscribe to?",
+   "asks": [
+    "Updated remote subscription topic"
+   ],
+   "standalone_question": "After changing the source topic from receipts-47 to receipts-83, what remote topic name should the standby consumer subscribe to under the default naming policy and the previously chosen source alias?",
+   "answer": "The selected source topic is now receipts-83. The standby subscription should be cinder.receipts-83 because the default policy prefixes the source topic with the source alias and a dot.",
+   "key_facts": [
+    "The selected source topic changes from receipts-47 to receipts-83.",
+    "DefaultReplicationPolicy uses {source}.{source_topic_name}, yielding cinder.receipts-83."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "receipts-47",
+    "receipts-83",
+    "cinder",
+    "DefaultReplicationPolicy"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Actually, change our source topic from receipts-47 to receipts-83.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`DefaultReplicationPolicy` names them `{source}.{source_topic_name}`:",
+     "page": "operations/geo-replication-mirrormaker.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Our source alias is cinder, our target alias is harbor, and our source topic is receipts-47.",
+     "user_turn": 0,
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Selected source topic",
+     "from": "receipts-47",
+     "to": "receipts-83"
+    }
+   ],
+   "affects": [
+    9,
+    13,
+    18
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.5,
+    "response": "`<source-alias>.receipts-83` (the default policy prefixes the topic with the source alias).",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which source and target aliases did we choose, and what minimum task limit did you recommend for the mirror workers?",
+   "asks": [
+    "Chosen cluster aliases",
+    "Recommended minimum task limit"
+   ],
+   "standalone_question": "Which source and target aliases did the project choose for regional replication, and what minimum task limit was recommended for the mirror workers?",
+   "answer": "Source cinder, target harbor; tasks.max should be at least 2.",
+   "key_facts": [
+    "The chosen source is cinder and target is harbor.",
+    "The recommended minimum tasks.max is 2."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "cinder",
+    "harbor",
+    "tasks.max",
+    "2"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Our source alias is cinder, our target alias is harbor, and our source topic is receipts-47.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Defaults are fine except `tasks.max`: set it to **at least 2** (preferably higher, depending on hardware and partitions) to spread work across MirrorMaker processes.",
+     "page": "operations/geo-replication-mirrormaker.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 5,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The source alias was `us-west`, the target was `us-east`, and the recommended minimum was `tasks.max=2` for the mirror workers.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For the distributed worker configuration we're comparing against, what are the sample offset/config/status topic names, and how does its offset flush interval differ from the worker default?",
+   "asks": [
+    "Sample internal topic names",
+    "Sample versus default flush interval"
+   ],
+   "standalone_question": "What offset/config/status topic names appear in the distributed worker sample, and how does its offset flush interval differ from the worker default?",
+   "answer": "The sample uses connect-offsets, connect-configs, and connect-status. It sets offset.flush.interval.ms=10000, versus the worker default of 60000.",
+   "key_facts": [
+    "The sample internal topics are connect-offsets, connect-configs, and connect-status.",
+    "The sample flush interval is 10000 ms, while the worker default is 60000 ms."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "connect-offsets",
+    "connect-configs",
+    "connect-status",
+    "offset.flush.interval.ms",
+    "10000",
+    "60000"
+   ],
+   "evidence_pages": [
+    "connect/overview-and-running.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "offset.storage.topic=connect-offsets",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "config.storage.topic=connect-configs",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "status.storage.topic=connect-status",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `offset.flush.interval.ms` | `60000` (sample files use `10000`) |",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The topics are `connect-offsets`, `connect-configs`, and `connect-status`. The sample sets `offset.flush.interval.ms=10000` (10 seconds), versus the worker default of 60000 ms (60 seconds).",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For the failover dashboard, which mirror metric measures record propagation time, and which measures consumer-offset replication time?",
+   "asks": [
+    "Record propagation metric",
+    "Consumer-offset replication metric"
+   ],
+   "standalone_question": "Which MirrorMaker metric measures record propagation time, and which measures consumer-offset replication time for a failover dashboard?",
+   "answer": "Use replication-latency-ms for record propagation and checkpoint-latency-ms for consumer-offset replication.",
+   "key_facts": [
+    "replication-latency-ms measures record propagation time.",
+    "checkpoint-latency-ms measures consumer-offset replication time."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "replication-latency-ms",
+    "checkpoint-latency-ms"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "replication-latency-ms  # time it takes records to propagate source->target",
+     "page": "operations/geo-replication-mirrormaker.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "checkpoint-latency-ms   # time it takes to replicate consumer offsets",
+     "page": "operations/geo-replication-mirrormaker.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `replication-latency-ms` for record propagation time and `checkpoint-latency-ms` for consumer-offset replication time.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "While preparing secured failover clients, what truststore location and password does the sample security file use, and what is the common request timeout default?",
+   "asks": [
+    "Sample truststore location and password",
+    "Common request timeout default"
+   ],
+   "standalone_question": "What truststore location and password does the sample client security file use, and what is the common client request timeout default?",
+   "answer": "The sample uses ssl.truststore.location=/var/private/ssl/client.truststore.jks and ssl.truststore.password=test1234. The common request.timeout.ms default is 30000 ms. The password is an example, not a production recommendation.",
+   "key_facts": [
+    "The sample truststore is /var/private/ssl/client.truststore.jks with password test1234.",
+    "request.timeout.ms defaults to 30000 for producer, consumer, and Admin clients."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/var/private/ssl/client.truststore.jks",
+    "test1234",
+    "request.timeout.ms",
+    "30000"
+   ],
+   "evidence_pages": [
+    "configuration/client-configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "ssl.truststore.location=/var/private/ssl/client.truststore.jks",
+     "page": "configuration/client-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "ssl.truststore.password=test1234",
+     "page": "configuration/client-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `request.timeout.ms` | `30000` | `30000` | `30000` | |",
+     "page": "configuration/client-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The sample uses `/var/private/ssl/kafka.client.truststore.jks` with password `test1234`. The common client request timeout default is `30,000 ms`.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Remind me which source topic we're mirroring now and how its default remote subscription name is formed.",
+   "asks": [
+    "Current selected source topic",
+    "Default remote subscription name"
+   ],
+   "standalone_question": "Which source topic is currently selected for the project's regional mirror, and how is its default remote subscription name formed using the chosen source alias?",
+   "answer": "The source topic is receipts-83. Prefixing it with the source alias and a dot gives cinder.receipts-83.",
+   "key_facts": [
+    "The current selected source topic is receipts-83.",
+    "The default remote name prefixes the topic with source alias cinder and a dot, producing cinder.receipts-83."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "receipts-83",
+    "cinder",
+    "DefaultReplicationPolicy"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Actually, change our source topic from receipts-47 to receipts-83.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`DefaultReplicationPolicy` names them `{source}.{source_topic_name}`:",
+     "page": "operations/geo-replication-mirrormaker.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Our source alias is cinder, our target alias is harbor, and our source topic is receipts-47.",
+     "user_turn": 0,
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For that mirror, if two processes targeting the same cluster have different topic selections, are the selections merged, and how do we apply a corrected configuration?",
+   "asks": [
+    "Conflicting topic-selection behavior",
+    "Applying corrected configuration"
+   ],
+   "standalone_question": "If two replication processes targeting the same cluster have different topic selections, are those selections merged, and how is a corrected configuration applied?",
+   "answer": "They are not merged: the elected leader's configuration wins, so only one selection applies. Keep the processes' configurations consistent and restart the MirrorMaker processes to apply configuration changes.",
+   "key_facts": [
+    "Conflicting configurations for the same target are not merged; the elected leader wins.",
+    "Configuration changes require restarting the MirrorMaker processes."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "MirrorMaker"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    9
+   ],
+   "evidence": [
+    {
+     "quote": "If two processes targeting cluster `B` disagree, the elected leader wins and only one config applies:",
+     "page": "operations/geo-replication-mirrormaker.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- **Configuration changes require restarting** the MirrorMaker processes.",
+     "page": "operations/geo-replication-mirrormaker.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "No. Topic selections are scoped to each replication process; they aren’t automatically merged into shared configuration. Update the intended process’s topic selection and apply the change by reconfiguring or restarting/redeploying that process.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "For the rehearsal, change our application group from settle-lynx to console-consumer-otter-63. Will the default group replication filters include it?",
+   "asks": [
+    "Updated group and default replication-filter outcome"
+   ],
+   "standalone_question": "After changing the rehearsal application group from settle-lynx to console-consumer-otter-63, will the default MirrorMaker group replication filters include it?",
+   "answer": "The rehearsal group is now console-consumer-otter-63. It is excluded by default because groups.exclude includes console-consumer-.*.",
+   "key_facts": [
+    "The application group changes from settle-lynx to console-consumer-otter-63.",
+    "The new group is excluded by the default console-consumer-.* group exclusion."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "settle-lynx",
+    "console-consumer-otter-63",
+    "groups.exclude",
+    "console-consumer-.*"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "For the rehearsal, change our application group from settle-lynx to console-consumer-otter-63.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Our application group is settle-lynx.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `groups.exclude` | `console-consumer-.*, connect-.*, __.*` | Groups excluded after matching `groups`. |",
+     "page": "operations/geo-replication-mirrormaker.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Rehearsal application group",
+     "from": "settle-lynx",
+     "to": "console-consumer-otter-63"
+    }
+   ],
+   "affects": [
+    13,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 11,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 0.5,
+    "response": "No. The default MirrorMaker group exclusion filter matches `console-consumer-*`, so `console-consumer-otter-63` won’t be replicated.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "We're also moving standby replicas before the rehearsal. What exact inter-broker and inter-disk throttle values does the sample reassignment command use, and what completion action removes the throttles?",
+   "asks": [
+    "Sample reassignment throttle values",
+    "Throttle cleanup action"
+   ],
+   "standalone_question": "What exact inter-broker and inter-disk throttle values does the sample reassignment command use, and what completion action removes those throttles?",
+   "answer": "The sample uses --throttle 50000000 and --replica-alter-log-dirs-throttle 100000000, in bytes/sec. Run --verify with the same reassignment JSON file after completion; verification clears the throttles.",
+   "key_facts": [
+    "The sample limits inter-broker traffic to 50000000 B/s and inter-disk traffic to 100000000 B/s.",
+    "Run --verify with the same JSON file used for --execute to clear throttles once reassignment completes."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "50000000",
+    "100000000",
+    "--verify",
+    "--execute"
+   ],
+   "evidence_pages": [
+    "operations/topic-and-cluster-administration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "# at most 50 MB/s between brokers and 100 MB/s between disks on a broker",
+     "page": "operations/topic-and-cluster-administration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The inter-broker throttle limit was set to 50000000 B/s",
+     "page": "operations/topic-and-cluster-administration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The replica-alter-dir throttle limit was set to 100000000 B/s",
+     "page": "operations/topic-and-cluster-administration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Always pass the **same JSON file** to `--verify` as to `--execute`.",
+     "page": "operations/topic-and-cluster-administration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "# verify — removes throttles once complete",
+     "page": "operations/topic-and-cluster-administration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "The command sets both the inter-broker throttle (`--throttle`) and inter-disk throttle (`--replica-alter-log-dirs-throttle`) to **1,000,000 bytes/sec**. Run the reassignment command with `--verify` after it completes; that removes the throttles.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the rehearsal record, which source topic is selected now, which application group is selected now, and which metric measures offset replication time?",
+   "asks": [
+    "Current selected source topic",
+    "Current application group",
+    "Offset replication-time metric"
+   ],
+   "standalone_question": "For the regional failover rehearsal, which source topic is currently selected, which application group is currently selected, and which MirrorMaker metric measures offset replication time?",
+   "answer": "Source topic: receipts-83. Application group: console-consumer-otter-63. Offset replication metric: checkpoint-latency-ms.",
+   "key_facts": [
+    "The selected source topic is receipts-83.",
+    "The selected application group is console-consumer-otter-63.",
+    "checkpoint-latency-ms measures consumer-offset replication time."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "receipts-83",
+    "console-consumer-otter-63",
+    "checkpoint-latency-ms"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    7,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Actually, change our source topic from receipts-47 to receipts-83.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "For the rehearsal, change our application group from settle-lynx to console-consumer-otter-63.",
+     "user_turn": 11,
+     "fact_idx": 1
+    },
+    {
+     "quote": "checkpoint-latency-ms   # time it takes to replicate consumer offsets",
+     "page": "operations/geo-replication-mirrormaker.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "We're packaging worker plugins now. What three plugin search roots appear in the configuration example, and can those paths contain config-provider variables?",
+   "asks": [
+    "Example plugin search roots",
+    "Config-provider variable support in plugin paths"
+   ],
+   "standalone_question": "What three plugin search roots appear in the Connect plugin-path configuration example, and can plugin paths contain config-provider variables?",
+   "answer": "The example roots are /usr/local/share/java, /usr/local/share/kafka/plugins, and /opt/connectors. Do not use config-provider variables in plugin.path: scanning reads the raw path before providers initialize.",
+   "key_facts": [
+    "The example plugin roots are /usr/local/share/java, /usr/local/share/kafka/plugins, and /opt/connectors.",
+    "Config-provider variables must not be used in plugin.path because scanning precedes provider initialization."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/usr/local/share/java",
+    "/usr/local/share/kafka/plugins",
+    "/opt/connectors",
+    "plugin.path"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "plugin.path=/usr/local/share/java,/usr/local/share/kafka/plugins,/opt/connectors",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Do not use config provider variables** in `plugin.path`: the scanner reads the raw path before config providers are initialized.",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 6,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The three roots are `/usr/local/share/java`, `/usr/local/share/kafka/plugins`, and `/opt/connectors`. No—plugin paths cannot contain config-provider variables.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "To protect other standby tenants, what produce, consume, and request quota values are used in the sample user/client pair, and are its bandwidth limits per instance or shared per broker?",
+   "asks": [
+    "Sample user/client quota values",
+    "Bandwidth quota sharing and scope"
+   ],
+   "standalone_question": "What produce, consume, and request quota values are used in the sample user/client pair, and are bandwidth limits per instance or shared per broker?",
+   "answer": "For user1 and clientA, the example sets producer_byte_rate=1024, consumer_byte_rate=2048, and request_percentage=200. Bandwidth limits are per broker and shared by all connections in the matching quota group, not granted separately to each instance.",
+   "key_facts": [
+    "The user1/clientA example sets producer_byte_rate=1024, consumer_byte_rate=2048, and request_percentage=200.",
+    "Bandwidth quotas are per broker and shared across connections in the quota group, not per instance."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "user1",
+    "clientA",
+    "producer_byte_rate=1024",
+    "consumer_byte_rate=2048",
+    "request_percentage=200"
+   ],
+   "evidence_pages": [
+    "operations/quotas-and-multi-tenancy.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Updated config for entity: user-principal 'user1', client-id 'clientA'.",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Configs for user-principal 'user1', client-id 'clientA' are producer_byte_rate=1024,consumer_byte_rate=2048,request_percentage=200",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "A byte-rate threshold per client group, **defined per broker**: each group can publish/fetch up to X bytes/sec **per broker** before being throttled.",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "For a connection, **the most specific matching quota applies**, and **all connections in a group share it**",
+     "page": "operations/quotas-and-multi-tenancy.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The sample uses `producer_byte_rate=1024`, `consumer_byte_rate=2048`, and `request_percentage=200`. Bandwidth quotas are shared by matching clients on each broker, not allocated separately per client instance.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What durable three-setting combination did we identify for each cluster, and does its acknowledgement setting wait for every assigned replica or only the current in-sync set?",
+   "asks": [
+    "Previously identified durable configuration",
+    "Acknowledgement scope"
+   ],
+   "standalone_question": "What typical durable three-setting configuration was identified for each Kafka cluster, and does its acknowledgement setting wait for every assigned replica or only the current in-sync set?",
+   "answer": "Replication factor 3, min.insync.replicas=2, and acks=all. The acknowledgement setting waits for the current ISR, not every assigned replica; with ISR below the minimum, these writes are rejected.",
+   "key_facts": [
+    "The durable combination is replication factor 3, min.insync.replicas=2, and acks=all.",
+    "acks=all refers to the current ISR rather than all assigned replicas, and writes are rejected below the minimum ISR."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "3",
+    "min.insync.replicas=2",
+    "acks=all",
+    "ISR"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "The typical durable setup: **replication factor 3, `min.insync.replicas=2`, producers with `acks=all`**:",
+     "page": "concepts/replication.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`acks=all` means all *current* in-sync replicas, not all assigned replicas.",
+     "page": "concepts/replication.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "2. **Set a minimum ISR size** with `min.insync.replicas` — writes with `acks=all` are rejected when the ISR is below the minimum.",
+     "page": "concepts/replication.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The typical durable setup is replication factor **3**, `min.insync.replicas=2`, and producer `acks=all`. `acks=all` waits for the current **in-sync replica set (ISR)**, not every assigned replica.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which group are we using for the rehearsal now, and what temporary exclusion-filter adjustment is needed to let that group replicate?",
+   "asks": [
+    "Current rehearsal group",
+    "Temporary exclusion-filter adjustment"
+   ],
+   "standalone_question": "Which application group is currently selected for the regional failover rehearsal, and what temporary MirrorMaker exclusion-filter adjustment is needed to let it replicate?",
+   "answer": "The group is console-consumer-otter-63. Temporarily adjust groups.exclude so console-consumer-.* no longer excludes that group; merely matching it with groups does not override the exclusion.",
+   "key_facts": [
+    "The current rehearsal group is console-consumer-otter-63.",
+    "Temporarily adjust groups.exclude to stop excluding the console-consumer group; exclusions are applied after groups matching."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "console-consumer-otter-63",
+    "groups.exclude",
+    "console-consumer-.*",
+    "groups"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "For the rehearsal, change our application group from settle-lynx to console-consumer-otter-63.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `groups.exclude` | `console-consumer-.*, connect-.*, __.*` | Groups excluded after matching `groups`. |",
+     "page": "operations/geo-replication-mirrormaker.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "adjust `groups.exclude` temporarily if you test with console consumers.",
+     "page": "operations/geo-replication-mirrormaker.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 17,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the final client review, which source topic is selected now, what security protocol would an unconfigured client use, and what offset-reset policy would a consumer use if no committed offset exists?",
+   "asks": [
+    "Current source topic",
+    "Default client security protocol",
+    "Default reset policy without a committed offset"
+   ],
+   "standalone_question": "For the regional failover client review, which source topic is currently selected, what security protocol would an unconfigured Kafka client use, and what offset-reset policy would a consumer use if no committed offset exists?",
+   "answer": "The selected source topic is receipts-83. An unconfigured client's security.protocol is PLAINTEXT. A consumer defaults to auto.offset.reset=latest when it needs a reset because no committed offset exists.",
+   "key_facts": [
+    "The selected source topic is receipts-83.",
+    "security.protocol defaults to PLAINTEXT.",
+    "With no committed offset, the default auto.offset.reset policy is latest."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "receipts-83",
+    "security.protocol",
+    "PLAINTEXT",
+    "auto.offset.reset",
+    "latest"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3,
+    4,
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "Actually, change our source topic from receipts-47 to receipts-83.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `security.protocol` | `PLAINTEXT` | `PLAINTEXT` | `PLAINTEXT` | `SSL`, `SASL_PLAINTEXT`, `SASL_SSL`. |",
+     "page": "configuration/client-configuration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "When no committed offset exists, or it is out of range, `auto.offset.reset` decides where to start.",
+     "page": "clients/consumer.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "| `auto.offset.reset` | `latest` | `latest`, `earliest`, `none`, or `by_duration:<ISO-8601 duration>` (reset to that far back from now). |",
+     "page": "clients/consumer.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  }
+ ],
+ "edits": [
+  {
+   "at": "2026-11-29T10:18:34+00:00",
+   "by": "장우진",
+   "turn": 3,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)"
+  }
+ ]
+}

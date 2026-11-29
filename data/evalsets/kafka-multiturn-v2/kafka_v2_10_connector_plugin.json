@@ -1,0 +1,2602 @@
+{
+ "schema_version": 2,
+ "scenario_id": "kafka_v2_10_connector_plugin",
+ "title": "Building and shipping a file source plugin",
+ "topic": "Developing and packaging a custom file source plugin",
+ "status": "final",
+ "bundle": [
+  "connect/connector-development.md",
+  "connect/transformations-and-predicates.md",
+  "clients/apis-overview.md",
+  "clients/examples.md",
+  "connect/overview-and-running.md",
+  "clients/producer.md",
+  "connect/rest-api-and-operations.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_kafka",
+   "266d7d0a70b0"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-150543_kafka_v2_10_connector_plugin",
+  "attempts": 1,
+  "created_at": "2026-11-29T15:08:46"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm implementing a custom file source connector. Its class will be com.acme.silt.SiltFileSourceConnector. What ServiceLoader resource should I ship, and what should its contents be?",
+   "asks": [
+    "ServiceLoader resource path",
+    "ServiceLoader resource contents"
+   ],
+   "standalone_question": "For a custom file source connector whose class is com.acme.silt.SiltFileSourceConnector, what ServiceLoader resource should be shipped, and what should its contents be?",
+   "answer": "Ship `META-INF/services/org.apache.kafka.connect.source.SourceConnector` with this line:\n```text\ncom.acme.silt.SiltFileSourceConnector\n```",
+   "key_facts": [
+    "The resource path is META-INF/services/org.apache.kafka.connect.source.SourceConnector.",
+    "The resource must list com.acme.silt.SiltFileSourceConnector."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    }
+   ],
+   "key_entities": [
+    "META-INF/services/org.apache.kafka.connect.source.SourceConnector",
+    "com.acme.silt.SiltFileSourceConnector"
+   ],
+   "evidence_pages": [
+    "connect/connector-development.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Add a ServiceLoader manifest `META-INF/services/org.apache.kafka.connect.source.SourceConnector` containing the fully qualified class name:",
+     "page": "connect/connector-development.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Its class will be com.acme.silt.SiltFileSourceConnector.",
+     "user_turn": 0,
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.5,
+    "response": "Ship `META-INF/services/org.apache.kafka.connect.connector.Connector` with this content:\n\n```text\ncom.acme.silt.SiltFileSourceConnector\n```",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our plugin root will be /srv/connect/silt-plugins. How should I arrange the plugin and its dependency JARs there for isolation, and which discovery mode is the default?",
+   "asks": [
+    "Isolated plugin layout under the chosen root",
+    "Default discovery mode"
+   ],
+   "standalone_question": "With /srv/connect/silt-plugins as the plugin root, how should a connector plugin and its dependency JARs be arranged for isolation, and which discovery mode is the default?",
+   "answer": "Set `plugin.path=/srv/connect/silt-plugins`. Put this plugin and its dependencies together in their own direct child directory under that root; other plugins should have separate direct children. The default discovery mode since 3.6 is `hybrid_warn`.",
+   "key_facts": [
+    "The configured plugin root is /srv/connect/silt-plugins.",
+    "For isolation, put each plugin and its dependencies in its own direct child directory.",
+    "The default discovery mode since 3.6 is hybrid_warn."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "plugin.path",
+    "/srv/connect/silt-plugins",
+    "hybrid_warn"
+   ],
+   "evidence_pages": [
+    "connect/overview-and-running.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our plugin root will be /srv/connect/silt-plugins.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "For class-loading isolation put each plugin in its own direct child directory:",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- a directory of JARs/ZIPs with a plugin and its dependencies,",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `hybrid_warn` (**default since 3.6**) | Reflection + ServiceLoader; warns about plugins not discoverable by ServiceLoader. |",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Place the connector JAR and all its dependency JARs together in a dedicated subdirectory, for example `/srv/connect/silt-plugins/my-connector/`. Kafka Connect’s default plugin discovery mode is `hybrid_warn`.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "Before switching to the fastest discovery mode, which mode should make our test worker fail on incompatible plugins, and how does the fastest mode discover plugins?",
+   "asks": [
+    "Discovery mode that fails startup on incompatibility",
+    "Fastest discovery mode and mechanism"
+   ],
+   "standalone_question": "Which Kafka Connect plugin discovery mode makes a test worker fail startup on incompatible plugins, and how does the fastest discovery mode find plugins?",
+   "answer": "Use `hybrid_fail` as the strict test gate: it uses reflection plus ServiceLoader and fails worker startup on incompatible plugins. The fastest mode is `service_load`, which uses ServiceLoader only; incompatible plugins may be unusable.",
+   "key_facts": [
+    "hybrid_fail fails worker startup on incompatible plugins.",
+    "service_load is the fastest mode and uses ServiceLoader only."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "hybrid_fail",
+    "service_load",
+    "ServiceLoader"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "| `hybrid_fail` | Like `hybrid_warn`, but worker startup fails on incompatible plugins. |",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `service_load` | ServiceLoader only — fastest; incompatible plugins may be unusable. |",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "`hybrid_fail` makes the worker fail startup when it finds plugins incompatible with ServiceLoader-based discovery. The fastest mode uses Java’s `ServiceLoader` metadata to locate plugins, avoiding a full scan of plugin classes.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "update",
+   "type": "procedure",
+   "question": "Actually, move our plugin root from /srv/connect/silt-plugins to /opt/ingest/silt-isolated. What should the worker setting be now, and where should the plugin's dependency JARs go?",
+   "asks": [
+    "Updated worker plugin path",
+    "Dependency placement"
+   ],
+   "standalone_question": "After moving a Kafka Connect plugin root from /srv/connect/silt-plugins to /opt/ingest/silt-isolated, what should the worker setting be, and where should the plugin's dependency JARs go for isolation?",
+   "answer": "Use `plugin.path=/opt/ingest/silt-isolated`. Keep the plugin JAR and its dependency JARs together in one dedicated direct child directory under that root; dependencies may also be nested within that plugin directory.",
+   "key_facts": [
+    "The plugin root is now /opt/ingest/silt-isolated.",
+    "The plugin and its dependencies belong in a dedicated direct child directory for isolation.",
+    "The worker setting for the plugin root is plugin.path."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "plugin.path",
+    "/opt/ingest/silt-isolated"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Actually, move our plugin root from /srv/connect/silt-plugins to /opt/ingest/silt-isolated.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "For class-loading isolation put each plugin in its own direct child directory:",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- a directory of JARs/ZIPs with a plugin and its dependencies,",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- `plugin.path` (default `null`) — where plugins live (see below).",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Plugin root",
+     "from": "/srv/connect/silt-plugins",
+     "to": "/opt/ingest/silt-isolated"
+    }
+   ],
+   "affects": [
+    15
+   ],
+   "source_turn": null,
+   "recall_distance": 2,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "설정 이름(턴 1 이력)을 setup 에서 분리",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T09:44:29+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Set the worker’s `plugin.path` to `/opt/ingest/silt-isolated`. Put the plugin and its dependency JARs together in that plugin’s own subdirectory under the root, separate from other plugins.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "new",
+   "type": "code",
+   "question": "For our records, use data_source=quarry-feed-23. I want each line wrapped under line and then tagged with that static field. What transform chain should I configure, and which schema flags should I disable for schemaless JSON?",
+   "asks": [
+    "Ordered wrapping and static-field transform configuration",
+    "Schemaless JSON schema flags"
+   ],
+   "standalone_question": "What Kafka Connect transform chain wraps each line under line and then adds data_source=quarry-feed-23, and which schema flags should be disabled for schemaless JSON?",
+   "answer": "Configure:\n```properties\ntransforms=MakeMap,InsertSource\ntransforms.MakeMap.type=org.apache.kafka.connect.transforms.HoistField$Value\ntransforms.MakeMap.field=line\ntransforms.InsertSource.type=org.apache.kafka.connect.transforms.InsertField$Value\ntransforms.InsertSource.static.field=data_source\ntransforms.InsertSource.static.value=quarry-feed-23\n```\nFor schemaless JSON, set both `key.converter.schemas.enable=false` and `value.converter.schemas.enable=false` in the worker configuration.",
+   "key_facts": [
+    "The static data_source value is quarry-feed-23.",
+    "Apply HoistField$Value with field line before InsertField$Value adds data_source.",
+    "Disable both key.converter.schemas.enable and value.converter.schemas.enable for schemaless JSON."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "quarry-feed-23",
+    "data_source",
+    "line",
+    "MakeMap",
+    "InsertSource",
+    "org.apache.kafka.connect.transforms.HoistField$Value",
+    "org.apache.kafka.connect.transforms.InsertField$Value",
+    "key.converter.schemas.enable",
+    "value.converter.schemas.enable"
+   ],
+   "evidence_pages": [
+    "connect/transformations-and-predicates.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "For our records, use data_source=quarry-feed-23.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "transforms=MakeMap, InsertSource",
+     "page": "connect/transformations-and-predicates.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- `MakeMap` (**HoistField**) wraps each line string in a map under the field `line`.",
+     "page": "connect/transformations-and-predicates.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "transforms.MakeMap.type=org.apache.kafka.connect.transforms.HoistField$Value",
+     "page": "connect/transformations-and-predicates.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "transforms.InsertSource.type=org.apache.kafka.connect.transforms.InsertField$Value",
+     "page": "connect/transformations-and-predicates.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "transforms.InsertSource.static.field=data_source",
+     "page": "connect/transformations-and-predicates.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Using the file source connector with **schemaless JSON** — set `key.converter.schemas.enable` and `value.converter.schemas.enable` to `false` in `connect-standalone.properties`.",
+     "page": "connect/transformations-and-predicates.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```properties\ntransforms=wrap,source\ntransforms.wrap.type=org.apache.kafka.connect.transforms.HoistField$Value\ntransforms.wrap.field=line\ntransforms.source.type=org.apache.kafka.connect.transforms.InsertField$Value\ntransforms.source.static.field=data_source\ntransforms.source.static.value=quarry-feed-23\n```\n\nFor schemaless JSON, disable `key.converter.schemas.enable` and `value.converter.schemas.enable` (set both to `false`).",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "The input file will be /var/spool/silt/chunk-23.txt. Keeping that marker, what source partition and offset maps should the task emit using the file-source pattern, and what transformed JSON value should a line containing foo produce?",
+   "asks": [
+    "Source partition and offset maps for the selected file",
+    "Transformed value for foo"
+   ],
+   "standalone_question": "For input file /var/spool/silt/chunk-23.txt, what source partition and offset maps should a custom file source task emit using the file-source pattern, and what JSON value should foo produce using the previously chosen wrapping and static marker?",
+   "answer": "Use source partition `{\"filename\":\"/var/spool/silt/chunk-23.txt\"}` and source offset `{\"position\": streamOffset}`. The transformed value for `foo` is `{\"line\":\"foo\",\"data_source\":\"quarry-feed-23\"}`.",
+   "key_facts": [
+    "The source partition identifies /var/spool/silt/chunk-23.txt as the input file.",
+    "The file-source pattern uses filename as the source-partition key and position as the source-offset key.",
+    "The transformed foo value contains line=foo and the previously chosen data_source=quarry-feed-23."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "/var/spool/silt/chunk-23.txt",
+    "filename",
+    "position",
+    "streamOffset",
+    "line",
+    "foo",
+    "data_source",
+    "quarry-feed-23"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "The input file will be /var/spool/silt/chunk-23.txt.",
+     "user_turn": 5,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Map<String, Object> sourcePartition = Collections.singletonMap(\"filename\", filename);",
+     "page": "connect/connector-development.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Map<String, Object> sourceOffset = Collections.singletonMap(\"position\", streamOffset);",
+     "page": "connect/connector-development.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "For our records, use data_source=quarry-feed-23.",
+     "user_turn": 4,
+     "fact_idx": 2
+    },
+    {
+     "quote": "{\"line\":\"foo\",\"data_source\":\"test-file-source\"}",
+     "page": "connect/transformations-and-predicates.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 5,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm adding a Maven build gate against accidental internal Kafka API usage. Which plugin goal and lifecycle phase should I use, and why could it flag even public client classes when the compile dependencies are older?",
+   "asks": [
+    "Maven checker plugin goal and phase",
+    "Older compile-dependency annotation caveat"
+   ],
+   "standalone_question": "Which Maven plugin goal and lifecycle phase check accidental internal Kafka API usage, and why can older Kafka compile dependencies cause even public client classes to be flagged?",
+   "answer": "Use `org.apache.kafka:kafka-internal-api-checker-maven-plugin` with goal `verify` bound to the `verify` phase. The checker reads audience annotations from the Kafka libraries on the compile classpath, not its own version. Libraries predating KIP-1265 expose zero public APIs to it, so every `org.apache.kafka.*` reference is flagged. Upgrade the compile dependencies before enforcing failures, or use report-only mode while migrating.",
+   "key_facts": [
+    "The Maven plugin is kafka-internal-api-checker-maven-plugin, with goal verify in phase verify.",
+    "With compile libraries predating KIP-1265, the checker sees zero public APIs and flags every org.apache.kafka.* reference."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "kafka-internal-api-checker-maven-plugin",
+    "verify",
+    "KIP-1265",
+    "org.apache.kafka.*"
+   ],
+   "evidence_pages": [
+    "clients/apis-overview.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "<artifactId>kafka-internal-api-checker-maven-plugin</artifactId>",
+     "page": "clients/apis-overview.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "<phase>verify</phase>",
+     "page": "clients/apis-overview.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "<goals><goal>verify</goal></goals>",
+     "page": "clients/apis-overview.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The checker reads audience annotations from the **Kafka libraries on your compile classpath**, not from the plugin's own version.",
+     "page": "clients/apis-overview.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "If you depend on a Kafka release that predates KIP-1265, it sees zero public APIs and flags *every* `org.apache.kafka.*` reference (even `KafkaProducer` or `Topology`).",
+     "page": "clients/apis-overview.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "It is `forbiddenapis:check`, bound to Maven’s `verify` phase. The check can inspect the compile classpath; an older Kafka JAR may match broad internal-package/signature rules or lack the newer allowlist metadata, so public client classes can be false positives.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For configuration validation, what fallback does the sample file option declare, and how does the sample topic option prevent a missing or empty destination?",
+   "asks": [
+    "Sample file-option fallback",
+    "Sample topic-option validation"
+   ],
+   "standalone_question": "In a custom file source connector's sample configuration definition, what fallback does the file option declare, and how does the topic option prevent a missing or empty destination?",
+   "answer": "The file option is a string with a `null` default; its description says standard input is used when unspecified. The topic option has `ConfigDef.NO_DEFAULT_VALUE` and a `ConfigDef.NonEmptyString()` validator, making it required and non-empty.",
+   "key_facts": [
+    "The sample file option defaults to null and falls back to standard input when unspecified.",
+    "The sample topic option uses ConfigDef.NO_DEFAULT_VALUE and ConfigDef.NonEmptyString()."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "null",
+    "standard input",
+    "ConfigDef.NO_DEFAULT_VALUE",
+    "ConfigDef.NonEmptyString()"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": ".define(FILE_CONFIG, Type.STRING, null, Importance.HIGH, \"Source filename. If not specified, the standard input will be used\")",
+     "page": "connect/connector-development.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": ".define(TOPIC_CONFIG, Type.STRING, ConfigDef.NO_DEFAULT_VALUE, new ConfigDef.NonEmptyString(), Importance.HIGH, \"The topic to publish data to\")",
+     "page": "connect/connector-development.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The `file` option defaults to `null`, which falls back to reading from standard input. The `topic` option has no default and uses a non-empty-string validator, so a missing or blank destination is rejected.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "code",
+   "question": "For a local producer/consumer smoke test alongside the plugin work, what command runs the supplied demo with 10,000 records asynchronously, and how do I change it to synchronous sending?",
+   "asks": [
+    "Asynchronous demo command",
+    "Synchronous demo command"
+   ],
+   "standalone_question": "What command runs the supplied Kafka producer/consumer demo with 10,000 records asynchronously, and how is it changed to synchronous sending?",
+   "answer": "Async:\n```bash\nexamples/bin/java-producer-consumer-demo.sh 10000\n```\nSync:\n```bash\nexamples/bin/java-producer-consumer-demo.sh 10000 sync\n```",
+   "key_facts": [
+    "Run examples/bin/java-producer-consumer-demo.sh 10000 for asynchronous sending.",
+    "Add sync as the second argument for synchronous sending."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "examples/bin/java-producer-consumer-demo.sh",
+    "10000",
+    "sync"
+   ],
+   "evidence_pages": [
+    "clients/examples.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "examples/bin/java-producer-consumer-demo.sh 10000",
+     "page": "clients/examples.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "examples/bin/java-producer-consumer-demo.sh 10000 sync",
+     "page": "clients/examples.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "code",
+   "question": "I'm checking the built JAR now. What exact discovery resource path and implementation-class line did we settle on for our source plugin?",
+   "asks": [
+    "Source discovery resource path",
+    "Chosen implementation-class line"
+   ],
+   "standalone_question": "For the custom source plugin previously named in this conversation, what exact discovery resource path and implementation-class line should be present in its built JAR?",
+   "answer": "Resource: `META-INF/services/org.apache.kafka.connect.source.SourceConnector`\n\nContents:\n```text\ncom.acme.silt.SiltFileSourceConnector\n```",
+   "key_facts": [
+    "The discovery resource is META-INF/services/org.apache.kafka.connect.source.SourceConnector.",
+    "The implementation-class line is com.acme.silt.SiltFileSourceConnector."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "META-INF/services/org.apache.kafka.connect.source.SourceConnector",
+    "com.acme.silt.SiltFileSourceConnector"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Add a ServiceLoader manifest `META-INF/services/org.apache.kafka.connect.source.SourceConnector` containing the fully qualified class name:",
+     "page": "connect/connector-development.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Its class will be com.acme.silt.SiltFileSourceConnector.",
+     "user_turn": 0,
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change our static data_source marker from quarry-feed-23 to quarry-feed-41. With the existing transform order unchanged, what JSON value should foo produce now?",
+   "asks": [
+    "Transformed JSON after changing the marker"
+   ],
+   "standalone_question": "After changing the static data_source marker from quarry-feed-23 to quarry-feed-41, what JSON value should foo produce with the previously configured transform order unchanged?",
+   "answer": "```json\n{\"line\":\"foo\",\"data_source\":\"quarry-feed-41\"}\n```\nThe line is still wrapped first, and the static field is inserted afterward.",
+   "key_facts": [
+    "The output now uses data_source=quarry-feed-41.",
+    "The unchanged chain wraps foo under line before inserting the static field."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "data_source",
+    "quarry-feed-41",
+    "line",
+    "foo"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Change our static data_source marker from quarry-feed-23 to quarry-feed-41.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "transforms=MakeMap, InsertSource",
+     "page": "connect/transformations-and-predicates.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- `MakeMap` (**HoistField**) wraps each line string in a map under the field `line`.",
+     "page": "connect/transformations-and-predicates.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "transforms.InsertSource.static.field=data_source",
+     "page": "connect/transformations-and-predicates.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Static data_source marker",
+     "from": "quarry-feed-23",
+     "to": "quarry-feed-41"
+    }
+   ],
+   "affects": [
+    16
+   ],
+   "source_turn": null,
+   "recall_distance": 6,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For restart handling, which input file did we choose, and how should the task retrieve and apply its stored position using the source map fields we discussed?",
+   "asks": [
+    "Previously chosen input file",
+    "Stored source-offset lookup and seek"
+   ],
+   "standalone_question": "Which input file was previously chosen for the custom file source connector, and how should its task retrieve and apply the stored position using the previously discussed source map fields?",
+   "answer": "The file is `/var/spool/silt/chunk-23.txt`. Look up its stored offset with `context.offsetStorageReader().offset(...)`, using `{\"filename\":\"/var/spool/silt/chunk-23.txt\"}` as the source partition. Read `position` from the returned offset and seek to it when both the offset map and position are non-null; do this during `initialize()` or `start()`.",
+   "key_facts": [
+    "The selected input file is /var/spool/silt/chunk-23.txt.",
+    "The offset lookup uses the filename source-partition field and reads the position source-offset field.",
+    "During initialize() or start(), use the context offset reader and seek only when a stored position exists."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/var/spool/silt/chunk-23.txt",
+    "filename",
+    "position",
+    "context.offsetStorageReader().offset",
+    "initialize()",
+    "start()",
+    "seekToOffset"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "The input file will be /var/spool/silt/chunk-23.txt.",
+     "user_turn": 5,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Map<String, Object> sourcePartition = Collections.singletonMap(\"filename\", filename);",
+     "page": "connect/connector-development.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Long lastRecordedOffset = (Long) offset.get(\"position\");",
+     "page": "connect/connector-development.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Read stored offsets from the `SourceTaskContext` in `initialize()`/`start()`:",
+     "page": "connect/connector-development.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "Map<String, Object> offset = context.offsetStorageReader().offset(Collections.singletonMap(FILENAME_FIELD, filename));",
+     "page": "connect/connector-development.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "if (offset != null) {",
+     "page": "connect/connector-development.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "if (lastRecordedOffset != null)",
+     "page": "connect/connector-development.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "seekToOffset(stream, lastRecordedOffset);",
+     "page": "connect/connector-development.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 6,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm measuring the producer-side latency of the file pipeline. What is the current linger.ms default versus before Kafka 4.0, and does setting it to zero guarantee that send() never blocks?",
+   "asks": [
+    "Current and pre-4.0 linger default",
+    "Whether zero linger prevents blocking"
+   ],
+   "standalone_question": "What is the current producer linger.ms default versus before Kafka 4.0, and does setting it to zero guarantee that send() never blocks?",
+   "answer": "`linger.ms` defaults to 5 ms; before Kafka 4.0 it defaulted to 0. Zero linger does not guarantee nonblocking `send()`: a full buffer or unavailable metadata can still make it block.",
+   "key_facts": [
+    "linger.ms changed from a default of 0 to 5 ms in Kafka 4.0.",
+    "Even with linger.ms=0, send() can block when the buffer is full or metadata is unavailable."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "linger.ms",
+    "0",
+    "5",
+    "4.0",
+    "send()"
+   ],
+   "evidence_pages": [
+    "clients/producer.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "**Version note:** the `linger.ms` default changed from `0` to `5` in Apache Kafka 4.0, because larger batches typically give similar or lower latency.",
+     "page": "clients/producer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Even with `linger.ms=0`, `send()` can block when the buffer is full or metadata is unavailable.",
+     "page": "clients/producer.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Kafka 4.0 changed the default `linger.ms` from **0 ms to 5 ms**. Setting it to zero avoids the intentional batching delay, but **doesn’t guarantee `send()` won’t block**: it can still wait for metadata or buffer memory, up to `max.block.ms`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "new",
+   "type": "procedure",
+   "question": "I'm testing manual source-offset repair. Must I pause or stop the connector before altering offsets, and what PATCH body does the file-source example use for test.txt at position 30?",
+   "asks": [
+    "Required connector state for offset alteration",
+    "Example source-offset PATCH body"
+   ],
+   "standalone_question": "Must a Kafka Connect connector be paused or stopped before altering source offsets, and what PATCH body does the file-source example use for test.txt at position 30?",
+   "answer": "Stop the connector first with `PUT /connectors/{name}/stop`; pausing is not sufficient. Then send this to `PATCH /connectors/{name}/offsets`:\n```json\n{\n  \"offsets\": [\n    {\"partition\": {\"filename\": \"test.txt\"}, \"offset\": {\"position\": 30}}\n  ]\n}\n```",
+   "key_facts": [
+    "A connector must be stopped, not merely paused, before PATCH alters its offsets.",
+    "The example PATCH body uses partition filename=test.txt and offset position=30 inside the offsets array."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "PUT /connectors/{name}/stop",
+    "PATCH /connectors/{name}/offsets",
+    "offsets",
+    "partition",
+    "filename",
+    "test.txt",
+    "offset",
+    "position",
+    "30"
+   ],
+   "evidence_pages": [
+    "connect/rest-api-and-operations.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `PATCH /connectors/{name}/offsets` | Alter offsets — connector must be **stopped**. |",
+     "page": "connect/rest-api-and-operations.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `PUT /connectors/{name}/stop` | Stop and shut down tasks, freeing resources (since 3.5.0). Required before modifying offsets. |",
+     "page": "connect/rest-api-and-operations.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "\"offsets\": [",
+     "page": "connect/rest-api-and-operations.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "{ \"partition\": { \"filename\": \"test.txt\" }, \"offset\": { \"position\": 30 } }",
+     "page": "connect/rest-api-and-operations.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The connector must be **stopped**; pausing it is not sufficient. The PATCH body is:\n\n```json\n{\n  \"offsets\": [\n    {\n      \"partition\": { \"filename\": \"test.txt\" },\n      \"offset\": { \"position\": 30 }\n    }\n  ]\n}\n```",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For a distributed test deployment, what replication factors does the supplied worker configuration explicitly set for its three internal topics, and how many partitions must the config topic have?",
+   "asks": [
+    "Sample internal-topic replication factors",
+    "Required config-topic partition count"
+   ],
+   "standalone_question": "In the supplied distributed Kafka Connect worker configuration, what replication factors are explicitly set for the three internal topics, and how many partitions must the config topic have?",
+   "answer": "The supplied distributed configuration explicitly sets the offset, config, and status topic replication factors to `1` each. The config topic must have a single partition. Those sample replication settings differ from the general default of `3`.",
+   "key_facts": [
+    "The distributed sample explicitly sets offset.storage.replication.factor, config.storage.replication.factor, and status.storage.replication.factor to 1.",
+    "The config.storage.topic must have a single partition."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "offset.storage.replication.factor",
+    "config.storage.replication.factor",
+    "status.storage.replication.factor",
+    "1",
+    "config.storage.topic"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "offset.storage.replication.factor=1",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "config.storage.replication.factor=1",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "status.storage.replication.factor=1",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `config.storage.topic` | Connector/task configs — **single partition**, replicated, compacted. |",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "All three internal topics are explicitly set to a replication factor of **3**. The config topic must have **1 partition**.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the release checks, which plugin root are we using now, which discovery mode is our strict incompatibility gate, and which Maven phase and goal run the internal-API checker?",
+   "asks": [
+    "Current plugin root",
+    "Strict discovery gate",
+    "Internal-API checker Maven phase and goal"
+   ],
+   "standalone_question": "For the custom file source plugin's release checks, which plugin root is currently selected, which discovery mode fails on incompatible plugins, and which Maven phase and goal run the internal-API checker?",
+   "answer": "Use `/opt/ingest/silt-isolated` as the plugin root. Use `hybrid_fail` as the strict discovery gate. Run the internal-API checker's `verify` goal in the Maven `verify` phase.",
+   "key_facts": [
+    "The current plugin root is /opt/ingest/silt-isolated.",
+    "hybrid_fail is the discovery mode that fails startup on incompatible plugins.",
+    "The Maven internal-API checker runs goal verify in phase verify."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "/opt/ingest/silt-isolated",
+    "hybrid_fail",
+    "verify"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    2,
+    3,
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "Actually, move our plugin root from /srv/connect/silt-plugins to /opt/ingest/silt-isolated.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `hybrid_fail` | Like `hybrid_warn`, but worker startup fails on incompatible plugins. |",
+     "page": "connect/overview-and-running.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "<phase>verify</phase>",
+     "page": "clients/apis-overview.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "<goals><goal>verify</goal></goals>",
+     "page": "clients/apis-overview.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What static marker should our records contain now, and which two value transforms, in order, still produce the wrapped-and-tagged shape?",
+   "asks": [
+    "Current static marker",
+    "Ordered value transforms"
+   ],
+   "standalone_question": "What is the custom file source pipeline's currently selected static marker, and which two value transforms, in order, produce its previously chosen wrapped-and-tagged shape?",
+   "answer": "The current marker is `data_source=quarry-feed-41`. Apply `org.apache.kafka.connect.transforms.HoistField$Value` first to wrap the line under `line`, then `org.apache.kafka.connect.transforms.InsertField$Value` to add the static marker.",
+   "key_facts": [
+    "The current static marker is data_source=quarry-feed-41.",
+    "HoistField$Value wraps the line first, then InsertField$Value inserts the static field."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "data_source",
+    "quarry-feed-41",
+    "org.apache.kafka.connect.transforms.HoistField$Value",
+    "org.apache.kafka.connect.transforms.InsertField$Value",
+    "line"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Change our static data_source marker from quarry-feed-23 to quarry-feed-41.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "transforms=MakeMap, InsertSource",
+     "page": "connect/transformations-and-predicates.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "transforms.MakeMap.type=org.apache.kafka.connect.transforms.HoistField$Value",
+     "page": "connect/transformations-and-predicates.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "transforms.InsertSource.type=org.apache.kafka.connect.transforms.InsertField$Value",
+     "page": "connect/transformations-and-predicates.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "transforms.MakeMap.field=line",
+     "page": "connect/transformations-and-predicates.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 12,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the offset-repair test, which actual input file are we using, which source partition and offset field names identify its progress, and what connector state is required before the REST alteration?",
+   "asks": [
+    "Actual project input file",
+    "Source partition and offset field names",
+    "Required state before REST offset alteration"
+   ],
+   "standalone_question": "For the custom file source plugin's offset-repair test, which input file was selected for the project, which source partition and offset field names identify its progress, and what connector state is required before altering offsets through REST?",
+   "answer": "Use `/var/spool/silt/chunk-23.txt`, not the sample repair filename. Its source partition field is `filename`, and its source offset field is `position`. The connector must be stopped before the REST offset alteration; paused is not sufficient.",
+   "key_facts": [
+    "The project's actual input file is /var/spool/silt/chunk-23.txt.",
+    "The file-source progress maps use filename for the source partition and position for the source offset.",
+    "The connector must be stopped before REST offset alteration."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/var/spool/silt/chunk-23.txt",
+    "filename",
+    "position",
+    "PATCH /connectors/{name}/offsets"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5,
+    13
+   ],
+   "evidence": [
+    {
+     "quote": "The input file will be /var/spool/silt/chunk-23.txt.",
+     "user_turn": 5,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Map<String, Object> sourcePartition = Collections.singletonMap(\"filename\", filename);",
+     "page": "connect/connector-development.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Map<String, Object> sourceOffset = Collections.singletonMap(\"position\", streamOffset);",
+     "page": "connect/connector-development.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `PATCH /connectors/{name}/offsets` | Alter offsets — connector must be **stopped**. |",
+     "page": "connect/rest-api-and-operations.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 12,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  }
+ ],
+ "edits": [
+  {
+   "at": "2026-11-29T09:44:29+00:00",
+   "by": "장우진",
+   "turn": 3,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "설정 이름(턴 1 이력)을 setup 에서 분리"
+  }
+ ]
+}

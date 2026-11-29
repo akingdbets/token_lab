@@ -1,0 +1,2442 @@
+{
+ "schema_version": 2,
+ "scenario_id": "kafka_v2_06_tls_listeners",
+ "title": "Separate TLS client and controller endpoints",
+ "topic": "Separating secure client and controller endpoints",
+ "status": "final",
+ "bundle": [
+  "security/listeners-and-security-overview.md",
+  "security/ssl-encryption-and-authentication.md",
+  "getting-started/docker.md",
+  "getting-started/local-quickstart.md",
+  "security/authorization-and-acls.md",
+  "configuration/config-providers-and-system-properties.md",
+  "monitoring/broker-and-kraft-metrics.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_kafka",
+   "266d7d0a70b0"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-145443_kafka_v2_06_tls_listeners",
+  "attempts": 1,
+  "created_at": "2026-11-29T14:57:33"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm building a combined KRaft broker/controller with TLS. Our client listener name is CLIENT_QUARTZ, its advertised endpoint is quartz.dev.example:19443, and our internal controller endpoint is ctrl.quartz.example:19444. Record those choices. Can applications use the controller endpoint for admin requests?",
+   "asks": [
+    "Record the chosen listener and endpoints",
+    "Whether application admin requests use the controller endpoint"
+   ],
+   "standalone_question": "For a combined KRaft broker/controller using TLS, our client listener name is CLIENT_QUARTZ, its advertised endpoint is quartz.dev.example:19443, and our internal controller endpoint is ctrl.quartz.example:19444. Record those choices and explain whether applications can use the controller endpoint for admin requests.",
+   "answer": "The client listener is CLIENT_QUARTZ, advertised at quartz.dev.example:19443; the internal controller endpoint is ctrl.quartz.example:19444. Applications use the broker's client endpoint, not the controller listener. Brokers forward requests that need the controller.",
+   "key_facts": [
+    "The project uses CLIENT_QUARTZ at quartz.dev.example:19443 for clients and ctrl.quartz.example:19444 for the internal controller.",
+    "Clients never use the controller listener; brokers forward controller-bound requests."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "CLIENT_QUARTZ",
+    "quartz.dev.example:19443",
+    "ctrl.quartz.example:19444"
+   ],
+   "evidence_pages": [
+    "security/listeners-and-security-overview.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our client listener name is CLIENT_QUARTZ, its advertised endpoint is quartz.dev.example:19443, and our internal controller endpoint is ctrl.quartz.example:19444.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Clients never use the controller listener — requests bound for the controller are forwarded by brokers.",
+     "page": "security/listeners-and-security-overview.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.5,
+    "response": "Recorded choices:\n\n```properties\nlisteners=CLIENT_QUARTZ://:19443,CONTROLLER://:19444\nadvertised.listeners=CLIENT_QUARTZ://quartz.dev.example:19443\ncontroller.listener.names=CONTROLLER\nlistener.security.protocol.map=CLIENT_QUARTZ:SSL,CONTROLLER:SSL\n```\n\nUse `ctrl.quartz.example:19444` for the controller quorum endpoint. Applications should **not** use it for admin requests; they connect to the client listener, `quartz.dev.example:19443`.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For the TLS certificates, where must the DNS SANs actually appear, and what command can I use to inspect the signed result?",
+   "asks": [
+    "Where SANs must appear",
+    "Command to inspect a signed certificate"
+   ],
+   "standalone_question": "For Kafka TLS certificates, where must DNS SANs actually appear, and what command inspects the signed certificate?",
+   "answer": "SANs must be in the signed certificate. Include them in the CSR; adding them only to the keypair does not copy them into the CSR. Inspect the result with:\n```bash\nopenssl x509 -in certificate.crt -text -noout\n```",
+   "key_facts": [
+    "SANs must reach the signed certificate; adding them only to the keypair does not put them in the CSR.",
+    "The inspection example is openssl x509 -in certificate.crt -text -noout."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "SAN",
+    "openssl x509 -in certificate.crt -text -noout"
+   ],
+   "evidence_pages": [
+    "security/ssl-encryption-and-authentication.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "adding them only to the keypair doesn't copy them into the CSR.",
+     "page": "security/ssl-encryption-and-authentication.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "SANs must be in the **signed certificate**",
+     "page": "security/ssl-encryption-and-authentication.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "$ openssl x509 -in certificate.crt -text -noout",
+     "page": "security/ssl-encryption-and-authentication.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "DNS names must be in the **Subject Alternative Name (SAN) extension of the signed certificate**. Inspect it with:\n\n```bash\nopenssl x509 -in signed-cert.pem -noout -text\n```",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "Show the example Java client properties for TLS without client authentication, then the extra identity properties needed if the broker requires mTLS.",
+   "asks": [
+    "TLS client properties without client authentication",
+    "Additional client identity properties for required mTLS"
+   ],
+   "standalone_question": "Show the Kafka Java client example properties for TLS without client authentication and the additional identity properties needed when the broker requires mTLS.",
+   "answer": "Without client authentication:\n```properties\nsecurity.protocol=SSL\nssl.truststore.location=/var/private/ssl/client.truststore.jks\nssl.truststore.password=test1234\n```\nIf the broker requires mTLS, create a client keystore and also add:\n```properties\nssl.keystore.location=/var/private/ssl/client.keystore.jks\nssl.keystore.password=test1234\nssl.key.password=test1234\n```",
+   "key_facts": [
+    "The TLS-only client example uses security.protocol=SSL and /var/private/ssl/client.truststore.jks with password test1234.",
+    "Required mTLS additionally needs a client keystore; the example uses /var/private/ssl/client.keystore.jks and test1234 for its store and key passwords."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "security.protocol=SSL",
+    "/var/private/ssl/client.truststore.jks",
+    "/var/private/ssl/client.keystore.jks",
+    "test1234",
+    "ssl.key.password"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "ssl.truststore.location=/var/private/ssl/client.truststore.jks",
+     "page": "security/ssl-encryption-and-authentication.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "security.protocol=SSL",
+     "page": "security/ssl-encryption-and-authentication.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "ssl.truststore.password=test1234",
+     "page": "security/ssl-encryption-and-authentication.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "With client authentication (`ssl.client.auth=required` on the broker), also create a client keystore and add:",
+     "page": "security/ssl-encryption-and-authentication.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "ssl.keystore.location=/var/private/ssl/client.keystore.jks\nssl.keystore.password=test1234\nssl.key.password=test1234",
+     "page": "security/ssl-encryption-and-authentication.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "```java\n// TLS, broker authentication only\nprops.put(\"security.protocol\", \"SSL\");\nprops.put(\"ssl.truststore.location\", \"/path/to/client.truststore.jks\");\nprops.put(\"ssl.truststore.password\", \"truststore-password\");\nprops.put(\"ssl.truststore.type\", \"JKS\");\n```\n\nIf the broker requires mutual TLS (mTLS), add the client identity properties:\n\n```java\nprops.put(\"ssl.keystore.location\", \"/path/to/client.keystore.jks\");\nprops.put(\"ssl.keystore.password\", \"keystore-password\");\nprops.put(\"ssl.keystore.type\", \"JKS\");\nprops.put(\"ssl.key.password\", \"private-key-password\");\n```",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Before wiring TLS into a container, what is the version-pinned JVM image launch example, and is the native image suitable for production?",
+   "asks": [
+    "Version-pinned JVM image launch command",
+    "Native image production suitability"
+   ],
+   "standalone_question": "What is the version-pinned Kafka JVM Docker image launch example, and is the Kafka native image suitable for production?",
+   "answer": "The JVM example is:\n```bash\ndocker run -p 9092:9092 apache/kafka:4.3.0\n```\nThe native image is experimental, intended for local development and testing only, and is not recommended for production.",
+   "key_facts": [
+    "The pinned JVM launch example is docker run -p 9092:9092 apache/kafka:4.3.0.",
+    "The native image is experimental and not recommended for production."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "docker run -p 9092:9092 apache/kafka:4.3.0",
+    "apache/kafka-native"
+   ],
+   "evidence_pages": [
+    "getting-started/docker.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "$ docker run -p 9092:9092 apache/kafka:4.3.0",
+     "page": "getting-started/docker.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Experimental**: local development and testing only, **not recommended for production**.",
+     "page": "getting-started/docker.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Example: `docker run -p 9092:9092 apache/kafka:4.0.0` — the tag pins the image version.\n\nThe Kafka native image is experimental and is not recommended for production use.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change our advertised client endpoint from quartz.dev.example:19443 to quartz.edge.example:29443. Which property carries that endpoint, and when do clients use it?",
+   "asks": [
+    "Property containing the updated advertised endpoint",
+    "When clients use the advertised endpoint"
+   ],
+   "standalone_question": "Change the Kafka project's advertised client endpoint from quartz.dev.example:19443 to quartz.edge.example:29443. Which property carries that endpoint, and when do clients use it?",
+   "answer": "Use quartz.edge.example:29443 as the client endpoint in advertised.listeners. That property tells clients where to connect after the first metadata fetch; it is not merely the local bind configuration.",
+   "key_facts": [
+    "The advertised client endpoint is now quartz.edge.example:29443.",
+    "advertised.listeners tells clients where to connect after the first metadata fetch."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "quartz.edge.example:29443",
+    "advertised.listeners"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change our advertised client endpoint from quartz.dev.example:19443 to quartz.edge.example:29443.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`advertised.listeners` — what the broker tells clients to connect to after the first metadata fetch; treat it as part of your security configuration.",
+     "page": "security/listeners-and-security-overview.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Advertised client endpoint",
+     "from": "quartz.dev.example:19443",
+     "to": "quartz.edge.example:29443"
+    }
+   ],
+   "affects": [
+    5,
+    9,
+    13,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `advertised.listeners` to set the endpoint to `quartz.edge.example:29443`. Clients use the advertised address after bootstrapping, when Kafka metadata tells them which broker endpoints to connect to.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "With that endpoint change applied, repeat the client listener advertisement and tell me whether I can reuse the inter-broker listener as the controller listener.",
+   "asks": [
+    "Current client listener advertisement",
+    "Whether controller and inter-broker listener names can be identical"
+   ],
+   "standalone_question": "For the Kafka project after its advertised endpoint change, repeat the chosen client listener advertisement and state whether the inter-broker listener can also be the controller listener.",
+   "answer": "The client advertisement is CLIENT_QUARTZ://quartz.edge.example:29443. No: controller.listener.names cannot be the same as the inter-broker listener.",
+   "key_facts": [
+    "The client advertisement combines CLIENT_QUARTZ with quartz.edge.example:29443.",
+    "The controller listener cannot be the same as the inter-broker listener."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "CLIENT_QUARTZ",
+    "quartz.edge.example:29443",
+    "controller.listener.names"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Our client listener name is CLIENT_QUARTZ, its advertised endpoint is quartz.dev.example:19443, and our internal controller endpoint is ctrl.quartz.example:19444.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change our advertised client endpoint from quartz.dev.example:19443 to quartz.edge.example:29443.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`controller.listener.names` — the listener(s) controllers use. It **cannot be the same** as the inter-broker listener.",
+     "page": "security/listeners-and-security-overview.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 5,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "`advertised.listeners=PLAINTEXT://<reachable-host>:9092`. No—the inter-broker listener must be distinct from the controller listener.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a disposable local combined-node smoke test, what log directory does the default configuration use, and what kind of quorum does the standalone formatting option create?",
+   "asks": [
+    "Default combined-node log directory",
+    "Quorum created by standalone formatting"
+   ],
+   "standalone_question": "For Kafka's disposable local combined-node setup, what log directory does the default configuration use, and what kind of quorum does the standalone formatting option create?",
+   "answer": "The default combined-node log directory is /tmp/kraft-combined-logs. Formatting with --standalone creates a single-controller dynamic quorum.",
+   "key_facts": [
+    "The local combined-node configuration uses log.dirs=/tmp/kraft-combined-logs.",
+    "--standalone formats a single-controller dynamic quorum."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "log.dirs=/tmp/kraft-combined-logs",
+    "--standalone"
+   ],
+   "evidence_pages": [
+    "getting-started/local-quickstart.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "`log.dirs=/tmp/kraft-combined-logs`",
+     "page": "getting-started/local-quickstart.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`--standalone` formats a single-controller dynamic quorum",
+     "page": "getting-started/local-quickstart.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The default log directory is `/tmp/kraft-combined-logs`, and standalone formatting creates a single-node quorum.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "procedure",
+   "question": "If we retrofit TLS onto a running cluster instead, what is the rolling sequence, and may the client and inter-broker protocol changes share one bounce?",
+   "asks": [
+    "Rolling sequence for adding security",
+    "Whether client and inter-broker protocol changes can share a bounce"
+   ],
+   "standalone_question": "When retrofitting TLS onto a running Kafka cluster, what is the rolling sequence, and may client and inter-broker protocol changes share one bounce?",
+   "answer": "Open secured ports with a broker roll; restart clients against them; roll again to switch inter-broker traffic if required; finally roll to close PLAINTEXT. Keep client-to-broker and broker-to-broker protocol changes in separate bounces.",
+   "key_facts": [
+    "The sequence is open secured ports, move clients, switch inter-broker traffic if required, then close PLAINTEXT.",
+    "Client-to-broker and broker-to-broker protocols must change in separate bounces."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "PLAINTEXT"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "1. Bounce brokers to **open the secured port(s)**.\n2. Restart **clients** against the secured port.",
+     "page": "security/listeners-and-security-overview.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "3. Bounce again to switch **broker-to-broker** traffic (if required).\n4. Final bounce to **close `PLAINTEXT`**.",
+     "page": "security/listeners-and-security-overview.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Client↔broker and broker↔broker protocols must be changed in **separate** bounces.",
+     "page": "security/listeners-and-security-overview.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Roll out TLS listeners on every broker first, retaining the plaintext listeners; restart brokers one at a time. Once all brokers accept TLS, move clients to TLS. Then switch the inter-broker protocol to TLS in a rolling restart, and remove plaintext only after everything has migrated.\n\nDon’t combine the **initial TLS-listener rollout** with the inter-broker switch. After TLS is available on every broker, client cutover and the inter-broker switch can share a later rolling wave, but separating them makes failures easier to diagnose. Client-side changes themselves don’t require a broker bounce.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "code",
+   "question": "For authorization on the secured KRaft deployment, give the built-in authorizer setting and the two-user super-user example, including its separator.",
+   "asks": [
+    "Built-in KRaft authorizer setting and placement",
+    "Two-user super-user example and separator"
+   ],
+   "standalone_question": "For a secured Kafka KRaft deployment, give the built-in authorizer setting and where it belongs, plus the two-user super-user example including its separator.",
+   "answer": "Configure this on all nodes, including brokers, controllers, and combined nodes:\n```properties\nauthorizer.class.name=org.apache.kafka.metadata.authorizer.StandardAuthorizer\nsuper.users=User:Bob;User:Alice\n```\nSuper users are semicolon-separated because SSL distinguished names may contain commas.",
+   "key_facts": [
+    "StandardAuthorizer is configured through authorizer.class.name on all nodes.",
+    "The super-user example is super.users=User:Bob;User:Alice, using semicolons because SSL names may contain commas."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "authorizer.class.name",
+    "org.apache.kafka.metadata.authorizer.StandardAuthorizer",
+    "super.users=User:Bob;User:Alice"
+   ],
+   "evidence_pages": [
+    "security/authorization-and-acls.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "On **all nodes** (brokers, controllers, combined):",
+     "page": "security/authorization-and-acls.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "authorizer.class.name=org.apache.kafka.metadata.authorizer.StandardAuthorizer",
+     "page": "security/authorization-and-acls.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "super.users=User:Bob;User:Alice",
+     "page": "security/authorization-and-acls.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Super users (semicolon-separated, because SSL names may contain commas; `User` is case-sensitive):",
+     "page": "security/authorization-and-acls.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Set `authorizer.class.name=org.apache.kafka.metadata.authorizer.StandardAuthorizer` in the Kafka configuration for **every broker and controller** (including combined nodes).\n\nFor two super-users, use a semicolon separator: `super.users=User:Bob;User:Alice`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What client listener name and advertised endpoint did we settle on, and must its DNS SAN survive signing or is putting it on the keypair enough?",
+   "asks": [
+    "Current client listener name and advertised endpoint",
+    "Whether the DNS SAN must survive certificate signing"
+   ],
+   "standalone_question": "For the Kafka project, what client listener name and advertised endpoint are currently selected, and must its DNS SAN survive signing or is putting it on the keypair enough?",
+   "answer": "The client listener is CLIENT_QUARTZ, advertised at quartz.edge.example:29443. The DNS SAN must be in the signed certificate; putting it only on the keypair is not sufficient and does not copy it into the CSR.",
+   "key_facts": [
+    "The current client listener is CLIENT_QUARTZ at quartz.edge.example:29443.",
+    "SANs must appear in the signed certificate; setting them only on the keypair is insufficient."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "CLIENT_QUARTZ",
+    "quartz.edge.example:29443",
+    "SAN"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    1,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Our client listener name is CLIENT_QUARTZ, its advertised endpoint is quartz.dev.example:19443, and our internal controller endpoint is ctrl.quartz.example:19444.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change our advertised client endpoint from quartz.dev.example:19443 to quartz.edge.example:29443.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "SANs must be in the **signed certificate**",
+     "page": "security/ssl-encryption-and-authentication.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "adding them only to the keypair doesn't copy them into the CSR.",
+     "page": "security/ssl-encryption-and-authentication.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Move our internal controller endpoint from ctrl.quartz.example:19444 to ctrl.quartz.example:29444. What should the quorum bootstrap address now be, and what must that address route to?",
+   "asks": [
+    "Updated controller quorum bootstrap address",
+    "Required routing destination for that address"
+   ],
+   "standalone_question": "Move the Kafka project's internal controller endpoint from ctrl.quartz.example:19444 to ctrl.quartz.example:29444. What should the quorum bootstrap address now be, and what must that address route to?",
+   "answer": "Use ctrl.quartz.example:29444 in controller.quorum.bootstrap.servers. That host and port must route to the exposed controller listener, not the client listener.",
+   "key_facts": [
+    "The controller endpoint and quorum bootstrap address are now ctrl.quartz.example:29444.",
+    "controller.quorum.bootstrap.servers must route to the exposed controller listeners."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "ctrl.quartz.example:29444",
+    "controller.quorum.bootstrap.servers"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Move our internal controller endpoint from ctrl.quartz.example:19444 to ctrl.quartz.example:29444.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Hosts/ports in `controller.quorum.bootstrap.servers` must route to the exposed controller listeners.",
+     "page": "security/listeners-and-security-overview.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Internal controller endpoint",
+     "from": "ctrl.quartz.example:19444",
+     "to": "ctrl.quartz.example:29444"
+    }
+   ],
+   "affects": [
+    13,
+    16
+   ],
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `ctrl.quartz.example:29444`. It must route to a Kafka controller’s `CONTROLLER` listener—not a broker or client listener.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "If we put PEM material directly into TLS configuration, what private-key encoding is required, and do the store-password properties still apply?",
+   "asks": [
+    "Required direct PEM private-key encoding",
+    "Whether PEM uses store-password properties"
+   ],
+   "standalone_question": "When configuring Kafka TLS with PEM material directly in configuration, what private-key encoding is required, and do the store-password properties apply?",
+   "answer": "ssl.keystore.key takes a PKCS#8 PEM private key. With PEM, ssl.keystore.password and ssl.truststore.password are not used; ssl.key.password is needed only when the private key is encrypted.",
+   "key_facts": [
+    "ssl.keystore.key requires a PKCS#8 PEM private key.",
+    "PEM does not use ssl.keystore.password or ssl.truststore.password; ssl.key.password applies only to an encrypted private key."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ssl.keystore.key",
+    "PKCS#8 PEM",
+    "ssl.keystore.password",
+    "ssl.truststore.password",
+    "ssl.key.password"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "| `ssl.keystore.key` | Private key (PKCS#8 PEM) |",
+     "page": "security/ssl-encryption-and-authentication.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`ssl.keystore.password` and `ssl.truststore.password` are **not used** with PEM.",
+     "page": "security/ssl-encryption-and-authentication.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `ssl.key.password` | Only if the private key is encrypted |",
+     "page": "security/ssl-encryption-and-authentication.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The private key must be PEM-encoded **PKCS#8**. The keystore and truststore password properties don’t apply to inline PEM material; use `ssl.key.password` only if the private key is encrypted.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I want TLS passwords read from a mounted properties file rather than written inline. Show the built-in file-provider declaration and placeholder form, and name the path restriction parameter.",
+   "asks": [
+    "File-provider declaration and placeholder form",
+    "File-provider path restriction parameter"
+   ],
+   "standalone_question": "To load Kafka TLS passwords from a mounted properties file instead of inline values, show the built-in file-provider declaration and placeholder form, and name its path restriction parameter.",
+   "answer": "For example:\n```properties\nconfig.providers=fileProvider\nconfig.providers.fileProvider.class=org.apache.kafka.common.config.provider.FileConfigProvider\nssl.keystore.password=${fileProvider:<path_and_filename>:<property>}\n```\nRestrict readable files with config.providers.fileProvider.param.allowed.paths.",
+   "key_facts": [
+    "The file-provider example declares fileProvider with org.apache.kafka.common.config.provider.FileConfigProvider and uses ${fileProvider:<path_and_filename>:<property>}.",
+    "FileConfigProvider paths should be restricted with allowed.paths."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "config.providers=fileProvider",
+    "org.apache.kafka.common.config.provider.FileConfigProvider",
+    "${fileProvider:<path_and_filename>:<property>}",
+    "config.providers.fileProvider.param.allowed.paths"
+   ],
+   "evidence_pages": [
+    "configuration/config-providers-and-system-properties.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "config.providers=fileProvider\nconfig.providers.fileProvider.class=org.apache.kafka.common.config.provider.FileConfigProvider",
+     "page": "configuration/config-providers-and-system-properties.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Placeholder: `${fileProvider:<path_and_filename>:<property>}`",
+     "page": "configuration/config-providers-and-system-properties.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Reads values from a **single properties file**, e.g. a mounted file. Restrict paths with `allowed.paths`.",
+     "page": "configuration/config-providers-and-system-properties.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```properties\nconfig.providers=file\nconfig.providers.file.class=org.apache.kafka.common.config.provider.FileConfigProvider\nconfig.providers.file.param.allowed.paths=/etc/kafka/secrets\n\nssl.keystore.password=${file:/etc/kafka/secrets/tls.properties:keystore_password}\n```\n\nThe path restriction parameter is `allowed.paths`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the deployment handoff, what client listener name and advertised endpoint are current, what internal controller endpoint is current, and do applications connect directly to that controller endpoint for admin requests?",
+   "asks": [
+    "Current client listener name and advertised endpoint",
+    "Current internal controller endpoint",
+    "Whether applications connect directly to the controller for admin requests"
+   ],
+   "standalone_question": "For the Kafka deployment handoff, what are the project's current client listener name and advertised endpoint, what is its current internal controller endpoint, and do applications connect directly to that controller endpoint for admin requests?",
+   "answer": "Client listener: CLIENT_QUARTZ at quartz.edge.example:29443. Internal controller: ctrl.quartz.example:29444. Applications do not connect to the controller listener; they send requests to brokers, which forward controller-bound requests.",
+   "key_facts": [
+    "The current client listener is CLIENT_QUARTZ at quartz.edge.example:29443.",
+    "The current internal controller endpoint is ctrl.quartz.example:29444.",
+    "Applications do not use the controller listener; brokers forward controller-bound requests."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "CLIENT_QUARTZ",
+    "quartz.edge.example:29443",
+    "ctrl.quartz.example:29444"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Our client listener name is CLIENT_QUARTZ, its advertised endpoint is quartz.dev.example:19443, and our internal controller endpoint is ctrl.quartz.example:19444.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change our advertised client endpoint from quartz.dev.example:19443 to quartz.edge.example:29443.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Move our internal controller endpoint from ctrl.quartz.example:19444 to ctrl.quartz.example:29444.",
+     "user_turn": 10,
+     "fact_idx": 1
+    },
+    {
+     "quote": "Clients never use the controller listener — requests bound for the controller are forwarded by brokers.",
+     "page": "security/listeners-and-security-overview.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a separate management endpoint, what port and authentication/TLS flags does the remote JMX launch example use, and is remote JMX enabled by default?",
+   "asks": [
+    "Remote JMX example port and security flags",
+    "Whether remote JMX is enabled by default"
+   ],
+   "standalone_question": "For Kafka's separate management endpoint, what port and authentication/TLS flags does the remote JMX launch example use, and is remote JMX enabled by default?",
+   "answer": "The example sets JMX_PORT=9999 and includes -Dcom.sun.management.jmxremote.authenticate=true and -Dcom.sun.management.jmxremote.ssl=true in KAFKA_JMX_OPTS. Remote JMX is disabled by default; JMX authentication is also disabled by default unless explicitly configured.",
+   "key_facts": [
+    "The remote JMX launch example uses port 9999 with authentication and SSL explicitly enabled.",
+    "Remote JMX is disabled by default, and JMX authentication defaults to disabled."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "JMX_PORT=9999",
+    "KAFKA_JMX_OPTS",
+    "-Dcom.sun.management.jmxremote.authenticate=true",
+    "-Dcom.sun.management.jmxremote.ssl=true"
+   ],
+   "evidence_pages": [
+    "monitoring/broker-and-kraft-metrics.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "export JMX_PORT=9999",
+     "page": "monitoring/broker-and-kraft-metrics.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "-Dcom.sun.management.jmxremote.authenticate=true",
+     "page": "monitoring/broker-and-kraft-metrics.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "-Dcom.sun.management.jmxremote.ssl=true",
+     "page": "monitoring/broker-and-kraft-metrics.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Remote JMX is **disabled by default**.",
+     "page": "monitoring/broker-and-kraft-metrics.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "JMX **authentication is disabled by default**",
+     "page": "monitoring/broker-and-kraft-metrics.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "The example uses port **9999**, with JMX authentication and SSL both disabled (`authenticate=false`, `ssl=false`). Remote JMX is **not enabled by default**; you must configure it, typically by setting `JMX_PORT`.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Remind me of the client truststore path and password in the TLS-only example we used, and whether those alone suffice when the broker requires mTLS.",
+   "asks": [
+    "Previously used TLS-only client truststore example",
+    "Whether that configuration alone satisfies required mTLS"
+   ],
+   "standalone_question": "What client truststore path and password were in the Kafka TLS-only example previously used in this conversation, and do those alone suffice when the broker requires mTLS?",
+   "answer": "The example uses /var/private/ssl/client.truststore.jks with password test1234. Those alone do not satisfy required mTLS: the client also needs its own keystore and the keystore/key password settings.",
+   "key_facts": [
+    "The TLS-only example uses /var/private/ssl/client.truststore.jks with password test1234.",
+    "When ssl.client.auth=required, the client must also have a client keystore and its identity settings."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/var/private/ssl/client.truststore.jks",
+    "test1234",
+    "ssl.client.auth=required"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    2
+   ],
+   "evidence": [
+    {
+     "quote": "ssl.truststore.location=/var/private/ssl/client.truststore.jks\nssl.truststore.password=test1234",
+     "page": "security/ssl-encryption-and-authentication.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "With client authentication (`ssl.client.auth=required` on the broker), also create a client keystore and add:",
+     "page": "security/ssl-encryption-and-authentication.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For a future broker-only node, what controller bootstrap endpoint are we using now, and does that node omit controller security settings because it doesn't host a controller?",
+   "asks": [
+    "Current controller bootstrap endpoint",
+    "Controller security configuration requirement on broker-only nodes"
+   ],
+   "standalone_question": "For a future broker-only node in the Kafka project, what controller bootstrap endpoint is currently selected, and does not hosting a controller let that node omit controller security settings?",
+   "answer": "Use ctrl.quartz.example:29444 as the controller bootstrap endpoint. A broker-only node still defines the controller listener's security settings, but does not put that controller listener in its listeners list.",
+   "key_facts": [
+    "The current controller bootstrap endpoint is ctrl.quartz.example:29444.",
+    "Broker-only nodes still need controller listener security settings, but do not list that listener in listeners."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ctrl.quartz.example:29444",
+    "listeners"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Move our internal controller endpoint from ctrl.quartz.example:19444 to ctrl.quartz.example:29444.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**every broker must define the controller listener's security settings** even if it doesn't host a controller (it just doesn't list it in `listeners`).",
+     "page": "security/listeners-and-security-overview.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "The selected endpoint is `controller.quorum.bootstrap.servers`. No—broker-only nodes still connect to controllers, so they need the security settings required for that connection.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the final secure-client handoff, which client listener name and advertised endpoint are current, what command inspects the signed server certificate, and what built-in authorizer setting must be present across all node roles?",
+   "asks": [
+    "Current client listener name and advertised endpoint",
+    "Signed-certificate inspection command",
+    "Built-in authorizer setting across all node roles"
+   ],
+   "standalone_question": "For the Kafka project's final secure-client handoff, which client listener name and advertised endpoint are current, what command inspects the signed server certificate, and what built-in authorizer setting must be present across all node roles?",
+   "answer": "Client listener: CLIENT_QUARTZ at quartz.edge.example:29443.\n\nInspect the signed certificate with:\n```bash\nopenssl x509 -in certificate.crt -text -noout\n```\nOn every broker, controller, and combined node, configure:\n```properties\nauthorizer.class.name=org.apache.kafka.metadata.authorizer.StandardAuthorizer\n```",
+   "key_facts": [
+    "The current client listener is CLIENT_QUARTZ at quartz.edge.example:29443.",
+    "Inspect the signed certificate with openssl x509 -in certificate.crt -text -noout.",
+    "All node roles must configure authorizer.class.name=org.apache.kafka.metadata.authorizer.StandardAuthorizer."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "CLIENT_QUARTZ",
+    "quartz.edge.example:29443",
+    "openssl x509 -in certificate.crt -text -noout",
+    "authorizer.class.name=org.apache.kafka.metadata.authorizer.StandardAuthorizer"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    1,
+    4,
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "Our client listener name is CLIENT_QUARTZ, its advertised endpoint is quartz.dev.example:19443, and our internal controller endpoint is ctrl.quartz.example:19444.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change our advertised client endpoint from quartz.dev.example:19443 to quartz.edge.example:29443.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "$ openssl x509 -in certificate.crt -text -noout",
+     "page": "security/ssl-encryption-and-authentication.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "On **all nodes** (brokers, controllers, combined):",
+     "page": "security/authorization-and-acls.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "authorizer.class.name=org.apache.kafka.metadata.authorizer.StandardAuthorizer",
+     "page": "security/authorization-and-acls.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 17,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  }
+ ]
+}

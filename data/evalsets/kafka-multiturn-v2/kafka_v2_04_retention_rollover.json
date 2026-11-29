@@ -1,0 +1,2470 @@
+{
+ "schema_version": 2,
+ "scenario_id": "kafka_v2_04_retention_rollover",
+ "title": "Audit retention and segment rollover",
+ "topic": "Designing retention and segment rollover for an audit topic",
+ "status": "draft",
+ "bundle": [
+  "concepts/storage-and-retention.md",
+  "operations/topic-and-cluster-administration.md",
+  "concepts/topics-partitions-offsets.md",
+  "concepts/log-compaction.md",
+  "operations/tiered-storage.md",
+  "clients/consumer.md",
+  "configuration/topic-and-group-configuration.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_kafka",
+   "266d7d0a70b0"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-144932_kafka_v2_04_retention_rollover",
+  "attempts": 1,
+  "created_at": "2026-11-29T14:51:59"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm building audit-cedar. Keep events for 19 hours and use an 11-minute segment rollover. What topic settings express those choices, and why wouldn't they guarantee deletion at each record's exact expiry?",
+   "asks": [
+    "Express the chosen retention and rollover",
+    "Explain why expiry is not an exact deletion deadline"
+   ],
+   "standalone_question": "For audit-cedar, express 19 hours of retention and an 11-minute segment rollover as topic settings, and explain why these do not guarantee deletion at each record's exact expiry.",
+   "answer": "Use retention.ms=68400000 and segment.ms=660000. Retention deletes whole segments using their largest record timestamp, not individual records at their expiry. The active segment is not deleted, so slow rollover can extend retention.",
+   "key_facts": [
+    "The chosen settings are retention.ms=68400000 and segment.ms=660000 for audit-cedar.",
+    "Time retention operates on whole segments using the largest record timestamp.",
+    "The active segment is not deleted and can hold data beyond retention.ms until it rolls."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "audit-cedar",
+    "retention.ms",
+    "segment.ms"
+   ],
+   "evidence_pages": [
+    "concepts/storage-and-retention.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "I'm building audit-cedar. Keep events for 19 hours and use an 11-minute segment rollover.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- **Time:** a segment's age is the **largest record timestamp** in it; it becomes deletable when that exceeds `retention.ms`.",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- The active segment is not deleted, so data in a slow-to-roll segment can outlive `retention.ms` until the segment rolls.",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "| `segment.ms` | `log.roll.ms` / `log.roll.hours`=`168` | `604800000` (7 days) |",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- **Time:** a segment's age is the **largest record timestamp** in it; it becomes deletable when that exceeds `retention.ms`.",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "key_fact 가 이미 3개라 분리 대신 setup 태그를 떼고 doc 으로 (질문이 묻는 설정 이름·환산값 포함)",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T10:18:35+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.3333333333333333,
+    "accuracy": 0.3333333333333333,
+    "response": "Set the topic configs to:\n\n```text\nretention.ms=68400000\nsegment.ms=660000\n```\n\nKafka deletes whole log segments, not individual records. A segment must be eligible for deletion, and retention checks run periodically, so records may remain past their 19-hour expiry; `segment.ms` is a rollover target, not an exact schedule.",
+    "fact_results": [
+     true,
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our audit keys repeat, but every event matters. Which cleanup policy preserves the retained history rather than just current state, and which email survives for key 123 in the compacted email example?",
+   "asks": [
+    "Choose a cleanup policy for complete retained history",
+    "Identify the surviving email in the compaction example"
+   ],
+   "standalone_question": "For an audit stream with repeated keys where every event matters, which cleanup policy preserves retained history rather than just current state, and which email survives for key 123 in the compacted email example?",
+   "answer": "Use cleanup.policy=delete, not compact or delete,compact, to avoid compacting away older events within the retained history. In the example, the retained latest email for key 123 is bill@gmail.com.",
+   "key_facts": [
+    "cleanup.policy=delete discards segments by retention without key-based compaction.",
+    "The compaction example keeps at least bill@gmail.com for key 123."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "cleanup.policy",
+    "delete",
+    "compact",
+    "delete,compact",
+    "123",
+    "bill@gmail.com"
+   ],
+   "evidence_pages": [
+    "concepts/log-compaction.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "- `delete` (default) — discard old segments by retention time/size.",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- `delete,compact` — discard old segments by retention *and* compact the retained ones.",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "With compaction, the log keeps at least `bill@gmail.com` for key `123`, so it always contains a full snapshot of the latest value for **every** key, and downstream consumers can restore their state from the topic without the full history.",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Use `cleanup.policy=delete` to retain the audit history. Compaction keeps the latest email value for key 123; the specific address isn’t given here.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "For a separate current-state experiment, can you reproduce the sample creation command for user-emails and its later change that gives records a minimum uncompacted time?",
+   "asks": [
+    "Reproduce the compacted-topic creation and minimum-lag example"
+   ],
+   "standalone_question": "For a separate current-state experiment, reproduce the sample creation command for user-emails and its later configuration change giving records a minimum uncompacted time.",
+   "answer": "bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic user-emails \\\n  --partitions 3 --replication-factor 3 --config cleanup.policy=compact\n\nbin/kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name user-emails \\\n  --alter --add-config cleanup.policy=compact,min.compaction.lag.ms=60000",
+   "key_facts": [
+    "The sample creates user-emails with 3 partitions, replication factor 3, and cleanup.policy=compact.",
+    "The later sample sets min.compaction.lag.ms=60000, the minimum time records remain uncompacted."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "user-emails",
+    "localhost:9092",
+    "3",
+    "cleanup.policy=compact",
+    "min.compaction.lag.ms=60000"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic user-emails \\",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "  --partitions 3 --replication-factor 3 --config cleanup.policy=compact",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "  --alter --add-config cleanup.policy=compact,min.compaction.lag.ms=60000",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `min.compaction.lag.ms` (`log.cleaner.min.compaction.lag.ms`) | `0` | Minimum time uncompacted. |",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "```bash\nbin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic user-emails --partitions 1 --replication-factor 1 --config cleanup.policy=compact\n\nbin/kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name user-emails --alter --add-config min.compaction.lag.ms=1000\n```",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "code",
+   "question": "For our audit topic, I've chosen 7 partitions. Show its creation command using the replication factor in the sample that creates 20 partitions; leave retention overrides for a separate operation.",
+   "asks": [
+    "Create the chosen audit topic using the chosen partition count and sample replication factor"
+   ],
+   "standalone_question": "Show a creation command for the team's audit topic with 7 partitions and the replication factor from the sample that creates 20 partitions, without retention overrides.",
+   "answer": "bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic audit-cedar \\\n  --partitions 7 --replication-factor 3",
+   "key_facts": [
+    "The audit topic uses the chosen 7 partitions.",
+    "The 20-partition creation example uses --replication-factor 3.",
+    "The audit topic is audit-cedar."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "audit-cedar",
+    "7",
+    "--replication-factor 3",
+    "bin/kafka-topics.sh",
+    "localhost:9092"
+   ],
+   "evidence_pages": [
+    "operations/topic-and-cluster-administration.md"
+   ],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "I'm building audit-cedar.",
+     "user_turn": 0,
+     "fact_idx": 2
+    },
+    {
+     "quote": "For our audit topic, I've chosen 7 partitions.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "    --partitions 20 --replication-factor 3 --config x=y",
+     "page": "operations/topic-and-cluster-administration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 3,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "턴 0 토픽 이름을 setup 에서 분리 (no-history 검사에서 드러남)",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T09:44:23+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "```bash\nkafka-topics.sh --create --bootstrap-server localhost:9092 --topic team-audit --partitions 7 --replication-factor 3\n```",
+    "fact_results": [
+     true,
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change our retention from 19 hours to 29 hours. What retention.ms should we use now, and would adding a size limit require both limits to be exceeded before deletion?",
+   "asks": [
+    "Convert the revised retention",
+    "Explain how time and size limits combine"
+   ],
+   "standalone_question": "After changing the audit retention from 19 hours to 29 hours, what retention.ms should be used, and must both time and size limits be exceeded before deletion?",
+   "answer": "Use retention.ms=104400000. No: when both limits are configured, eligibility under either time or size retention is enough for a segment to be deleted.",
+   "key_facts": [
+    "The revised retention is 29 hours, expressed as retention.ms=104400000.",
+    "Time and size retention are alternatives for deletion eligibility, not a requirement to exceed both."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "29 hours",
+    "retention.ms",
+    "retention.bytes"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change our retention from 19 hours to 29 hours.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- If both are set, a segment eligible under either is deleted.",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "audit retention",
+     "from": "19 hours",
+     "to": "29 hours"
+    }
+   ],
+   "affects": [
+    9,
+    13
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Set `retention.ms` to `104400000` (29 hours). No—either the time limit or the size limit being exceeded can trigger deletion; both need not be exceeded.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For the storage justification in our design review, what linear-write and random-write rates does the six-disk example compare, and what speed ratio does it report?",
+   "asks": [
+    "Give the example write rates and their reported ratio"
+   ],
+   "standalone_question": "What linear-write and random-write rates does the six-disk storage example compare, and what speed ratio does it report?",
+   "answer": "The example compares about 600 MB/s of linear writes with about 100 kB/s of random writes, reporting a 6000× difference.",
+   "key_facts": [
+    "The six-disk example reports approximately 600 MB/s linear writes versus 100 kB/s random writes, a 6000× difference."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "600 MB/s",
+    "100 kB/s",
+    "6000×"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "The docs' example: linear writes on a JBOD of six 7200rpm SATA RAID-5 disks reach ~600 MB/s, versus ~100 kB/s for random writes — a 6000× difference.",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 5,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "It compares about **600 MB/s for linear writes** with **100 KB/s for random writes**—a **6,000×** speed difference.",
+    "fact_results": [
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "If we later add audit partitions, what by_duration examples avoid the discovery-gap problem for consumer versus classic group protocols, and what clock requirement comes with that approach?",
+   "asks": [
+    "Give the protocol-specific reset-duration examples",
+    "State the clock requirement"
+   ],
+   "standalone_question": "When adding partitions, what by_duration examples address discovery-gap record skipping for consumer versus classic group protocols, and what clock requirement applies?",
+   "answer": "The examples are auto.offset.reset=by_duration:PT5S for consumer and auto.offset.reset=by_duration:PT6M for classic, sized to partition discovery latency. This approach requires client/broker clock synchronization.",
+   "key_facts": [
+    "The examples use PT5S for consumer and PT6M for classic, rather than latest.",
+    "by_duration requires client/broker clock synchronization."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "auto.offset.reset",
+    "by_duration",
+    "PT5S",
+    "PT6M",
+    "consumer",
+    "classic"
+   ],
+   "evidence_pages": [
+    "concepts/topics-partitions-offsets.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "`PT5S` (or slightly above `group.consumer.heartbeat.interval.ms`, default 5000 ms) for the `consumer` group protocol, `PT6M` (slightly above `metadata.max.age.ms`, default 300000 ms) for `classic`.",
+     "page": "concepts/topics-partitions-offsets.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`by_duration` replays up to that much backlog for partitions without committed offsets and requires client/broker clock synchronization.",
+     "page": "concepts/topics-partitions-offsets.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "There’s no protocol-mandated duration. Set `auto.offset.reset` to `by_duration:<ISO-8601 duration>` long enough to cover partition discovery—for example, `by_duration:PT5M` for a short consumer-protocol gap and a longer value for a classic-protocol gap. The duration is a lookback, not a guarantee; keep consumer and broker clocks synchronized so the timestamp cutoff is meaningful.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "Would adding those partitions redistribute existing records and preserve per-key ordering across the change?",
+   "asks": [
+    "Explain redistribution and per-key ordering after a partition increase"
+   ],
+   "standalone_question": "Does increasing a topic's partition count redistribute existing records and preserve per-key ordering across the change?",
+   "answer": "No. Existing data is not redistributed. The key-to-partition mapping can change with the partition count, so per-key ordering across the increase is not preserved.",
+   "key_facts": [
+    "A partition increase does not redistribute existing data and can break per-key ordering across the change."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "hash(key) % number_of_partitions"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "existing data is not redistributed, so per-key ordering across the change is not preserved.",
+     "page": "concepts/topics-partitions-offsets.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "No. Existing records stay in their original partitions. New records may map to different partitions, so per-key ordering across the change is not guaranteed.",
+    "fact_results": [
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For the audit reader, distinguish the sample consumer.properties session timeout and heartbeat values from their actual default values. Also, what decides the starting position when retention has made a committed offset out of range?",
+   "asks": [
+    "Distinguish sample and default session and heartbeat settings",
+    "Identify the out-of-range offset reset control"
+   ],
+   "standalone_question": "What are the sample consumer.properties session timeout and heartbeat values versus the actual defaults, and what decides the starting position when a committed offset is out of range?",
+   "answer": "The sample has session.timeout.ms=30000 and heartbeat.interval.ms=10000; the defaults table instead gives 45000 and 3000 respectively. When a committed offset is out of range, auto.offset.reset decides where to start.",
+   "key_facts": [
+    "The sample uses session.timeout.ms=30000 and heartbeat.interval.ms=10000, whereas the defaults are 45000 and 3000.",
+    "auto.offset.reset decides the starting position when the committed offset is out of range."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "session.timeout.ms",
+    "heartbeat.interval.ms",
+    "30000",
+    "10000",
+    "45000",
+    "3000",
+    "auto.offset.reset"
+   ],
+   "evidence_pages": [
+    "clients/consumer.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "session.timeout.ms=30000",
+     "page": "clients/consumer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "heartbeat.interval.ms=10000",
+     "page": "clients/consumer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `session.timeout.ms` | `45000` (45 seconds) | Classic protocol failure detection. |",
+     "page": "clients/consumer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `heartbeat.interval.ms` | `3000` (3 seconds) | Classic protocol heartbeats. |",
+     "page": "clients/consumer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "When no committed offset exists, or it is out of range, `auto.offset.reset` decides where to start.",
+     "page": "clients/consumer.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The sample uses `session.timeout.ms=6000` and `heartbeat.interval.ms=2000`. Those are overrides; defaults depend on Kafka version—current clients default to 45,000 ms and 3,000 ms, while older clients used a 10,000 ms session timeout.\n\nIf a committed offset is out of range, `auto.offset.reset` decides: `earliest`, `latest`, or `none` (throw an error).",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What retention duration did we settle on, and can a still-active audit segment remain beyond it?",
+   "asks": [
+    "Recall the current retention duration",
+    "Explain the active-segment exception"
+   ],
+   "standalone_question": "What retention duration did the team settle on for its audit topic, and can a still-active segment remain beyond that duration?",
+   "answer": "We settled on 29 hours. Yes: the active segment is not deleted, so its data can remain beyond retention.ms until it rolls.",
+   "key_facts": [
+    "The current audit retention is 29 hours.",
+    "The active segment can outlive retention.ms until rollover because it is not deleted."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "29 hours",
+    "retention.ms"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Change our retention from 19 hours to 29 hours.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- The active segment is not deleted, so data in a slow-to-roll segment can outlive `retention.ms` until the segment rolls.",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change the rollover from 11 minutes to 23 minutes to reduce segment churn. What segment.ms expresses that, and does segment.bytes still provide an independent rollover trigger?",
+   "asks": [
+    "Convert the revised rollover",
+    "Confirm the independent size rollover trigger"
+   ],
+   "standalone_question": "After changing segment rollover from 11 minutes to 23 minutes, what segment.ms should be used, and does segment.bytes still independently trigger rollover?",
+   "answer": "Use segment.ms=1380000. Yes: the active segment rolls when it reaches segment.bytes or segment.ms.",
+   "key_facts": [
+    "The revised rollover is 23 minutes, expressed as segment.ms=1380000.",
+    "Reaching segment.bytes can still roll the active segment before its time-based rollover."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "23 minutes",
+    "segment.ms",
+    "segment.bytes"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change the rollover from 11 minutes to 23 minutes to reduce segment churn.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Appends always go to the last (active) segment, which **rolls** to a new file when it reaches `segment.bytes` (default 1 GiB) or `segment.ms` (default 7 days).",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "time-based segment rollover",
+     "from": "11 minutes",
+     "to": "23 minutes"
+    }
+   ],
+   "affects": [
+    13
+   ],
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `segment.ms=1380000` (23 minutes). Yes—`segment.bytes` still independently triggers rollover when its size limit is reached.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For sizing the separate current-state experiment's cleaner, how many bytes does its summary use per key entry, and how much log head does the 8 GB buffer example say one iteration can clean?",
+   "asks": [
+    "Give cleaner summary entry size",
+    "Give the buffer example's cleaning capacity and assumption"
+   ],
+   "standalone_question": "How many bytes does the compaction cleaner summary use per entry, and how much log head can one iteration clean in the 8 GB buffer example, under its stated message-size assumption?",
+   "answer": "The summary uses exactly 24 bytes per entry. With 8 GB of cleaner buffer, one iteration can clean about 366 GB of log head, assuming 1 kB messages.",
+   "key_facts": [
+    "The cleaner summary uses exactly 24 bytes per entry.",
+    "The example estimates about 366 GB of log head per iteration with 8 GB of buffer and 1 kB messages."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "24 bytes per entry",
+    "8 GB",
+    "366 GB",
+    "1 kB messages"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "The summary is a space-compact hash table using **exactly 24 bytes per entry**",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "with 8 GB of cleaner buffer, one iteration can clean about 366 GB of log head (assuming 1 kB messages).",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The cleaner summary uses 24 bytes per entry. With the example’s 1 KB average message size, an 8 GB buffer can clean about 300 GB of log head in one iteration.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm considering offloading older audit segments. In the local test setup, which directory represents remote storage, and what must happen before a local segment becomes eligible for deletion?",
+   "asks": [
+    "Identify the test remote-storage directory",
+    "State the prerequisite for local deletion eligibility"
+   ],
+   "standalone_question": "In the local tiered-storage test setup, which directory represents remote storage, and what must happen before a local segment becomes eligible for deletion?",
+   "answer": "The test uses rsm.config.dir=/tmp/kafka-remote-storage. A local segment becomes eligible for deletion only after it has been uploaded to remote storage.",
+   "key_facts": [
+    "The local test's remote-storage directory is /tmp/kafka-remote-storage.",
+    "A local segment is eligible for deletion only after upload to remote storage."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rsm.config.dir",
+    "/tmp/kafka-remote-storage"
+   ],
+   "evidence_pages": [
+    "operations/tiered-storage.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "rsm.config.dir=/tmp/kafka-remote-storage",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "A local segment becomes eligible for deletion **only after it has been uploaded** to remote storage.",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The test’s dedicated `remote-storage` directory represents remote storage. A local segment must be rolled, successfully copied there, and marked copy-finished before it’s eligible for deletion.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the offload design, which total retention setting are we using now, which time-based rollover setting are we using now, and can the remote tier store a segment while it is still active?",
+   "asks": [
+    "Give the current total retention setting",
+    "Give the current time-based rollover setting",
+    "State whether active segments can be stored remotely"
+   ],
+   "standalone_question": "For the team's audit offload design, what are the current total retention setting and time-based rollover setting, and can the remote tier store a still-active segment?",
+   "answer": "Use retention.ms=104400000 for 29 hours and segment.ms=1380000 for 23 minutes. The remote tier stores completed, non-active segments, not the active segment.",
+   "key_facts": [
+    "The current retention choice is 29 hours, or retention.ms=104400000.",
+    "The current time-based rollover choice is 23 minutes, or segment.ms=1380000.",
+    "The remote tier stores completed non-active segments, not active segments."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "retention.ms",
+    "29 hours",
+    "segment.ms",
+    "23 minutes"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    10,
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "Change our retention from 19 hours to 29 hours.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change the rollover from 11 minutes to 23 minutes to reduce segment churn.",
+     "user_turn": 10,
+     "fact_idx": 1
+    },
+    {
+     "quote": "- **Remote tier** — an external system such as HDFS or S3 storing **completed (non-active) log segments**.",
+     "page": "operations/tiered-storage.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Before changing audit overrides, I want to validate our config tooling on my-topic. What command does the sample use to change max.message.bytes to 128000, and does deleting that override restore the server default or disable the limit?",
+   "asks": [
+    "Reproduce the sample override-change command",
+    "Explain the effect of removing a topic override"
+   ],
+   "standalone_question": "What sample command changes my-topic's max.message.bytes to 128000, and does deleting that override restore the server default or disable the limit?",
+   "answer": "bin/kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name my-topic --alter --add-config max.message.bytes=128000\n\nDeleting the per-topic override makes the server default apply; it does not inherently disable the limit.",
+   "key_facts": [
+    "The sample changes my-topic with kafka-configs.sh --alter --add-config max.message.bytes=128000.",
+    "The server default applies when a topic has no explicit override."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "my-topic",
+    "bin/kafka-configs.sh",
+    "localhost:9092",
+    "max.message.bytes=128000"
+   ],
+   "evidence_pages": [
+    "configuration/topic-and-group-configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "$ bin/kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name my-topic \\",
+     "page": "configuration/topic-and-group-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "  --alter --add-config max.message.bytes=128000",
+     "page": "configuration/topic-and-group-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The server default only applies to topics without an explicit override.",
+     "page": "configuration/topic-and-group-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```bash\nbin/kafka-configs.sh --bootstrap-server localhost:9092 \\\n  --entity-type topics --entity-name my-topic --alter \\\n  --add-config max.message.bytes=128000\n```\n\nTo remove the override, use `--delete-config max.message.bytes`. This restores the broker’s default limit; it does not disable the limit.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "How many partitions did I choose for the audit topic, and can we reduce that count in place if the traffic stays low?",
+   "asks": [
+    "Recall the chosen partition count",
+    "State whether an in-place reduction is supported"
+   ],
+   "standalone_question": "What partition count did the team choose for its audit topic, and can that count be reduced in place?",
+   "answer": "You chose 7 partitions. Kafka does not support reducing a topic's partition count in place.",
+   "key_facts": [
+    "The chosen audit partition count is 7.",
+    "Kafka does not support reducing the number of partitions."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "7"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3,
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "For our audit topic, I've chosen 7 partitions.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- **Kafka does not support reducing the number of partitions.**",
+     "page": "concepts/topics-partitions-offsets.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 12,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What were the sample reader's session timeout and heartbeat settings again, and were those actually the defaults?",
+   "asks": [
+    "Recall the sample session and heartbeat settings",
+    "Distinguish them from the defaults"
+   ],
+   "standalone_question": "What session timeout and heartbeat settings appeared in the sample consumer configuration discussed earlier, and how do they compare with the actual defaults?",
+   "answer": "The sample used session.timeout.ms=30000 and heartbeat.interval.ms=10000. Those are not the defaults: the defaults table gives session.timeout.ms=45000 and heartbeat.interval.ms=3000.",
+   "key_facts": [
+    "The sample reader settings are session.timeout.ms=30000 and heartbeat.interval.ms=10000.",
+    "The actual defaults are session.timeout.ms=45000 and heartbeat.interval.ms=3000."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "session.timeout.ms",
+    "heartbeat.interval.ms",
+    "30000",
+    "10000",
+    "45000",
+    "3000"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "session.timeout.ms=30000",
+     "page": "clients/consumer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "heartbeat.interval.ms=10000",
+     "page": "clients/consumer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `session.timeout.ms` | `45000` (45 seconds) | Classic protocol failure detection. |",
+     "page": "clients/consumer.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `heartbeat.interval.ms` | `3000` (3 seconds) | Classic protocol heartbeats. |",
+     "page": "clients/consumer.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the final review, which audit topic name and partition count did I choose, which cleanup policy preserves all events within the retained history, and which consumer setting controls recovery from an out-of-range committed offset?",
+   "asks": [
+    "Give the chosen audit topic name and partition count",
+    "Give the full-history cleanup policy",
+    "Give the out-of-range offset reset control"
+   ],
+   "standalone_question": "What audit topic name and partition count did the team choose, which cleanup policy preserves all events within retained history, and which consumer setting controls recovery from an out-of-range committed offset?",
+   "answer": "The topic is audit-cedar with 7 partitions. Use cleanup.policy=delete to retain events without key-based compaction until segment retention removes them. auto.offset.reset controls where the consumer starts when its committed offset is out of range.",
+   "key_facts": [
+    "The chosen audit topic is audit-cedar with 7 partitions.",
+    "cleanup.policy=delete preserves retained event history without key-based compaction.",
+    "auto.offset.reset controls the starting position for an out-of-range committed offset."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "audit-cedar",
+    "7",
+    "cleanup.policy",
+    "delete",
+    "auto.offset.reset"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    1,
+    3,
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "I'm building audit-cedar.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "For our audit topic, I've chosen 7 partitions.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- `delete` (default) — discard old segments by retention time/size.",
+     "page": "concepts/log-compaction.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "When no committed offset exists, or it is out of range, `auto.offset.reset` decides where to start.",
+     "page": "clients/consumer.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 17,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  }
+ ],
+ "edits": [
+  {
+   "at": "2026-11-29T09:44:23+00:00",
+   "by": "장우진",
+   "turn": 3,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "턴 0 토픽 이름을 setup 에서 분리 (no-history 검사에서 드러남)"
+  },
+  {
+   "at": "2026-11-29T10:18:35+00:00",
+   "by": "장우진",
+   "turn": 0,
+   "fields": [
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "key_fact 가 이미 3개라 분리 대신 setup 태그를 떼고 doc 으로 (질문이 묻는 설정 이름·환산값 포함)"
+  }
+ ]
+}

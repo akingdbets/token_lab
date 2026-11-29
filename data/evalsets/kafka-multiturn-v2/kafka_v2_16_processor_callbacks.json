@@ -1,0 +1,2465 @@
+{
+ "schema_version": 2,
+ "scenario_id": "kafka_v2_16_processor_callbacks",
+ "title": "Stateful max processor callbacks and deterministic tests",
+ "topic": "Implementing and testing a punctuated stateful processor",
+ "status": "final",
+ "bundle": [
+  "streams/processor-api.md",
+  "streams/testing.md",
+  "clients/examples.md",
+  "streams/core-concepts-and-architecture.md",
+  "streams/serdes-and-datatypes.md",
+  "streams/state-stores-and-interactive-queries.md",
+  "streams/configuration.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_kafka",
+   "266d7d0a70b0"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-152719_kafka_v2_16_processor_callbacks",
+  "attempts": 2,
+  "created_at": "2026-11-29T15:33:00"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm implementing a max-per-key processor. Use store `crest-maxima`, a stream-time cadence of 13 seconds, and a wall-clock cadence of 47 seconds. Where should I register the callbacks, and for 60 records timestamped 1…60 s, how many calls does a 10-second stream-time schedule make?",
+   "asks": [
+    "Callback registration location",
+    "Stream-time example callback count"
+   ],
+   "standalone_question": "I'm implementing a max-per-key processor. Use store `crest-maxima`, a stream-time cadence of 13 seconds, and a wall-clock cadence of 47 seconds. Where should I register the callbacks, and for 60 records timestamped 1…60 s, how many calls does a 10-second stream-time schedule make?",
+   "answer": "Keep state in `crest-maxima` and schedule the project's stream-time and wall-clock callbacks at 13 and 47 seconds respectively. Register them in `init()` using `ProcessorContext#schedule(Duration, PunctuationType, Punctuator)`. In the separate 60-record example, the 10-second stream-time schedule runs 6 times, regardless of processing speed.",
+   "key_facts": [
+    "The project uses store crest-maxima with stream-time and wall-clock cadences of 13 and 47 seconds respectively.",
+    "Register periodic callbacks in init() with ProcessorContext#schedule(Duration, PunctuationType, Punctuator).",
+    "The 60-record, 1…60 s example produces 6 stream-time callbacks at a 10-second interval regardless of processing duration."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "crest-maxima",
+    "13 seconds",
+    "47 seconds",
+    "init()",
+    "ProcessorContext#schedule(Duration, PunctuationType, Punctuator)",
+    "STREAM_TIME",
+    "6 times"
+   ],
+   "evidence_pages": [
+    "streams/processor-api.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Use store `crest-maxima`, a stream-time cadence of 13 seconds, and a wall-clock cadence of 47 seconds.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Schedule periodic callbacks in `init()` with `ProcessorContext#schedule(Duration, PunctuationType, Punctuator)`:",
+     "page": "streams/processor-api.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `STREAM_TIME` | Record timestamps (event time by default) | `punctuate()` runs **6 times**, regardless of how long processing takes. |",
+     "page": "streams/processor-api.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.3333333333333333,
+    "response": "Register both punctuators in the processor’s `init()` using `context.schedule(...)`; make `crest-maxima` available to the processor in the topology and fetch it with `context.getStateStore(\"crest-maxima\")`.\n\nFor records at 1–60 seconds, a 10-second stream-time schedule fires **6 times**—at each 10-second threshold through 60 seconds.",
+    "fact_results": [
+     false,
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For broker-free topology tests, use input topic `crest-readings`. What seed does the max-aggregator test put under key a, and what two callback schedules does that test's processor use?",
+   "asks": [
+    "Max-aggregator fixture seed",
+    "Max-aggregator example callback schedules"
+   ],
+   "standalone_question": "For broker-free topology tests, use input topic `crest-readings`. What seed does the max-aggregator test put under key a, and what two callback schedules does that test's processor use?",
+   "answer": "Use `crest-readings` as the project's test input topic. The max-aggregator example seeds `a` with `21L`. Its processor schedules wall-clock punctuation every 60 seconds and stream-time punctuation every 10 seconds; these are the example's intervals, not the project's chosen intervals.",
+   "key_facts": [
+    "The project's test input topic is crest-readings.",
+    "The max-aggregator fixture seeds key a with 21L.",
+    "The example processor schedules wall-clock callbacks every 60 seconds and stream-time callbacks every 10 seconds."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "crest-readings",
+    "a",
+    "21L",
+    "60 s",
+    "10 s"
+   ],
+   "evidence_pages": [
+    "streams/testing.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "For broker-free topology tests, use input topic `crest-readings`.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "    store.put(\"a\", 21L);",
+     "page": "streams/testing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "A processor keeps the max per key in a store and only emits on punctuation (every 60 s of wall-clock or 10 s of stream time):",
+     "page": "streams/testing.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "In that max-aggregator test, what happens when the record timestamp is repeated versus advanced by 10 seconds, and how does the wall-clock test trigger its callback?",
+   "asks": [
+    "Repeated versus advancing stream-time behavior",
+    "Wall-clock test trigger"
+   ],
+   "standalone_question": "In the max-aggregator topology test, what happens when the record timestamp is repeated versus advanced by 10 seconds, and how does the wall-clock test trigger its callback?",
+   "answer": "After draining the initial output, another record with the same timestamp produces no punctuation output. A record timestamped 10 seconds later causes another emission of `(a, 21L)`. The wall-clock test calls `testDriver.advanceWallClockTime(Duration.ofSeconds(60))`, then expects `(a, 21L)`.",
+   "key_facts": [
+    "In the example, repeating the timestamp does not punctuate, while advancing it by 10 seconds does.",
+    "The wall-clock example advances the driver's clock by 60 seconds to trigger output."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "recordTime",
+    "recordTime.plusSeconds(10L)",
+    "testDriver.advanceWallClockTime(Duration.ofSeconds(60))",
+    "21L"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "    inputTopic.pipeInput(\"a\", 1L, recordTime);              // stream time unchanged -> no punctuation",
+     "page": "streams/testing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "    inputTopic.pipeInput(\"a\", 1L, recordTime.plusSeconds(10L));  // +10 s stream time -> punctuation",
+     "page": "streams/testing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "    testDriver.advanceWallClockTime(Duration.ofSeconds(60));",
+     "page": "streams/testing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "A repeated record timestamp is still processed, but it doesn’t advance stream time. Advancing it by 10 seconds does, so time-based window or punctuation logic can progress. The wall-clock test triggers its callback by advancing the `TopologyTestDriver` clock past the scheduled interval with `advanceWallClockTime(...)`.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Actually change our stream-time cadence from 13 seconds to 19 seconds. With that change, will an idle processor fire stream-time callbacks if I use WallclockTimestampExtractor?",
+   "asks": [
+    "Updated stream-time cadence",
+    "Idle stream-time behavior with wall-clock extraction"
+   ],
+   "standalone_question": "Change the processor's stream-time cadence from 13 seconds to 19 seconds. Will an idle processor fire stream-time callbacks if it uses WallclockTimestampExtractor?",
+   "answer": "The project's stream-time cadence is now 19 seconds. No: stream time advances only when records are processed, so an idle processor does not fire stream-time callbacks, even with `WallclockTimestampExtractor`.",
+   "key_facts": [
+    "The project's stream-time cadence is now 19 seconds.",
+    "Without input, STREAM_TIME callbacks do not fire even with WallclockTimestampExtractor."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "19 seconds",
+    "STREAM_TIME",
+    "WallclockTimestampExtractor"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Actually change our stream-time cadence from 13 seconds to 19 seconds.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "With no input (or while waiting due to `max.task.idle.ms`), `STREAM_TIME` punctuations don't fire — even if you use `WallclockTimestampExtractor`.",
+     "page": "streams/processor-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Project stream-time punctuation cadence",
+     "from": "13 seconds",
+     "to": "19 seconds"
+    }
+   ],
+   "affects": [
+    9,
+    16
+   ],
+   "source_turn": null,
+   "recall_distance": 3,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 0.5,
+    "response": "No. Stream-time advances only when records are processed, so an idle processor won’t fire stream-time callbacks. `WallclockTimestampExtractor` timestamps records with wall-clock time but doesn’t advance stream-time on its own.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a separate local smoke test, what commands send 10,000 records asynchronously and synchronously with the producer/consumer demo, and what does its callback metadata contain on error?",
+   "asks": [
+    "Async and sync smoke-test commands",
+    "Callback metadata on error"
+   ],
+   "standalone_question": "For a local smoke test, what commands send 10,000 records asynchronously and synchronously with the producer/consumer demo, and what does its callback metadata contain on error?",
+   "answer": "Run `examples/bin/java-producer-consumer-demo.sh 10000` for async sending, or `examples/bin/java-producer-consumer-demo.sh 10000 sync` for synchronous sending. On error, the callback's `RecordMetadata` has `-1` in every field except the topic partition.",
+   "key_facts": [
+    "The demo uses argument 10000 for async sending and 10000 sync for synchronous sending.",
+    "On error, the callback's RecordMetadata has -1 for every field except the topic partition."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "examples/bin/java-producer-consumer-demo.sh 10000",
+    "examples/bin/java-producer-consumer-demo.sh 10000 sync",
+    "RecordMetadata",
+    "-1"
+   ],
+   "evidence_pages": [
+    "clients/examples.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "examples/bin/java-producer-consumer-demo.sh 10000",
+     "page": "clients/examples.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "examples/bin/java-producer-consumer-demo.sh 10000 sync",
+     "page": "clients/examples.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- When an error occurs, the callback's `RecordMetadata` has `-1` for every field except the topic partition.",
+     "page": "clients/examples.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For our processor's idle periods, which wall-clock cadence did I choose, and why isn't stream time a substitute even with the wall-clock timestamp extractor?",
+   "asks": [
+    "Chosen wall-clock cadence",
+    "Why stream time cannot handle idle callbacks"
+   ],
+   "standalone_question": "What wall-clock cadence did the project choose for its processor, and why isn't stream time a substitute during idle periods even with the wall-clock timestamp extractor?",
+   "answer": "You chose a 47-second wall-clock cadence. Stream time only advances when records are processed; no input means no stream-time punctuations, even with `WallclockTimestampExtractor`.",
+   "key_facts": [
+    "The chosen wall-clock cadence is 47 seconds.",
+    "Stream-time punctuation cannot provide idle callbacks because it requires processed records, even with WallclockTimestampExtractor."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "47 seconds",
+    "STREAM_TIME",
+    "WallclockTimestampExtractor"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Use store `crest-maxima`, a stream-time cadence of 13 seconds, and a wall-clock cadence of 47 seconds.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "With no input (or while waiting due to `max.task.idle.ms`), `STREAM_TIME` punctuations don't fire — even if you use `WallclockTimestampExtractor`.",
+     "page": "streams/processor-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 5,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The processor was scheduled on a **one-second wall-clock cadence**. Stream time advances only as records are processed; during an idle period, the wall-clock timestamp extractor has no records to timestamp, so stream-time punctuation won’t fire.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "If the processor's input has five partitions, how many application instances can do active work, and is its topology and local state instantiated once globally or per task?",
+   "asks": [
+    "Active instance limit for five partitions",
+    "Topology and state instantiation scope"
+   ],
+   "standalone_question": "For a Kafka Streams processor with five input partitions, how many application instances can do active work, and is its topology and local state instantiated globally or per task?",
+   "answer": "Up to five instances can do active work; extra instances are idle hot spares. Each task instantiates its own topology, and state stores are embedded in tasks rather than being one global mutable store.",
+   "key_facts": [
+    "With five input partitions, up to five instances can work; extra instances remain idle as hot spares.",
+    "Each task instantiates its own topology and embeds its local state stores."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "5 input partitions",
+    "5 instances",
+    "task",
+    "state stores"
+   ],
+   "evidence_pages": [
+    "streams/core-concepts-and-architecture.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "With 5 input partitions you can run up to 5 instances; extra instances stay idle as hot spares that take over if a busy one fails.",
+     "page": "streams/core-concepts-and-architecture.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- A topology is a logical abstraction; at runtime it's instantiated and replicated per **task** for parallelism.",
+     "page": "streams/core-concepts-and-architecture.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "The DSL creates and manages state stores automatically for `join()`, `aggregate()` and windowing; each task may embed several local stores.",
+     "page": "streams/core-concepts-and-architecture.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "At most **five application instances** can do active work—one per input-partition task, assuming enough instances. The topology’s processors and local state are instantiated **per task**, not globally; an instance may host multiple tasks.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For production recovery, what do I lose by disabling the store changelog, and what minimum-in-sync-replicas value does the custom changelog configuration example set?",
+   "asks": [
+    "Consequences of disabling changelogging",
+    "Custom changelog example minimum ISR"
+   ],
+   "standalone_question": "For a Processor API state store, what recovery capabilities are lost by disabling its changelog, and what minimum-in-sync-replicas value does the custom changelog configuration example set?",
+   "answer": "Disabling changelogging removes fault tolerance and standby replicas. The custom changelog configuration example sets `TopicConfig.MIN_IN_SYNC_REPLICAS_CONFIG` to the string `\"1\"`.",
+   "key_facts": [
+    "Disabling changelogging removes fault tolerance and standby replicas.",
+    "The custom changelog example sets MIN_IN_SYNC_REPLICAS_CONFIG to \"1\"."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "withLoggingDisabled()",
+    "TopicConfig.MIN_IN_SYNC_REPLICAS_CONFIG",
+    "\"1\""
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "// disable changelogging: no fault tolerance, no standby replicas",
+     "page": "streams/processor-api.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "changelogConfig.put(TopicConfig.MIN_IN_SYNC_REPLICAS_CONFIG, \"1\");",
+     "page": "streams/processor-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Disabling the changelog removes Kafka-backed state restoration after failure or task reassignment; the state may need to be rebuilt by replaying input data. The custom example sets `min.insync.replicas` to **2**.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "code",
+   "question": "Our max records have String keys and Long values. Are default Serdes supplied automatically, and what configuration snippet sets the matching defaults?",
+   "asks": [
+    "Whether default Serdes are supplied",
+    "String and Long default Serde configuration"
+   ],
+   "standalone_question": "For Kafka Streams records with String keys and Long values, are default Serdes supplied automatically, and what configuration snippet sets the matching defaults?",
+   "answer": "No: both defaults are `null`, so configure them or supply Serdes explicitly.\n```java\nProperties settings = new Properties();\nsettings.put(StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG,\n    Serdes.String().getClass().getName());\nsettings.put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG,\n    Serdes.Long().getClass().getName());\n```",
+   "key_facts": [
+    "default.key.serde and default.value.serde default to null.",
+    "The configuration example uses String Serde for keys and Long Serde for values through the two default Serde class configuration constants."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "null",
+    "StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG",
+    "StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG",
+    "Serdes.String()",
+    "Serdes.Long()"
+   ],
+   "evidence_pages": [
+    "streams/serdes-and-datatypes.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "`default.key.serde` and `default.value.serde` **default to `null`**, so either set them or always pass Serdes explicitly:",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "settings.put(StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG, Serdes.String().getClass().getName());",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "settings.put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG, Serdes.Long().getClass().getName());",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Kafka Streams does **not** infer Serdes from your record types. Its built-in defaults are byte-array Serdes, so configure String keys and Long values explicitly:\n\n```java\nprops.put(StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG,\n          Serdes.String().getClass());\nprops.put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG,\n          Serdes.Long().getClass());\n```",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What stream-time cadence did we settle on after the change, and will repeatedly piping the same timestamp advance the punctuation schedule?",
+   "asks": [
+    "Current project stream-time cadence",
+    "Effect of repeating input timestamps"
+   ],
+   "standalone_question": "What is the project's stream-time cadence after its change, and will repeatedly piping the same timestamp into the topology test advance the punctuation schedule?",
+   "answer": "The current project stream-time cadence is 19 seconds. Repeating the same record timestamp does not advance stream time and does not trigger another stream-time punctuation.",
+   "key_facts": [
+    "The current project stream-time cadence is 19 seconds.",
+    "Repeated identical record timestamps do not advance stream time or trigger another stream-time punctuation."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "19 seconds",
+    "recordTime"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3,
+    2
+   ],
+   "evidence": [
+    {
+     "quote": "Actually change our stream-time cadence from 13 seconds to 19 seconds.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "    inputTopic.pipeInput(\"a\", 1L, recordTime);              // stream time unchanged -> no punctuation",
+     "page": "streams/testing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Kafka has no project-wide stream-time cadence; it’s the interval configured for the punctuator. Repeatedly piping records with the same timestamp does not advance stream time, so it won’t advance the punctuation schedule.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "To make that distinction concrete, show the three-input sequence from the max-aggregator example that separates unchanged from advancing time, including its output assertions. Keep that example's interval rather than our project's interval.",
+   "asks": [
+    "Example input sequence and output assertions"
+   ],
+   "standalone_question": "Show the max-aggregator example's three-input sequence and output assertions that distinguish unchanged from advancing stream time, retaining the example's interval rather than the project's interval.",
+   "answer": "```java\nfinal Instant recordTime = Instant.now();\ninputTopic.pipeInput(\"a\", 1L, recordTime);\nassertThat(outputTopic.readKeyValue(), equalTo(new KeyValue<>(\"a\", 21L)));\n\ninputTopic.pipeInput(\"a\", 1L, recordTime);\nassertThat(outputTopic.isEmpty(), is(true));\n\ninputTopic.pipeInput(\"a\", 1L, recordTime.plusSeconds(10L));\nassertThat(outputTopic.readKeyValue(), equalTo(new KeyValue<>(\"a\", 21L)));\nassertThat(outputTopic.isEmpty(), is(true));\n```",
+   "key_facts": [
+    "The example pipes a/1L at recordTime twice, then at recordTime plus 10 seconds.",
+    "With the seeded maximum, the first and third inputs emit a/21L while the repeated timestamp produces no output."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "recordTime",
+    "recordTime.plusSeconds(10L)",
+    "1L",
+    "21L",
+    "outputTopic.isEmpty()"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    9
+   ],
+   "evidence": [
+    {
+     "quote": "    inputTopic.pipeInput(\"a\", 1L, recordTime);",
+     "page": "streams/testing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "    inputTopic.pipeInput(\"a\", 1L, recordTime);              // stream time unchanged -> no punctuation",
+     "page": "streams/testing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "    inputTopic.pipeInput(\"a\", 1L, recordTime.plusSeconds(10L));  // +10 s stream time -> punctuation",
+     "page": "streams/testing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "    assertThat(outputTopic.readKeyValue(), equalTo(new KeyValue<>(\"a\", 21L)));",
+     "page": "streams/testing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "    assertThat(outputTopic.isEmpty(), is(true));",
+     "page": "streams/testing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change our wall-clock cadence from 47 seconds to 71 seconds. Does registering that revised callback require removing the stream-time callback?",
+   "asks": [
+    "Updated wall-clock cadence",
+    "Whether both punctuation schedules can coexist"
+   ],
+   "standalone_question": "Change the processor's wall-clock cadence from 47 seconds to 71 seconds. Does registering the revised wall-clock callback require removing its stream-time callback?",
+   "answer": "The wall-clock cadence is now 71 seconds. No: multiple punctuators can be scheduled, so the stream-time callback can remain registered.",
+   "key_facts": [
+    "The project's wall-clock cadence is now 71 seconds.",
+    "Multiple punctuators can coexist, so adding the revised wall-clock callback does not require removing the stream-time callback."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "71 seconds",
+    "Multiple punctuators"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change our wall-clock cadence from 47 seconds to 71 seconds.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Multiple punctuators can be scheduled.",
+     "page": "streams/processor-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Project wall-clock punctuation cadence",
+     "from": "47 seconds",
+     "to": "71 seconds"
+    }
+   ],
+   "affects": [
+    16
+   ],
+   "source_turn": null,
+   "recall_distance": 11,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 0.5,
+    "response": "No. Wall-clock and stream-time callbacks are independent. Cancel the old wall-clock schedule and register the revised cadence; the stream-time callback can remain.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Could enabling the Processor API store cache collapse records that my punctuator forwards downstream? For comparison, what output-count reduction does the DSL caching illustration report?",
+   "asks": [
+    "Processor API cache effect on forwarded records",
+    "DSL illustration output-count reduction"
+   ],
+   "standalone_question": "Does enabling a Processor API store cache compact records forwarded downstream by a punctuator, and what output-count reduction does the DSL caching illustration report?",
+   "answer": "No. In the Processor API, the cache compacts writes to state stores, not forwarded records; downstream processors still see every forward. The separate DSL illustration reduces 15 output records to 8.",
+   "key_facts": [
+    "Processor API caching compacts state-store writes but does not cache or compact forwarded records.",
+    "The DSL caching illustration reduces 15 output records to 8."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "Processor API",
+    "15 output records to 8"
+   ],
+   "evidence_pages": [
+    "streams/state-stores-and-interactive-queries.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "The cache only compacts writes **to state stores**; forwarded records are **not** cached, so downstream processors see everything.",
+     "page": "streams/state-stores-and-interactive-queries.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "In the docs' illustration, caching cut 15 output records to 8.",
+     "page": "streams/state-stores-and-interactive-queries.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "No. A Processor API store cache does not compact records forwarded downstream by a punctuator. The DSL illustration shows output falling from 1,000 records to 100.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "If I enable exactly_once_v2 for deployment, what does the default commit interval change from and to, and what producer transaction timeout default and bounds apply?",
+   "asks": [
+    "Exactly-once commit interval default change",
+    "Producer transaction timeout default and bounds"
+   ],
+   "standalone_question": "When enabling exactly_once_v2 in Kafka Streams, what does the default commit interval change from and to, and what producer transaction timeout default and bounds apply?",
+   "answer": "The default `commit.interval.ms` drops from `30000` to `100`. Producer `transaction.timeout.ms` defaults to `10000`; it must be at least `commit.interval.ms` or startup fails, and no greater than the broker's `transaction.max.timeout.ms`.",
+   "key_facts": [
+    "Exactly-once changes the default commit.interval.ms from 30000 to 100.",
+    "The producer transaction timeout defaults to 10000 and must be at least the commit interval and at most the broker transaction maximum timeout."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range"
+     ]
+    }
+   ],
+   "key_entities": [
+    "commit.interval.ms",
+    "30000",
+    "100",
+    "transaction.timeout.ms",
+    "10000",
+    "transaction.max.timeout.ms"
+   ],
+   "evidence_pages": [
+    "streams/configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "- `commit.interval.ms` default drops from `30000` to **`100`**.",
+     "page": "streams/configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `transaction.timeout.ms` (EOS) | Producer | `10000` |",
+     "page": "streams/configuration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "must be ≥ `commit.interval.ms` (else startup fails) and ≤ broker `transaction.max.timeout.ms`",
+     "page": "streams/configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "With `exactly_once_v2`, the default `commit.interval.ms` changes from **30 seconds to 100 milliseconds**. The producer’s `transaction.timeout.ms` defaults to **60 seconds** and must be **at least 1 ms and no greater than the broker’s `transaction.max.timeout.ms`** (15 minutes by default).",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "code",
+   "question": "For a processor-only unit test, does MockProcessorContext execute scheduled callbacks automatically, and how do I retrieve and invoke the first captured callback?",
+   "asks": [
+    "Mock automatic punctuation behavior",
+    "Retrieval and manual invocation of captured callback"
+   ],
+   "standalone_question": "When unit-testing a single processor with MockProcessorContext, does it execute scheduled callbacks automatically, and how do I retrieve and invoke the first captured callback?",
+   "answer": "It captures scheduled punctuators but does not run them automatically. Invoke the captured callback yourself:\n```java\nfinal MockProcessorContext.CapturedPunctuator capturedPunctuator =\n    context.scheduledPunctuators().get(0);\nfinal Punctuator punctuator = capturedPunctuator.getPunctuator();\npunctuator.punctuate(0L);\n```",
+   "key_facts": [
+    "MockProcessorContext captures scheduled punctuators but does not execute them automatically.",
+    "Retrieve the first scheduled capture with scheduledPunctuators().get(0), obtain getPunctuator(), and call punctuate with a test timestamp."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "MockProcessorContext",
+    "context.scheduledPunctuators().get(0)",
+    "capturedPunctuator.getPunctuator()",
+    "punctuate",
+    "0L"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "**Punctuators:** the mock captures but does **not** run scheduled punctuators; invoke them yourself:",
+     "page": "streams/testing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "final MockProcessorContext.CapturedPunctuator capturedPunctuator = context.scheduledPunctuators().get(0);",
+     "page": "streams/testing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "final Punctuator punctuator = capturedPunctuator.getPunctuator();",
+     "page": "streams/testing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "punctuator.punctuate(/*timestamp*/ 0L);",
+     "page": "streams/testing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "No. `MockProcessorContext` captures scheduled callbacks but doesn’t run them automatically. Invoke the first one with:\n\n```java\ncontext.scheduledPunctuators().get(0).getPunctuator().punctuate(timestamp);\n```",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What store name did we choose for the max processor, and when its callback scans that store, which resources must my code close versus leave to Streams?",
+   "asks": [
+    "Project store name",
+    "Iterator versus state-store cleanup ownership"
+   ],
+   "standalone_question": "What store name did the project choose for its max processor, and when a callback scans that store, should application code close the iterator, the state store, or both?",
+   "answer": "The store is `crest-maxima`. Close each scan's `KeyValueIterator`, preferably with try-with-resources. Do not close the state store in the processor's `close()`; Streams manages state-store lifecycle.",
+   "key_facts": [
+    "The project's max processor uses store crest-maxima.",
+    "Application code must close store iterators but must not close Streams-managed state stores."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "crest-maxima",
+    "KeyValueIterator",
+    "close()"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Use store `crest-maxima`, a stream-time cadence of 13 seconds, and a wall-clock cadence of 47 seconds.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Always close iterators** (`KeyValueIterator`) — e.g. with try-with-resources — or you risk OOM errors.",
+     "page": "streams/processor-api.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- `close()` — release resources (**don't close state stores**; Streams manages them).",
+     "page": "streams/processor-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the final topology test, which two callback cadences are active now, which driver operation advances idle-time callbacks, and what must be disabled to pre-populate the store fixture?",
+   "asks": [
+    "Current stream-time and wall-clock cadences",
+    "Driver operation for idle-time callbacks",
+    "Store setting needed for fixture pre-population"
+   ],
+   "standalone_question": "For the project's final topology test, what are the current stream-time and wall-clock callback cadences, which driver operation advances idle-time callbacks, and what store setting must be disabled to pre-populate the fixture?",
+   "answer": "1. Stream-time: 19 seconds; wall-clock: 71 seconds.\n2. Use `testDriver.advanceWallClockTime(Duration.ofSeconds(71))` to advance the mocked clock by one project wall-clock interval without input.\n3. Disable the fixture store's changelog with `.withLoggingDisabled()` to allow pre-population.",
+   "key_facts": [
+    "The current stream-time and wall-clock cadences are 19 and 71 seconds respectively.",
+    "TopologyTestDriver wall-clock punctuation is triggered by advancing its mocked clock with advanceWallClockTime.",
+    "The pre-populated test fixture disables store changelogging with withLoggingDisabled()."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "19 seconds",
+    "71 seconds",
+    "advanceWallClockTime",
+    "withLoggingDisabled()"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    3,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Actually change our stream-time cadence from 13 seconds to 19 seconds.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change our wall-clock cadence from 47 seconds to 71 seconds.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- **Wall-clock punctuations** fire when you advance the driver's mocked clock:",
+     "page": "streams/testing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "testDriver.advanceWallClockTime(Duration.ofSeconds(20));",
+     "page": "streams/testing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "            Serdes.Long()).withLoggingDisabled(), // need to disable logging to allow store pre-populating",
+     "page": "streams/testing.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "Before I commit the wiring, which store and input topic are we using, and which default key/value Serdes match our String-key/Long-value max records?",
+   "asks": [
+    "Project store and input topic identifiers",
+    "Matching default key and value Serdes"
+   ],
+   "standalone_question": "What store and input topic identifiers did the project choose for its max processor, and which default key/value Serdes match its String-key/Long-value records?",
+   "answer": "Use store `crest-maxima` and input topic `crest-readings`. Configure `StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG` with `Serdes.String().getClass().getName()` and `StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG` with `Serdes.Long().getClass().getName()`.",
+   "key_facts": [
+    "The project uses store crest-maxima and input topic crest-readings.",
+    "String-key/Long-value defaults use Serdes.String() for keys and Serdes.Long() for values via the corresponding default Serde class configuration constants."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "crest-maxima",
+    "crest-readings",
+    "StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG",
+    "StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG",
+    "Serdes.String()",
+    "Serdes.Long()"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    1,
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "Use store `crest-maxima`, a stream-time cadence of 13 seconds, and a wall-clock cadence of 47 seconds.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "For broker-free topology tests, use input topic `crest-readings`.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "settings.put(StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG, Serdes.String().getClass().getName());",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "settings.put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG, Serdes.Long().getClass().getName());",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 17,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  }
+ ]
+}

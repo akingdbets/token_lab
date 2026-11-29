@@ -1,0 +1,2555 @@
+{
+ "schema_version": 2,
+ "scenario_id": "kafka_v2_01_producer_delivery",
+ "title": "Reliable order-event delivery and transactional recovery",
+ "topic": "Configuring reliable delivery and transactions for an order-events producer",
+ "status": "draft",
+ "bundle": [
+  "clients/producer.md",
+  "concepts/idempotence-and-transactions.md",
+  "concepts/delivery-semantics.md",
+  "concepts/replication.md",
+  "monitoring/client-metrics.md",
+  "configuration/topic-and-group-configuration.md",
+  "quickstart.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_kafka",
+   "266d7d0a70b0"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-143706_kafka_v2_01_producer_delivery",
+  "attempts": 2,
+  "created_at": "2026-11-29T14:42:25"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm building a Java producer for orders. Our topic is order-events-cobalt, our delivery budget is 87000 ms, and our batching delay is 13 ms. Which producer timeout and batching settings express those choices, and what relationship must the delivery timeout satisfy?",
+   "asks": [
+    "Express the chosen delivery budget and batching delay",
+    "State the delivery-timeout constraint"
+   ],
+   "standalone_question": "For a Java order producer whose topic is order-events-cobalt, delivery budget is 87000 ms, and batching delay is 13 ms, which producer timeout and batching settings express those choices, and what relationship must the delivery timeout satisfy?",
+   "answer": "Use delivery.timeout.ms=87000 and linger.ms=13. The delivery timeout should be at least request.timeout.ms + linger.ms. With the default request.timeout.ms=30000, these choices satisfy the constraint.",
+   "key_facts": [
+    "The delivery budget is 87000 ms and the batching delay is 13 ms.",
+    "delivery.timeout.ms should be at least request.timeout.ms + linger.ms.",
+    "The delivery budget maps to delivery.timeout.ms and the batching delay to linger.ms."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "delivery.timeout.ms",
+    "87000",
+    "linger.ms",
+    "13",
+    "request.timeout.ms",
+    "30000"
+   ],
+   "evidence_pages": [
+    "clients/producer.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our topic is order-events-cobalt, our delivery budget is 87000 ms, and our batching delay is 13 ms.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- `retries` (default `2147483647`) resends on transient errors; total time is bounded by `delivery.timeout.ms` (default `120000`, 2 minutes), which should be ≥ `request.timeout.ms` + `linger.ms`.",
+     "page": "clients/producer.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- `retries` (default `2147483647`) resends on transient errors; total time is bounded by `delivery.timeout.ms` (default `120000`, 2 minutes), which should be ≥ `request.timeout.ms` + `linger.ms`.",
+     "page": "clients/producer.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T10:18:33+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `delivery.timeout.ms=87000` and `linger.ms=13` for topic `order-events-cobalt`. The delivery timeout must be at least `request.timeout.ms + linger.ms`.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "We prefer refusing order writes over weakening durability. What is the typical durable combination of replication factor, minimum ISR, and producer acknowledgments, and which errors can appear when the ISR falls below that minimum?",
+   "asks": [
+    "Give the typical durable replication and acknowledgment combination",
+    "Name the errors below minimum ISR"
+   ],
+   "standalone_question": "For order writes that should be refused rather than weaken durability, what is the typical durable combination of replication factor, minimum ISR, and producer acknowledgments, and which errors can appear when the ISR falls below that minimum?",
+   "answer": "Use replication factor 3, min.insync.replicas=2, and acks=all. With acks=all and ISR below the minimum, writes fail with NotEnoughReplicas or NotEnoughReplicasAfterAppend.",
+   "key_facts": [
+    "The typical durable setup is replication factor 3, min.insync.replicas=2, and acks=all.",
+    "With acks=all, an ISR below min.insync.replicas produces NotEnoughReplicas or NotEnoughReplicasAfterAppend."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "3",
+    "min.insync.replicas=2",
+    "acks=all",
+    "NotEnoughReplicas",
+    "NotEnoughReplicasAfterAppend"
+   ],
+   "evidence_pages": [
+    "concepts/replication.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "The typical durable setup: **replication factor 3, `min.insync.replicas=2`, producers with `acks=all`**:",
+     "page": "concepts/replication.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- With `acks=all` and an ISR smaller than `min.insync.replicas`, the producer gets `NotEnoughReplicas` or `NotEnoughReplicasAfterAppend`.",
+     "page": "concepts/replication.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "A typical durable setup is **replication factor 3**, **`min.insync.replicas=2`**, and producer **`acks=all`**. If the ISR is below the minimum, writes can fail with **`NotEnoughReplicasException`**; if it falls below the minimum after the record is appended, **`NotEnoughReplicasAfterAppendException`** can occur.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "Using that durable combination, show the creation command for the topic I named, with the same six-partition layout as the example.",
+   "asks": [
+    "Create the chosen topic with the durable six-partition layout"
+   ],
+   "standalone_question": "Show the creation command for the project's previously named order-events topic, using the previously selected durable replication combination and the same six-partition layout as the example.",
+   "answer": "bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic order-events-cobalt --partitions 6 --replication-factor 3 --config min.insync.replicas=2\n\nKeep acks=all on the producer.",
+   "key_facts": [
+    "The command must target order-events-cobalt.",
+    "Use --partitions 6 --replication-factor 3 --config min.insync.replicas=2, with acks=all on the producer."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "order-events-cobalt",
+    "--partitions 6",
+    "--replication-factor 3",
+    "min.insync.replicas=2",
+    "acks=all"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Our topic is order-events-cobalt, our delivery budget is 87000 ms, and our batching delay is 13 ms.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "  --partitions 6 --replication-factor 3 --config min.insync.replicas=2",
+     "page": "concepts/replication.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "The typical durable setup: **replication factor 3, `min.insync.replicas=2`, producers with `acks=all`**:",
+     "page": "concepts/replication.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 2,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "```bash\nkafka-topics.sh --create --topic order-events --bootstrap-server localhost:9092 --partitions 6 --replication-factor 3 --config min.insync.replicas=2\n```",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change our delivery budget from 87000 ms to 93000 ms; leave the batching delay unchanged. What delivery setting should I use now, and is it still compatible with the default request timeout?",
+   "asks": [
+    "Apply the revised delivery budget",
+    "Check compatibility with the default request timeout"
+   ],
+   "standalone_question": "Change the project's delivery budget from 87000 ms to 93000 ms while retaining its previously chosen batching delay. What delivery setting should be used now, and is it compatible with the default request timeout?",
+   "answer": "Set delivery.timeout.ms=93000. Keep linger.ms=13. This is compatible: the default request.timeout.ms is 30000, and 93000 is at least 30000 + 13.",
+   "key_facts": [
+    "The delivery budget is now 93000 ms.",
+    "The revised timeout satisfies delivery.timeout.ms ≥ request.timeout.ms + linger.ms using the default request timeout and the retained batching delay.",
+    "The delivery budget is configured with delivery.timeout.ms."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "delivery.timeout.ms",
+    "93000",
+    "linger.ms",
+    "13",
+    "request.timeout.ms",
+    "30000"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change our delivery budget from 87000 ms to 93000 ms; leave the batching delay unchanged.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- `retries` (default `2147483647`) resends on transient errors; total time is bounded by `delivery.timeout.ms` (default `120000`, 2 minutes), which should be ≥ `request.timeout.ms` + `linger.ms`.",
+     "page": "clients/producer.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `request.timeout.ms` | `30000` (30 seconds) | Should be larger than broker `replica.lag.time.max.ms`. |",
+     "page": "clients/producer.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Our topic is order-events-cobalt, our delivery budget is 87000 ms, and our batching delay is 13 ms.",
+     "user_turn": 0,
+     "fact_idx": 1
+    },
+    {
+     "quote": "- `retries` (default `2147483647`) resends on transient errors; total time is bounded by `delivery.timeout.ms` (default `120000`, 2 minutes), which should be ≥ `request.timeout.ms` + `linger.ms`.",
+     "page": "clients/producer.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Producer delivery budget in milliseconds",
+     "from": "87000",
+     "to": "93000"
+    }
+   ],
+   "affects": [
+    9,
+    13
+   ],
+   "source_turn": null,
+   "recall_distance": 3,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "속성 이름(턴 0 이력)을 setup 에서 분리",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T09:44:16+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "Set `delivery.timeout.ms=93000`. Kafka requires it to be at least `request.timeout.ms + linger.ms`; with the default 30,000 ms request timeout, it’s compatible if the retained batching delay is at most 63,000 ms.",
+    "fact_results": [
+     true,
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a temporary message-size experiment, which value does the alteration example set for max.message.bytes, and will a later broker-default change override that explicit topic setting?",
+   "asks": [
+    "Give the alteration example's message-size value",
+    "Explain precedence over broker defaults"
+   ],
+   "standalone_question": "For a temporary message-size experiment, which value does the alteration example set for max.message.bytes, and will a later broker-default change override that explicit topic setting?",
+   "answer": "The alteration example sets max.message.bytes=128000. A broker-default change does not override an explicit topic override; the server default applies only to topics without one.",
+   "key_facts": [
+    "The alteration example sets max.message.bytes=128000.",
+    "The server default applies only when the topic has no explicit override."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "max.message.bytes=128000"
+   ],
+   "evidence_pages": [
+    "configuration/topic-and-group-configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "  --alter --add-config max.message.bytes=128000",
+     "page": "configuration/topic-and-group-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The server default only applies to topics without an explicit override.",
+     "page": "configuration/topic-and-group-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The example sets `max.message.bytes` to `2000000`. A later broker-default change will not override that explicit topic setting; it applies only if the topic setting is removed.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "followup",
+   "type": "procedure",
+   "question": "How does the example remove that temporary size override from my-topic, and which source supplies the setting afterward?",
+   "asks": [
+    "Remove the example topic's size override",
+    "Identify the fallback source"
+   ],
+   "standalone_question": "How does the example remove the temporary message-size override from my-topic, and which configuration source supplies the setting afterward?",
+   "answer": "Run:\nbin/kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name my-topic --alter --delete-config max.message.bytes\n\nAfter removal, the topic inherits the server default.",
+   "key_facts": [
+    "The removal command uses --alter --delete-config max.message.bytes for my-topic.",
+    "Without the explicit override, the server default applies."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "bin/kafka-configs.sh",
+    "my-topic",
+    "--alter --delete-config max.message.bytes"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "$ bin/kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name my-topic \\",
+     "page": "configuration/topic-and-group-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "  --alter --delete-config max.message.bytes",
+     "page": "configuration/topic-and-group-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The server default only applies to topics without an explicit override.",
+     "page": "configuration/topic-and-group-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Delete the topic override with `kafka-configs.sh --alter --entity-type topics --entity-name my-topic --delete-config max.message.bytes`. Afterward, the value comes from the broker’s `message.max.bytes` setting (or its default if not overridden).",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "We're adding a consume-transform-produce worker. Its static unique transactional identity will be ord-cobalt-worker-7. Which property gets that identity, and what transaction timeout does the processing example choose compared with the producer default?",
+   "asks": [
+    "Configure the chosen transactional identity",
+    "Compare the example transaction timeout with the default"
+   ],
+   "standalone_question": "For a consume-transform-produce worker with static unique transactional identity ord-cobalt-worker-7, which property gets that identity, and what transaction timeout does the processing example choose compared with the producer default?",
+   "answer": "Set transactional.id=ord-cobalt-worker-7. The processing example uses transaction.timeout.ms=10_000, versus the producer default of 60000 ms; the shorter timeout clears pending offsets faster.",
+   "key_facts": [
+    "The worker's static identity is ord-cobalt-worker-7.",
+    "The processing example uses transaction.timeout.ms=10_000 rather than the producer default 60000.",
+    "The static transactional identity is set with transactional.id."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "transactional.id",
+    "ord-cobalt-worker-7",
+    "transaction.timeout.ms",
+    "10_000",
+    "60000"
+   ],
+   "evidence_pages": [
+    "concepts/idempotence-and-transactions.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Its static unique transactional identity will be ord-cobalt-worker-7.",
+     "user_turn": 6,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- `transaction.timeout.ms` is set to `10_000`: a relatively short transaction timeout clears pending offsets faster (producer default `60000`).",
+     "page": "concepts/idempotence-and-transactions.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- `transactional.id` is `\"tid-\" + threadName` — static and unique per instance, so it identifies the same producer across restarts.",
+     "page": "concepts/idempotence-and-transactions.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T10:18:33+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "Set `transactional.id` to `ord-cobalt-worker-7`. The example uses a 120,000 ms (2-minute) transaction timeout—twice the producer default of 60,000 ms.",
+    "fact_results": [
+     true,
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For the producer properties file, what retry-backoff pair and buffer-memory size does the sample configuration use?",
+   "asks": [
+    "Give the sample retry-backoff pair",
+    "Give the sample buffer-memory size"
+   ],
+   "standalone_question": "What retry-backoff pair and buffer-memory size does the producer sample properties configuration use?",
+   "answer": "The sample sets retry.backoff.ms=100 and retry.backoff.max.ms=1000. It sets buffer.memory=33554432 bytes.",
+   "key_facts": [
+    "The sample uses retry.backoff.ms=100 and retry.backoff.max.ms=1000.",
+    "The sample uses buffer.memory=33554432."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "retry.backoff.ms=100",
+    "retry.backoff.max.ms=1000",
+    "buffer.memory=33554432"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "retry.backoff.ms=100",
+     "page": "clients/producer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "retry.backoff.max.ms=1000",
+     "page": "clients/producer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "buffer.memory=33554432",
+     "page": "clients/producer.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`retry.backoff.ms=100`, `retry.backoff.max.ms=1000`, and `buffer.memory=33554432` bytes (32 MiB).",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For readers of our transactional order output, how does the default isolation differ from read_committed, and does the same Kafka transaction automatically make a separate external-system write exactly-once?",
+   "asks": [
+    "Contrast default isolation with read_committed",
+    "State the external-output exactly-once limitation"
+   ],
+   "standalone_question": "For readers of transactional order output, how does the default isolation differ from read_committed, and does the same Kafka transaction automatically make a separate external-system write exactly-once?",
+   "answer": "The default, read_uncommitted, includes aborted transactional messages. read_committed returns only committed transactional messages, plus non-transactional ones. A separate external write is not automatically exactly-once: the target must cooperate, such as by storing offsets atomically with output.",
+   "key_facts": [
+    "read_uncommitted is the default and includes aborted messages; read_committed returns committed transactional messages plus non-transactional messages.",
+    "Exactly-once output to an external system generally requires its cooperation, such as storing offsets atomically with output."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "read_uncommitted",
+    "read_committed"
+   ],
+   "evidence_pages": [
+    "concepts/delivery-semantics.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "- `isolation.level=read_uncommitted` (default) shows all messages, including those of aborted transactions; `read_committed` returns only committed transactional messages (plus non-transactional ones).",
+     "page": "concepts/delivery-semantics.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| **Exactly once, Kafka → external** | Store offsets atomically with output in the target system, or use connectors with exactly-once support. |",
+     "page": "concepts/delivery-semantics.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The default `read_uncommitted` isolation can expose records from aborted transactions; `read_committed` returns only committed transactional records (and may wait for a transaction to finish). A Kafka transaction does **not** automatically make a separate external-system write exactly-once—you need separate coordination or idempotency.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What delivery budget are we using now, and what inequality must it obey relative to request timeout and batching delay?",
+   "asks": [
+    "Recall the current delivery budget",
+    "Recall the timeout inequality"
+   ],
+   "standalone_question": "What delivery budget is the order producer currently configured to use, and what inequality must it obey relative to request timeout and batching delay?",
+   "answer": "Our current delivery budget is delivery.timeout.ms=93000. It should be at least request.timeout.ms + linger.ms.",
+   "key_facts": [
+    "The current delivery budget is 93000 ms.",
+    "delivery.timeout.ms should be at least request.timeout.ms + linger.ms."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range"
+     ]
+    }
+   ],
+   "key_entities": [
+    "93000",
+    "delivery.timeout.ms",
+    "request.timeout.ms",
+    "linger.ms"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Change our delivery budget from 87000 ms to 93000 ms; leave the batching delay unchanged.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- `retries` (default `2147483647`) resends on transient errors; total time is bounded by `delivery.timeout.ms` (default `120000`, 2 minutes), which should be ≥ `request.timeout.ms` + `linger.ms`.",
+     "page": "clients/producer.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The delivery budget is **120,000 ms (2 minutes)**. It must satisfy **delivery.timeout.ms ≥ request.timeout.ms + linger.ms**.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "Operations wants to enable transaction protocol v2 dynamically. What feature-upgrade command does the example use, and must running producers restart or switch protocol in the middle of a transaction?",
+   "asks": [
+    "Give the dynamic feature-upgrade command",
+    "Explain producer restart and upgrade timing"
+   ],
+   "standalone_question": "To enable transaction protocol v2 dynamically, what feature-upgrade command does the example use, and must running producers restart or switch protocol in the middle of a transaction?",
+   "answer": "Run:\nbin/kafka-features.sh --bootstrap-server localhost:9092 upgrade --feature transaction.version=2\n\nProducers do not need a restart. They learn the upgrade when they reconnect and switch only at the start of a subsequent transaction, never mid-transaction.",
+   "key_facts": [
+    "The example upgrades with bin/kafka-features.sh --bootstrap-server localhost:9092 upgrade --feature transaction.version=2.",
+    "Producers need no restart and never upgrade mid-transaction; they switch at the start of the next transaction after learning of the upgrade."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "bin/kafka-features.sh",
+    "--bootstrap-server localhost:9092",
+    "upgrade --feature transaction.version=2"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "bin/kafka-features.sh --bootstrap-server localhost:9092 upgrade --feature transaction.version=2",
+     "page": "concepts/idempotence-and-transactions.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Producers don't need a restart: they upgrade the next time they (re)connect, and never mid-transaction — only at the start of the next transaction after learning about the upgrade.",
+     "page": "concepts/idempotence-and-transactions.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 6,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The example uses:\n\n```bash\nbin/kafka-features.sh --bootstrap-server localhost:9092 upgrade --feature transaction.version=2\n```\n\nRunning producers don’t need to restart, and they won’t switch protocols in the middle of a transaction.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Rename this worker's static transactional identity from ord-cobalt-worker-7 to ord-cobalt-worker-19 for deployment, and retain the new identity across subsequent restarts. What property value should we use, and what does initialization do about a pending transaction from the previous instance?",
+   "asks": [
+    "Apply the renamed transactional identity",
+    "Explain initialization of a pending previous transaction"
+   ],
+   "standalone_question": "Rename a worker's static transactional identity from ord-cobalt-worker-7 to ord-cobalt-worker-19 and retain it across subsequent restarts. What property value should be used, and what does initialization do about a pending transaction from the previous instance?",
+   "answer": "Use transactional.id=ord-cobalt-worker-19 consistently across subsequent restarts. Call initTransactions() first and once; it fences zombies and aborts any pending transaction associated with that identity. Renaming does not make the new identity recover transactions belonging to the old identity.",
+   "key_facts": [
+    "The worker's static identity is now ord-cobalt-worker-19, retained across subsequent restarts.",
+    "initTransactions() is called first and once to fence zombies and abort pending transactions for the producer's identity.",
+    "The static identity is set with transactional.id."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "transactional.id",
+    "ord-cobalt-worker-19",
+    "initTransactions()"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "Rename this worker's static transactional identity from ord-cobalt-worker-7 to ord-cobalt-worker-19 for deployment, and retain the new identity across subsequent restarts.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "// called first and once to fence zombies and abort any pending transaction",
+     "page": "concepts/idempotence-and-transactions.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "producer.initTransactions();",
+     "page": "concepts/idempotence-and-transactions.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- `transactional.id` is `\"tid-\" + threadName` — static and unique per instance, so it identifies the same producer across restarts.",
+     "page": "concepts/idempotence-and-transactions.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- `transactional.id` is `\"tid-\" + threadName` — static and unique per instance, so it identifies the same producer across restarts.",
+     "page": "concepts/idempotence-and-transactions.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Worker transactional identity",
+     "from": "ord-cobalt-worker-7",
+     "to": "ord-cobalt-worker-19"
+    }
+   ],
+   "affects": [
+    15,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 5,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "속성 이름(턴 6 이력)을 setup 에서 분리",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T09:44:19+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 0.6666666666666666,
+    "response": "Set `transactional.id=ord-cobalt-worker-19`.\n\n`initTransactions()` fences an older producer and resolves its unfinished transaction (typically aborting it) **when it has the same transactional ID**. Because this is a rename, initialization with the new ID will not resolve a pending transaction associated with `ord-cobalt-worker-7`.",
+    "fact_results": [
+     false,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our build team may compile Kafka to investigate a producer issue. Which Java versions is it built and tested with, including the client-versus-other-module release targets, and which Scala version is supported?",
+   "asks": [
+    "Give tested Java versions and release targets",
+    "Give the supported Scala version"
+   ],
+   "standalone_question": "When compiling Kafka to investigate a producer issue, which Java versions is Kafka built and tested with, including client-versus-other-module release targets, and which Scala version is supported?",
+   "answer": "Kafka is built and tested with Java 17 and 25. The release target is 11 for clients and Streams, and 17 for other modules. Scala 2.13 is the only supported Scala version.",
+   "key_facts": [
+    "Kafka is built and tested with Java 17 and 25, with release 11 for clients and Streams and 17 for other modules.",
+    "Scala 2.13 is the only supported Scala version."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "Java 17 and 25",
+    "11",
+    "17",
+    "Scala 2.13"
+   ],
+   "evidence_pages": [
+    "quickstart.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Kafka is built and tested with **Java 17 and 25**, with `release` 11 for clients and streams and 17 for other modules;",
+     "page": "quickstart.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Scala 2.13** is the only supported Scala version.",
+     "page": "quickstart.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Kafka is built with Java 17 and tested with Java 17 and 21. The client modules target Java 11; other modules target Java 17. Scala 2.13 is supported.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the producer configuration review, what is our current delivery budget, what inequality relates it to request timeout and batching delay, and what transaction timeout did the processing example choose?",
+   "asks": [
+    "State the current project delivery budget",
+    "State the delivery-timeout inequality",
+    "State the processing example's transaction timeout"
+   ],
+   "standalone_question": "For the order producer configuration review, what is the project's current delivery budget, what inequality relates it to request timeout and batching delay, and what transaction timeout did the processing example choose?",
+   "answer": "Our delivery budget is 93000 ms. delivery.timeout.ms should be at least request.timeout.ms + linger.ms. Separately, the processing example chooses transaction.timeout.ms=10_000.",
+   "key_facts": [
+    "The project's current delivery budget is 93000 ms.",
+    "delivery.timeout.ms should be at least request.timeout.ms + linger.ms.",
+    "The processing example chooses transaction.timeout.ms=10_000."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "93000",
+    "delivery.timeout.ms",
+    "request.timeout.ms",
+    "linger.ms",
+    "transaction.timeout.ms",
+    "10_000"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    3,
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "Change our delivery budget from 87000 ms to 93000 ms; leave the batching delay unchanged.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- `retries` (default `2147483647`) resends on transient errors; total time is bounded by `delivery.timeout.ms` (default `120000`, 2 minutes), which should be ≥ `request.timeout.ms` + `linger.ms`.",
+     "page": "clients/producer.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- `transaction.timeout.ms` is set to `10_000`: a relatively short transaction timeout clears pending offsets faster (producer default `60000`).",
+     "page": "concepts/idempotence-and-transactions.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For our producer dashboard, which exact metric accumulates time in the offset-to-transaction API, and what does low available buffer memory together with rising blocked user threads indicate?",
+   "asks": [
+    "Name the offset-to-transaction timing metric",
+    "Interpret the buffer-pressure metric combination"
+   ],
+   "standalone_question": "For a producer dashboard, which exact metric accumulates time in the offset-to-transaction API, and what does low available buffer memory together with rising blocked user threads indicate?",
+   "answer": "Use txn-send-offsets-time-ns-total. Low buffer-available-bytes together with rising waiting-threads indicates the producer is throttled by the network or brokers.",
+   "key_facts": [
+    "txn-send-offsets-time-ns-total measures time in the transactional offset-sending API.",
+    "Low buffer-available-bytes with rising waiting-threads indicates network or broker throttling of the producer."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "txn-send-offsets-time-ns-total",
+    "buffer-available-bytes",
+    "waiting-threads"
+   ],
+   "evidence_pages": [
+    "monitoring/client-metrics.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| `txn-init-time-ns-total`, `txn-begin-time-ns-total`, `txn-send-offsets-time-ns-total`, `txn-commit-time-ns-total`, `txn-abort-time-ns-total` | Time in each transactional API (EOS). |",
+     "page": "monitoring/client-metrics.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Low `buffer-available-bytes` with rising `waiting-threads` means the producer is throttled by the network or brokers — see [Producer](../clients/producer.md) tuning (`buffer.memory`, `batch.size`, `linger.ms`).",
+     "page": "monitoring/client-metrics.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The metric is `txn-send-offsets-time-ns-total` (time spent in `sendOffsetsToTransaction`). Low available buffer memory with rising blocked user threads indicates producer buffer-pool pressure: application threads are waiting for buffer space, often because records aren’t being drained quickly enough.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which transactional identity should this worker retain across restarts now, and what must the application explicitly do to the consumer position after aborting a processing transaction?",
+   "asks": [
+    "Recall the worker's current transactional identity",
+    "State consumer-position recovery after abort"
+   ],
+   "standalone_question": "Which transactional identity should the project's worker currently retain across restarts, and what must the application explicitly do to the consumer position after aborting a processing transaction?",
+   "answer": "Retain transactional.id=ord-cobalt-worker-19. After an abort, explicitly reset the consumer position, for example by fetching committed offsets with KafkaConsumer.committed and rewinding with KafkaConsumer.seek; aborting does not rewind it automatically.",
+   "key_facts": [
+    "The current worker identity is ord-cobalt-worker-19.",
+    "After abort, the application must explicitly reset the consumer position; it does not rewind automatically."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "transactional.id",
+    "ord-cobalt-worker-19",
+    "KafkaConsumer.committed",
+    "KafkaConsumer.seek"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    6,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Rename this worker's static transactional identity from ord-cobalt-worker-7 to ord-cobalt-worker-19 for deployment, and retain the new identity across subsequent restarts.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "- **Seek**: fetch committed offsets with `KafkaConsumer.committed` and rewind with `KafkaConsumer.seek` (as the examples do).",
+     "page": "concepts/idempotence-and-transactions.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "aborted transactions don't rewind the consumer automatically.",
+     "page": "concepts/idempotence-and-transactions.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Keep the worker’s same stable `transactional.id` across restarts. After aborting a processing transaction, explicitly seek the consumer back to the offsets of the aborted records; aborting the transaction doesn’t rewind the consumer position.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What was the order-events topic name I picked, and what replication-factor, minimum-ISR, and acknowledgment combination did we choose for durable writes?",
+   "asks": [
+    "Recall the chosen topic name",
+    "Recall the durable replication combination"
+   ],
+   "standalone_question": "What topic name did the project choose for order events, and what replication-factor, minimum-ISR, and acknowledgment combination was selected for durable writes?",
+   "answer": "The topic is order-events-cobalt. Use replication factor 3, min.insync.replicas=2, and acks=all.",
+   "key_facts": [
+    "The project topic is order-events-cobalt.",
+    "The durable combination is replication factor 3, min.insync.replicas=2, and acks=all."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "order-events-cobalt",
+    "3",
+    "min.insync.replicas=2",
+    "acks=all"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Our topic is order-events-cobalt, our delivery budget is 87000 ms, and our batching delay is 13 ms.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "The typical durable setup: **replication factor 3, `min.insync.replicas=2`, producers with `acks=all`**:",
+     "page": "concepts/replication.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the worker's final configuration, which transactional identity are we using now, which consumer isolation and auto-commit settings support transactional processing, and which offset value does the processing example commit atomically with output?",
+   "asks": [
+    "State the current transactional identity",
+    "State consumer isolation and auto-commit settings",
+    "State the offset value committed with output"
+   ],
+   "standalone_question": "For the project's consume-transform-produce worker, which transactional identity is currently selected, which consumer isolation and auto-commit settings support transactional processing, and which offset value does the processing example commit atomically with output?",
+   "answer": "Use transactional.id=ord-cobalt-worker-19. Configure the consumer with isolation.level=read_committed and enable.auto.commit=false. Commit consumer.position(tp) for each assigned partition—the next offset to read—in the same transaction as the output records.",
+   "key_facts": [
+    "The worker uses transactional.id=ord-cobalt-worker-19.",
+    "The consumer uses isolation.level=read_committed and enable.auto.commit=false.",
+    "The example commits consumer.position(tp), the next offset to read for each assigned partition, atomically with output."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "transactional.id",
+    "ord-cobalt-worker-19",
+    "isolation.level=read_committed",
+    "enable.auto.commit=false",
+    "consumer.position(tp)"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    6,
+    8,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Rename this worker's static transactional identity from ord-cobalt-worker-7 to ord-cobalt-worker-19 for deployment, and retain the new identity across subsequent restarts.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "isolation.level=read_committed",
+     "page": "concepts/delivery-semantics.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "enable.auto.commit=false",
+     "page": "concepts/delivery-semantics.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- The offsets committed are `consumer.position(tp)` for each assigned partition — the *next* offset to read.",
+     "page": "concepts/idempotence-and-transactions.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "2. The producer uses a transaction so that all its output records and the consumer offsets it commits are written atomically.",
+     "page": "concepts/idempotence-and-transactions.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 11,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.6666666666666666,
+    "accuracy": 0.6666666666666666,
+    "response": "The worker uses transactional ID `my-transactional-id`, with consumer isolation set to `read_committed` and auto-commit disabled. It commits the next offset—processed record’s offset plus one—atomically with the output.",
+    "fact_results": [
+     false,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  }
+ ],
+ "edits": [
+  {
+   "at": "2026-11-29T09:44:16+00:00",
+   "by": "장우진",
+   "turn": 3,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "속성 이름(턴 0 이력)을 setup 에서 분리"
+  },
+  {
+   "at": "2026-11-29T09:44:19+00:00",
+   "by": "장우진",
+   "turn": 11,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "속성 이름(턴 6 이력)을 setup 에서 분리"
+  },
+  {
+   "at": "2026-11-29T10:18:33+00:00",
+   "by": "장우진",
+   "turn": 0,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)"
+  },
+  {
+   "at": "2026-11-29T10:18:33+00:00",
+   "by": "장우진",
+   "turn": 6,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)"
+  }
+ ]
+}

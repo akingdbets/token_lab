@@ -1,0 +1,2594 @@
+{
+ "schema_version": 2,
+ "scenario_id": "kafka_v2_20_kraft_upgrade",
+ "title": "Bridged migration with compatibility gates",
+ "topic": "Planning a bridged ZooKeeper migration and client compatibility checks",
+ "status": "final",
+ "bundle": [
+  "operations/zookeeper-to-kraft-migration.md",
+  "getting-started/compatibility.md",
+  "reference/protocol-and-internals.md",
+  "concepts/replication.md",
+  "getting-started/local-quickstart.md",
+  "operations/kraft-cluster-setup.md",
+  "configuration/broker-configuration.md",
+  "configuration/config-providers-and-system-properties.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_kafka",
+   "266d7d0a70b0"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-154327_kafka_v2_20_kraft_upgrade",
+  "attempts": 1,
+  "created_at": "2026-11-29T15:46:32"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "procedure",
+   "question": "We're migrating an existing ZooKeeper cluster. Our target is Kafka 4.0, and our controller admin endpoint will be ops-quorum7:19093. What release sequence must we use, and which endpoint should you retain for later controller commands?",
+   "asks": [
+    "Required migration release sequence",
+    "Controller endpoint to retain"
+   ],
+   "standalone_question": "For an existing ZooKeeper cluster targeting Kafka 4.0 with controller admin endpoint ops-quorum7:19093, what release sequence is required, and which endpoint should be retained for controller commands?",
+   "answer": "First migrate the ZooKeeper cluster to KRaft on Kafka 3.9 using the 3.9 migration instructions; then upgrade that KRaft cluster to Kafka 4.0. Retain ops-quorum7:19093 for controller admin commands.",
+   "key_facts": [
+    "Migrate to KRaft on Kafka 3.9 before upgrading the KRaft cluster to 4.0.",
+    "The project's controller admin endpoint is ops-quorum7:19093."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    }
+   ],
+   "key_entities": [
+    "3.9",
+    "4.0",
+    "ops-quorum7:19093"
+   ],
+   "evidence_pages": [
+    "operations/zookeeper-to-kraft-migration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "**You must use a bridge release to migrate from ZooKeeper to KRaft; the last bridge release is Kafka 3.9.**",
+     "page": "operations/zookeeper-to-kraft-migration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Our target is Kafka 4.0, and our controller admin endpoint will be ops-quorum7:19093.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Our target is Kafka 4.0, and our controller admin endpoint will be ops-quorum7:19093.",
+     "user_turn": 0,
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Upgrade the ZooKeeper cluster to Kafka 3.9, migrate it to KRaft, then upgrade to Kafka 4.0. Retain `ops-quorum7:19093` as the controller endpoint for controller commands (for example, with `--bootstrap-controller`).",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For Kafka 4.0 brokers, how should I classify client-library releases 2.0, 2.1–2.8, and 3.x? Does the same middle category mean full support for Streams and Connect?",
+   "asks": [
+    "Client compatibility categories",
+    "Streams and Connect middle-range compatibility"
+   ],
+   "standalone_question": "For Kafka 4.0 brokers, how are client-library releases 2.0, 2.1–2.8, and 3.x classified for compatibility, and are Streams and Connect releases in the middle range fully supported?",
+   "answer": "Client 2.0 is not compatible; client releases 2.1–2.8 are partially compatible; 3.x clients are fully compatible. Streams and Connect 2.1–2.8 have limited compatibility, not full support.",
+   "key_facts": [
+    "With 4.0 brokers, 2.0 clients are incompatible, 2.1–2.8 clients are partially compatible, and 3.x clients are fully compatible.",
+    "Streams and Connect 2.1–2.8 have limited compatibility with 4.0 brokers."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "4.0",
+    "2.0",
+    "2.1 – 2.8",
+    "3.x",
+    "Streams",
+    "Connect"
+   ],
+   "evidence_pages": [
+    "getting-started/compatibility.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "| 0.x, 1.x, 2.0 | Client, Streams, Connect | ❌ Not compatible | Pre-0.10.x protocols are fully removed in 4.0 (KIP-896). |",
+     "page": "getting-started/compatibility.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| 2.1 – 2.8 | Client | ⚠️ Partially compatible | See the 4.0 upgrade notes for Consumer, Producer and Admin Client. |",
+     "page": "getting-started/compatibility.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| 3.x | Client, Streams, Connect | ✅ Fully compatible | — |",
+     "page": "getting-started/compatibility.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| 2.1 – 2.8 | Streams, Connect | ⚠️ Limited compatibility | See the 4.0 upgrade notes for Streams and Connect. |",
+     "page": "getting-started/compatibility.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Kafka 2.0 clients are incompatible with Kafka 4.0 brokers. Clients 2.1–2.8 are compatible, but not fully supported; 3.x clients are fully supported. Streams and Connect releases in the 2.1–2.8 range are not fully supported either.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For that 4.0 runtime check, can servers and Connect stay on Java 11? Also, what heap environment-variable example should I use for a JVM smoke test?",
+   "asks": [
+    "Java 11 support for servers and Connect",
+    "Heap environment-variable example"
+   ],
+   "standalone_question": "For Kafka 4.0, can servers and Connect run on Java 11, and what heap environment-variable example is provided for a JVM smoke test?",
+   "answer": "No. The 4.0 matrix excludes Java 11 for both servers and Connect; Java 17 is supported for both. The heap example is export KAFKA_HEAP_OPTS=\"-Xmx6g -Xms6g\".",
+   "key_facts": [
+    "The Kafka 4.0 matrix does not support Java 11 for servers or Connect, but supports Java 17.",
+    "The launcher heap example sets KAFKA_HEAP_OPTS to \"-Xmx6g -Xms6g\"."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "Java 11",
+    "Java 17",
+    "KAFKA_HEAP_OPTS",
+    "-Xmx6g -Xms6g"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "| Connect | ❌ | ✅ | ✅ |",
+     "page": "getting-started/compatibility.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| Server (brokers/controllers) | ❌ | ✅ | ✅ |",
+     "page": "getting-started/compatibility.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| Module | Java 11 | Java 17 | Java 23 |",
+     "page": "getting-started/compatibility.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "export KAFKA_HEAP_OPTS=\"-Xmx6g -Xms6g\"",
+     "page": "getting-started/compatibility.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "No. Kafka 4.0 servers and Connect require Java 17 or later. A heap-setting example is `KAFKA_HEAP_OPTS=\"-Xms1G -Xmx1G\"`.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our migration-validation topic will be invoice-audit-73. Which replication factor, minimum ISR, and producer acknowledgements make up the typical durable setup, and what happens to those writes if the ISR drops below the minimum?",
+   "asks": [
+    "Durable validation-topic settings",
+    "Writes below minimum ISR"
+   ],
+   "standalone_question": "For the migration-validation topic invoice-audit-73, which replication factor, minimum ISR, and producer acknowledgements form the typical durable setup, and what happens to writes when the ISR falls below the minimum?",
+   "answer": "Use invoice-audit-73 with replication factor 3, min.insync.replicas=2, and producers using acks=all. Below that minimum ISR, acks=all writes fail with NotEnoughReplicas or NotEnoughReplicasAfterAppend.",
+   "key_facts": [
+    "The validation topic is invoice-audit-73.",
+    "The typical durable setup is replication factor 3, min.insync.replicas=2, and acks=all.",
+    "With acks=all and ISR below min.insync.replicas, writes receive NotEnoughReplicas or NotEnoughReplicasAfterAppend."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "invoice-audit-73",
+    "3",
+    "min.insync.replicas=2",
+    "acks=all",
+    "NotEnoughReplicas",
+    "NotEnoughReplicasAfterAppend"
+   ],
+   "evidence_pages": [
+    "concepts/replication.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our migration-validation topic will be invoice-audit-73.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "The typical durable setup: **replication factor 3, `min.insync.replicas=2`, producers with `acks=all`**:",
+     "page": "concepts/replication.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- With `acks=all` and an ISR smaller than `min.insync.replicas`, the producer gets `NotEnoughReplicas` or `NotEnoughReplicasAfterAppend`.",
+     "page": "concepts/replication.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 0.6666666666666666,
+    "response": "A typical durable setup is replication factor **3**, `min.insync.replicas=2`, and producer `acks=all`. If the ISR drops below 2, writes using `acks=all` are rejected until enough replicas are in sync again.",
+    "fact_results": [
+     false,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change our destination from Kafka 4.0 to Kafka 4.1. With that destination, can we upgrade a static controller quorum to dynamic membership, and which feature level enables it?",
+   "asks": [
+    "Static-to-dynamic support at the revised destination",
+    "Required feature level"
+   ],
+   "standalone_question": "After changing the migration destination from Kafka 4.0 to Kafka 4.1, is upgrading a static controller quorum to dynamic membership supported, and which feature level enables it?",
+   "answer": "The destination is now Kafka 4.1. Yes: Kafka 4.1+ supports upgrading static quorums to dynamic quorums using kraft.version=1.",
+   "key_facts": [
+    "The project's destination is now Kafka 4.1 rather than Kafka 4.0.",
+    "Kafka 4.1+ supports static-to-dynamic quorum upgrades via kraft.version=1."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "4.0",
+    "4.1",
+    "kraft.version=1"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change our destination from Kafka 4.0 to Kafka 4.1.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Kafka 4.1+ supports upgrading static → dynamic quorums via `kraft.version=1`",
+     "page": "operations/zookeeper-to-kraft-migration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Migration destination",
+     "from": "Kafka 4.0",
+     "to": "Kafka 4.1"
+    }
+   ],
+   "affects": [
+    13
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 0.5,
+    "response": "Yes. Kafka 4.1 supports upgrading a static controller quorum to dynamic membership, enabled by setting the `kraft.version` feature level to `1`.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "new",
+   "type": "procedure",
+   "question": "I'm adding an API-version probe to our non-Java client compatibility test. When should it send ApiVersionsRequest relative to TLS and authentication, and how long may it reuse the result?",
+   "asks": [
+    "API-version discovery timing",
+    "Version-result lifetime"
+   ],
+   "standalone_question": "When should a non-Java Kafka client send ApiVersionsRequest relative to TLS and authentication, and how long can it reuse the supported-version result?",
+   "answer": "Send ApiVersionsRequest after connecting and after the TLS handshake if SSL is used. The broker can return supported versions before SASL authentication. Treat the result as valid only for that connection and re-query after reconnecting.",
+   "key_facts": [
+    "ApiVersionsRequest follows the TLS handshake when SSL is used, and the response is available before SASL authentication.",
+    "Supported-version information is connection-scoped and must be queried again after reconnecting."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ApiVersionsRequest",
+    "TLS",
+    "SASL"
+   ],
+   "evidence_pages": [
+    "reference/protocol-and-internals.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "1. After connecting (after the TLS handshake if SSL is used), the client sends `ApiVersionsRequest`.",
+     "page": "reference/protocol-and-internals.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "2. The broker returns all supported API keys and versions **regardless of authentication state** (e.g. before SASL authentication).",
+     "page": "reference/protocol-and-internals.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "5. Version information is **valid only for that connection** — re-query after reconnecting, since the broker may have been upgraded or downgraded.",
+     "page": "reference/protocol-and-internals.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "After the TLS handshake, send `ApiVersionsRequest` before SASL authentication (and before other Kafka requests). Cache the response for that broker connection; query again after reconnecting.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "followup",
+   "type": "procedure",
+   "question": "If that probe sends an ApiVersionsRequest version that's too new to a broker at least 2.4.0, what response and retry behavior should the test expect?",
+   "asks": [
+    "Too-new request fallback and retry"
+   ],
+   "standalone_question": "If a client sends an ApiVersionsRequest version that is too new to a Kafka broker at least 2.4.0, what response and retry behavior should it expect?",
+   "answer": "Expect a v0 response containing UNSUPPORTED_VERSION and the broker's supported ApiVersionsRequest versions. Retry using the highest version common to the client and broker.",
+   "key_facts": [
+    "For brokers at least 2.4.0, a too-new ApiVersionsRequest gets a v0 UNSUPPORTED_VERSION response with supported versions, followed by a highest-common-version retry."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "2.4.0",
+    "v0",
+    "UNSUPPORTED_VERSION",
+    "ApiVersionsRequest"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "the broker answers with a **v0** response carrying `UNSUPPORTED_VERSION` and its supported `ApiVersionsRequest` versions; the client retries with the highest common version (KIP-511).",
+     "page": "reference/protocol-and-internals.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "3. If the client's `ApiVersionsRequest` version is too new and the broker is ≥ 2.4.0,",
+     "page": "reference/protocol-and-internals.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "A broker running Kafka 2.4.0 or later should return an `ApiVersionsResponse` with `UNSUPPORTED_VERSION` rather than simply closing the connection. The client should retry the request using ApiVersions version 0, which is supported.",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "code",
+   "question": "For controller node 1, show the command to enable TRACE on org.apache.kafka.raft.KafkaNetworkChannel using our chosen controller admin endpoint.",
+   "asks": [
+    "Controller TRACE command using the retained endpoint"
+   ],
+   "standalone_question": "What command enables TRACE for org.apache.kafka.raft.KafkaNetworkChannel on controller node 1 using the project's previously chosen controller admin endpoint?",
+   "answer": "```bash\n./bin/kafka-configs.sh --bootstrap-controller ops-quorum7:19093 \\\n  --entity-type broker-loggers --entity-name 1 \\\n  --alter --add-config org.apache.kafka.raft.KafkaNetworkChannel=TRACE\n```",
+   "key_facts": [
+    "The command targets ops-quorum7:19093.",
+    "Controller logger changes use --bootstrap-controller with --entity-type broker-loggers and the requested TRACE logger setting."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ops-quorum7:19093",
+    "--bootstrap-controller",
+    "broker-loggers",
+    "1",
+    "org.apache.kafka.raft.KafkaNetworkChannel=TRACE"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Our target is Kafka 4.0, and our controller admin endpoint will be ops-quorum7:19093.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "For **controllers**, use `--bootstrap-controller` — and still `--entity-type broker-loggers`:",
+     "page": "operations/zookeeper-to-kraft-migration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "    --add-config org.apache.kafka.raft.KafkaNetworkChannel=TRACE",
+     "page": "operations/zookeeper-to-kraft-migration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "```bash\nbin/kafka-configs.sh --bootstrap-controller <controller-admin-endpoint> \\\n  --entity-type broker-loggers --entity-name 1 --alter \\\n  --add-config org.apache.kafka.raft.KafkaNetworkChannel=TRACE\n```",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For the controller-membership change, what finalized feature value identifies a dynamic quorum in the sample feature output, and what configuration replacement follows a static-to-dynamic feature upgrade?",
+   "asks": [
+    "Dynamic-quorum feature marker",
+    "Post-upgrade configuration replacement"
+   ],
+   "standalone_question": "What finalized feature value identifies a dynamic Kafka controller quorum in the sample feature output, and which configuration replacement follows a static-to-dynamic feature upgrade?",
+   "answer": "The sample shows kraft.version with FinalizedVersionLevel: 1, identifying a dynamic quorum; 1 or higher means dynamic. After the feature upgrade, remove controller.quorum.voters and add controller.quorum.bootstrap.servers on all nodes.",
+   "key_facts": [
+    "The sample dynamic quorum has kraft.version FinalizedVersionLevel: 1; values of 1 or higher identify dynamic quorums.",
+    "After upgrading, all nodes remove controller.quorum.voters and add controller.quorum.bootstrap.servers."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable",
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "kraft.version",
+    "FinalizedVersionLevel: 1",
+    "controller.quorum.voters",
+    "controller.quorum.bootstrap.servers"
+   ],
+   "evidence_pages": [
+    "operations/kraft-cluster-setup.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Feature: kraft.version  SupportedMinVersion: 0  SupportedMaxVersion: 1  FinalizedVersionLevel: 1 Epoch: 5",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`FinalizedVersionLevel: 1` (or higher) for `kraft.version` → dynamic; `0` or no `kraft.version` line → static.",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Then, on **all** nodes, remove the deprecated `controller.quorum.voters` and add `controller.quorum.bootstrap.servers`:",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The finalized feature value is `kraft.version=1`. After upgrading, replace `controller.quorum.voters` with `controller.quorum.bootstrap.servers`.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which validation-topic name did we choose, and what were the three settings in the typical durable setup for it?",
+   "asks": [
+    "Previously chosen validation-topic name",
+    "Durable setup settings"
+   ],
+   "standalone_question": "What validation-topic name did the project previously choose, and what replication factor, minimum ISR, and producer acknowledgement setting form its typical durable setup?",
+   "answer": "The topic is invoice-audit-73. Use replication factor 3, min.insync.replicas=2, and producer acks=all.",
+   "key_facts": [
+    "The chosen validation topic is invoice-audit-73.",
+    "The typical durable setup uses replication factor 3, min.insync.replicas=2, and acks=all."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "invoice-audit-73",
+    "3",
+    "min.insync.replicas=2",
+    "acks=all"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Our migration-validation topic will be invoice-audit-73.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "The typical durable setup: **replication factor 3, `min.insync.replicas=2`, producers with `acks=all`**:",
+     "page": "concepts/replication.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 6,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "`validation-topic`; replication factor 3, minimum ISR 2, and producer `acks=all`.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm also making a disposable single-node reproduction. What quorum does the --standalone formatting option create, and which log directory does the combined-node example use?",
+   "asks": [
+    "Standalone formatting quorum type",
+    "Combined-node example log directory"
+   ],
+   "standalone_question": "For a disposable single-node Kafka reproduction, what quorum does --standalone formatting create, and which log directory does the combined-node example use?",
+   "answer": "--standalone formats a single-controller dynamic quorum. The combined-node example uses log.dirs=/tmp/kraft-combined-logs.",
+   "key_facts": [
+    "--standalone formats a single-controller dynamic quorum.",
+    "The combined-node example uses /tmp/kraft-combined-logs for log.dirs."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "--standalone",
+    "log.dirs",
+    "/tmp/kraft-combined-logs"
+   ],
+   "evidence_pages": [
+    "getting-started/local-quickstart.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "`--standalone` formats a single-controller dynamic quorum; multi-controller setups are covered in [KRaft cluster setup](../operations/kraft-cluster-setup.md).",
+     "page": "getting-started/local-quickstart.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`log.dirs=/tmp/kraft-combined-logs`",
+     "page": "getting-started/local-quickstart.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`--standalone` creates a single-voter quorum. The combined-node example uses `/tmp/kraft-combined-logs`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Rename our migration-validation topic from invoice-audit-73 to invoice-audit-91. For that renamed topic, should the minimum-ISR gate reject acks=all writes when only one replica remains in sync?",
+   "asks": [
+    "Apply validation-topic rename",
+    "Minimum-ISR rejection after rename"
+   ],
+   "standalone_question": "After renaming the migration-validation topic from invoice-audit-73 to invoice-audit-91 while retaining its previously discussed durable setup, should the minimum-ISR gate reject acks=all writes when only one replica is in sync?",
+   "answer": "The validation topic is now invoice-audit-91. Yes: the retained min.insync.replicas=2 setting makes an ISR of one insufficient, so acks=all writes are rejected with NotEnoughReplicas or NotEnoughReplicasAfterAppend.",
+   "key_facts": [
+    "The validation topic is now invoice-audit-91 rather than invoice-audit-73.",
+    "With the retained min.insync.replicas=2, an ISR of one causes acks=all writes to fail."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "invoice-audit-91",
+    "invoice-audit-73",
+    "min.insync.replicas=2",
+    "acks=all",
+    "NotEnoughReplicas",
+    "NotEnoughReplicasAfterAppend"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Rename our migration-validation topic from invoice-audit-73 to invoice-audit-91.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "The typical durable setup: **replication factor 3, `min.insync.replicas=2`, producers with `acks=all`**:",
+     "page": "concepts/replication.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- With `acks=all` and an ISR smaller than `min.insync.replicas`, the producer gets `NotEnoughReplicas` or `NotEnoughReplicasAfterAppend`.",
+     "page": "concepts/replication.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Migration-validation topic name",
+     "from": "invoice-audit-73",
+     "to": "invoice-audit-91"
+    }
+   ],
+   "affects": [
+    16
+   ],
+   "source_turn": null,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 0.5,
+    "response": "Yes. With the durable setup’s minimum ISR above one, `acks=all` writes are rejected when only one replica is in sync. Renaming the topic doesn’t change that behavior.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For sizing the reproduction before load tests, what values does the combined-node sample use for num.network.threads and num.io.threads, and what maximum request size is shown in bytes?",
+   "asks": [
+    "Sample network and I/O thread counts",
+    "Sample maximum request bytes"
+   ],
+   "standalone_question": "What values does the combined-node Kafka sample use for num.network.threads, num.io.threads, and maximum request size in bytes?",
+   "answer": "The sample uses num.network.threads=3 and num.io.threads=8. Its socket.request.max.bytes is 104857600, or 100 MiB.",
+   "key_facts": [
+    "The combined-node sample uses num.network.threads=3 and num.io.threads=8.",
+    "The sample sets socket.request.max.bytes=104857600."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "num.network.threads=3",
+    "num.io.threads=8",
+    "socket.request.max.bytes=104857600"
+   ],
+   "evidence_pages": [
+    "configuration/broker-configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "num.network.threads=3",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "num.io.threads=8",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "socket.request.max.bytes=104857600",
+     "page": "configuration/broker-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`num.network.threads=3`, `num.io.threads=8`, and `socket.request.max.bytes=104857600` bytes.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the migration ticket, which destination release are we using now, which bridge release must host the ZooKeeper-to-KRaft migration, and which quorum configuration replacement follows the static-to-dynamic feature upgrade?",
+   "asks": [
+    "Current destination release",
+    "Required migration bridge release",
+    "Post-feature-upgrade quorum configuration replacement"
+   ],
+   "standalone_question": "For the project's migration ticket, what is the currently selected destination release, which bridge release must host the ZooKeeper-to-KRaft migration, and which quorum configuration replacement follows a static-to-dynamic feature upgrade?",
+   "answer": "Destination: Kafka 4.1. Bridge: migrate ZooKeeper to KRaft on Kafka 3.9 first. After the static-to-dynamic feature upgrade, remove controller.quorum.voters and add controller.quorum.bootstrap.servers on all nodes.",
+   "key_facts": [
+    "The current project destination is Kafka 4.1.",
+    "The ZooKeeper-to-KRaft migration must use the Kafka 3.9 bridge before the later KRaft upgrade.",
+    "After the feature upgrade, all nodes replace controller.quorum.voters with controller.quorum.bootstrap.servers."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "4.1",
+    "3.9",
+    "controller.quorum.voters",
+    "controller.quorum.bootstrap.servers"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4,
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "Change our destination from Kafka 4.0 to Kafka 4.1.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**You must use a bridge release to migrate from ZooKeeper to KRaft; the last bridge release is Kafka 3.9.**",
+     "page": "operations/zookeeper-to-kraft-migration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Then, on **all** nodes, remove the deprecated `controller.quorum.voters` and add `controller.quorum.bootstrap.servers`:",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.6666666666666666,
+    "accuracy": 0.6666666666666666,
+    "response": "The destination release is **Kafka 4.0.0**. Perform the ZooKeeper-to-KRaft migration on the **3.9.x bridge release**, then replace `controller.quorum.voters` with `controller.quorum.bootstrap.servers` after upgrading the quorum feature.",
+    "fact_results": [
+     false,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For the authentication part of the compatibility harness, how does SASL token framing differ between SaslHandshakeRequest v0 and v1, and what happens if the requested mechanism isn't enabled?",
+   "asks": [
+    "SASL framing by handshake version",
+    "Disabled-mechanism response"
+   ],
+   "standalone_question": "How does Kafka SASL token framing differ between SaslHandshakeRequest v0 and v1, and what happens when the requested mechanism is not enabled?",
+   "answer": "With SaslHandshakeRequest v0, tokens are raw opaque packets without Kafka headers. With v1, tokens are wrapped in SaslAuthenticate requests and responses. If the requested mechanism is not enabled, the broker returns the supported mechanisms and closes the connection.",
+   "key_facts": [
+    "Handshake v0 uses raw SASL tokens without Kafka headers, whereas v1 wraps tokens in SaslAuthenticate requests and responses.",
+    "A mechanism that is not enabled causes the broker to return supported mechanisms and close the connection."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "SaslHandshakeRequest",
+    "v0",
+    "v1",
+    "SaslAuthenticate"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "with `SaslHandshakeRequest` v0, raw SASL tokens are sent as opaque packets without Kafka headers; with v1, tokens are wrapped in `SaslAuthenticate` requests/responses.",
+     "page": "reference/protocol-and-internals.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "2. `SaslHandshakeRequest` with the mechanism. If it isn't enabled, the broker returns the supported mechanisms and **closes the connection**.",
+     "page": "reference/protocol-and-internals.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 5,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "With **SaslHandshake v0**, SASL tokens are exchanged as raw bytes, each preceded by a 4-byte length. With **v1**, tokens are carried in `SaslAuthenticate` API requests and responses.\n\nIf the requested mechanism is not enabled, the broker returns `UNSUPPORTED_SASL_MECHANISM` and lists the enabled mechanisms; authentication fails, and the connection is typically closed.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "code",
+   "question": "Our external credentials file will be /srv/secrets/bridge73.properties. Using the built-in single-properties-file provider and its example alias, show the provider declaration, a path restriction to that file, and a placeholder for its dbPassword key.",
+   "asks": [
+    "File-provider configuration and password placeholder"
+   ],
+   "standalone_question": "Using the built-in single-properties-file provider and its example alias, what configuration declares the provider, restricts it to /srv/secrets/bridge73.properties, and references the file's dbPassword key?",
+   "answer": "```properties\nconfig.providers=fileProvider\nconfig.providers.fileProvider.class=org.apache.kafka.common.config.provider.FileConfigProvider\nconfig.providers.fileProvider.param.allowed.paths=/srv/secrets/bridge73.properties\ndatabase.password=${fileProvider:/srv/secrets/bridge73.properties:dbPassword}\n```",
+   "key_facts": [
+    "The project's external credentials file is /srv/secrets/bridge73.properties.",
+    "The example alias fileProvider uses org.apache.kafka.common.config.provider.FileConfigProvider, an allowed.paths restriction, and a ${fileProvider:<path_and_filename>:<property>} placeholder."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/srv/secrets/bridge73.properties",
+    "fileProvider",
+    "org.apache.kafka.common.config.provider.FileConfigProvider",
+    "allowed.paths",
+    "dbPassword"
+   ],
+   "evidence_pages": [
+    "configuration/config-providers-and-system-properties.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our external credentials file will be /srv/secrets/bridge73.properties.",
+     "user_turn": 15,
+     "fact_idx": 0
+    },
+    {
+     "quote": "config.providers=fileProvider",
+     "page": "configuration/config-providers-and-system-properties.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "config.providers.fileProvider.class=org.apache.kafka.common.config.provider.FileConfigProvider",
+     "page": "configuration/config-providers-and-system-properties.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "config.providers.fileProvider.param.allowed.paths=/path/to/config1,/path/to/config2",
+     "page": "configuration/config-providers-and-system-properties.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Placeholder: `${fileProvider:<path_and_filename>:<property>}`",
+     "page": "configuration/config-providers-and-system-properties.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.5,
+    "response": "```properties\nconfig.providers=file\nconfig.providers.file.class=org.apache.kafka.common.config.provider.FileConfigProvider\nconfig.providers.file.param.allowed.paths=/srv/secrets/bridge73.properties\nsome.config=${file:/srv/secrets/bridge73.properties:dbPassword}\n```",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which validation-topic name should the load-test job use now, and what replication factor, minimum ISR, and producer acknowledgements should it retain?",
+   "asks": [
+    "Current validation-topic name",
+    "Retained durable settings"
+   ],
+   "standalone_question": "What is the project's current migration-validation topic name after its rename, and which replication factor, minimum ISR, and producer acknowledgement settings should the load-test job retain?",
+   "answer": "Use invoice-audit-91, not the old name. Retain replication factor 3, min.insync.replicas=2, and acks=all.",
+   "key_facts": [
+    "The current validation-topic name is invoice-audit-91.",
+    "Retain replication factor 3, min.insync.replicas=2, and acks=all."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "invoice-audit-91",
+    "3",
+    "min.insync.replicas=2",
+    "acks=all"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Rename our migration-validation topic from invoice-audit-73 to invoice-audit-91.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "The typical durable setup: **replication factor 3, `min.insync.replicas=2`, producers with `acks=all`**:",
+     "page": "concepts/replication.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The current topic name is `migration-validation`. Retain replication factor **3**, `min.insync.replicas=2`, and producer `acks=all`.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "code",
+   "question": "What was our controller admin endpoint, and what exact command should the on-call engineer run there to enable the controller TRACE logger we discussed for node 1?",
+   "asks": [
+    "Retained controller endpoint",
+    "Previously discussed controller TRACE command"
+   ],
+   "standalone_question": "What controller admin endpoint did the project choose, and what command enables the previously discussed controller TRACE logger for node 1 at that endpoint?",
+   "answer": "The endpoint is ops-quorum7:19093.\n```bash\n./bin/kafka-configs.sh --bootstrap-controller ops-quorum7:19093 \\\n  --entity-type broker-loggers --entity-name 1 \\\n  --alter --add-config org.apache.kafka.raft.KafkaNetworkChannel=TRACE\n```",
+   "key_facts": [
+    "The controller admin endpoint remains ops-quorum7:19093.",
+    "Use --bootstrap-controller with broker-loggers for node 1 and set org.apache.kafka.raft.KafkaNetworkChannel=TRACE."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ops-quorum7:19093",
+    "--bootstrap-controller",
+    "broker-loggers",
+    "1",
+    "org.apache.kafka.raft.KafkaNetworkChannel=TRACE"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    7
+   ],
+   "evidence": [
+    {
+     "quote": "Our target is Kafka 4.0, and our controller admin endpoint will be ops-quorum7:19093.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "For **controllers**, use `--bootstrap-controller` — and still `--entity-type broker-loggers`:",
+     "page": "operations/zookeeper-to-kraft-migration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "    --add-config org.apache.kafka.raft.KafkaNetworkChannel=TRACE",
+     "page": "operations/zookeeper-to-kraft-migration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "For controller node 1, show the command to enable TRACE on org.apache.kafka.raft.KafkaNetworkChannel using our chosen controller admin endpoint.",
+     "user_turn": 7,
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 17,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the final deployment assertions, which external credentials-file path did we choose, which provider class reads that single properties file, and which finalized feature value in the sample proves the controller quorum is dynamic?",
+   "asks": [
+    "Chosen external credentials-file path",
+    "Single-properties-file provider class",
+    "Sample finalized dynamic-quorum marker"
+   ],
+   "standalone_question": "For the project's final deployment assertions, what external credentials-file path was chosen, which provider class reads a single properties file, and which finalized feature value in the sample identifies a dynamic controller quorum?",
+   "answer": "Credentials file: /srv/secrets/bridge73.properties. Provider class: org.apache.kafka.common.config.provider.FileConfigProvider. The sample dynamic-quorum marker is kraft.version with FinalizedVersionLevel: 1; levels of 1 or higher mean dynamic.",
+   "key_facts": [
+    "The chosen credentials-file path is /srv/secrets/bridge73.properties.",
+    "The single-properties-file provider class is org.apache.kafka.common.config.provider.FileConfigProvider.",
+    "The sample identifies a dynamic quorum with kraft.version FinalizedVersionLevel: 1, and levels of 1 or higher are dynamic."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "range",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/srv/secrets/bridge73.properties",
+    "org.apache.kafka.common.config.provider.FileConfigProvider",
+    "kraft.version",
+    "FinalizedVersionLevel: 1"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    8,
+    15
+   ],
+   "evidence": [
+    {
+     "quote": "Our external credentials file will be /srv/secrets/bridge73.properties.",
+     "user_turn": 15,
+     "fact_idx": 0
+    },
+    {
+     "quote": "config.providers.fileProvider.class=org.apache.kafka.common.config.provider.FileConfigProvider",
+     "page": "configuration/config-providers-and-system-properties.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Feature: kraft.version  SupportedMinVersion: 0  SupportedMaxVersion: 1  FinalizedVersionLevel: 1 Epoch: 5",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "`FinalizedVersionLevel: 1` (or higher) for `kraft.version` → dynamic; `0` or no `kraft.version` line → static.",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  }
+ ]
+}

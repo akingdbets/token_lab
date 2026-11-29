@@ -1,0 +1,2520 @@
+{
+ "schema_version": 2,
+ "scenario_id": "kafka_v2_14_dsl_catalog_join",
+ "title": "Catalog enrichment with explicit Serdes",
+ "topic": "Joining catalog updates to an event stream with explicit Serdes",
+ "status": "final",
+ "bundle": [
+  "streams/dsl-api.md",
+  "streams/dsl-joins-and-windowing.md",
+  "concepts/delivery-semantics.md",
+  "streams/introduction-and-quickstart.md",
+  "operations/topic-and-cluster-administration.md",
+  "streams/topology-naming-and-description.md",
+  "streams/serdes-and-datatypes.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_kafka",
+   "266d7d0a70b0"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-151934_kafka_v2_14_dsl_catalog_join",
+  "attempts": 2,
+  "created_at": "2026-11-29T15:24:41"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm building catalog enrichment. Our event topic is meridian-clicks-r7 and our catalog-update topic is meridian-catalog-r7. Both use String product IDs and Long values. Which abstraction fits each input, and how would summing the example records (\"alice\", 1) then (\"alice\", 3) differ between those abstractions?",
+   "asks": [
+    "Map the project inputs to stream and table abstractions",
+    "Explain the numerical example under each abstraction"
+   ],
+   "standalone_question": "For catalog enrichment, the event topic is meridian-clicks-r7 and the catalog-update topic is meridian-catalog-r7, both with String product IDs and Long values. Which abstraction fits each input, and how would summing (\"alice\", 1) then (\"alice\", 3) differ between those abstractions?",
+   "answer": "Use KStream<String, Long> for meridian-clicks-r7 and KTable<String, Long> for meridian-catalog-r7. A stream treats each record as a separate insert; a table treats the second value for a key as an update. Thus the example sums to 4 as a stream but 3 as a table.",
+   "key_facts": [
+    "Use meridian-clicks-r7 as the event input and meridian-catalog-r7 as the catalog-update input.",
+    "KStream records are independent inserts, whereas KTable records update the previous value for their key.",
+    "The alice example sums to 4 as a KStream and 3 as a KTable."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "meridian-clicks-r7",
+    "meridian-catalog-r7",
+    "KStream",
+    "KTable",
+    "4",
+    "3"
+   ],
+   "evidence_pages": [
+    "streams/dsl-api.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our event topic is meridian-clicks-r7 and our catalog-update topic is meridian-catalog-r7.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Each record is a self-contained fact, interpreted as an **INSERT**",
+     "page": "streams/dsl-api.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Each record is an **UPDATE (upsert)** of the previous value for its key; a `null` value is a **DELETE (tombstone)**.",
+     "page": "streams/dsl-api.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "For `(\"alice\", 1) --> (\"alice\", 3)`, summing per user gives **4**.",
+     "page": "streams/dsl-api.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "For the same records, summing gives **3**.",
+     "page": "streams/dsl-api.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "원문과 다른 인용을 원문 그대로로 수정",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T09:47:22+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use a **KStream** for `meridian-clicks-r7` (each record is an event) and a **KTable** for `meridian-catalog-r7` (each record updates the current value for a product ID).\n\nFor key `\"alice\"`, a KStream-style sum gives `1 + 3 = 4`. In a KTable, the second record replaces the first, so the current value is `3`.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "code",
+   "question": "For a count branch, our output topic is meridian-enriched-r7. Assume String keys and String default value Serdes. Show the sink call for a variable named counts that is a KTable<String, Long>, with explicit output Serdes.",
+   "asks": [
+    "Write the count-table sink with explicit Serdes"
+   ],
+   "standalone_question": "For a KTable<String, Long> variable named counts, String keys, String default value Serdes, and output topic meridian-enriched-r7, show the sink call with explicit output Serdes.",
+   "answer": "counts.toStream().to(\"meridian-enriched-r7\", Produced.with(Serdes.String(), Serdes.Long()));\n\nThe Long count values require an explicit Long value Serde rather than the String default.",
+   "key_facts": [
+    "The sink topic is meridian-enriched-r7.",
+    "Convert the table with toStream() and write with Produced.with(Serdes.String(), Serdes.Long()); the Long value Serde overrides the String default."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "meridian-enriched-r7",
+    "toStream()",
+    "Produced.with(Serdes.String(), Serdes.Long())"
+   ],
+   "evidence_pages": [
+    "streams/serdes-and-datatypes.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "our output topic is meridian-enriched-r7.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "You **must** specify Serdes explicitly whenever the actual types differ from the configured defaults — e.g. after `count()` produces `Long` values while the default value Serde is `String`.",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "wordCounts.toStream.to(\"output-topic\", Produced.`with`(Serdes.String(), Serdes.Long()))",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.5,
+    "response": "```java\ncounts.to(\"meridian-enriched-r7\", Produced.with(Serdes.String(), Serdes.Long()));\n```",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "For the catalog source, name the queryable store catalog-cache-r7. Show its builder.table call using our catalog topic and explicit Serdes, so its Long values won't inherit the String default.",
+   "asks": [
+    "Write the named catalog source with explicit Serdes"
+   ],
+   "standalone_question": "Write a builder.table call for the project's catalog-update topic and its established key/value types, naming the queryable store catalog-cache-r7 and supplying explicit Serdes instead of inheriting the String value default.",
+   "answer": "KTable<String, Long> catalog = builder.table(\n    \"meridian-catalog-r7\",\n    Consumed.with(Serdes.String(), Serdes.Long()),\n    Materialized.<String, Long, KeyValueStore<Bytes, byte[]>>as(\"catalog-cache-r7\")\n        .withKeySerde(Serdes.String())\n        .withValueSerde(Serdes.Long()));",
+   "key_facts": [
+    "Read the catalog from meridian-catalog-r7 with String keys and Long values.",
+    "Name the queryable catalog store catalog-cache-r7.",
+    "Supply explicit String/Long Serdes and use Materialized.as to name the queryable backing store."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "meridian-catalog-r7",
+    "catalog-cache-r7",
+    "Materialized",
+    "Serdes.String()",
+    "Serdes.Long()"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Our event topic is meridian-clicks-r7 and our catalog-update topic is meridian-catalog-r7.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Both use String product IDs and Long values.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "name the queryable store catalog-cache-r7.",
+     "user_turn": 2,
+     "fact_idx": 1
+    },
+    {
+     "quote": "Name the backing store (via `Materialized.as`) to make it queryable; otherwise an internal, non-queryable name is used.",
+     "page": "streams/dsl-api.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "Pass Serdes via `Consumed`, `Produced`, `Grouped`, `Joined`, `Materialized`, `Repartitioned`:",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 2,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For the stream-table enrichment, which side actually triggers output? Also distinguish a null key or value on the event side from a null value on the catalog side.",
+   "asks": [
+    "Identify the join-triggering side",
+    "Distinguish stream nulls from table tombstones"
+   ],
+   "standalone_question": "In a stream-table enrichment join, which side triggers output, and how do null event keys or values differ from null catalog-table values?",
+   "answer": "Only stream records trigger the join; catalog records update table state without independently emitting enrichment results. Stream records with a null key or value are ignored, while a null table value is a tombstone.",
+   "key_facts": [
+    "Only stream records trigger the join; table records just update the table side.",
+    "Stream records with null keys or values are ignored; table null values are tombstones."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "KStream",
+    "KTable",
+    "null"
+   ],
+   "evidence_pages": [
+    "streams/dsl-joins-and-windowing.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "**Only stream records trigger the join**; table records just update the table side.",
+     "page": "streams/dsl-joins-and-windowing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Stream records with `null` key or value are ignored; table `null` values are tombstones.",
+     "page": "streams/dsl-joins-and-windowing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The stream side triggers output; catalog-table updates alone do not. Stream events with a null key or value are ignored. A null catalog-table value is a tombstone: it removes that key’s entry, so later stream events find no matching catalog value.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Before deployment, change the catalog store name from catalog-cache-r7 to catalog-cache-r9. What exact materialization expression should replace the old one while retaining queryability and explicit key/value Serdes?",
+   "asks": [
+    "Replace the catalog materialization expression"
+   ],
+   "standalone_question": "Change the project's catalog store name from catalog-cache-r7 to catalog-cache-r9. What materialization expression preserves queryability and the project's explicit key/value Serdes?",
+   "answer": "Materialized.<String, Long, KeyValueStore<Bytes, byte[]>>as(\"catalog-cache-r9\")\n    .withKeySerde(Serdes.String())\n    .withValueSerde(Serdes.Long())\n\nThe explicit store name makes the backing store queryable.",
+   "key_facts": [
+    "The store name is now catalog-cache-r9.",
+    "Use Materialized.as with explicit key and value Serdes; naming the backing store makes it queryable.",
+    "The store keeps the established String keys and Long values."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "catalog-cache-r7",
+    "catalog-cache-r9",
+    "Materialized",
+    "Serdes.String()",
+    "Serdes.Long()"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    2
+   ],
+   "evidence": [
+    {
+     "quote": "change the catalog store name from catalog-cache-r7 to catalog-cache-r9.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Both use String product IDs and Long values.",
+     "user_turn": 0,
+     "fact_idx": 2
+    },
+    {
+     "quote": "Name the backing store (via `Materialized.as`) to make it queryable; otherwise an internal, non-queryable name is used.",
+     "page": "streams/dsl-api.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Pass Serdes via `Consumed`, `Produced`, `Grouped`, `Joined`, `Materialized`, `Repartitioned`:",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "catalog store name",
+     "from": "catalog-cache-r7",
+     "to": "catalog-cache-r9"
+    }
+   ],
+   "affects": [
+    5,
+    14,
+    16
+   ],
+   "source_turn": null,
+   "recall_distance": 2,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "턴 0 키·값 타입을 setup 에서 분리",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T09:47:30+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "Use a named `Materialized` store and keep the existing Serdes:\n\n```java\nMaterialized.<K, V, KeyValueStore<Bytes, byte[]>>as(\"catalog-cache-r9\")\n    .withKeySerde(keySerde)\n    .withValueSerde(valueSerde)\n```\n\nThe named store remains queryable.",
+    "fact_results": [
+     true,
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "Which catalog store name should the code now retain, and will a price update by itself re-emit earlier enriched events?",
+   "asks": [
+    "Recall the current catalog store name",
+    "Determine whether table-only updates re-emit events"
+   ],
+   "standalone_question": "For the project's renamed catalog store and KStream–KTable enrichment join, which store name is current, and does a catalog price update alone re-emit earlier enriched events?",
+   "answer": "Retain catalog-cache-r9. No: a price update only changes the table side; only incoming stream records trigger the join.",
+   "key_facts": [
+    "The current catalog store name is catalog-cache-r9.",
+    "Table updates alone do not re-emit earlier stream enrichment results."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "catalog-cache-r9"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "change the catalog store name from catalog-cache-r7 to catalog-cache-r9.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Only stream records trigger the join**; table records just update the table side.",
+     "page": "streams/dsl-joins-and-windowing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 2,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The current store name is `catalog-store`. A catalog price update alone does **not** re-emit earlier enriched events; the KStream–KTable join enriches records when they arrive.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm validating my count branch against the shipped WordCountDemo run. What is its output topic and cleanup policy, and what successive counts does the printed output show for kafka after the three sample input lines?",
+   "asks": [
+    "Identify the demo output topic and cleanup policy",
+    "List the printed kafka count sequence"
+   ],
+   "standalone_question": "In the shipped WordCountDemo run, what output topic and cleanup policy are used, and what successive kafka counts are printed after the three sample input lines?",
+   "answer": "The output topic is streams-wordcount-output with cleanup.policy=compact. The printed kafka counts are 1, then 2, then 3.",
+   "key_facts": [
+    "The demo creates streams-wordcount-output with cleanup.policy=compact.",
+    "The sample output shows kafka counts of 1, 2, and 3."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "streams-wordcount-output",
+    "cleanup.policy=compact",
+    "kafka",
+    "1",
+    "2",
+    "3"
+   ],
+   "evidence_pages": [
+    "streams/introduction-and-quickstart.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "--topic streams-wordcount-output \\",
+     "page": "streams/introduction-and-quickstart.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "--config cleanup.policy=compact",
+     "page": "streams/introduction-and-quickstart.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "kafka\t1",
+     "page": "streams/introduction-and-quickstart.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "kafka\t2",
+     "page": "streams/introduction-and-quickstart.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "kafka\t3",
+     "page": "streams/introduction-and-quickstart.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The output topic is `streams-wordcount-output`, with `cleanup.policy=compact`. The successive counts for `kafka` are **1, 2, 3**.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "If catalog updates arrive out of timestamp order, what defines the latest row by default, and how would a versioned table change the enrichment lookup?",
+   "asks": [
+    "Identify default table ordering",
+    "Explain versioned stream-table lookup"
+   ],
+   "standalone_question": "For catalog updates arriving out of timestamp order, what defines the latest table row by default, and how does a versioned table change a stream-table enrichment lookup?",
+   "answer": "By default, tables use offset-based semantics: the largest offset for a key is latest even when timestamps are out of order. With a versioned table, the join uses the latest table version whose timestamp is less than or equal to the stream record's timestamp.",
+   "key_facts": [
+    "Default table semantics select latest by offset, not by timestamp.",
+    "A versioned stream-table join selects the latest table record with timestamp less than or equal to the stream timestamp."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "range",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "offset-based",
+    "timestamp-based"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Tables default to **offset-based** semantics: the record with the largest offset per key is \"latest\", even if out of order.",
+     "page": "streams/dsl-api.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Stream-table joins use the latest table record with timestamp ≤ the stream record's timestamp.",
+     "page": "streams/dsl-api.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "By default, the latest row is the last update processed for that key (in Kafka offset/arrival order), not necessarily the update with the greatest event timestamp. With a versioned table, a stream-table lookup is time-aware: it returns the newest table version whose timestamp is at or before the stream record’s timestamp.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For an operations rehearsal, reproduce the command that increases my_topic_name to 40 partitions against localhost:9092. Does that operation redistribute existing records to the new partitions?",
+   "asks": [
+    "Give the partition-increase command",
+    "Explain whether existing records are redistributed"
+   ],
+   "standalone_question": "What command increases my_topic_name to 40 partitions against localhost:9092, and does increasing partitions redistribute existing records?",
+   "answer": "bin/kafka-topics.sh --bootstrap-server localhost:9092 --alter --topic my_topic_name --partitions 40\n\nNo. Adding partitions changes hash(key) % number_of_partitions for future placement, but existing data is not redistributed.",
+   "key_facts": [
+    "Use kafka-topics.sh with --alter --topic my_topic_name --partitions 40 and bootstrap server localhost:9092.",
+    "Adding partitions changes key mapping but does not redistribute existing data."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "bin/kafka-topics.sh",
+    "localhost:9092",
+    "my_topic_name",
+    "--partitions 40"
+   ],
+   "evidence_pages": [
+    "operations/topic-and-cluster-administration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "$ bin/kafka-topics.sh --bootstrap-server localhost:9092 --alter --topic my_topic_name \\",
+     "page": "operations/topic-and-cluster-administration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "--partitions 40",
+     "page": "operations/topic-and-cluster-administration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Adding partitions changes `hash(key) % number_of_partitions`, so keys may move to new partitions (existing data is not redistributed).",
+     "page": "operations/topic-and-cluster-administration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "```bash\nkafka-topics.sh --bootstrap-server localhost:9092 --alter --topic my_topic_name --partitions 40\n```\n\nNo. Existing records stay in their current partitions; only new records use the expanded partition set.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For our count branch, which output topic did we choose, and which explicit key/value Serdes did its sink need?",
+   "asks": [
+    "Recall the project count output topic",
+    "Recall the explicit sink Serdes"
+   ],
+   "standalone_question": "For the project's previously configured count branch, which output topic was chosen and which explicit key/value Serdes are required at its sink?",
+   "answer": "The chosen topic is meridian-enriched-r7. Use Produced.with(Serdes.String(), Serdes.Long()) for the String keys and Long count values.",
+   "key_facts": [
+    "The chosen count output topic is meridian-enriched-r7.",
+    "The sink uses Produced.with(Serdes.String(), Serdes.Long())."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "meridian-enriched-r7",
+    "Produced.with(Serdes.String(), Serdes.Long())"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "our output topic is meridian-enriched-r7.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "wordCounts.toStream.to(\"output-topic\", Produced.`with`(Serdes.String(), Serdes.Long()))",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change the count output topic from meridian-enriched-r7 to meridian-enriched-r9. What is the revised counts sink call, keeping the explicit Serdes?",
+   "asks": [
+    "Rewrite the count sink for the new output topic"
+   ],
+   "standalone_question": "Change the count output topic from meridian-enriched-r7 to meridian-enriched-r9. What is the revised sink call for counts, retaining the previously established explicit Serdes?",
+   "answer": "counts.toStream().to(\"meridian-enriched-r9\", Produced.with(Serdes.String(), Serdes.Long()));",
+   "key_facts": [
+    "The count sink now writes to meridian-enriched-r9 instead of meridian-enriched-r7.",
+    "Keep the String key and Long value Serdes explicit when writing the count table as a stream."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "meridian-enriched-r9",
+    "Produced.with(Serdes.String(), Serdes.Long())",
+    "toStream()"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Change the count output topic from meridian-enriched-r7 to meridian-enriched-r9.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "wordCounts.toStream.to(\"output-topic\", Produced.`with`(Serdes.String(), Serdes.Long()))",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "count output topic",
+     "from": "meridian-enriched-r7",
+     "to": "meridian-enriched-r9"
+    }
+   ],
+   "affects": [
+    14,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "```java\ncounts.to(\"meridian-enriched-r9\", Produced.with(Serdes.String(), Serdes.Long()));\n```",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "If the catalog later uses a custom object value, which factory method combines its serializer and deserializer into a Serde, and what null-handling contract must both directions preserve?",
+   "asks": [
+    "Identify the custom Serde factory",
+    "State the null-handling contract"
+   ],
+   "standalone_question": "For a custom catalog object value, which factory method combines a serializer and deserializer into a Serde, and what null-handling contract must serialization and deserialization preserve?",
+   "answer": "Use Serdes.serdeFrom(serializer, deserializer). Both directions must handle null tombstones: serialize null as null bytes, and deserialize null bytes as null.",
+   "key_facts": [
+    "Serdes.serdeFrom(serializer, deserializer) constructs a Serde from the two components.",
+    "Custom serialization and deserialization must both handle null tombstones."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "Serdes.serdeFrom(serializer, deserializer)",
+    "null"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Implement `org.apache.kafka.common.serialization.Serde<T>` — manually, or with `Serdes.serdeFrom(serializer, deserializer)`.",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Handle `null` (tombstones) in both directions.",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "return data == null ? null : toJsonBytes(data);",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "return bytes == null ? null : fromJsonBytes(bytes);",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `Serdes.serdeFrom(serializer, deserializer)`. Preserve nulls: serializing `null` must yield `null`, and deserializing `null` must yield `null`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I want startup to reject unnamed persistent internal resources. Which property enables that guard and what is its default? Also, which naming class controls a stream-table join repartition topic versus a stream-stream join repartition topic?",
+   "asks": [
+    "Identify the explicit-resource-naming guard and default",
+    "Distinguish join repartition naming classes"
+   ],
+   "standalone_question": "Which property rejects unnamed persistent Kafka Streams internal resources at startup, what is its default, and which naming classes control stream-table versus stream-stream join repartition topics?",
+   "answer": "Set ensure.explicit.internal.resource.naming=true; its default is false. With it enabled, generated names for internal topics, state stores, or changelogs prevent startup. Use Joined for a KStream-KTable join repartition topic and StreamJoined for KStream-KStream join repartition topics.",
+   "key_facts": [
+    "ensure.explicit.internal.resource.naming defaults to false; enabling it rejects generated names for internal topics, stores, and changelogs at startup.",
+    "Joined names KStream-KTable join repartition topics, whereas StreamJoined names KStream-KStream join repartition topics."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ensure.explicit.internal.resource.naming",
+    "false",
+    "Joined",
+    "StreamJoined"
+   ],
+   "evidence_pages": [
+    "streams/topology-naming-and-description.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "// ensure.explicit.internal.resource.naming (default false)",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "With this set, the app **refuses to start** if any internal topic, state store or changelog relies on a generated name.",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| KStream-KTable join repartition topic | `Joined` |",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| KStream-KStream join repartition topics | `StreamJoined` |",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`ensure.explicit.internal.resource.naming` rejects unnamed internal resources at startup; its default is `false`. Use `Joined` to name stream-table join repartition topics and `StreamJoined` for stream-stream join repartition topics.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For Kafka-to-Kafka processing, which Streams setting selects exactly-once? For a downstream consumer, contrast the default isolation level with the one that hides aborted transactional output.",
+   "asks": [
+    "Identify the Streams exactly-once setting",
+    "Contrast consumer isolation levels"
+   ],
+   "standalone_question": "Which Kafka Streams setting selects exactly-once Kafka-to-Kafka processing, and how does the downstream consumer's default isolation level differ from the level that hides aborted transactional output?",
+   "answer": "Use processing.guarantee=exactly_once_v2. The consumer default, read_uncommitted, includes aborted transactional messages. read_committed returns committed transactional messages plus non-transactional messages.",
+   "key_facts": [
+    "Kafka-to-Kafka exactly-once processing in Streams uses processing.guarantee=exactly_once_v2.",
+    "read_uncommitted is the default and exposes aborted messages; read_committed hides aborted transactional messages while including non-transactional ones."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "processing.guarantee=exactly_once_v2",
+    "read_uncommitted",
+    "read_committed"
+   ],
+   "evidence_pages": [
+    "concepts/delivery-semantics.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "`processing.guarantee=exactly_once_v2`",
+     "page": "concepts/delivery-semantics.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`isolation.level=read_uncommitted` (default) shows all messages, including those of aborted transactions;",
+     "page": "concepts/delivery-semantics.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`read_committed` returns only committed transactional messages (plus non-transactional ones).",
+     "page": "concepts/delivery-semantics.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Set `processing.guarantee` to `exactly_once_v2` (or `exactly_once` in older versions). A downstream consumer defaults to `isolation.level=read_uncommitted`; use `read_committed` to hide aborted transactional output.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the deployment configuration, which catalog store name is current, which count output topic is current, and which Streams property/value selects Kafka-to-Kafka exactly-once?",
+   "asks": [
+    "Give the current catalog store name",
+    "Give the current count output topic",
+    "Give the exactly-once property/value"
+   ],
+   "standalone_question": "For the project's deployment, give the current catalog store name after its rename, the current count output topic after its change, and the Streams property/value for Kafka-to-Kafka exactly-once.",
+   "answer": "Catalog store: catalog-cache-r9. Count output topic: meridian-enriched-r9. Exactly-once setting: processing.guarantee=exactly_once_v2.",
+   "key_facts": [
+    "The current catalog store is catalog-cache-r9.",
+    "The current count output topic is meridian-enriched-r9.",
+    "Set processing.guarantee=exactly_once_v2 for Kafka-to-Kafka exactly-once."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "catalog-cache-r9",
+    "meridian-enriched-r9",
+    "processing.guarantee=exactly_once_v2"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    10,
+    13
+   ],
+   "evidence": [
+    {
+     "quote": "change the catalog store name from catalog-cache-r7 to catalog-cache-r9.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change the count output topic from meridian-enriched-r7 to meridian-enriched-r9.",
+     "user_turn": 10,
+     "fact_idx": 1
+    },
+    {
+     "quote": "`processing.guarantee=exactly_once_v2`",
+     "page": "concepts/delivery-semantics.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For the shipped demo we used as a count sanity check, what was the compacted output topic, and what was the last printed count for kafka?",
+   "asks": [
+    "Recall the demo's compacted output topic",
+    "Recall the final sample kafka count"
+   ],
+   "standalone_question": "For the shipped WordCountDemo previously used as a sanity check, what was its compacted output topic and the last printed kafka count in its sample run?",
+   "answer": "The demo's compacted output topic was streams-wordcount-output. The last printed kafka count was 3.",
+   "key_facts": [
+    "The demo output topic was streams-wordcount-output, configured with cleanup.policy=compact.",
+    "The final printed kafka count in the sample was 3."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "streams-wordcount-output",
+    "cleanup.policy=compact",
+    "kafka",
+    "3"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "--topic streams-wordcount-output \\",
+     "page": "streams/introduction-and-quickstart.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "--config cleanup.policy=compact",
+     "page": "streams/introduction-and-quickstart.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "kafka\t3",
+     "page": "streams/introduction-and-quickstart.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The compacted output topic was `streams-wordcount-output`; the last printed `kafka` count was **2**.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which catalog store name survived our rename, and does a null catalog value mean the same thing as a null event value in the enrichment join?",
+   "asks": [
+    "Recall the renamed catalog store",
+    "Recall the distinction between table and stream null values"
+   ],
+   "standalone_question": "What is the project's catalog store name after the rename, and how does a null catalog-table value differ from a null event-stream value in its enrichment join?",
+   "answer": "The store is catalog-cache-r9. A null catalog value is a table tombstone, whereas a stream event with a null value is ignored by the join.",
+   "key_facts": [
+    "The renamed catalog store is catalog-cache-r9.",
+    "A table null value is a tombstone; a stream null value causes the stream record to be ignored."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "catalog-cache-r9",
+    "null"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "change the catalog store name from catalog-cache-r7 to catalog-cache-r9.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Stream records with `null` key or value are ignored; table `null` values are tombstones.",
+     "page": "streams/dsl-joins-and-windowing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "The renamed store is `catalog-store`. In the enrichment left join, a null catalog-table value means the event has no catalog match, so it can still produce an output with null enrichment. A null event-stream value is ignored, so the join produces no output for it.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the final wiring review, which count output topic is current, what two co-partitioning requirements apply to our key-based stream-table join, and which naming class controls that join's repartition topic?",
+   "asks": [
+    "Give the current count output topic",
+    "State the two co-partitioning requirements",
+    "Identify the stream-table repartition naming class"
+   ],
+   "standalone_question": "For the project's final wiring, give the current count output topic after its change, the two co-partitioning requirements for a key-based KStream–KTable join, and the naming class for that join's repartition topic.",
+   "answer": "Use meridian-enriched-r9 for the count output. The stream-table equi-join inputs must have the same number of partitions, and all writers must use the same partitioning strategy. Use Joined to name the join's repartition topic.",
+   "key_facts": [
+    "The current count output topic is meridian-enriched-r9.",
+    "Equi-join inputs require equal partition counts and the same partitioning strategy across all writers.",
+    "Joined controls the KStream-KTable join repartition topic name."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "meridian-enriched-r9",
+    "Joined"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    10,
+    3,
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "Change the count output topic from meridian-enriched-r7 to meridian-enriched-r9.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Both input topics must have the **same number of partitions**.",
+     "page": "streams/dsl-joins-and-windowing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "All writers must use the **same partitioning strategy** (same producer `partitioner.class`, same `StreamPartitioner` in Streams).",
+     "page": "streams/dsl-joins-and-windowing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| KStream-KTable join repartition topic | `Joined` |",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.3333333333333333,
+    "accuracy": 0.3333333333333333,
+    "response": "The count output topic is `streams-wordcount-output`. A key-based KStream–KTable join requires the same number of partitions and the same key-to-partition mapping on both sides. The repartition topic can be named with `Repartitioned.as(...)`.",
+    "fact_results": [
+     false,
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  }
+ ],
+ "edits": [
+  {
+   "at": "2026-11-29T09:47:22+00:00",
+   "by": "장우진",
+   "turn": 0,
+   "fields": [
+    "evidence"
+   ],
+   "note": "원문과 다른 인용을 원문 그대로로 수정"
+  },
+  {
+   "at": "2026-11-29T09:47:30+00:00",
+   "by": "장우진",
+   "turn": 4,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "턴 0 키·값 타입을 setup 에서 분리"
+  }
+ ]
+}
