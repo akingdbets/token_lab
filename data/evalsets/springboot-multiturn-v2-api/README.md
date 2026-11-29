@@ -1,11 +1,13 @@
-# Spring Boot multiturn-v2: actual API generation drafts
+# Spring Boot multiturn-v2: API evaluation candidate (draft)
 
-20 scenarios, 382 turns, 826 key facts (105 setup / 721 main), all `draft`.
+Current corrected candidate: **20 scenarios, 382 turns, 841 key facts (105 setup / 736 main)**, all `draft`. The API-generated baseline at `cbd9caf7f41d71a38debe60ef03eb33ee9994552` had 826 facts. Offline minimal corrections added 15 independent document facts; questions, answers, turn protocol, bundle attachments/dependencies, entities and generation metadata remain unchanged. One explicitly documented alternative was added.
 
-Generated through the existing `src/multiturn/scenario_gen.py` CLI and real Answer API calls requesting `gpt-6.1-sol`. The actual response model field was `gpt-6.1-sol`; an underlying immutable snapshot ID is unavailable. The v3 prompt differs only in domain/language examples. No Codex CLI backend was used.
+Generated through the existing `src/multiturn/scenario_gen.py` CLI and actual Answer API calls requesting `gpt-6.1-sol`. The response model field was `gpt-6.1-sol`; an immutable underlying snapshot ID is unavailable. Original requests/responses and generation history were not rewritten.
 
-**Not a final approved evaluation set.** All schema checks pass, but 9 grounding errors remain across 6 scenarios. Additional semantic scoring issues include document property knowledge embedded in user/setup facts. No generated questions, answers, facts, citations, or dependencies were manually edited to force validation to pass. Closed-book was explicitly held by the user; Replay was not run.
+**Not final-approved.** Schema checks pass, but **8 grounding errors remain across 5 scenarios** under the unchanged rules. One of the original 9 errors was corrected by restoring a literal Markdown escape. Remaining YAML identifier representation, document access and same-section protocol issues need explicit design/review decisions; identifiers were not deleted and validators were not relaxed to manufacture a pass. Other scoring-scope issues remain in the review report. Closed-book, Judge, Replay and any additional API calls were not run during corrections.
 
-The previous Codex-generated 20-scenario/381-turn candidate remains unchanged in `../springboot-multiturn-v2/` with its audit/review history.
+Use the [current correction report](../../../docs/experiments/springboot_multiturn_v2/api_corrections/REPORT.md), [current validation](../../../docs/experiments/springboot_multiturn_v2/api_corrections/validation.json), and [current human review page](../../../docs/experiments/springboot_multiturn_v2/api_corrections/human_review.html). Human verdicts start blank in a separate revision namespace.
 
-See [the full report](../../../docs/experiments/springboot_multiturn_v2/api_regeneration/REPORT.md), [validation](../../../docs/experiments/springboot_multiturn_v2/api_regeneration/validation.json), and [human review page](../../../docs/experiments/springboot_multiturn_v2/api_regeneration/human_review.html). The review page starts with blank human verdicts. Raw API requests/responses are preserved locally under ignored `results/` paths indexed by the report's artifact manifest.
+The [API generation report](../../../docs/experiments/springboot_multiturn_v2/api_regeneration/REPORT.md) and its validation/output-integrity records are frozen historical evidence for the original commit, not the corrected files. See `api_corrections/changes.json` for every before/after edit.
+
+The previous Codex-generated 20-scenario/381-turn candidate remains unchanged in `../springboot-multiturn-v2/` with its separate audit/review history. It is not mixed into this candidate.
