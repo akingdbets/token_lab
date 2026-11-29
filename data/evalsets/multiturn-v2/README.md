@@ -40,7 +40,9 @@
 > 지시문 앞에 "The question is about FastAPI." 를 붙여 다시 쟀다 (`closed_book_v2.py --kinds knowledge --domain FastAPI`,
 > 턴 필드 `closed_book_knowledge.knowledge_prompt`). knowledge 172/381 (45%) → **201/381 (53%)**, UNKNOWN 104 → 67,
 > 새로 맞힘 41, 못 맞히게 됨 12. grounded (18/381, 5%) 는 답변 지시문에 도메인이 있어 다시 재지 않았다.
-> update 턴의 setup 혼합 분리 기준은 아직 다시 확인하지 않았다. 점검 항목은 `docs/experiments/multiturn_v2/DESIGN.md` 9절 2026-11-29.
+> update 턴의 setup 혼합 분리 기준은 아직 다시 확인하지 않았다.
+> 정식 실험 run `results/runs/mt_20261128-173341` 은 이 재측정 **전** 파일(커밋 `11280c1` 이전, main 의 11-28 확정본)로 돌렸다.
+> 재측정으로 JSON 의 `scenario_hash` 가 바뀌었다 (바뀐 것은 `closed_book_knowledge` 필드뿐). 같은 run 을 재현할 때는 그 이전 파일을 쓴다 (`docs/experiments/FROZEN_SET.md` 0절). 점검 항목은 `docs/experiments/multiturn_v2/DESIGN.md` 9절 2026-11-29.
 
 생성 단계의 재요청은 스키마·규칙 위반(형식 오류)일 때 1회만 한다. 정답률을 보고 다시 생성하지 않는다.
 

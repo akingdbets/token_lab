@@ -13,6 +13,7 @@ $env:OPENWIKI_DIR = "data/openwiki/duckdb-en"; python src/multiturn/scenario_gen
 
 - 생성 모델: gpt-6.1-sol, 추론 서버 기본값, 출력 한도 40,000. 형식 오류가 있으면 1회 다시 요청한다 (9개가 재요청 뒤 통과).
 - 프롬프트: `src/prompts/mt_scenario_gen_v3_duckdb.md`. FastAPI 의 `mt_scenario_gen_v3` 와 글자 그대로 같고 도메인을 가리키는 두 줄만 바꿨다.
+  도메인 줄만 바꾼 판은 `docs/experiments/FROZEN_SET.md` "도메인 판 지시문" 에서 허용한다 (2026-11-29 결정).
 - 묶음: `docs/experiments/duckdb_multiturn_v2/bundles.json`. 시나리오당 7~8페이지, 문서 17.1k~20.0k 토큰. 본문 54페이지를 모두 쓰고 한 페이지는 최대 5개 묶음에 들어간다.
 - 생성 비용 $4.24 (20개). 요청·응답 원문은 `results/scenario_gen/<run_id>/` (git 제외).
 
@@ -45,7 +46,7 @@ $env:OPENWIKI_DIR = "data/openwiki/duckdb-en"; python src/multiturn/scenario_gen
 
 ## 검수 기록 (2026-11-29, 1차 전수)
 
-- 1차 판정은 Claude 가 367턴 전부를 원문과 대조해 채웠다 (`review.reviewer` = "Claude 1차 (사람 확인 전)"). 사람 확인이 남았다.
+- 1차 판정은 Claude 가 367턴 전부를 원문과 대조해 채웠다 (`review.reviewer` = "Claude 1차 (사람 확인 전)"). 사람 확인 결과는 `review.human_check` (아래 "사람 확인").
 - 결과: OK 345, 수정 필요 22 (모두 반영, 시나리오 `edits` 에 기록). 문서 사실 오류는 없었다.
   22 중 3 (02 턴 4, 09 턴 11, 17 턴 7) 은 사람 확인 중에 OK 에서 바꿨다 (아래 세 번째 표).
 - 1단계, 검수 대상 72턴 (`review_targets.py`, 메모 `[1차]`): 대안 판정 2, 남은 의심 31 (간접 의존, 기억 답, 짧은 인용, 근거 확인 실패),
@@ -87,13 +88,13 @@ $env:OPENWIKI_DIR = "data/openwiki/duckdb-en"; python src/multiturn/scenario_gen
 
 ## 사람 확인 (2026-11-29, ungdeong)
 
-- 대상: 수정 필요 22턴 전부 (대화로 묶음별 확인)와 판단 확인 턴. 22턴 모두 수정 확정 (`review.human_check`).
+- 대상: 367턴 전부. 수정 필요 22턴은 대화로 묶음별 확인해 모두 수정 확정, 나머지 OK 턴은 검수 시트로 확인해 OK 유지 (`review.human_check`).
 - 판단 확인:
   - 18 턴 11 (recall 인데 문서 사실만 묻고 사전 지식으로 풀림): 그대로 둔다. 모델 성능을 보고 문항을 바꾸지 않는 원칙대로 분석에서 따로 집계.
   - 15 턴 0·4 (프레임 문법이 setup 에만 있음): 그대로 둔다. 질문의 핵심인 RANGE 는 doc 항목이 채점하고, INTERVAL 프레임 문법은 그대로 인용할 원문 줄이 없다.
   - 17 턴 7: 재채점 결과로 수정 (위 표).
 - 사이드 세션 검토에서 나온 지적 두 가지 (knowledge 도메인 줄, update 턴 setup 분리 기준) 를 반영했다.
-- 나머지 OK 345턴 중 판단 확인 외의 턴은 Claude 1차 판정 그대로다 (사람이 턴마다 보지는 않음).
+- 나머지 OK 턴도 사람이 확인했다 (판정 바뀐 턴 없음).
 
 ## 채점 한계
 

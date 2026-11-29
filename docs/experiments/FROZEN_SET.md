@@ -6,6 +6,11 @@ FastAPI 실험(멀티턴 v2)을 마치고, 다른 도메인에 **설정을 바�
 - 동결 기준 코드: 브랜치 `feature/multiturn-v2-combos`, 커밋 `6355dfa` (압축기·채점·실행 코드). 이 문서를 넣은 커밋은 그 다음 커밋이다.
 - 근거 결과: [1단계](../results/multiturn_v2_stage1.md), [2단계](../results/multiturn_v2_stage2.md), [조합](../results/multiturn_v2_combos.md),
   run `results/runs/mt_20261128-173341` (FastAPI 20개 시나리오, 381턴).
+  - 이 run 은 knowledge 재측정 **전** 시나리오 파일(main 의 2026-11-28 확정본, 커밋 `11280c1` 이전)로 돌렸다.
+    2026-11-29 에 `closed_book_knowledge` 를 도메인 줄로 다시 재서 FastAPI JSON 20개의 `scenario_hash` 가 바뀌었다
+    (run `summary.json` config.scenarios 의 해시와 지금 파일 0/20 일치, 재측정 전 파일과 20/20 일치). 바뀐 것은 `closed_book_knowledge` 필드뿐이고
+    질문·정답·key_fact 는 그대로다. 지금 파일로 다시 돌리면 replay 의 `reference_key` 가 달라 기준 궤적을 새로 만든다
+    (응답 캐시가 있으면 같은 답을 캐시에서 받고, 없으면 API 를 다시 부른다). 같은 run 을 재현하려면 `git show 11280c1~1:data/evalsets/multiturn-v2/<파일>` 의 파일을 쓴다.
 
 ## 1. 최종 압축기 집합
 
@@ -58,7 +63,7 @@ FastAPI 실험(멀티턴 v2)을 마치고, 다른 도메인에 **설정을 바�
 | 항목 | 값 |
 |---|---|
 | 답변 | gpt-6-luna, reasoning_effort = 서버 기본값, temperature = 서버 기본값, 출력 한도 4096 |
-| 답변 지시문 | `src/prompts/mt_answer_v2.md` (sha256 앞 12자리 `79e1fbab96c5`) |
+| 답변 지시문 | `src/prompts/mt_answer_v2.md` (sha256 앞 12자리 `79e1fbab96c5`). 다른 도메인은 도메인 이름만 바꾼 판을 쓴다 (아래 "도메인 판 지시문") |
 | 요약 (summary_keep_user) | gpt-6-luna, reasoning_effort = 서버 기본값, 출력 한도 16384, 출력 한도 도달 시 3번까지 재시도 |
 | 요약 지시문 | `src/prompts/compact_summary_v1.md` (`e4f153d1be4f`) |
 | 채점 | deepseek-flash, `fact_judge_v3` (`src/prompts/fact_judge_v3.md`, `cab5ba9a1c7b`), per_fact, key_fact 별 accept_alternatives |
@@ -118,15 +123,28 @@ FastAPI 와 같은 방법으로 만들고 같은 검사를 통과해야 결과�
 
 | 항목 | 요건 |
 |---|---|
-| 생성 | `src/multiturn/scenario_gen.py`, 생성 모델 gpt-6.1-sol, 지시문 `src/prompts/mt_scenario_gen_v3.md` (`7e637f26a462`). 형식 오류일 때만 1회 재요청, 정답률을 보고 다시 생성하지 않음 |
+| 생성 | `src/multiturn/scenario_gen.py`, 생성 모델 gpt-6.1-sol, 지시문 `src/prompts/mt_scenario_gen_v3.md` (`7e637f26a462`) 또는 그 도메인 판 (아래 "도메인 판 지시문"). 형식 오류일 때만 1회 재요청, 정답률을 보고 다시 생성하지 않음 |
 | 구조 | 스키마 v2 (`scenario_v2.validate_scenario_v2`): 시나리오당 19턴 안팎, 턴 유형 6종 (FastAPI: new 8 / followup 2 / recall 3 / update 2 / same_doc_new_topic 2 / synthesis 2), key_fact 출처 doc·user (recall·synthesis 의 user 30~50%), update 턴의 changes·affects |
 | 누출 검사 | standalone_question 에 원래 질문에 없던 key_entity 가 있으면 오류 (검사기 + 생성 지시문) |
 | 근거 검사 | `scenario_v2.check_grounding_v2`: 인용문·key_entity 가 원문(문서 또는 사용자 발화)에 있음, 대안 답(accept_alternatives)의 근거(alt_evidence) 인용 확인 |
-| closed-book | `closed_book_v2.py`: knowledge (문서 없이 사전 지식으로 맞히는지) 와 grounded (실험 답변 지시문으로 문서·기록 없이 정답을 내는지). 제외하지 않고 표시만 (grounded 에서 기억으로 답한 턴은 `review.flags = grounded_memory`) |
+| closed-book | `closed_book_v2.py`: knowledge (문서 없이 사전 지식으로 맞히는지) 와 grounded (실험 답변 지시문으로 문서·기록 없이 정답을 내는지). 제외하지 않고 표시만 (grounded 에서 기억으로 답한 턴은 `review.flags = grounded_memory`). **knowledge 는 지시문 앞에 `The question is about <도메인>.` 한 줄을 붙여 잰다** (`--domain <도메인>`, 2026-11-29 추가). standalone_question 대부분에 도메인 이름이 없어, 이 줄이 없으면 다른 시스템 기준으로 답해 낮게 잰다. 쓴 지시문은 턴 필드 `closed_book_knowledge.knowledge_prompt` 에 남는다. FastAPI 45% → 53%, DuckDB 32% → 38% (재측정) |
 | setup 분리 | 같은 턴 사용자 발화에 답이 그대로 있는 설정 확인 항목은 `fact_meta.tags = setup` 으로 분리 (주 정확도에서 뺌) |
 | 사람 검토 | 검수 시트 (`src/multiturn/review_sheet.py`, `docs/review/`) 로 전 턴 검토, 제외 사유는 세 가지뿐 (근거 확인 실패, 사람 검수 제외, closed-book 은 표시만) |
 | 묶음 겹침 | FastAPI 수준: 시나리오 사이 같은 질문 **0%** (381턴 중 0), 같은 페이지 재사용 최대 7회·평균 3.5회 (50페이지), 시나리오 쌍의 페이지 Jaccard 평균 0.09·최대 0.46 (190쌍 중 127쌍이 1페이지 이상 공유) |
 | 규모 | 20개 시나리오 × 약 19턴 (비용·시간 추정의 전제) |
+
+### 도메인 판 지시문 (2026-11-29 허용)
+
+생성 지시문과 답변 지시문은 FastAPI 를 이름으로 적고 있다. 다른 도메인은 **도메인을 가리키는 줄만** 바꾼 판을 쓴다.
+규칙·스키마·구조·NOT FOUND 규칙 등 나머지는 글자 그대로 같아야 한다 (파일 머리말 주석은 prompt.py 가 읽지 않는다).
+판 이름은 `<원래 버전>_<도메인>` 으로 하고, 바꾼 줄을 파일 머리말에 적는다.
+
+| 도메인 | 지시문 | 파일 (sha256 앞 12자리) | 바꾼 줄 |
+|---|---|---|---|
+| DuckDB | 생성 | `mt_scenario_gen_v3_duckdb.md` (`206a6de01dcb`) | "builds something with FastAPI" → DuckDB, 일반 지식 예시 "FastAPI/HTTP knowledge (404, Depends)" → "SQL/DuckDB knowledge (primary key, SELECT)" |
+| DuckDB | 답변 | `mt_answer_v2_duckdb.md` (`4f17cc943a74`) | system 첫 줄 "questions about FastAPI" → DuckDB |
+
+replay 는 `--prompt v2_duckdb`, closed-book grounded 는 `--answer-prompt v2_duckdb` 로 같은 판을 쓴다.
 
 ## 4. 도메인 실행 1회 예상 비용·시간 (FastAPI 실측 기반)
 
