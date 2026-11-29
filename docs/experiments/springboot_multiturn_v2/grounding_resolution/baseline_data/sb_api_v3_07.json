@@ -1,0 +1,1281 @@
+{
+ "schema_version": 2,
+ "scenario_id": "sb_api_v3_07",
+ "title": "Custom error routes and shutdown grace periods",
+ "topic": "Servlet error pages and application shutdown",
+ "status": "draft",
+ "bundle": [
+  "web/error-handling.md",
+  "web/embedded-server-customization.md",
+  "web/graceful-shutdown.md",
+  "web/controllers-and-routing.md",
+  "web/mvc-auto-configuration.md",
+  "security/web-security.md",
+  "web/static-content.md",
+  "web/content-negotiation.md",
+  "configuration/profiles.md",
+  "configuration/config-files.md",
+  "using/running-applications.md",
+  "deployment/dockerfiles.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_springboot_api_v3",
+   "66bb34953844"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-143805_sb_api_v3_07",
+  "attempts": 1,
+  "created_at": "2026-11-29T14:41:01",
+  "prompt_sha256": "66bb349538449f2617714389fdb5d9c11c760f7db23eea1ed1b0003f16e5d3dd",
+  "bundles_sha256": "9e442e34db4cece21f72839d626d8691d9a9a752efe2e84f9855b136cf1de413"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm building a servlet application as an executable jar. Where should I put a static 404 error page, and what is the FreeMarker filename and location for all 5xx errors?",
+   "asks": [
+    "Static 404 error page location",
+    "FreeMarker 5xx error template location"
+   ],
+   "standalone_question": "For a servlet application packaged as an executable jar, where should a static 404 error page go, and what is the FreeMarker filename and location for all 5xx errors?",
+   "answer": "Put the static page at `src/main/resources/public/error/404.html`. Put the FreeMarker template at `src/main/resources/templates/error/5xx.ftlh`.",
+   "key_facts": [
+    "The static 404 example uses src/main/resources/public/error/404.html.",
+    "The FreeMarker series-mask example uses src/main/resources/templates/error/5xx.ftlh."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "range",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "public",
+    "404.html",
+    "templates",
+    "5xx.ftlh"
+   ],
+   "evidence_pages": [
+    "web/error-handling.md",
+    "web/static-content.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "For example, to map `404` to a static HTML file, your directory structure would be as follows:",
+     "page": "web/error-handling.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "             |   +- 404.html",
+     "page": "web/error-handling.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "To map all `5xx` errors by using a FreeMarker template, your directory structure would be as follows:",
+     "page": "web/error-handling.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "             |   +- 5xx.ftlh",
+     "page": "web/error-handling.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For shutdown testing, our grace period will be 37s. How do I configure that timeout, and why might stopping the application in my IDE still terminate requests immediately?",
+   "asks": [
+    "Configure the chosen shutdown timeout",
+    "Explain immediate IDE termination"
+   ],
+   "standalone_question": "For a Spring Boot application's shutdown test with a grace period of 37s, how is that timeout configured, and why might stopping it in an IDE still terminate requests immediately?",
+   "answer": "Set `spring.lifecycle.timeout-per-shutdown-phase=37s`. An IDE stop may be immediate rather than graceful if the IDE does not send a proper `SIGTERM` signal.",
+   "key_facts": [
+    "The project's chosen grace period is 37s.",
+    "spring.lifecycle.timeout-per-shutdown-phase configures the shutdown timeout.",
+    "IDE shutdown may be immediate if it does not send a proper SIGTERM signal."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "37s",
+    "spring.lifecycle.timeout-per-shutdown-phase",
+    "SIGTERM"
+   ],
+   "evidence_pages": [
+    "web/graceful-shutdown.md",
+    "using/running-applications.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "For shutdown testing, our grace period will be 37s.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "To configure the timeout period, configure the `spring.lifecycle.timeout-per-shutdown-phase` property, as shown in the following example:",
+     "page": "web/graceful-shutdown.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Shutdown in your IDE may be immediate rather than graceful if it does not send a proper `SIGTERM` signal.",
+     "page": "web/graceful-shutdown.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For that packaged-process shutdown test, what is the sample java -jar launch command, and at what stage of context closure does graceful shutdown run?",
+   "asks": [
+    "Sample packaged application launch command",
+    "Graceful shutdown lifecycle stage"
+   ],
+   "standalone_question": "For a packaged Spring Boot application shutdown test, what is the sample java -jar launch command, and at what stage of application context closure does graceful shutdown run?",
+   "answer": "The sample command is `java -jar target/myapplication-0.0.1-SNAPSHOT.jar`. Graceful shutdown runs as part of closing the application context, in the earliest phase of stopping `SmartLifecycle` beans.",
+   "key_facts": [
+    "The packaged application example runs java -jar target/myapplication-0.0.1-SNAPSHOT.jar.",
+    "Graceful shutdown occurs during application context closure in the earliest phase of stopping SmartLifecycle beans."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "target/myapplication-0.0.1-SNAPSHOT.jar",
+    "SmartLifecycle"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "$ java -jar target/myapplication-0.0.1-SNAPSHOT.jar",
+     "page": "using/running-applications.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "It occurs as part of closing the application context and is performed in the earliest phase of stopping `SmartLifecycle` beans.",
+     "page": "web/graceful-shutdown.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our custom error route will be /fault-harbor. Which property sets that location, and which configuration-location property lets deployment overrides supplement rather than replace the normal search locations?",
+   "asks": [
+    "Configure the chosen error route",
+    "Supplement default configuration locations"
+   ],
+   "standalone_question": "For a Spring Boot servlet application whose custom error route will be /fault-harbor, which property sets that location, and which configuration-location property supplements rather than replaces the normal search locations?",
+   "answer": "Use `spring.web.error.path=/fault-harbor`. Use `spring.config.additional-location` to add deployment configuration locations while retaining the defaults; properties from those additional locations can override default-location properties.",
+   "key_facts": [
+    "The project's custom error route is /fault-harbor.",
+    "spring.web.error.path selects the error page location.",
+    "spring.config.additional-location adds locations rather than replacing the defaults."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/fault-harbor",
+    "spring.web.error.path",
+    "spring.config.additional-location"
+   ],
+   "evidence_pages": [
+    "web/embedded-server-customization.md",
+    "configuration/config-files.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our custom error route will be /fault-harbor.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Error management: Location of the error page (`spring.web.error.path`) and so on.",
+     "page": "web/embedded-server-customization.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "If you prefer to add additional locations, rather than replacing them, you can use `spring.config.additional-location`.",
+     "page": "configuration/config-files.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change our shutdown grace period from 37s to 53s. What property assignment should replace the old timeout?",
+   "asks": [
+    "Replace the shutdown timeout assignment"
+   ],
+   "standalone_question": "Change a Spring Boot application's shutdown grace period from 37s to 53s. What property assignment should replace the old timeout?",
+   "answer": "spring.lifecycle.timeout-per-shutdown-phase=53s",
+   "key_facts": [
+    "The project's shutdown grace period is now 53s.",
+    "The replacement assignment uses spring.lifecycle.timeout-per-shutdown-phase."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "53s",
+    "spring.lifecycle.timeout-per-shutdown-phase"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Change our shutdown grace period from 37s to 53s.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "To configure the timeout period, configure the `spring.lifecycle.timeout-per-shutdown-phase` property, as shown in the following example:",
+     "page": "web/graceful-shutdown.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Project shutdown grace period",
+     "from": "37s",
+     "to": "53s"
+    }
+   ],
+   "affects": [
+    13,
+    18
+   ],
+   "source_turn": null,
+   "recall_distance": 3
+  },
+  {
+   "turn": 5,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For the MVC side of the error-handling application, what class-level base route does the sample user REST controller use, and how can I add MVC customizations without losing Boot's MVC customizations?",
+   "asks": [
+    "Sample user controller base route",
+    "Retain Boot MVC customizations"
+   ],
+   "standalone_question": "In a Spring Boot MVC application, what class-level base route does the sample user REST controller use, and how can additional MVC customizations retain Boot's MVC customizations?",
+   "answer": "The sample controller uses `@RequestMapping(\"/users\")`. Add an `@Configuration` class implementing `WebMvcConfigurer`, without `@EnableWebMvc`, to retain Boot's MVC customizations.",
+   "key_facts": [
+    "The sample user REST controller has the class-level route /users.",
+    "A WebMvcConfigurer configuration must omit @EnableWebMvc to retain Boot's MVC customizations."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/users",
+    "WebMvcConfigurer",
+    "@EnableWebMvc"
+   ],
+   "evidence_pages": [
+    "web/controllers-and-routing.md",
+    "web/mvc-auto-configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "@RequestMapping(\"/users\")",
+     "page": "web/controllers-and-routing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "you can add your own `@Configuration` class of type `WebMvcConfigurer` but **without** `@EnableWebMvc`.",
+     "page": "web/mvc-auto-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 6,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "If I use the functional variant alongside those controllers, what is the sample named JSON request predicate, and can separate router beans be ordered for precedence?",
+   "asks": [
+    "Sample functional JSON predicate",
+    "Router bean precedence support"
+   ],
+   "standalone_question": "When using Spring MVC's functional routing variant alongside controllers, what is the sample named JSON request predicate, and can separate router beans be ordered for precedence?",
+   "answer": "The sample defines `private static final RequestPredicate ACCEPT_JSON = accept(MediaType.APPLICATION_JSON);`. Yes: multiple `RouterFunction` beans can be defined, and the beans can be ordered to apply precedence.",
+   "key_facts": [
+    "The sample predicate is ACCEPT_JSON = accept(MediaType.APPLICATION_JSON).",
+    "RouterFunction beans can be ordered when precedence is needed."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "ACCEPT_JSON",
+    "MediaType.APPLICATION_JSON",
+    "RouterFunction"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "private static final RequestPredicate ACCEPT_JSON = accept(MediaType.APPLICATION_JSON);",
+     "page": "web/controllers-and-routing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Beans can be ordered if you need to apply a precedence.",
+     "page": "web/controllers-and-routing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "A separate servlet module has no MVC DispatcherServlet. What registrar and BAD_REQUEST target does the non-MVC error registration example use, and what dispatcher requirement applies if a filter handles that target?",
+   "asks": [
+    "Non-MVC error registrar and example mapping",
+    "Target filter dispatcher requirement"
+   ],
+   "standalone_question": "For a servlet module without an MVC DispatcherServlet, what registrar and BAD_REQUEST target does the non-MVC error registration example use, and what dispatcher requirement applies if a filter handles the target?",
+   "answer": "Use `ErrorPageRegistrar`; the example registers `new ErrorPage(HttpStatus.BAD_REQUEST, \"/400\")`. A filter handling the target must explicitly include the `ERROR` dispatcher type, which the default `FilterRegistrationBean` does not include.",
+   "key_facts": [
+    "The non-MVC example uses ErrorPageRegistrar to map HttpStatus.BAD_REQUEST to /400.",
+    "A filter handling an error-page target must explicitly include ERROR because FilterRegistrationBean does not include it by default."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ErrorPageRegistrar",
+    "HttpStatus.BAD_REQUEST",
+    "/400",
+    "ERROR",
+    "FilterRegistrationBean"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "For applications that do not use Spring MVC, you can use the `ErrorPageRegistrar` interface to directly register `ErrorPage` instances.",
+     "page": "web/error-handling.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "registry.addErrorPages(new ErrorPage(HttpStatus.BAD_REQUEST, \"/400\"));",
+     "page": "web/error-handling.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "then the `Filter` has to be explicitly registered as an `ERROR` dispatcher, as shown in the following example:",
+     "page": "web/error-handling.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Note that the default `FilterRegistrationBean` does not include the `ERROR` dispatcher type.",
+     "page": "web/error-handling.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "With Spring Security on the classpath, is Boot's error endpoint secured by default too, and what single username is created by default?",
+   "asks": [
+    "Default security of the error endpoint",
+    "Default generated user's username"
+   ],
+   "standalone_question": "With Spring Security on the classpath of a Spring Boot web application, is Boot's error endpoint secured by default, and what single username is created by default?",
+   "answer": "Yes, the default security includes `/error`. The default single user's username is `user`.",
+   "key_facts": [
+    "Default web security includes Spring Boot's /error endpoint.",
+    "The default single user's username is user."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/error",
+    "user"
+   ],
+   "evidence_pages": [
+    "security/web-security.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "This includes securing Spring Boot’s `/error` endpoint.",
+     "page": "security/web-security.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The user name is `user`, and the password is random and is printed at WARN level when the application starts, as shown in the following example:",
+     "page": "security/web-security.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which custom error route did we choose for this project, and which property selects it?",
+   "asks": [
+    "Recall the project's custom error route",
+    "Recall the error location property"
+   ],
+   "standalone_question": "For the Spring Boot servlet project, what custom error route did the team choose earlier, and which property selects that route?",
+   "answer": "The chosen route is `/fault-harbor`, configured with `spring.web.error.path=/fault-harbor`.",
+   "key_facts": [
+    "The project's chosen error route is /fault-harbor.",
+    "spring.web.error.path selects the error location."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "/fault-harbor",
+    "spring.web.error.path"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Our custom error route will be /fault-harbor.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Error management: Location of the error page (`spring.web.error.path`) and so on.",
+     "page": "web/embedded-server-customization.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 6
+  },
+  {
+   "turn": 10,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "We'll call our deployment-test profile drain-canary. What command-line switch activates it when launching an executable jar, and which member profiles does the production group example activate?",
+   "asks": [
+    "Activate the chosen deployment-test profile",
+    "Identify the production group's example members"
+   ],
+   "standalone_question": "For a Spring Boot executable jar whose deployment-test profile is called drain-canary, what command-line switch activates it, and which member profiles does the production group example activate?",
+   "answer": "Launch with `--spring.profiles.active=drain-canary`. The example `production` group activates the member profiles `proddb` and `prodmq`, as well as `production` itself.",
+   "key_facts": [
+    "The project's deployment-test profile is drain-canary.",
+    "The command-line activation switch uses --spring.profiles.active.",
+    "The production group example includes proddb and prodmq."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "drain-canary",
+    "--spring.profiles.active",
+    "production",
+    "proddb",
+    "prodmq"
+   ],
+   "evidence_pages": [
+    "configuration/profiles.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "We'll call our deployment-test profile drain-canary.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "You could also specify it on the command line by using the following switch: `--spring.profiles.active=dev,hsqldb`.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Our application can now be started using `--spring.profiles.active=production` to activate the `production`, `proddb` and `prodmq` profiles in one hit.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Rename our custom error route from /fault-harbor to /fault-quay. What property assignment should I use now?",
+   "asks": [
+    "Replace the custom error route assignment"
+   ],
+   "standalone_question": "Rename a Spring Boot servlet application's custom error route from /fault-harbor to /fault-quay. What property assignment selects the new route?",
+   "answer": "spring.web.error.path=/fault-quay",
+   "key_facts": [
+    "The project's custom error route is now /fault-quay.",
+    "The route assignment uses spring.web.error.path."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "/fault-quay",
+    "spring.web.error.path"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Rename our custom error route from /fault-harbor to /fault-quay.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Error management: Location of the error page (`spring.web.error.path`) and so on.",
+     "page": "web/embedded-server-customization.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Project custom error route",
+     "from": "/fault-harbor",
+     "to": "/fault-quay"
+    }
+   ],
+   "affects": [
+    13,
+    16
+   ],
+   "source_turn": null,
+   "recall_distance": 8
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm packaging the servlet application into a layered container image. What Java command extracts the layers into the example destination, and what is the basic runtime ENTRYPOINT without AOT cache or CDS?",
+   "asks": [
+    "Layer extraction command",
+    "Basic runtime entrypoint"
+   ],
+   "standalone_question": "When packaging a Spring Boot servlet application into a layered container image, what Java command extracts the layers into the example destination, and what is the basic runtime ENTRYPOINT without AOT cache or CDS?",
+   "answer": "```dockerfile\nRUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted\nENTRYPOINT [\"java\", \"-jar\", \"application.jar\"]\n```",
+   "key_facts": [
+    "The example extracts layers with java -Djarmode=tools -jar application.jar extract --layers --destination extracted.",
+    "The basic runtime entrypoint is [\"java\", \"-jar\", \"application.jar\"]."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "-Djarmode=tools",
+    "extract --layers --destination extracted",
+    "ENTRYPOINT [\"java\", \"-jar\", \"application.jar\"]"
+   ],
+   "evidence_pages": [
+    "deployment/dockerfiles.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted",
+     "page": "deployment/dockerfiles.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "ENTRYPOINT [\"java\", \"-jar\", \"application.jar\"]",
+     "page": "deployment/dockerfiles.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the deployment test, which custom error route are we using now, what shutdown grace period are we using now, and where does the static 404 error page belong in the jar project?",
+   "asks": [
+    "Current custom error route",
+    "Current shutdown grace period",
+    "Static 404 error page location"
+   ],
+   "standalone_question": "For the Spring Boot servlet deployment test, what is the team's current custom error route, what is its current shutdown grace period, and where does the static 404 error page belong in the jar project?",
+   "answer": "The current route is `/fault-quay`; the current grace period is `53s`; the static page belongs at `src/main/resources/public/error/404.html`.",
+   "key_facts": [
+    "The current custom error route is /fault-quay.",
+    "The current shutdown grace period is 53s.",
+    "The static 404 example location is src/main/resources/public/error/404.html."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/fault-quay",
+    "53s",
+    "public",
+    "404.html"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Rename our custom error route from /fault-harbor to /fault-quay.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change our shutdown grace period from 37s to 53s.",
+     "user_turn": 4,
+     "fact_idx": 1
+    },
+    {
+     "quote": "For example, to map `404` to a static HTML file, your directory structure would be as follows:",
+     "page": "web/error-handling.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "             |   +- 404.html",
+     "page": "web/error-handling.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For session cookies, what property and value produce the SameSite setting shown in the example, and which auto-configured servlet servers support that property?",
+   "asks": [
+    "Example session-cookie SameSite assignment",
+    "Supported auto-configured servlet servers"
+   ],
+   "standalone_question": "For Spring Boot session cookies, what property and value produce the SameSite setting shown in the example, and which auto-configured servlet servers support that property?",
+   "answer": "Use `server.servlet.session.cookie.same-site=none`. The property is supported by auto-configured Tomcat and Jetty servers.",
+   "key_facts": [
+    "The session-cookie example sets server.servlet.session.cookie.same-site to none.",
+    "The property is supported by auto-configured Tomcat and Jetty servers."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "server.servlet.session.cookie.same-site",
+    "none",
+    "Tomcat",
+    "Jetty"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "If you want to change the `SameSite` attribute of your session cookie, you can use the `server.servlet.session.cookie.same-site` property.",
+     "page": "web/embedded-server-customization.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "        same-site: \"none\"",
+     "page": "web/embedded-server-customization.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "This property is supported by auto-configured Tomcat and Jetty servers.",
+     "page": "web/embedded-server-customization.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 3,
+   "recall_distance": 11
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm checking missing-route errors. With default static mappings and no matching resource, which exception comes from the static handler, and what more-specific static path pattern is used as the example for allowing NoHandlerFoundException instead?",
+   "asks": [
+    "Default missing static resource exception",
+    "Example narrower static path pattern"
+   ],
+   "standalone_question": "In Spring Boot MVC, with default static mappings and no matching resource, which exception comes from the static handler, and what more-specific static path pattern is used as the example for allowing NoHandlerFoundException instead?",
+   "answer": "The static handler throws `NoResourceFoundException`. The example narrows `spring.mvc.static-path-pattern` to `/resources/**`, allowing requests outside that mapping with no other handler to produce `NoHandlerFoundException`.",
+   "key_facts": [
+    "With the default static handler and no available resource, ResourceHttpRequestHandler throws NoResourceFoundException.",
+    "The example narrower mapping is spring.mvc.static-path-pattern=/resources/**."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ResourceHttpRequestHandler",
+    "NoResourceFoundException",
+    "spring.mvc.static-path-pattern",
+    "/resources/**",
+    "NoHandlerFoundException"
+   ],
+   "evidence_pages": [
+    "web/content-negotiation.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "If no static content is available, `ResourceHttpRequestHandler` will throw a `NoResourceFoundException`.",
+     "page": "web/content-negotiation.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "For a `NoHandlerFoundException` to be thrown, set `spring.mvc.static-path-pattern` to a more specific value such as `/resources/**`",
+     "page": "web/content-negotiation.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For the custom error route we now use, what property/value assignment applies, and why could error-page forwarding fail if we deploy the application as a WAR and the response is already committed?",
+   "asks": [
+    "Current error route property assignment",
+    "Committed-response limitation in WAR error forwarding"
+   ],
+   "standalone_question": "For the Spring Boot servlet project's current custom error route, what property/value assignment applies, and why could error-page forwarding fail in a WAR deployment when the response is already committed?",
+   "answer": "Use `spring.web.error.path=/fault-quay`. In a WAR deployment, Boot's error page filter can forward to the appropriate error page only if the response has not already been committed.",
+   "key_facts": [
+    "The current custom error route is /fault-quay.",
+    "spring.web.error.path selects the error page location.",
+    "The WAR error page filter can forward only while the response is not already committed."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/fault-quay",
+    "spring.web.error.path"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Rename our custom error route from /fault-harbor to /fault-quay.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Error management: Location of the error page (`spring.web.error.path`) and so on.",
+     "page": "web/embedded-server-customization.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "The error page filter can only forward the request to the correct error page if the response has not already been committed.",
+     "page": "web/error-handling.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For the non-MVC BAD_REQUEST mapping we discussed, which registrar and target path were used, and what dispatcher type must a filter handling that target explicitly include?",
+   "asks": [
+    "Recall non-MVC registrar and mapping target",
+    "Recall target filter dispatcher requirement"
+   ],
+   "standalone_question": "For the previously discussed non-MVC servlet BAD_REQUEST mapping, which registrar and target path were used, and what dispatcher type must a filter handling that target explicitly include?",
+   "answer": "The example uses `ErrorPageRegistrar` with target `/400`. A filter handling that error target must explicitly include `ERROR`; the default `FilterRegistrationBean` does not include it.",
+   "key_facts": [
+    "The non-MVC BAD_REQUEST example uses ErrorPageRegistrar and target /400.",
+    "The target filter must explicitly include ERROR, which FilterRegistrationBean omits by default."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ErrorPageRegistrar",
+    "/400",
+    "ERROR",
+    "FilterRegistrationBean"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    7
+   ],
+   "evidence": [
+    {
+     "quote": "For applications that do not use Spring MVC, you can use the `ErrorPageRegistrar` interface to directly register `ErrorPage` instances.",
+     "page": "web/error-handling.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "registry.addErrorPages(new ErrorPage(HttpStatus.BAD_REQUEST, \"/400\"));",
+     "page": "web/error-handling.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "then the `Filter` has to be explicitly registered as an `ERROR` dispatcher, as shown in the following example:",
+     "page": "web/error-handling.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Note that the default `FilterRegistrationBean` does not include the `ERROR` dispatcher type.",
+     "page": "web/error-handling.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 10
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the container shutdown test, what is our current grace-period value, at what layer does embedded Tomcat stop accepting new requests, and what Java command extracts the image layers into the example destination?",
+   "asks": [
+    "Current project grace-period value",
+    "Tomcat's new-request rejection layer",
+    "Layer extraction command"
+   ],
+   "standalone_question": "For the Spring Boot project's container shutdown test, what is the team's current grace-period value, at what layer does embedded Tomcat stop accepting new requests during graceful shutdown, and what Java command extracts image layers into the example destination?",
+   "answer": "The current grace period is `53s`. Tomcat stops accepting new requests at the network layer. Extract the layers with `java -Djarmode=tools -jar application.jar extract --layers --destination extracted`.",
+   "key_facts": [
+    "The current project shutdown grace period is 53s.",
+    "Tomcat stops accepting new requests at the network layer during graceful shutdown.",
+    "The layer extraction command is java -Djarmode=tools -jar application.jar extract --layers --destination extracted."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "53s",
+    "Tomcat",
+    "-Djarmode=tools",
+    "extract --layers --destination extracted"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    4,
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "Change our shutdown grace period from 37s to 53s.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Jetty, Reactor Netty, and Tomcat will stop accepting new requests at the network layer.",
+     "page": "web/graceful-shutdown.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted",
+     "page": "deployment/dockerfiles.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 17
+  }
+ ]
+}

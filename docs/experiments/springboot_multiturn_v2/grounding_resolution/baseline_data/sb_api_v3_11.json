@@ -1,0 +1,1155 @@
+{
+ "schema_version": 2,
+ "scenario_id": "sb_api_v3_11",
+ "title": "Repository isolation across cached test contexts",
+ "topic": "Transactional repository test isolation",
+ "status": "draft",
+ "bundle": [
+  "testing/jpa-tests.md",
+  "data/jpa-and-repositories.md",
+  "data/datasources.md",
+  "data/jdbc-template.md",
+  "testing/test-foundations.md",
+  "testing/detecting-configuration.md",
+  "testing/testcontainers.md",
+  "configuration/profiles.md",
+  "configuration/config-files.md",
+  "configuration/properties-validation.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_springboot_api_v3",
+   "66bb34953844"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-144340_sb_api_v3_11",
+  "attempts": 1,
+  "created_at": "2026-11-29T14:46:02",
+  "prompt_sha256": "66bb349538449f2617714389fdb5d9c11c760f7db23eea1ed1b0003f16e5d3dd",
+  "bundles_sha256": "9e442e34db4cece21f72839d626d8691d9a9a752efe2e84f9855b136cf1de413"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm building repository regression tests. Name the test class LedgerSliceTests. What minimal class annotation should I use, and what transaction isolation between test methods does it provide by default?",
+   "asks": [
+    "Minimal annotated test class",
+    "Default transaction rollback behavior"
+   ],
+   "standalone_question": "For repository regression tests named LedgerSliceTests, what minimal class annotation should I use, and what transaction isolation between test methods does it provide by default?",
+   "answer": "Use `@DataJpaTest` on `class LedgerSliceTests { }`. Data JPA tests are transactional by default and roll back at the end of each test.",
+   "key_facts": [
+    "The test class is named LedgerSliceTests.",
+    "@DataJpaTest tests are transactional and roll back at the end of each test by default."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "LedgerSliceTests",
+    "@DataJpaTest"
+   ],
+   "evidence_pages": [
+    "testing/jpa-tests.md",
+    "data/datasources.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Name the test class LedgerSliceTests.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "By default, data JPA tests are transactional and roll back at the end of each test.",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I need a tiny location entity for these repository tests. What are the two string constructor arguments in the sample entity, and what visibility does its no-argument constructor have?",
+   "asks": [
+    "Sample entity string constructor arguments",
+    "No-argument constructor visibility"
+   ],
+   "standalone_question": "For the sample location entity used to illustrate JPA mapping, what are its two string constructor arguments, and what visibility does its no-argument constructor have?",
+   "answer": "The constructor is `public City(String name, String state)`. Its no-argument constructor is `protected City()`.",
+   "key_facts": [
+    "The sample entity constructor is City(String name, String state).",
+    "The sample entity has a protected no-argument constructor."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "City",
+    "String name",
+    "String state",
+    "protected City()"
+   ],
+   "evidence_pages": [
+    "data/jpa-and-repositories.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "public City(String name, String state) {",
+     "page": "data/jpa-and-repositories.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "protected City() {",
+     "page": "data/jpa-and-repositories.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "Use QZ-83 as our fixture's state value. Which derived repository method would find all locations for a state, and what would the invocation look like for our fixture?",
+   "asks": [
+    "Derived state lookup method",
+    "Invocation with the chosen fixture state"
+   ],
+   "standalone_question": "With QZ-83 as the fixture state, which derived JPA repository method finds all locations for a state, and what would its invocation look like?",
+   "answer": "Declare `findAllByState(String state)` on the repository. Invoke it as `repository.findAllByState(\"QZ-83\")`.",
+   "key_facts": [
+    "The derived lookup method is findAllByState(String state).",
+    "The fixture lookup passes QZ-83."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    }
+   ],
+   "key_entities": [
+    "findAllByState(String state)",
+    "QZ-83"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "For example, a `CityRepository` interface might declare a `findAllByState(String state)` method to find all the cities in a given state.",
+     "page": "data/jpa-and-repositories.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Use QZ-83 as our fixture's state value.",
+     "user_turn": 2,
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "fact",
+   "question": "For an HTTP regression test using a real random-port server, will putting @Transactional on the test also roll back writes performed by the server?",
+   "asks": [
+    "Rollback boundary for real-server HTTP tests"
+   ],
+   "standalone_question": "For an HTTP regression test using a real random-port server, will putting @Transactional on the test also roll back writes performed by the server?",
+   "answer": "No. With `RANDOM_PORT`, the HTTP client and server run in separate threads and transactions. Server-initiated transactions do not roll back with the test transaction.",
+   "key_facts": [
+    "With RANDOM_PORT or DEFINED_PORT, client and server use separate threads and transactions, so server transactions do not roll back with the test."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "RANDOM_PORT",
+    "DEFINED_PORT"
+   ],
+   "evidence_pages": [
+    "testing/test-foundations.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Any transaction initiated on the server does not roll back in this case.",
+     "page": "testing/test-foundations.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Rename our repository test class from LedgerSliceTests to LedgerCommitTests. For this regression suite I need to disable test transaction management for the whole class; what should its annotated declaration be?",
+   "asks": [
+    "Renamed class declaration with test transaction management disabled"
+   ],
+   "standalone_question": "Rename the repository test class from LedgerSliceTests to LedgerCommitTests and disable test transaction management for the whole class. What should its annotated declaration be?",
+   "answer": "@DataJpaTest\n@Transactional(propagation = Propagation.NOT_SUPPORTED)\nclass LedgerCommitTests {\n}",
+   "key_facts": [
+    "The renamed test class is LedgerCommitTests.",
+    "Keep @DataJpaTest and add @Transactional(propagation = Propagation.NOT_SUPPORTED) to disable test transaction management."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "LedgerCommitTests",
+    "@DataJpaTest",
+    "Propagation.NOT_SUPPORTED"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Rename our repository test class from LedgerSliceTests to LedgerCommitTests.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "@Transactional(propagation = Propagation.NOT_SUPPORTED)",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Repository regression test class name",
+     "from": "LedgerSliceTests",
+     "to": "LedgerCommitTests"
+    }
+   ],
+   "affects": [
+    9,
+    13
+   ],
+   "source_turn": null,
+   "recall_distance": 4
+  },
+  {
+   "turn": 5,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I want test-only configuration without replacing the application's primary configuration. Which nested configuration annotation should I use, and are contexts reused when tests share the same configuration?",
+   "asks": [
+    "Additive nested test configuration annotation",
+    "Context reuse with shared configuration"
+   ],
+   "standalone_question": "Which nested configuration annotation adds test-only configuration without replacing the application's primary configuration, and are contexts reused when tests share the same configuration?",
+   "answer": "Use a nested `@TestConfiguration`, which supplements the primary configuration. Spring caches application contexts between tests; tests sharing the same configuration only load that context once.",
+   "key_facts": [
+    "A nested @TestConfiguration supplements rather than replaces the primary configuration.",
+    "Tests sharing the same configuration reuse a cached application context."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "@TestConfiguration",
+    "@Configuration"
+   ],
+   "evidence_pages": [
+    "testing/detecting-configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "If you want to customize the primary configuration, you can use a nested `@TestConfiguration` class.",
+     "page": "testing/detecting-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Therefore, as long as your tests share the same configuration (no matter how it is discovered), the potentially time-consuming process of loading the context happens only once.",
+     "page": "testing/detecting-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 6,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "Our configuration-properties type is LedgerProbeProperties. How do I explicitly include it in the repository slice using that additive nested test configuration?",
+   "asks": [
+    "Explicit properties registration in additive nested test configuration"
+   ],
+   "standalone_question": "The configuration-properties type is LedgerProbeProperties. How can it be explicitly included in a repository slice using additive nested test configuration?",
+   "answer": "@TestConfiguration\n@EnableConfigurationProperties(LedgerProbeProperties.class)\nstatic class ProbeConfiguration {\n}\n\nThe nested configuration supplements the primary configuration; the explicit registration includes the properties bean that the slice does not scan automatically.",
+   "key_facts": [
+    "The properties type to register is LedgerProbeProperties.",
+    "Use @EnableConfigurationProperties inside an additive nested @TestConfiguration because @DataJpaTest does not scan configuration-properties beans."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "LedgerProbeProperties",
+    "@EnableConfigurationProperties",
+    "@TestConfiguration",
+    "@DataJpaTest"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5,
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Our configuration-properties type is LedgerProbeProperties.",
+     "user_turn": 6,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`@EnableConfigurationProperties` can be used to include `@ConfigurationProperties` beans.",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "If you want to customize the primary configuration, you can use a nested `@TestConfiguration` class.",
+     "page": "testing/detecting-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 6
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "code",
+   "question": "For the location repository, what is the sample method declaration that matches both name and state while ignoring case?",
+   "asks": [
+    "Case-insensitive name-and-state repository method"
+   ],
+   "standalone_question": "What is the sample location repository method declaration that matches both name and state while ignoring case?",
+   "answer": "City findByNameAndStateAllIgnoringCase(String name, String state);",
+   "key_facts": [
+    "The sample declares City findByNameAndStateAllIgnoringCase(String name, String state)."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "City",
+    "findByNameAndStateAllIgnoringCase"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "City findByNameAndStateAllIgnoringCase(String name, String state);",
+     "page": "data/jpa-and-repositories.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 6
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm considering containers for the database-backed tests. How do Spring-managed container beans start and stop relative to other beans, and which test dependency enables service connections?",
+   "asks": [
+    "Spring-managed container lifecycle ordering",
+    "Service-connection test dependency"
+   ],
+   "standalone_question": "How do Spring-managed container beans start and stop relative to other beans, and which test dependency enables Testcontainers service connections?",
+   "answer": "Container beans start before all other beans and stop after all other beans have been destroyed. Add `spring-boot-testcontainers` as a test dependency for service connections.",
+   "key_facts": [
+    "Spring-managed container beans start before other beans and stop after other beans are destroyed.",
+    "Service connections require the spring-boot-testcontainers test dependency."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "spring-boot-testcontainers"
+   ],
+   "evidence_pages": [
+    "testing/testcontainers.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Container beans are created and started before all other beans.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Container beans are stopped after the destruction of all other beans.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "You’ll need to add the `spring-boot-testcontainers` module as a test dependency in order to use service connections with Testcontainers.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What is our repository test class called now, and which extra annotation keeps it using a real database instead of replacing it with an embedded one?",
+   "asks": [
+    "Current repository test class name",
+    "Real-database preservation annotation"
+   ],
+   "standalone_question": "What is the current repository test class name chosen in this conversation, and which extra annotation preserves a real database rather than replacing it with an embedded database?",
+   "answer": "The class is `LedgerCommitTests`. Add `@AutoConfigureTestDatabase(replace = Replace.NONE)` to its `@DataJpaTest` configuration.",
+   "key_facts": [
+    "The current class name is LedgerCommitTests.",
+    "Use @AutoConfigureTestDatabase(replace = Replace.NONE) to run the JPA slice against the real database."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "LedgerCommitTests",
+    "@AutoConfigureTestDatabase",
+    "Replace.NONE"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Rename our repository test class from LedgerSliceTests to LedgerCommitTests.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "@AutoConfigureTestDatabase(replace = Replace.NONE)",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9
+  },
+  {
+   "turn": 10,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our dedicated test profile is repo-lab-73. Show the active-profile property for it, and the setting that adds the sample optional external custom-config directory without replacing default search locations.",
+   "asks": [
+    "Active-profile property with the chosen profile",
+    "Additive optional external configuration location"
+   ],
+   "standalone_question": "With repo-lab-73 as the dedicated test profile, show its active-profile property and the setting that adds the sample optional external custom-config directory without replacing default search locations.",
+   "answer": "spring.profiles.active=repo-lab-73\nspring.config.additional-location=optional:file:./custom-config/\n\nThe additional location retains default search locations, and its properties can override defaults.",
+   "key_facts": [
+    "The dedicated test profile is repo-lab-73.",
+    "Use spring.config.additional-location=optional:file:./custom-config/ to add the sample external directory without replacing default locations.",
+    "spring.profiles.active selects the active profiles."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "spring.profiles.active",
+    "repo-lab-73",
+    "spring.config.additional-location",
+    "optional:file:./custom-config/"
+   ],
+   "evidence_pages": [
+    "configuration/profiles.md",
+    "configuration/config-files.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our dedicated test profile is repo-lab-73.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "If you prefer to add additional locations, rather than replacing them, you can use `spring.config.additional-location`.",
+     "page": "configuration/config-files.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`optional:file:./custom-config/`",
+     "page": "configuration/config-files.md",
+     "fact_idx": 1
+    },
+    {
+     "page": "configuration/profiles.md",
+     "quote": "You can use a `spring.profiles.active` `Environment` property to specify which profiles are active.",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change our dedicated test profile from repo-lab-73 to repo-lab-91. Can I put spring.profiles.active for the new name inside profile-specific configuration?",
+   "asks": [
+    "Updated profile selection",
+    "Validity of active-profile selection in profile-specific configuration"
+   ],
+   "standalone_question": "Change the dedicated test profile from repo-lab-73 to repo-lab-91. Can spring.profiles.active for the new name be placed inside profile-specific configuration?",
+   "answer": "The profile is now `repo-lab-91`. No: put `spring.profiles.active=repo-lab-91` in a non-profile-specific document, not profile-specific configuration.",
+   "key_facts": [
+    "The dedicated test profile is now repo-lab-91.",
+    "spring.profiles.active can only be used in non-profile-specific documents."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "repo-lab-91",
+    "spring.profiles.active"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Change our dedicated test profile from repo-lab-73 to repo-lab-91.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`spring.profiles.active` and `spring.profiles.default` can only be used in non-profile-specific documents.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Dedicated test profile",
+     "from": "repo-lab-73",
+     "to": "repo-lab-91"
+    }
+   ],
+   "affects": [
+    18
+   ],
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For validating the test settings, what annotation makes validation cascade into a nested properties field, and what bean name and method modifier are required for a custom configuration-properties validator?",
+   "asks": [
+    "Nested validation annotation",
+    "Custom validator bean name and method modifier"
+   ],
+   "standalone_question": "What annotation makes configuration-properties validation cascade into a nested field, and what bean name and method modifier are required for a custom configuration-properties validator?",
+   "answer": "Annotate the nested field with `@Valid`. Name the custom validator bean `configurationPropertiesValidator` and declare its `@Bean` method `static`.",
+   "key_facts": [
+    "The nested properties field must have @Valid for cascading validation.",
+    "The custom validator bean is named configurationPropertiesValidator and its @Bean method should be static."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "@Valid",
+    "configurationPropertiesValidator",
+    "@Bean",
+    "static"
+   ],
+   "evidence_pages": [
+    "configuration/properties-validation.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "To cascade validation to nested properties the associated field must be annotated with `@Valid`.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "You can also add a custom Spring `Validator` by creating a bean definition called `configurationPropertiesValidator`.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "The `@Bean` method should be declared `static`.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the regression suite, which test class name are we using now, which state string should the fixture lookup pass, and which annotation disables test transaction management?",
+   "asks": [
+    "Current test class name",
+    "Fixture lookup state",
+    "Annotation disabling test transaction management"
+   ],
+   "standalone_question": "For the repository regression suite discussed in this conversation, which test class name is current, which chosen state string should the fixture lookup pass, and which annotation disables test transaction management?",
+   "answer": "Use `LedgerCommitTests`; pass `\"QZ-83\"` to the fixture lookup; disable test transaction management with `@Transactional(propagation = Propagation.NOT_SUPPORTED)`.",
+   "key_facts": [
+    "The current class is LedgerCommitTests.",
+    "The fixture state is QZ-83.",
+    "Test transaction management is disabled with @Transactional(propagation = Propagation.NOT_SUPPORTED)."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "LedgerCommitTests",
+    "QZ-83",
+    "Propagation.NOT_SUPPORTED"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    2,
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Rename our repository test class from LedgerSliceTests to LedgerCommitTests.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Use QZ-83 as our fixture's state value.",
+     "user_turn": 2,
+     "fact_idx": 1
+    },
+    {
+     "quote": "@Transactional(propagation = Propagation.NOT_SUPPORTED)",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "code",
+   "question": "If I use dynamic properties instead of service connections, what is the sample registry statement that connects the Neo4j container's Bolt URL to application configuration?",
+   "asks": [
+    "Sample dynamic Neo4j property registration"
+   ],
+   "standalone_question": "When using dynamic properties instead of service connections, what sample registry statement connects a Neo4j container's Bolt URL to application configuration?",
+   "answer": "registry.add(\"spring.neo4j.uri\", neo4j::getBoltUrl);",
+   "key_facts": [
+    "The dynamic property example registers spring.neo4j.uri with neo4j::getBoltUrl."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "spring.neo4j.uri",
+    "neo4j::getBoltUrl"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "registry.add(\"spring.neo4j.uri\", neo4j::getBoltUrl);",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 8,
+   "recall_distance": 6
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a JDBC cleanup helper, what exact delete statement does the sample execute, and what property and value does the template tuning example use to limit returned rows?",
+   "asks": [
+    "Sample cleanup SQL",
+    "Sample template row-limit setting"
+   ],
+   "standalone_question": "For a JDBC cleanup helper, what exact delete statement does the sample execute, and what property and value does the template tuning example use to limit returned rows?",
+   "answer": "The sample executes `delete from customer`. Its row-limit example sets `spring.jdbc.template.max-rows=500`.",
+   "key_facts": [
+    "The sample cleanup SQL is delete from customer.",
+    "The row-limit example sets spring.jdbc.template.max-rows to 500."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "delete from customer",
+    "spring.jdbc.template.*",
+    "max-rows",
+    "500"
+   ],
+   "evidence_pages": [
+    "data/jdbc-template.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "this.jdbcTemplate.execute(\"delete from customer\");",
+     "page": "data/jdbc-template.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "You can customize some properties of the template by using the `spring.jdbc.template.*` properties, as shown in the following example:",
+     "page": "data/jdbc-template.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "max-rows: 500",
+     "page": "data/jdbc-template.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which settings type did we choose for the repository slice, and which annotation explicitly includes that type when the slice doesn't scan it?",
+   "asks": [
+    "Chosen settings type",
+    "Explicit properties inclusion annotation"
+   ],
+   "standalone_question": "Which configuration-properties type was chosen for the repository slice in this conversation, and which annotation explicitly includes that type when the slice does not scan it?",
+   "answer": "The type is `LedgerProbeProperties`. Register it with `@EnableConfigurationProperties(LedgerProbeProperties.class)`.",
+   "key_facts": [
+    "The chosen settings type is LedgerProbeProperties.",
+    "@EnableConfigurationProperties explicitly includes a configuration-properties bean in the JPA slice."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "LedgerProbeProperties",
+    "@EnableConfigurationProperties"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    6,
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Our configuration-properties type is LedgerProbeProperties.",
+     "user_turn": 6,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`@EnableConfigurationProperties` can be used to include `@ConfigurationProperties` beans.",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "code",
+   "question": "What was the two-string constructor signature of the location entity we started with?",
+   "asks": [
+    "Previously discussed entity constructor signature"
+   ],
+   "standalone_question": "What was the two-string constructor signature of the sample location entity discussed earlier in this conversation?",
+   "answer": "public City(String name, String state)",
+   "key_facts": [
+    "The constructor signature is public City(String name, String state)."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "City",
+    "String name",
+    "String state"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "public City(String name, String state) {",
+     "page": "data/jpa-and-repositories.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For isolated local runs, which dedicated profile name are we using now, which property adds external overrides without replacing default locations, and which property gives each application context a separate embedded database?",
+   "asks": [
+    "Current dedicated profile name",
+    "Additive external configuration property",
+    "Per-context embedded database property"
+   ],
+   "standalone_question": "For isolated local repository test runs, which dedicated profile name is current in this conversation, which property adds external overrides without replacing default locations, and which property gives each application context a separate embedded database?",
+   "answer": "Use profile `repo-lab-91`. Add external overrides with `spring.config.additional-location`. Set `spring.datasource.generate-unique-name=true` for a separate embedded database per application context; this is not a per-test-method database guarantee.",
+   "key_facts": [
+    "The current dedicated profile is repo-lab-91.",
+    "spring.config.additional-location adds locations rather than replacing defaults.",
+    "spring.datasource.generate-unique-name=true gives each context a separate embedded database."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "repo-lab-91",
+    "spring.config.additional-location",
+    "spring.datasource.generate-unique-name",
+    "true"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    11,
+    10,
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change our dedicated test profile from repo-lab-73 to repo-lab-91.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "If you prefer to add additional locations, rather than replacing them, you can use `spring.config.additional-location`.",
+     "page": "configuration/config-files.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "If you want to make sure that each context has a separate embedded database, you should set `spring.datasource.generate-unique-name` to `true`.",
+     "page": "data/datasources.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 18
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 """Offline regressions for cross-review fixes; no judge/model calls."""
-import importlib.util,json,sys,unittest
+import importlib.util,json,sys,unittest,subprocess
+from unittest.mock import patch
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tests'))
@@ -8,18 +9,24 @@ fix=importlib.util.module_from_spec(spec);spec.loader.exec_module(fix)
 spec=importlib.util.spec_from_file_location('crossanalysis',ROOT/'scripts/analyze_springboot_api_crosscheck.py')
 analysis=importlib.util.module_from_spec(spec);spec.loader.exec_module(analysis)
 from test_springboot_crosscheck import grade
+from historical_grounding import load as load_historical_grounding
 
 class ApiCrosscheckFixesTest(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
   cls.old=fix.original();cls.docs=fix.review.audit.load_docs();cls.data,cls.changes=fix.plan(cls.old,cls.docs)
  def turn(self,n,k):return self.data[f'sb_api_v3_{n:02}']['turns'][k]
- def test_reproducible_current_patch_and_preserved_protocol(self):
-  for sid,s in self.data.items():self.assertEqual(s,json.loads((fix.DATA/f'{sid}.json').read_text()))
+ def test_reproducible_frozen_393_patch_and_preserved_protocol(self):
+  for sid,s in self.data.items():
+   frozen=subprocess.check_output(['git','show',f'393cc3fc21d56f4430a406056713ab7a90867779:{(fix.DATA/f"{sid}.json").relative_to(ROOT)}'],cwd=ROOT)
+   self.assertEqual(s,json.loads(frozen))
   self.assertEqual(len(self.changes),19)
-  errors=fix.check_plan(self.old,self.data,self.changes,self.docs)
+  # Reproduce the original 8 errors with that round's exact validator.
+  historical=load_historical_grounding()
+  with patch.object(fix,'check_grounding_v2',historical):
+   errors=fix.check_plan(self.old,self.data,self.changes,self.docs)
   self.assertEqual(len(errors),8)
-  self.assertEqual(errors,[e for s in self.old.values()for e in fix.check_grounding_v2(s,self.docs)])
+  self.assertEqual(errors,[e for s in self.old.values()for e in historical(s,self.docs)])
  def test_every_turn_counts_and_unchanged_grader_contract(self):
   turns=[t for s in self.data.values()for t in s['turns']]
   self.assertEqual((len(self.data),len(turns)),(20,382))

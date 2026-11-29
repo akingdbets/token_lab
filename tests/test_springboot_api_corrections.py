@@ -7,11 +7,13 @@ sys.path.insert(0,str(ROOT/'tests'))
 spec=importlib.util.spec_from_file_location('corrections',ROOT/'scripts/springboot_api_corrections.py')
 fix=importlib.util.module_from_spec(spec);spec.loader.exec_module(fix)
 from test_springboot_crosscheck import grade
+from historical_grounding import load as load_historical_grounding
 
 class ApiCorrectionsTest(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
   cls.old=fix.original();cls.data,cls.changes=fix.plan(cls.old);cls.docs=fix.review.audit.load_docs()
+  cls.historical_grounding=staticmethod(load_historical_grounding())
  def test_exact_patch_frozen_730_and_no_question_answer_protocol_or_model_edits(self):
   self.assertEqual(len(self.changes),19)
   for sid,s in self.data.items():
@@ -24,8 +26,8 @@ class ApiCorrectionsTest(unittest.TestCase):
     for k in ['question','standalone_question','answer','asks','key_entities','depends_on','evidence_pages','turn_type','changes','affects','source_turn','recall_distance']:
      self.assertEqual(t[k],b[k],(sid,t['turn'],k))
  def test_original_validators_and_known_remaining_errors_are_not_relaxed(self):
-  old=[e for s in self.old.values()for e in fix.check_grounding_v2(s,self.docs)]
-  new=[e for s in self.data.values()for e in fix.check_grounding_v2(s,self.docs)]
+  old=[e for s in self.old.values()for e in self.historical_grounding(s,self.docs)]
+  new=[e for s in self.data.values()for e in self.historical_grounding(s,self.docs)]
   self.assertEqual((len(old),len(new)),(9,8))
   self.assertEqual(new,[e for e in old if not e.startswith('sb_api_v3_12 턴 6: 인용문이')])
   self.assertFalse([e for s in self.data.values()for e in fix.validate_scenario_v2(s)])

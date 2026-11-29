@@ -391,7 +391,12 @@ def check_grounding_v2(s: dict, corpus, warnings: list | None = None) -> list[st
                 continue
             # 정규화 매칭이 기호가 섞인 토큰(app/main.py, --port, __init__ 등)을 놓치므로 원문 글자 그대로 한 번 더 찾는다 (2026-11-28 승인)
             if find_normalized(joined, ent) is None and ent not in joined:
-                errs.append(f"{p}: key_entity {ent!r} 가 근거 페이지·사용자 발화에 없음")
+                # YAML parent/child mapping keys can spell an exact dotted
+                # property without that literal string. Only reachable pages
+                # qualify; never compose paths across pages or user messages.
+                from multiturn.yaml_grounding import yaml_has_dotted_property
+                if not any(yaml_has_dotted_property(text, ent) for text in texts.values()):
+                    errs.append(f"{p}: key_entity {ent!r} 가 근거 페이지·사용자 발화에 없음")
     all_titles = set()
     for page in s.get("bundle") or []:
         try:
