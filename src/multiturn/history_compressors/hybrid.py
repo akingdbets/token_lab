@@ -15,6 +15,16 @@ query_select(budget.py) 와 같은 규칙
     OllamaEmbedder: Ollama /api/embed (CFG.embed_base_url, CFG.embed_model = bge-m3). 단위 벡터로 정규화해 둔다.
     같은 (모델, 텍스트) 는 한 번만 계산한다: 메모리 캐시 + 디스크 캐시(results/cache/embeddings.sqlite, --resume 때도 재사용).
     sample 이 달라도 기록이 같으면 같은 결과다 (결정적).
+
+조합 (2026-11-29, 모두 위 규칙을 따르고 예산은 원래 기록 기준)
+    query_select_hybrid_keep_user   과거 사용자 발화(질문 줄: 질문, 사용자가 정한 값·변경)는 항상 원문으로 남기고
+                                    (예산에 포함), 문서 조각과 assistant 답변에서만 hybrid 로 고른다.
+                                    주의: "사용자 발화 보존" 과 "질문·답변 조각 분리"(Q/A 한 조각 -> 답변만 한 조각)가 함께 바뀐다.
+    query_select_hybrid_lingua      남은 예산의 1.4배(고정, LINGUA_OVERSELECT)까지 hybrid 로 고른 뒤, 고른 문서 조각에만
+                                    llmlingua2 를 적용해 예산까지 줄인다 (Q/A 조각·최근 턴은 그대로). 보호 식별자는 현재 질문에서.
+                                    그래도 예산을 넘으면 점수가 낮은 조각부터 뺀다 (뺀 수를 info 에 기록).
+    query_select_hybrid_qexp1       검색 질의 = 현재 질문 + 직전 1턴의 사용자 질문 (문자열만 붙임)
+    per_message(rule)>... 체인으로 rule 을 앞에 붙일 수 있다.
 """
 
 from __future__ import annotations
@@ -175,3 +185,197 @@ class QuerySelectHybrid(BudgetCompressor):
         msgs, sel = select_hybrid(question_of(current_user), past, budget, self.count, self.embedder,
                                   self.keep_recent, self.bm25_weight)
         return HistoryResult(messages=msgs, info=budget_info(msgs, budget, self.count, **sel, **_ratio_extra(self, budget)))
+
+
+# ---------------- 조합 (keep_user / lingua / qexp1) ----------------
+
+LINGUA_OVERSELECT = 1.4         # hybrid>llmlingua2: 남은 예산의 몇 배까지 고를지 (고정값, 튜닝하지 않음)
+
+
+def _hybrid_scores(question: str, cands: list[dict], embedder, w_bm25: float) -> list[float]:
+    from compressors.question_preserve import bm25
+    text, spans, pos = "", [], 0
+    for u in cands:
+        spans.append((pos, pos + len(u["text"]), u["kind"]))
+        text += u["text"] + "\n"
+        pos = len(text)
+    b = bm25(question, text, spans)
+    vecs = embedder.embed_many([u["text"] for u in cands] + [question])
+    qv, uv = vecs[-1], vecs[:-1]
+    cos = [sum(a * c for a, c in zip(qv, v)) for v in uv]
+    return [w_bm25 * x + (1.0 - w_bm25) * y for x, y in zip(minmax(b), minmax(cos))]
+
+
+def _split_units(turn_idx: int, turn: list[dict]) -> tuple[dict, list[dict]]:
+    """keep_user 용: (질문 조각, [문서 조각..., 답변 조각]). 질문은 항상 남기고 나머지만 고른다."""
+    units = _units_of_turn(turn_idx, turn)
+    user = next((m["content"] for m in turn if m["role"] == "user"), "")
+    answer = "\n".join(m["content"] for m in turn if m["role"] == "assistant").strip()
+    docs = [u for u in units if u["kind"] != "qa"]
+    q = {"turn": turn_idx, "order": -1, "kind": "question", "label": "Q",
+         "text": f"[turn {turn_idx} · Q] {question_of(user)}"}
+    a = {"turn": turn_idx, "order": 10 ** 6, "kind": "answer", "label": "A", "text": f"[turn {turn_idx} · A] {answer}"}
+    return q, docs + ([a] if answer else [])
+
+
+def _greedy(ranked: list[int], cands: list[dict], fixed: list[dict], limit: int, token_counter) -> list[dict]:
+    chosen: list[dict] = []
+    for i in ranked:
+        trial = chosen + [cands[i]]
+        if token_counter(render_selected(fixed + trial)) <= limit:
+            chosen = trial
+    return chosen
+
+
+def select_hybrid_combo(question: str, past: list[dict], budget: int, token_counter, embedder, keep_recent: int = 1,
+                        w_bm25: float = 0.5, mode: str = "keep_user", lingua=None) -> tuple[list[dict], dict]:
+    """조합 선택. 받는 것은 select_hybrid 와 같다 (정답·key_facts 를 받지 않음). mode: keep_user | lingua | qexp1.
+    lingua: 문서 조각 텍스트를 줄이는 함수 (text, rate, question) -> text (기본은 llmlingua2)."""
+    turns = split_turns(past)
+    recent = turns[len(turns) - keep_recent:] if keep_recent else []
+    older = turns[:len(turns) - len(recent)]
+    recent_msgs = [m for t in recent for m in t]
+    remaining = budget - history_tokens(recent_msgs, token_counter)
+    info = {"combo": mode, "hybrid_bm25_weight": w_bm25, "candidates": 0, "selected": 0}
+    query = question
+    if mode == "qexp1":
+        prev_user = next((m["content"] for m in reversed(past) if m["role"] == "user"), None)
+        if prev_user is not None:
+            query = f"{question} {question_of(prev_user)}"
+        info["query"] = query
+    fixed: list[dict] = []
+    if mode == "keep_user":
+        split = [_split_units(i, t) for i, t in enumerate(older)]
+        fixed = [q for q, _ in split]
+        cands = [u for _, us in split for u in us]
+        info["kept_user_turns"] = len(fixed)
+        info["kept_user_tokens"] = token_counter(render_selected(fixed)) if fixed else 0
+    else:
+        cands = [u for i, t in enumerate(older) for u in _units_of_turn(i, t)]
+    info["candidates"] = len(cands)
+    if not cands and not fixed:
+        return recent_msgs, info
+    if remaining <= 0 or not cands:
+        # keep_user: 최근 1턴만으로 예산을 넘어도 과거 사용자 질문 줄은 항상 남긴다 (예산 초과 -> overflow 로 표시됨)
+        if fixed:
+            return [{"role": "user", "content": render_selected(fixed)}] + recent_msgs, info
+        return recent_msgs, info
+    score = _hybrid_scores(query, cands, embedder, w_bm25)
+    ranked = sorted(range(len(cands)), key=lambda i: (-score[i], i))
+    if mode != "lingua":
+        chosen = _greedy(ranked, cands, fixed, remaining, token_counter)
+        info["selected"] = len(chosen)
+        sel = fixed + chosen
+        if not sel:
+            return recent_msgs, info
+        return [{"role": "user", "content": render_selected(sel)}] + recent_msgs, info
+
+    # lingua: 1.4배로 고르고, 문서 조각만 줄여 예산을 맞춘다
+    over = int(remaining * LINGUA_OVERSELECT)
+    chosen = _greedy(ranked, cands, [], over, token_counter)
+    info["selected_before_lingua"] = len(chosen)
+    rank_of = {id(cands[i]): r for r, i in enumerate(ranked)}
+    lingua = lingua or _llmlingua2_shrink
+    cache: dict = {}
+
+    def groups_of(units):
+        g: dict = {}
+        for u in sorted((u for u in units if u["kind"] != "qa"), key=lambda u: (u["turn"], u["order"])):
+            g.setdefault((u["turn"], u["label"]), []).append(u)
+        return g
+
+    def build(units, rate):
+        out = [u for u in units if u["kind"] == "qa"]
+        for (t, label), us in groups_of(units).items():
+            text = "\n".join(u["text"] for u in us)
+            if rate < 1.0:
+                key = (text, round(rate, 4))
+                if key not in cache:
+                    cache[key] = lingua(text, rate, question)
+                text = cache[key]
+            out.append({"turn": t, "order": us[0]["order"], "kind": "prose", "label": label, "text": text})
+        return out
+
+    def doc_text_tokens(units):
+        return sum(token_counter(u["text"]) for u in units if u["kind"] != "qa")
+
+    # 1) 목표 비율로 한 번 줄이고, 2) 넘치면 넘친 만큼 비율을 낮춰 최대 2번 다시 줄인다 (llmlingua2 는 보호 규칙 때문에
+    #    요청한 비율보다 덜 줄이는 일이 많다), 3) 그래도 넘치면 점수가 낮은 조각부터 뺀다 (비율은 고정, 바뀐 묶음만 다시 줄임)
+    raw_docs = doc_text_tokens(chosen)
+    total_raw = token_counter(render_selected(chosen)) if chosen else 0
+    overhead = total_raw - raw_docs                      # 머리줄·Q/A 조각 (줄이지 않는 부분)
+    target = remaining - overhead
+    rate = 1.0 if raw_docs <= 0 or total_raw <= remaining else max(0.01, min(1.0, target / raw_docs))
+    units = build(chosen, rate)
+    passes = 1 if rate < 1.0 else 0
+    for _ in range(2):
+        cur = token_counter(render_selected(units)) if units else 0
+        if cur <= remaining or rate >= 1.0:
+            break
+        got = doc_text_tokens(units)
+        if got <= 0:
+            break
+        rate = max(0.01, rate * max(target, 1) / got)
+        units = build(chosen, rate)
+        passes += 1
+    dropped = 0
+    while chosen and token_counter(render_selected(units)) > remaining:
+        worst = max(chosen, key=lambda u: rank_of[id(u)])      # 점수가 가장 낮은 조각부터 뺀다
+        chosen = [u for u in chosen if u is not worst]
+        dropped += 1
+        units = build(chosen, rate)
+    info.update({"selected": len(chosen), "lingua_rate": round(rate, 4), "lingua_passes": passes,
+                 "lingua_dropped_units": dropped, "lingua_overselect": LINGUA_OVERSELECT,
+                 "lingua_doc_tokens_before": raw_docs, "lingua_doc_tokens_after": doc_text_tokens(units)})
+    if not units:
+        return recent_msgs, info
+    return [{"role": "user", "content": render_selected(units)}] + recent_msgs, info
+
+
+_LINGUA_LOCK = threading.Lock()
+
+
+def _llmlingua2_shrink(text: str, rate: float, question: str) -> str:
+    """기존 llmlingua2 압축기(같은 모델·보호 규칙)로 text 를 보존 비율 rate 로 줄인다. 원문 대체(fallback)는 멈춘다."""
+    from compressors import PromptParts
+    from compressors.llmlingua2 import LLMLingua2Compressor
+    from multiturn.history_compressors.simple import CompressorFallbackError, _error_detail, _statuses
+    comp = LLMLingua2Compressor(name="llmlingua2_hybrid", retain_ratio=max(min(rate, 1.0), 0.01))
+    with _LINGUA_LOCK:                      # 로컬 CPU 모델: 동시에 돌려도 빨라지지 않는다
+        r = comp.compress(PromptParts(system="", context=text, question=question))
+    if "fallback_error" in _statuses(r.info):
+        raise CompressorFallbackError(f"query_select_hybrid_lingua: llmlingua2 오류로 원문이 돌아왔습니다 ({_error_detail(r.info)})")
+    return r.context
+
+
+class QuerySelectHybridCombo(QuerySelectHybrid):
+    mode = "keep_user"
+
+    def __init__(self, *a, lingua=None, **kw):
+        super().__init__(*a, **kw)
+        self.lingua = lingua
+        if self.mode == "lingua" and lingua is None:
+            from multiturn.history_compressors.simple import require_llmlingua
+            require_llmlingua(self.name)
+
+    def config(self):
+        return {**super().config(), "combo": self.mode,
+                **({"lingua_overselect": LINGUA_OVERSELECT} if self.mode == "lingua" else {})}
+
+    def compress_past(self, past, current_user, budget_tokens, state):
+        budget = self.effective_budget(past)
+        msgs, sel = select_hybrid_combo(question_of(current_user), past, budget, self.count, self.embedder,
+                                        self.keep_recent, self.bm25_weight, self.mode, self.lingua)
+        return HistoryResult(messages=msgs, info=budget_info(msgs, budget, self.count, **sel, **_ratio_extra(self, budget)))
+
+
+class QuerySelectHybridKeepUser(QuerySelectHybridCombo):
+    family, mode = "query_select_hybrid_keep_user", "keep_user"
+
+
+class QuerySelectHybridLingua(QuerySelectHybridCombo):
+    family, mode = "query_select_hybrid_lingua", "lingua"
+
+
+class QuerySelectHybridQexp1(QuerySelectHybridCombo):
+    family, mode = "query_select_hybrid_qexp1", "qexp1"
