@@ -939,7 +939,12 @@
    "review": {
     "target": [
      "d: 무작위 표본 (시드 20261128)"
-    ]
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] VALUES (1,52),(1,62) → 52, MERGE 다중 매치 오류 원문 일치. 헷갈리는 사실로 좋음",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00"
    }
   },
   {
@@ -950,7 +955,7 @@
    "asks": [
     "Give the positional join result and excess-row behavior"
    ],
-   "standalone_question": "Given t1.x values 1, 2, 3 and t2.s values 'a', 'b' in physical order, what does POSITIONAL JOIN return, including the excess left row?",
+   "standalone_question": "Given t1.x values 1, 2, 3 and t2.s values 'a', 'b' in physical order, what rows does POSITIONAL JOIN return, and does it discard the excess left row?",
    "answer": "It returns (1, 'a'), (2, 'b'), (3, NULL). POSITIONAL JOIN is always full outer, so it pads the shorter input rather than discarding the excess row.",
    "key_facts": [
     "The result rows are (1, a), (2, b), (3, NULL).",
@@ -998,11 +1003,22 @@
    "affects": null,
    "source_turn": 0,
    "recall_distance": 7,
+   "review": {
+    "target": [
+     "d: 무작위 표본 (시드 20261128)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "수정 필요",
+    "memo": "[1차] standalone_question 의 'including the excess left row' 가 답(버리지 않는다)을 암시한다. 원래 질문처럼 'and is the excess left row discarded?' 로 바꿀 것. 내용은 원문 일치. closed-book knowledge 로 맞힘 (사전 지식). 제외하지 않고 분석에서 따로 집계 → 반영함",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00",
+    "question_changed": true
+   },
    "closed_book_knowledge": {
     "correct": true,
     "accuracy_main": 1.0,
     "accuracy": 1.0,
-    "response": "It returns `(1, 'a')`, `(2, 'b')`, and `(3, NULL)`.",
+    "response": "It returns `(1, 'a')`, `(2, 'b')`, and `(3, NULL)`. No—the excess left row is retained.",
     "fact_results": [
      true,
      true
@@ -1026,7 +1042,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-123314"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -1060,12 +1076,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
-   },
-   "review": {
-    "target": [
-     "d: 무작위 표본 (시드 20261128)"
-    ]
+    "run_id": "20261129-123314"
    }
   },
   {
@@ -2414,6 +2425,15 @@
    "review": {
     "target": []
    }
+  }
+ ],
+ "edits": [
+  {
+   "date": "2026-11-29",
+   "by": "검수 결정 반영 (Claude 1차 판정, 손 수정)",
+   "items": [
+    "턴 7: standalone_question 의 'including the excess left row' 가 답(버리지 않음)을 암시해 원래 질문처럼 'does it discard the excess left row?' 로. closed-book 재검사"
+   ]
   }
  ]
 }

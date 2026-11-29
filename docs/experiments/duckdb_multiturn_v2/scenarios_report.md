@@ -12,23 +12,23 @@
 | duckdb_v2_02_csv_ingestion | 18 | 7/2/3/2/2/2 | 9, 14, 10 | 20,455 | 5/12 (42%) | 6/41 | 3/18 (17%) | 0/18 (0%) | 1 |  |
 | duckdb_v2_03_parquet_lake | 18 | 7/2/3/2/2/2 | 9, 15, 15 | 18,759 | 5/13 (38%) | 4/39 | 6/18 (33%) | 0/18 (0%) | 1 |  |
 | duckdb_v2_04_json_events | 18 | 7/2/3/2/2/2 | 7, 12, 15 | 20,079 | 5/12 (42%) | 5/38 | 8/18 (44%) | 0/18 (0%) | 2 |  |
-| duckdb_v2_05_multi_database | 19 | 8/2/3/2/2/2 | 9, 16, 16 | 20,606 | 4/12 (33%) | 4/41 | 4/19 (21%) | 0/19 (0%) | 1 |  |
+| duckdb_v2_05_multi_database | 19 | 8/2/3/2/2/2 | 9, 16, 16 | 20,606 | 4/12 (33%) | 4/41 | 4/19 (21%) | 0/19 (0%) | 1 | 예 |
 | duckdb_v2_06_secret_scopes | 19 | 8/2/3/2/2/2 | 9, 9, 12 | 19,185 | 5/12 (42%) | 4/42 | 5/19 (26%) | 0/19 (0%) | 2 |  |
-| duckdb_v2_07_cli_reports | 18 | 7/2/3/2/2/2 | 9, 11, 6 | 19,955 | 6/12 (50%) | 5/36 | 3/18 (17%) | 0/18 (0%) | 2 |  |
-| duckdb_v2_08_sandbox_runner | 19 | 8/2/3/2/2/2 | 9, 11, 11 | 19,784 | 6/12 (50%) | 6/41 | 2/19 (11%) | 0/19 (0%) | 2 |  |
+| duckdb_v2_07_cli_reports | 18 | 7/2/3/2/2/2 | 9, 11, 6 | 19,955 | 6/12 (50%) | 5/36 | 3/18 (17%) | 0/18 (0%) | 2 | 예 |
+| duckdb_v2_08_sandbox_runner | 19 | 8/2/3/2/2/2 | 9, 11, 11 | 19,781 | 6/12 (50%) | 6/41 | 3/19 (16%) | 0/19 (0%) | 2 | 예 |
 | duckdb_v2_09_memory_budget | 19 | 8/2/3/2/2/2 | 9, 15, 17 | 19,957 | 5/12 (42%) | 5/40 | 7/19 (37%) | 0/19 (0%) | 1 |  |
 | duckdb_v2_10_lookup_schema | 18 | 7/2/3/2/2/2 | 5, 14, 13 | 20,019 | 5/12 (42%) | 5/41 | 4/18 (22%) | 0/18 (0%) | 1 |  |
-| duckdb_v2_11_frame_pipeline | 18 | 7/2/3/2/2/2 | 4, 10, 16 | 21,866 | 6/12 (50%) | 6/39 | 8/18 (44%) | 0/18 (0%) | 2 |  |
+| duckdb_v2_11_frame_pipeline | 18 | 7/2/3/2/2/2 | 4, 10, 16 | 21,866 | 6/12 (50%) | 6/39 | 8/18 (44%) | 0/18 (0%) | 2 | 예 |
 | duckdb_v2_12_lazy_queries | 18 | 7/2/3/2/2/2 | 8, 12, 16 | 21,034 | 5/12 (42%) | 4/39 | 7/18 (39%) | 0/18 (0%) | 1 |  |
 | duckdb_v2_13_nested_events | 18 | 7/2/3/2/2/2 | 9, 15, 10 | 20,962 | 6/12 (50%) | 5/39 | 6/18 (33%) | 0/18 (0%) | 1 |  |
 | duckdb_v2_14_list_features | 18 | 7/2/3/2/2/2 | 9, 15, 10 | 21,080 | 5/12 (42%) | 6/40 | 8/18 (44%) | 0/18 (0%) | 1 |  |
 | duckdb_v2_15_window_metrics | 18 | 7/2/3/2/2/2 | 8, 14, 9 | 19,256 | 5/12 (42%) | 6/34 | 9/18 (50%) | 0/18 (0%) | 2 |  |
-| duckdb_v2_16_relational_merge | 18 | 7/2/3/2/2/2 | 4, 11, 6 | 20,947 | 6/12 (50%) | 5/38 | 8/18 (44%) | 0/18 (0%) | 2 |  |
-| duckdb_v2_17_pivot_dashboard | 19 | 8/2/3/2/2/2 | 9, 11, 7 | 21,731 | 5/12 (42%) | 6/43 | 7/19 (37%) | 1/19 (5%) | 1 |  |
+| duckdb_v2_16_relational_merge | 18 | 7/2/3/2/2/2 | 4, 11, 6 | 20,947 | 6/12 (50%) | 5/38 | 8/18 (44%) | 0/18 (0%) | 2 | 예 |
+| duckdb_v2_17_pivot_dashboard | 19 | 8/2/3/2/2/2 | 9, 11, 7 | 21,731 | 5/12 (42%) | 6/43 | 7/19 (37%) | 1/19 (5%) | 1 | 예 |
 | duckdb_v2_18_reusable_sql | 18 | 7/2/3/2/2/2 | 9, 8, 15 | 21,116 | 4/12 (33%) | 4/37 | 10/18 (56%) | 1/18 (6%) | 1 |  |
 | duckdb_v2_19_maintenance | 19 | 7/3/3/2/2/2 | 9, 16, 11 | 20,254 | 5/12 (42%) | 5/41 | 1/19 (5%) | 0/19 (0%) | 2 |  |
 | duckdb_v2_20_extension_rollout | 19 | 8/2/3/2/2/2 | 8, 16, 14 | 19,576 | 6/12 (50%) | 5/41 | 5/19 (26%) | 0/19 (0%) | 1 |  |
-| **전체** | 367 | | | | | 102/791 | **117/367 (32%)** | **2/367 (1%)** | | |
+| **전체** | 367 | | | | | 102/791 | **118/367 (32%)** | **2/367 (1%)** | | |
 
 knowledge·grounded 맞힘은 setup 을 뺀 key_fact 가 모두 충족된 턴 (accuracy_main = 1.0).
 
@@ -48,7 +48,6 @@ knowledge·grounded 맞힘은 setup 을 뺀 key_fact 가 모두 충족된 턴 (a
 | duckdb_v2_02_csv_ingestion | 10 | update | 턴 2 의존은 간접 채점 (턴 2 가 인용한 페이지만 같음) |
 | duckdb_v2_02_csv_ingestion | 17 | synthesis | 턴 11 의존은 간접 채점 (턴 11 가 인용한 페이지만 같음) |
 | duckdb_v2_04_json_events | 9 | followup | 턴 8 의존은 간접 채점 (턴 8 가 인용한 페이지만 같음) |
-| duckdb_v2_05_multi_database | 3 | new | 턴 0 의존은 setup 항목으로만 채점 |
 | duckdb_v2_05_multi_database | 16 | recall | 턴 7 의존은 간접 채점 (턴 7 가 인용한 페이지만 같음) |
 | duckdb_v2_05_multi_database | 18 | synthesis | 턴 2 의존은 간접 채점 (턴 2 가 인용한 페이지만 같음); 턴 7 의존은 간접 채점 (턴 7 가 인용한 페이지만 같음) |
 | duckdb_v2_06_secret_scopes | 16 | recall | 턴 7 의존은 간접 채점 (턴 7 가 인용한 페이지만 같음) |
@@ -84,17 +83,17 @@ knowledge·grounded 맞힘은 setup 을 뺀 key_fact 가 모두 충족된 턴 (a
 | duckdb_v2_04_json_events | 18 | 7 | 2 | 3 | 2 | 2 | 2 | 7, 12, 15 | 턴 13, 17 | 20,079 | 0 | 0 | 1 |
 | duckdb_v2_05_multi_database | 19 | 8 | 2 | 3 | 2 | 2 | 2 | 9, 16, 16 | 턴 13, 18 | 20,606 | 0 | 0 | 0 |
 | duckdb_v2_06_secret_scopes | 19 | 8 | 2 | 3 | 2 | 2 | 2 | 9, 9, 12 | 턴 13, 18 | 19,185 | 0 | 0 | 1 |
-| duckdb_v2_07_cli_reports | 18 | 7 | 2 | 3 | 2 | 2 | 2 | 9, 11, 6 | 턴 13, 17 | 19,955 | 0 | 1 | 0 |
-| duckdb_v2_08_sandbox_runner | 19 | 8 | 2 | 3 | 2 | 2 | 2 | 9, 11, 11 | 턴 13, 18 | 19,784 | 0 | 0 | 0 |
+| duckdb_v2_07_cli_reports | 18 | 7 | 2 | 3 | 2 | 2 | 2 | 9, 11, 6 | 턴 13, 17 | 19,955 | 0 | 0 | 0 |
+| duckdb_v2_08_sandbox_runner | 19 | 8 | 2 | 3 | 2 | 2 | 2 | 9, 11, 11 | 턴 13, 18 | 19,781 | 0 | 0 | 0 |
 | duckdb_v2_09_memory_budget | 19 | 8 | 2 | 3 | 2 | 2 | 2 | 9, 15, 17 | 턴 13, 18 | 19,957 | 0 | 0 | 0 |
 | duckdb_v2_10_lookup_schema | 18 | 7 | 2 | 3 | 2 | 2 | 2 | 5, 14, 13 | 턴 14, 17 | 20,019 | 0 | 0 | 0 |
-| duckdb_v2_11_frame_pipeline | 18 | 7 | 2 | 3 | 2 | 2 | 2 | 4, 10, 16 | 턴 14, 17 | 21,866 | 0 | 1 | 0 |
+| duckdb_v2_11_frame_pipeline | 18 | 7 | 2 | 3 | 2 | 2 | 2 | 4, 10, 16 | 턴 14, 17 | 21,866 | 0 | 0 | 0 |
 | duckdb_v2_12_lazy_queries | 18 | 7 | 2 | 3 | 2 | 2 | 2 | 8, 12, 16 | 턴 13, 17 | 21,034 | 0 | 0 | 0 |
 | duckdb_v2_13_nested_events | 18 | 7 | 2 | 3 | 2 | 2 | 2 | 9, 15, 10 | 턴 14, 17 | 20,962 | 0 | 0 | 0 |
 | duckdb_v2_14_list_features | 18 | 7 | 2 | 3 | 2 | 2 | 2 | 9, 15, 10 | 턴 14 | 21,080 | 0 | 0 | 2 |
 | duckdb_v2_15_window_metrics | 18 | 7 | 2 | 3 | 2 | 2 | 2 | 8, 14, 9 | 턴 14, 17 | 19,256 | 0 | 0 | 0 |
 | duckdb_v2_16_relational_merge | 18 | 7 | 2 | 3 | 2 | 2 | 2 | 4, 11, 6 | 턴 14, 17 | 20,947 | 0 | 0 | 0 |
-| duckdb_v2_17_pivot_dashboard | 19 | 8 | 2 | 3 | 2 | 2 | 2 | 9, 11, 7 | 턴 13, 18 | 21,731 | 0 | 2 | 2 |
+| duckdb_v2_17_pivot_dashboard | 19 | 8 | 2 | 3 | 2 | 2 | 2 | 9, 11, 7 | 턴 13, 18 | 21,731 | 0 | 0 | 2 |
 | duckdb_v2_18_reusable_sql | 18 | 7 | 2 | 3 | 2 | 2 | 2 | 9, 8, 15 | 턴 16, 17 | 21,116 | 0 | 0 | 3 |
 | duckdb_v2_19_maintenance | 19 | 7 | 3 | 3 | 2 | 2 | 2 | 9, 16, 11 | 턴 15, 18 | 20,254 | 0 | 0 | 0 |
 | duckdb_v2_20_extension_rollout | 19 | 8 | 2 | 3 | 2 | 2 | 2 | 8, 16, 14 | 턴 13, 18 | 19,576 | 0 | 0 | 0 |
@@ -103,12 +102,8 @@ knowledge·grounded 맞힘은 setup 을 뺀 key_fact 가 모두 충족된 턴 (a
 
 - duckdb_v2_04_json_events 턴 6: key_entity '[]' 는 기호뿐이라 근거 확인에서 뺌 (경고)
 - duckdb_v2_06_secret_scopes 턴 8: key_entity '?' 는 기호뿐이라 근거 확인에서 뺌 (경고)
-- duckdb_v2_07_cli_reports 턴 5: key_entity '.schema -no-format' 가 근거 페이지·사용자 발화에 없음
-- duckdb_v2_11_frame_pipeline 턴 12: key_entity '2048' 가 근거 페이지·사용자 발화에 없음
 - duckdb_v2_14_list_features 턴 6: key_entity '[]' 는 기호뿐이라 근거 확인에서 뺌 (경고)
 - duckdb_v2_14_list_features 턴 16: key_entity '[]' 는 기호뿐이라 근거 확인에서 뺌 (경고)
-- duckdb_v2_17_pivot_dashboard 턴 0: key_entity 'sum(amount)' 가 근거 페이지·사용자 발화에 없음
-- duckdb_v2_17_pivot_dashboard 턴 0: key_entity 'GROUP BY region' 가 근거 페이지·사용자 발화에 없음
 - duckdb_v2_17_pivot_dashboard 턴 14: key_entity ':=' 는 기호뿐이라 근거 확인에서 뺌 (경고)
 - duckdb_v2_17_pivot_dashboard 턴 14: key_entity '=' 는 기호뿐이라 근거 확인에서 뺌 (경고)
 - duckdb_v2_18_reusable_sql 턴 2: key_entity '||' 는 기호뿐이라 근거 확인에서 뺌 (경고)
@@ -123,7 +118,7 @@ knowledge·grounded 맞힘은 setup 을 뺀 key_fact 가 모두 충족된 턴 (a
 | duckdb_v2_02_csv_ingestion | 30 / 11 | 5/12 (42%) | 턴 4, 10 | 8/30 (27%) | 2.06 (2) | 3 | 2.28 (3) |
 | duckdb_v2_03_parquet_lake | 30 / 9 | 5/13 (38%) | 턴 3, 10 | 14/30 (47%) | 2.06 (2) | 0 | 2.17 (3) |
 | duckdb_v2_04_json_events | 27 / 11 | 5/12 (42%) | 턴 4, 8 | 9/27 (33%) | 1.61 (2) | 0 | 2.11 (3) |
-| duckdb_v2_05_multi_database | 31 / 10 | 4/12 (33%) | 턴 4, 11 | 12/31 (39%) | 2.00 (2) | 0 | 2.16 (3) |
+| duckdb_v2_05_multi_database | 30 / 11 | 4/12 (33%) | 턴 4, 11 | 12/30 (40%) | 2.00 (2) | 0 | 2.16 (3) |
 | duckdb_v2_06_secret_scopes | 32 / 10 | 5/12 (42%) | 턴 4, 11 | 11/32 (34%) | 2.11 (2) | 0 | 2.21 (3) |
 | duckdb_v2_07_cli_reports | 25 / 11 | 6/12 (50%) | 턴 4, 10 | 9/25 (36%) | 1.83 (2) | 2 | 2.00 (3) |
 | duckdb_v2_08_sandbox_runner | 28 / 13 | 6/12 (50%) | 턴 4, 11 | 9/28 (32%) | 1.95 (2) | 0 | 2.16 (3) |
@@ -200,12 +195,12 @@ asks 는 생성 모델이 적은 '묻는 사항' 목록, 물음표 수는 질문
 | duckdb_v2_07_cli_reports | synthesis | 2 | 0 | 0 |
 | duckdb_v2_07_cli_reports | **전체** | 18 | **3/18 (17%)** | **0/18 (0%)** |
 | duckdb_v2_08_sandbox_runner | new | 8 | 1 | 0 |
-| duckdb_v2_08_sandbox_runner | followup | 2 | 0 | 0 |
+| duckdb_v2_08_sandbox_runner | followup | 2 | 1 | 0 |
 | duckdb_v2_08_sandbox_runner | update | 2 | 1 | 0 |
 | duckdb_v2_08_sandbox_runner | same_doc_new_topic | 2 | 0 | 0 |
 | duckdb_v2_08_sandbox_runner | recall | 3 | 0 | 0 |
 | duckdb_v2_08_sandbox_runner | synthesis | 2 | 0 | 0 |
-| duckdb_v2_08_sandbox_runner | **전체** | 19 | **2/19 (11%)** | **0/19 (0%)** |
+| duckdb_v2_08_sandbox_runner | **전체** | 19 | **3/19 (16%)** | **0/19 (0%)** |
 | duckdb_v2_09_memory_budget | new | 8 | 3 | 0 |
 | duckdb_v2_09_memory_budget | followup | 2 | 1 | 0 |
 | duckdb_v2_09_memory_budget | update | 2 | 2 | 0 |
@@ -326,13 +321,13 @@ key_fact 단위 충족률 (출처별):
 | duckdb_v2_03_parquet_lake | grounded | 0/30 (0%) | 0/9 (0%) |
 | duckdb_v2_04_json_events | knowledge | 14/27 (52%) | 3/11 (27%) |
 | duckdb_v2_04_json_events | grounded | 0/27 (0%) | 0/11 (0%) |
-| duckdb_v2_05_multi_database | knowledge | 12/31 (39%) | 3/10 (30%) |
-| duckdb_v2_05_multi_database | grounded | 0/31 (0%) | 0/10 (0%) |
+| duckdb_v2_05_multi_database | knowledge | 12/30 (40%) | 3/11 (27%) |
+| duckdb_v2_05_multi_database | grounded | 0/30 (0%) | 0/11 (0%) |
 | duckdb_v2_06_secret_scopes | knowledge | 16/32 (50%) | 2/10 (20%) |
 | duckdb_v2_06_secret_scopes | grounded | 0/32 (0%) | 0/10 (0%) |
 | duckdb_v2_07_cli_reports | knowledge | 6/25 (24%) | 4/11 (36%) |
 | duckdb_v2_07_cli_reports | grounded | 0/25 (0%) | 0/11 (0%) |
-| duckdb_v2_08_sandbox_runner | knowledge | 4/28 (14%) | 3/13 (23%) |
+| duckdb_v2_08_sandbox_runner | knowledge | 5/28 (18%) | 3/13 (23%) |
 | duckdb_v2_08_sandbox_runner | grounded | 0/28 (0%) | 0/13 (0%) |
 | duckdb_v2_09_memory_budget | knowledge | 15/30 (50%) | 5/10 (50%) |
 | duckdb_v2_09_memory_budget | grounded | 0/30 (0%) | 0/10 (0%) |
@@ -411,7 +406,8 @@ key_fact 단위 충족률 (출처별):
 | duckdb_v2_04_json_events | 16 | recall | The transformation must target the project field latency_q7. |
 | duckdb_v2_04_json_events | 17 | synthesis | The current keep condition is strictly greater than 37. |
 | duckdb_v2_05_multi_database | 0 | new | The source attachment uses kiln-archive.duckdb with alias kiln_src. |
-| duckdb_v2_05_multi_database | 3 | new | Use source alias kiln_src and target kiln-slim.duckdb attached as kiln_dst. |
+| duckdb_v2_05_multi_database | 3 | new | The target kiln-slim.duckdb is attached as kiln_dst. |
+| duckdb_v2_05_multi_database | 3 | new | The copy reads from the source alias kiln_src chosen earlier. |
 | duckdb_v2_05_multi_database | 4 | update | The target now uses kiln-slim-r2.duckdb with alias kiln_dst. |
 | duckdb_v2_05_multi_database | 4 | update | The source alias remains kiln_src. |
 | duckdb_v2_05_multi_database | 9 | recall | The current target filename is kiln-slim-r2.duckdb. |

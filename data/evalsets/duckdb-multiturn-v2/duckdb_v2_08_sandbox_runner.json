@@ -850,10 +850,10 @@
     "Whether home_directory replaces secret_directory"
    ],
    "standalone_question": "For a DuckDB diagnostic worker whose persistent-secret directory is /srv/runner/secrets-lynx, what SET initializes it, and can setting home_directory replace that configuration?",
-   "answer": "Use:\n```sql\nSET secret_directory = '/srv/runner/secrets-lynx';\n```\nSet it in each new instance before creating or using secrets there. Setting home_directory has no effect on secret storage location.",
+   "answer": "Use:\n```sql\nSET secret_directory = '/srv/runner/secrets-lynx';\n```\nNo: setting home_directory has no effect on where secrets are stored, so it cannot replace that configuration.",
    "key_facts": [
     "Initialize secret_directory to /srv/runner/secrets-lynx.",
-    "secret_directory is instance-local and must be set again in new instances; home_directory has no effect on secret storage location."
+    "Setting home_directory has no effect on where secrets are stored, so it cannot replace secret_directory."
    ],
    "fact_meta": [
     {
@@ -887,11 +887,6 @@
      "fact_idx": 0
     },
     {
-     "quote": "This setting applies only to the current instance and is **not persisted** — set it again in each new instance before creating or using secrets from that directory.",
-     "page": "configuration/secrets-manager.md",
-     "fact_idx": 1
-    },
-    {
      "quote": "Setting `home_directory` has **no effect** on where secrets are stored.",
      "page": "configuration/secrets-manager.md",
      "fact_idx": 1
@@ -902,14 +897,24 @@
    "affects": null,
    "source_turn": null,
    "recall_distance": 1,
+   "review": {
+    "target": [
+     "d: 무작위 표본 (시드 20261128)"
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "수정 필요",
+    "memo": "[1차] F1 이 묻지 않은 내용을 포함한다: 질문은 SET 문과 home_directory 대체 가능 여부만 묻는데 F1 에 '새 인스턴스마다 다시 설정' 이 함께 있다. F1 을 home_directory 무관 부분만으로 줄이거나 질문에 지속 여부를 추가 (지속 여부는 턴 17 recall 에서 묻고 있음) → 반영함",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00"
+   },
    "closed_book_knowledge": {
-    "correct": false,
-    "accuracy_main": 0.0,
-    "accuracy": 0.5,
-    "response": "`SET secret_directory = '/srv/runner/secrets-lynx';` initializes it. No—setting `home_directory` does not replace the explicit `secret_directory` configuration.",
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `SET secret_directory = '/srv/runner/secrets-lynx';`. No—`home_directory` is separate and does not replace that setting.",
     "fact_results": [
      true,
-     false
+     true
     ],
     "judge_skipped": null,
     "unknown": false,
@@ -930,7 +935,7 @@
      "fact_judge_v3",
      "5e7fe8303199"
     ],
-    "run_id": "20261129-120427"
+    "run_id": "20261129-123314"
    },
    "closed_book_grounded": {
     "correct": false,
@@ -964,12 +969,7 @@
      "fact_judge_v3",
      null
     ],
-    "run_id": "20261129-120427"
-   },
-   "review": {
-    "target": [
-     "d: 무작위 표본 (시드 20261128)"
-    ]
+    "run_id": "20261129-123314"
    }
   },
   {
@@ -1627,7 +1627,12 @@
    "review": {
     "target": [
      "c: 턴 2 의존은 간접 채점 (턴 2 가 인용한 페이지만 같음)"
-    ]
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] row cap 83→127 갱신, -1 대 0 무제한 표기 대비 원문 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00"
    }
   },
   {
@@ -1761,7 +1766,12 @@
    "review": {
     "target": [
      "c: 근거 인용이 짧음: fact 0 'CONNECT qk;'"
-    ]
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] 짧은 인용 'CONNECT qk;' 는 예시 코드 한 줄이라 문제없음. ATTACH·DISCONNECT 원문 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00"
    }
   },
   {
@@ -2410,7 +2420,12 @@
    "review": {
     "target": [
      "d: 무작위 표본 (시드 20261128)"
-    ]
+    ],
+    "standalone_same_fact": "예",
+    "verdict": "OK",
+    "memo": "[1차] 디렉터리 회상과 비지속 사실 일치",
+    "reviewer": "Claude 1차 (사람 확인 전)",
+    "reviewed_at": "2026-11-29T03:30:59+00:00"
    }
   },
   {
@@ -2552,6 +2567,15 @@
    "review": {
     "target": []
    }
+  }
+ ],
+ "edits": [
+  {
+   "date": "2026-11-29",
+   "by": "검수 결정 반영 (Claude 1차 판정, 손 수정)",
+   "items": [
+    "턴 6: key_fact [1] 과 정답에서 묻지 않은 '새 인스턴스마다 다시 설정' 을 뺌 (그 사실은 턴 17 recall 이 묻는다). 근거 인용도 home_directory 문장만. closed-book 재검사"
+   ]
   }
  ]
 }
