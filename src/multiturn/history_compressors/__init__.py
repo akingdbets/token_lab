@@ -19,6 +19,8 @@
     query_select_hybrid_keep_user(<B>)  과거 사용자 질문 줄은 항상 남기고 문서·답변 조각만 hybrid 로 (질문·답변 조각 분리도 함께 바뀜)
     query_select_hybrid_lingua(<B>)     남은 예산 1.4배로 hybrid 선택 → 문서 조각만 llmlingua2 로 예산까지
     query_select_hybrid_qexp1(<B>)      검색 질의 = 현재 질문 + 직전 1턴 사용자 질문
+    query_select_hybrid_recent(<B>)     최근 1턴이 0.5·B 를 넘을 때만 그 턴 문서 조각도 hybrid 로 골라 0.5·B 안에 넣고,
+                                        남은 예산으로 앞 턴 조각을 고른다 (그 밖은 hybrid 와 같음, hybrid_recent.py)
     summary_keep_user(<B>)        실무형 compaction: 과거 사용자 질문 줄은 원문, 나머지(문서·답변)는 매 턴 누적 요약 하나
                                   (compact_summary_v1, 목표 상한 없음, sample 끼리 같은 요약). 보통 per_message(rule)>summary_keep_user
     rolling_summary(<B>)          넘치면 오래된 턴을 요약 하나로 다시 씀 (상태형, summarizer 필요)
@@ -58,6 +60,7 @@ from multiturn.history_compressors.hybrid import (
     EmbeddingError, OllamaEmbedder, QuerySelectHybrid, QuerySelectHybridKeepUser, QuerySelectHybridLingua,
     QuerySelectHybridQexp1, select_hybrid, select_hybrid_combo,
 )
+from multiturn.history_compressors.hybrid_recent import QuerySelectHybridRecent, select_hybrid_recent
 from multiturn.history_compressors.simple import (
     CompressorFallbackError, MissingDependencyError, NoHistoryCompression, OnArrival, PerMessage, Window,
 )
@@ -70,6 +73,7 @@ BUDGET_FAMILIES = {"window_budget": WindowBudget, "query_select": QuerySelect, "
                    "query_select_hybrid_keep_user": QuerySelectHybridKeepUser,
                    "query_select_hybrid_lingua": QuerySelectHybridLingua,
                    "query_select_hybrid_qexp1": QuerySelectHybridQexp1,
+                   "query_select_hybrid_recent": QuerySelectHybridRecent,
                    "summary_keep_user": SummaryKeepUser,
                    "rolling_summary": RollingSummary, "frozen_summary": FrozenSummary}
 STATEFUL_FAMILIES = ("rolling_summary", "frozen_summary", "summary_keep_user")
@@ -285,7 +289,7 @@ def split_compressor_list(arg: str) -> list[str]:
     return split_top_level(arg, sep=",")
 
 
-__all__ = ["BUDGET_FAMILIES", "COMPRESSOR_SETS", "EmbeddingError", "OllamaEmbedder", "QuerySelectHybrid", "select_hybrid",
+__all__ = ["BUDGET_FAMILIES", "COMPRESSOR_SETS", "EmbeddingError", "OllamaEmbedder", "QuerySelectHybrid", "QuerySelectHybridRecent", "select_hybrid", "select_hybrid_recent",
            "FactNotes", "MissingPresummaryError", "NotesExtractor",
            "NotesFailedError", "PreSummary", "PresummaryStore", "budget_spec", "expand_sets", "parse_budget",
            "parse_budget_list", "FrozenSummary", "QuerySelect", "RollingSummary", "STATEFUL_FAMILIES", "Summarizer",
