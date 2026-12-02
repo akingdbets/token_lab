@@ -26,7 +26,9 @@ c 는 생성자 인자 (기본 0.5). 실험에서는 바꾸지 않는다.
 from __future__ import annotations
 
 from multiturn.history_compressors.base import HistoryResult, split_turns
-from multiturn.history_compressors.budget import _ratio_extra, budget_info, history_tokens, question_of
+from multiturn.history_compressors.budget import (
+    _ratio_extra, _units_of_turn, budget_info, history_tokens, question_of, render_selected,
+)
 from multiturn.history_compressors.hybrid import QuerySelectHybrid, _hybrid_scores, select_hybrid
 from multiturn.prompt import DOC_BLOCK_RE
 
@@ -40,17 +42,22 @@ def _doc_units(user: str) -> list[dict]:
     from multiturn.history_compressors.budget import _DOC_HEADER_RE
 
     out = []
+    sec = 0
     for bi, block in enumerate(DOC_BLOCK_RE.finditer(user)):
         doc = block.group(2)
         headers = [(h.start(), h.group(1).strip()) for h in _DOC_HEADER_RE.finditer(doc)]
+        sec += 1                                             # 블록 시작은 새 섹션
         for si, (a, z, kind) in enumerate(qp_units(doc)):
             if kind == "header":
+                sec += 1                                     # 페이지 시작은 새 섹션
                 continue
             page = next((name for pos, name in reversed(headers) if pos <= a), "")
             text = doc[a:z].strip()
             if text:
+                if kind == "prose" and text.startswith("#") and out and out[-1]["section"] == sec:
+                    sec += 1                                 # 마크다운 제목 줄이 새 섹션을 연다 (section 변형용)
                 out.append({"block": bi, "span": si, "kind": kind, "label": f"document {page}".strip(), "text": text,
-                            "order": len(out)})
+                            "order": len(out), "section": sec})
     return out
 
 
@@ -115,6 +122,48 @@ def render_recent_user(user: str, units: list[dict], chosen: set[int]) -> str:
 def select_hybrid_recent(question: str, past: list[dict], budget: int, token_counter, embedder, keep_recent: int = 1,
                          w_bm25: float = 0.5, c: float = RECENT_SHARE) -> tuple[list[dict], dict]:
     """현재 질문과 과거 기록·예산·토큰 카운터·임베더만 받아 기록을 고른다 (정답·key_facts 를 받지 않음)."""
+    return _select_recent(question, past, budget, token_counter, embedder, keep_recent, w_bm25, c)
+
+
+def _select_older_cover(question: str, older_msgs: list[dict], recent_msgs: list[dict], budget: int, token_counter,
+                        embedder, w_bm25: float) -> tuple[list[dict], dict]:
+    """cover 변형의 앞 턴 선택: 앞 턴마다 1등 조각 하나를 (턴 1등 점수가 높은 순으로) 먼저 넣고, 남은 예산은 점수 순 탐욕.
+    조각·점수·출력 형식은 select_hybrid 와 같다."""
+    turns = split_turns(older_msgs)
+    remaining = budget - history_tokens(recent_msgs, token_counter)
+    cands = [u for i, t in enumerate(turns) for u in _units_of_turn(i, t)]
+    info = {"candidates": len(cands), "selected": 0, "hybrid_bm25_weight": w_bm25, "cover_units": 0}
+    if not cands or remaining <= 0:
+        return recent_msgs, info
+    score = _hybrid_scores(question, cands, embedder, w_bm25)
+    best: dict[int, int] = {}
+    for i, u in enumerate(cands):
+        if u["turn"] not in best or score[i] > score[best[u["turn"]]]:
+            best[u["turn"]] = i
+    firsts = sorted(best.values(), key=lambda i: (-score[i], i))
+    ranked = sorted(range(len(cands)), key=lambda i: (-score[i], i))
+    chosen: list[dict] = []
+    taken: set[int] = set()
+    for pos, i in enumerate(firsts + ranked):
+        if i in taken:
+            continue
+        trial = chosen + [cands[i]]
+        if token_counter(render_selected(trial)) <= remaining:
+            chosen = trial
+            taken.add(i)
+            if pos < len(firsts):
+                info["cover_units"] += 1
+    info["selected"] = len(chosen)
+    if not chosen:
+        return recent_msgs, info
+    return [{"role": "user", "content": render_selected(chosen)}] + recent_msgs, info
+
+
+def _select_recent(question: str, past: list[dict], budget: int, token_counter, embedder, keep_recent: int = 1,
+                   w_bm25: float = 0.5, c: float = RECENT_SHARE, cover: bool = False,
+                   section: bool = False) -> tuple[list[dict], dict]:
+    """recent 와 변형 공통. cover: 앞 턴마다 1등 조각 먼저. section: 최근 턴 문서를 섹션 단위로 먼저.
+    둘 다 False 면 query_select_hybrid_recent 그대로 (출력 같음)."""
     if keep_recent != 1:
         raise ValueError("query_select_hybrid_recent 는 keep_recent=1 만 지원합니다")
     turns = split_turns(past)
@@ -126,7 +175,11 @@ def select_hybrid_recent(question: str, past: list[dict], budget: int, token_cou
     units = _doc_units(recent[user_idx]["content"]) if user_idx is not None else []
     base.update({"recent_doc_units_total": len(units), "recent_doc_units_selected": len(units)})
     if R <= limit or not units:
-        msgs, info = select_hybrid(question, past, budget, token_counter, embedder, keep_recent, w_bm25)
+        if cover:
+            msgs, info = _select_older_cover(question, [m for t in turns[:-1] for m in t], [dict(m) for m in recent],
+                                             budget, token_counter, embedder, w_bm25)
+        else:
+            msgs, info = select_hybrid(question, past, budget, token_counter, embedder, keep_recent, w_bm25)
         return msgs, {**info, **base}
 
     user = recent[user_idx]["content"]
@@ -141,13 +194,29 @@ def select_hybrid_recent(question: str, past: list[dict], budget: int, token_cou
     chosen: set[int] = set()
     qa_only = history_tokens(recent_with(set()), token_counter)
     if qa_only <= limit:
+        if section:
+            # 섹션 점수 = 그 안 조각 점수 최댓값. 섹션을 점수 순으로 통째로 넣고, 남은 자리는 아래 조각 단위로 채운다
+            secs: dict[int, list[int]] = {}
+            for i, u in enumerate(units):
+                secs.setdefault(u["section"], []).append(i)
+            for sec_id in sorted(secs, key=lambda k: (-max(score[i] for i in secs[k]), min(secs[k]))):
+                trial = chosen | {units[i]["order"] for i in secs[sec_id]}
+                if history_tokens(recent_with(trial), token_counter) <= limit:
+                    chosen = trial
+            base["recent_sections_total"] = len(secs)
+            base["recent_sections_whole"] = sum(all(units[i]["order"] in chosen for i in v) for v in secs.values())
         for i in ranked:
+            if units[i]["order"] in chosen:
+                continue
             trial = chosen | {units[i]["order"]}
             if history_tokens(recent_with(trial), token_counter) <= limit:
                 chosen = trial
     new_recent = recent_with(chosen)
     older_msgs = [m for t in turns[:-1] for m in t]
-    msgs, info = select_hybrid(question, older_msgs + new_recent, budget, token_counter, embedder, 1, w_bm25)
+    if cover:
+        msgs, info = _select_older_cover(question, older_msgs, new_recent, budget, token_counter, embedder, w_bm25)
+    else:
+        msgs, info = select_hybrid(question, older_msgs + new_recent, budget, token_counter, embedder, 1, w_bm25)
     base.update({"recent_selected": True, "recent_doc_units_selected": len(chosen),
                  "recent_tokens_after": history_tokens(new_recent, token_counter),
                  "recent_qa_tokens": qa_only, "recent_qa_over_limit": qa_only > limit})
@@ -165,11 +234,24 @@ class QuerySelectHybridRecent(QuerySelectHybrid):
             raise ValueError("query_select_hybrid_recent 는 keep_recent=1 만 지원합니다")
         self.recent_share = recent_share
 
+    cover = False
+    section = False
+
     def config(self):
-        return {**super().config(), "recent_share": self.recent_share}
+        return {**super().config(), "recent_share": self.recent_share, "cover": self.cover, "section": self.section}
 
     def compress_past(self, past, current_user, budget_tokens, state):
         budget = self.effective_budget(past)
-        msgs, sel = select_hybrid_recent(question_of(current_user), past, budget, self.count, self.embedder,
-                                         self.keep_recent, self.bm25_weight, self.recent_share)
+        msgs, sel = _select_recent(question_of(current_user), past, budget, self.count, self.embedder,
+                                   self.keep_recent, self.bm25_weight, self.recent_share, self.cover, self.section)
         return HistoryResult(messages=msgs, info=budget_info(msgs, budget, self.count, **sel, **_ratio_extra(self, budget)))
+
+
+class QuerySelectHybridRecentCover(QuerySelectHybridRecent):
+    """변형 cover: 앞 턴마다 점수 1등 조각 하나를 먼저 넣는다 (2026-12-02 오프라인 비교용)."""
+    family, cover = "query_select_hybrid_recent_cover", True
+
+
+class QuerySelectHybridRecentSection(QuerySelectHybridRecent):
+    """변형 section: 최근 턴 문서를 섹션(페이지·마크다운 제목) 단위로 먼저 고른다 (2026-12-02 오프라인 비교용)."""
+    family, section = "query_select_hybrid_recent_section", True

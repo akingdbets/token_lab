@@ -26,6 +26,36 @@
 
 고정값(c = 0.5, 점수 0.5:0.5, 질의 = 현재 질문)은 바꾸지 않는다.
 
-## 결과
+## 결과 (2026-12-02 실행, 전체 표: [hybrid_recent_variants_offline_tables.md](hybrid_recent_variants_offline_tables.md))
 
-(실행 후 채움)
+**두 변형 모두 개발 실패. rule>recent 를 그대로 1단계 후보로 둔다.**
+회귀 확인: 같은 run 의 rule>recent 판정이 0단계와 fact 5,798 / 5,798 같다 (변형 코드를 넣어도 recent 출력은 그대로).
+
+| 변형 | 1. 개발 r=0.25 | 2. 개발 r=0.5 | 3. 개발 유형별 최저 | 4. 확인 r=0.25 | 판정 |
+|---|---|---|---|---|---|
+| cover | ✗ −0.07%p [−0.49, +0.35] | ✓ +0.07%p [+0.00, +0.21] | ✓ update −1.94%p | ✗ +0.00%p [−0.41, +0.35] | 개발 실패 |
+| section | ✗ −0.35%p [−1.13, +0.35] | ✓ +0.00%p [−0.28, +0.28] | ✗ followup −3.45%p | ✗ −0.61%p [−1.37, +0.07] | 개발 실패 |
+
+- **cover:** 노린 synthesis 는 예상한 방향으로 올랐다 (개발 +1.25%p, 확인 +0.84%p, 둘 다 구간이 0 포함). 그러나 앞 턴마다 1등 조각을
+  먼저 넣는 데 예산이 쓰여 update(−1.94%p)·recall(−0.41%p)·same_doc_new_topic(−0.68%p) 이 조금씩 내려가 합은 0 이다.
+  r=0.25 에서 바꾼 fact 는 얻음 8 / 잃음 9 로 거의 바꾸지 못했다. synthesis 손실의 원인이 "한 턴에 몰림" 이라는 가설은 약하게만 맞다.
+- **section:** 노린 followup 이 오히려 내려갔다 (개발 −3.45%p, 확인 −5.76%p). R>B 구간에서 얻음 11 / 잃음 23.
+  제목 단위 섹션이 커서 c·B 안에 한두 개만 들어가고, 점수 1등 섹션이 직전 답의 근거 섹션이 아니면 조각 단위로 흩어 고를 때보다 더 많이 놓친다.
+  followup 질문이 근거와 단어를 거의 공유하지 않는다는 진단(0단계 후속 확인)과 같은 이유로, 점수가 틀린 상태에서는 고르는 단위를 키워도 고쳐지지 않는다.
+- 토큰 절감은 세 조건이 같다 (r=0.25 기록 75.2%). 압축 시간은 section 이 조금 빠르다 (섹션 통째 추가로 탐욕 횟수가 줄어듦).
+
+## 결론
+
+- 실험 A 의 1단계(API) 후보는 0단계 그대로 `per_message(rule)>query_select_hybrid_recent` (r=0.25, 0.5).
+- 남은 손실(followup 의 R>B 턴, 질문과 단어가 겹치지 않는 근거)은 조각 배분이나 단위 규칙이 아니라 **점수 자체**의 한계다.
+  질문과 문단을 함께 읽는 점수(실험 B 의 Provence) 가 다음 후보로 맞다.
+- cover·section 클래스는 재현용으로 코드에 남긴다 (FROZEN_SET 에 넣지 않음).
+
+## 재현
+
+```powershell
+python scripts/mt_evidence_retention.py --out hybrid_recent_variants --conditions "per_message(rule)>query_select_hybrid_recent,per_message(rule)>query_select_hybrid_recent_cover,per_message(rule)>query_select_hybrid_recent_section"
+python scripts/mt_evidence_variants_report.py
+```
+
+약 13분 (임베딩은 0단계 캐시 재사용, 새 임베딩 0개).

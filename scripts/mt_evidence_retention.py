@@ -179,18 +179,26 @@ def run_domain(domain: str) -> None:
 
 
 def main():
+    global OUT, CONDITIONS
     ap = argparse.ArgumentParser()
     ap.add_argument("--domain", choices=list(DOMAINS))
+    ap.add_argument("--conditions", help="쉼표로 나눈 압축기 이름 (비율 없이). 기본은 0단계 4조건")
+    ap.add_argument("--out", help="결과 폴더 이름 (results/offline/ 아래). 기본 hybrid_recent")
     a = ap.parse_args()
+    if a.conditions:
+        CONDITIONS = [c.strip() for c in a.conditions.split(",") if c.strip()]
+    if a.out:
+        OUT = ROOT / "results" / "offline" / a.out
     if a.domain:
         run_domain(a.domain)
         return
+    extra = (["--conditions", a.conditions] if a.conditions else []) + (["--out", a.out] if a.out else [])
     procs = []
     for d in DOMAINS:
         OUT.mkdir(parents=True, exist_ok=True)
         log = open(OUT / f"{d}.log", "w", encoding="utf-8")
-        procs.append((d, subprocess.Popen([sys.executable, __file__, "--domain", d], stdout=log, stderr=subprocess.STDOUT,
-                                          env={**os.environ, "PYTHONIOENCODING": "utf-8"})))
+        procs.append((d, subprocess.Popen([sys.executable, __file__, "--domain", d, *extra], stdout=log,
+                                          stderr=subprocess.STDOUT, env={**os.environ, "PYTHONIOENCODING": "utf-8"})))
     bad = [d for d, p in procs if p.wait() != 0]
     print("실패:", bad if bad else "없음")
     sys.exit(1 if bad else 0)

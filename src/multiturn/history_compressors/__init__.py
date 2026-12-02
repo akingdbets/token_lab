@@ -60,7 +60,9 @@ from multiturn.history_compressors.hybrid import (
     EmbeddingError, OllamaEmbedder, QuerySelectHybrid, QuerySelectHybridKeepUser, QuerySelectHybridLingua,
     QuerySelectHybridQexp1, select_hybrid, select_hybrid_combo,
 )
-from multiturn.history_compressors.hybrid_recent import QuerySelectHybridRecent, select_hybrid_recent
+from multiturn.history_compressors.hybrid_recent import (
+    QuerySelectHybridRecent, QuerySelectHybridRecentCover, QuerySelectHybridRecentSection, select_hybrid_recent,
+)
 from multiturn.history_compressors.simple import (
     CompressorFallbackError, MissingDependencyError, NoHistoryCompression, OnArrival, PerMessage, Window,
 )
@@ -74,6 +76,8 @@ BUDGET_FAMILIES = {"window_budget": WindowBudget, "query_select": QuerySelect, "
                    "query_select_hybrid_lingua": QuerySelectHybridLingua,
                    "query_select_hybrid_qexp1": QuerySelectHybridQexp1,
                    "query_select_hybrid_recent": QuerySelectHybridRecent,
+                   "query_select_hybrid_recent_cover": QuerySelectHybridRecentCover,
+                   "query_select_hybrid_recent_section": QuerySelectHybridRecentSection,
                    "summary_keep_user": SummaryKeepUser,
                    "rolling_summary": RollingSummary, "frozen_summary": FrozenSummary}
 STATEFUL_FAMILIES = ("rolling_summary", "frozen_summary", "summary_keep_user")

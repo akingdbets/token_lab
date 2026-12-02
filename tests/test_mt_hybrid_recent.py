@@ -141,5 +141,48 @@ class HybridRecentTest(unittest.TestCase):
                                                 embedder=KeywordEmbedder()).config()["recent_share"], 0.5)
 
 
+class VariantTest(unittest.TestCase):
+    """cover·section 변형 (2026-12-02 오프라인 비교용)."""
+
+    def test_cover_takes_one_unit_per_older_turn(self):
+        # 앞 턴 0 은 질문과 아주 가깝고 길다, 앞 턴 1 은 질문과 멀다. 보통 hybrid 는 턴 0 조각만 고르지만 cover 는 턴 1 조각도 넣는다
+        h = [SYS]
+        h += turn(0, " ".join(f"The jwt token expire rule {k}." for k in range(30)), "jwt answer", q="jwt?")
+        h += turn(1, "Database sessions close after requests.", "db answer", q="db?")
+        h += turn(2, "Short recent doc.", "recent answer", q="recent?")
+        past = h[1:]
+        budget = history_tokens(past[-2:], count) + 40
+        cov = get_history_compressor(f"query_select_hybrid_recent_cover({budget})", token_counter=count,
+                                     embedder=KeywordEmbedder()).compress_history(h, CUR)
+        sel = cov.messages[1]["content"]
+        self.assertIn("[turn 0", sel)
+        self.assertIn("[turn 1", sel)
+        self.assertGreaterEqual(cov.info["cover_units"], 2)
+        self.assertLessEqual(history_tokens(cov.messages[1:-1], count), budget)
+
+    def test_section_keeps_whole_section(self):
+        body = ("# Tokens\nThe jwt token expires.\n| `.maxrows count` | rows |\nNote: tokens rotate.\n\n"
+                "# Other\n" + "\n".join(f"Unrelated filler line {k}." for k in range(60)))
+        h = [SYS] + turn(0, "Older doc.", "a0") + turn(1, body, "a1", q="tokens?")
+        past = h[1:]
+        budget = history_tokens(past[-2:], count) // 2
+        res = get_history_compressor(f"query_select_hybrid_recent_section({budget})", token_counter=count,
+                                     embedder=KeywordEmbedder()).compress_history(h, CUR)
+        recent_user = res.messages[-3]["content"]
+        self.assertTrue(res.info["recent_selected"])
+        self.assertIn("| `.maxrows count` | rows |\nNote: tokens rotate.", recent_user)   # 섹션 통째, 원래 구분 그대로
+        self.assertGreaterEqual(res.info["recent_sections_whole"], 1)
+        self.assertLessEqual(history_tokens(res.messages[-3:-1], count), 0.5 * budget)
+
+    def test_plain_recent_unchanged(self):
+        """변형 코드를 넣은 뒤에도 recent 는 그대로 (cover·section 끔)."""
+        h = history(40)
+        comp = get_history_compressor("query_select_hybrid_recent(r=0.25)", token_counter=count, embedder=KeywordEmbedder())
+        self.assertEqual(comp.config()["cover"], False)
+        self.assertEqual(comp.config()["section"], False)
+        msgs, _ = select_hybrid_recent(Q, h[1:], 60, count, KeywordEmbedder())
+        self.assertIn("<selected_history>", msgs[0]["content"])
+
+
 if __name__ == "__main__":
     unittest.main()
