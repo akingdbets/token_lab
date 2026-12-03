@@ -60,3 +60,11 @@ Spring Boot 근거: 기존 별도 브랜치 `experiment/springboot-multiturn-v2-
 측정상 혼동은 독립 필드와 회귀 테스트로 해결했다. 보호 규칙 자체의 초과는 동결 설계로 유지했다. 모델 한도 확인, 실제 bge-m3 선택 품질, 실제 요약 길이와 정확도 검증은 남아 있다. 기존 실험 원본 로그/캐시를 수정하거나 새 유료 호출을 실행하지 않았다.
 
 다음 PR 2는 여행 원문 수집과 출처·라이선스·파일 해시 보존, 페이지별 o200k 토큰 분포 측정이다. 실제 문서의 긴 꼬리와 초기 문서 첨부 위험을 기록하되 FROZEN_SET 값을 바꾸지 않는다. 이 PR에서는 수집을 시작하지 않았다.
+
+## 최종 검증
+
+환경: Python 3.12.13, tiktoken 0.14.0. 신규 5개 및 압축기 관련 기존 85개, 총 **90개 통과**. 실행 시 socket 연결 차단, `TOKENIZER=tiktoken:o200k_base HF_HUB_OFFLINE=1` 적용. 대상 모듈: test_overflow_offline, test_mt_v2_compressors, test_mt_hybrid, test_mt_hybrid_combos, test_mt_summary_budget, test_mt_summary_cap, test_mt_summary_keep_user. tests.log에는 신규 및 집중 회귀 결과를 보존했다.
+
+추가 탐색으로 전체 `test_mt_*py` 185개 중 184개 통과, `test_mt_balance.DetectTest.test_quota_not_retried` 1개 실패. main `9105f13`를 git archive로 별도 추출하여 해당 모듈 10개를 실행해 동일 실패(9통과)를 확인했다. quota 오류에서 sleep이 호출되는 기존 문제이며 이 PR의 범위를 벗어나 수정하지 않았다. 초기 회귀 실행의 기본 Qwen tokenizer가 Hugging Face 조회를 시도해 최종 집중 검증은 위 환경변수로 로컬 o200k를 강제했다. quota/API 오류 출력은 기존 테스트가 생성하는 모의 응답이며 실제 유료 호출이 아니다.
+
+측정 JSON 재생성 후 `cmp` 바이트 일치, `git diff --check` 통과. 측정 파일은 약148KiB로 조건별 작은 오프라인 기록만 포함하며 원문 대형 로그·비밀키는 포함하지 않는다.
