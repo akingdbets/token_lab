@@ -114,6 +114,8 @@ PYTHONPATH=src python -m wikivoyage_markdown --dest /tmp/wv-corpus --audit /tmp/
 PYTHONPATH=src python -m wikivoyage_markdown_validate
 PYTHONPATH=src python -m unittest discover -s tests -p 'test_wikivoyage*.py'
 
+# 해당 고정 커밋이 로컬에 없다면 먼저 가져온다.
+git fetch origin analysis/overflow-offline
 git show cdb011e4f2bffca769834bef1f32bf6d3465a6db:src/multiturn/overflow_offline.py > /tmp/tokenlab-pr80-overflow.py
 PYTHONPATH=src python -m wikivoyage_markdown_overflow --pr80-tool /tmp/tokenlab-pr80-overflow.py
 ```
@@ -125,3 +127,5 @@ PYTHONPATH=src python -m wikivoyage_markdown_overflow --pr80-tool /tmp/tokenlab-
 924개 템플릿 fallback은 명시 값은 보존했지만 live transclusion과 동등하다고 보장하지 않는다. 날짜 생성·기후 단위·노선 기호 등 미해석 부분을 평가 근거로 쓸 때는 사람이 명시 의미를 확인해야 한다. 원본의 오래된 정보/깨진 서식도 사실 검수 대상이다. 표 선형화는 행/열 관계를 명시하지만 실제 웹페이지 시각 레이아웃과는 다르다.
 
 페이지당 길이는 정상이어도 전체 코퍼스는 개발 문서보다 크고 짧은 꼬리도 있다. 평가셋의 도시·주제 커버리지, 첨부 문서 수, 이전 턴 의존성과 실제 컨텍스트 한도를 먼저 고정해야 한다. 이 PR에서는 평가셋 생성, 유료1차 실험 또는 압축 정확도 평가를 시작하지 않았다.
+
+최종 재현 확인: 생성 코퍼스1,208파일과 생성 audit54파일이 독립 빌드와 바이트 단위로 일치했다(수동 작성 audit README는 생성물 비교에서 제외). 고유 진단조건15,068개에 중복 key가 없음을 검사했다. 최종 Git diff 검사와 원본/동결 코드 보존 확인도 통과했다.
