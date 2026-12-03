@@ -115,9 +115,14 @@ def generate_all(workers=4):
 
 
 def main():
-    p=argparse.ArgumentParser(__doc__);p.add_argument('command',choices=['prepare','generate']);p.add_argument('--workers',type=int,default=4)
-    a=p.parse_args();result=prepare() if a.command=='prepare' else generate_all(a.workers)
-    print(json.dumps(result if a.command=='prepare' else {'completed':len(result)},ensure_ascii=False))
+    p=argparse.ArgumentParser(__doc__);p.add_argument('command',choices=['prepare','generate','validate','closed-book','usage']);p.add_argument('--workers',type=int,default=4)
+    a=p.parse_args()
+    if a.command=='prepare':result=prepare()
+    elif a.command=='generate':result={'completed':len(generate_all(a.workers))}
+    elif a.command=='validate':result=validate_dataset()
+    elif a.command=='closed-book':result=closed_book_all(a.workers)
+    else:result=api_usage()
+    print(json.dumps(result,ensure_ascii=False))
 
 
 
