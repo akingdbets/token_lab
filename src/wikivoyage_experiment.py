@@ -17,6 +17,38 @@ CONDITIONS={
 RUN_ID='wikivoyage_20261203_formal'
 
 
+def incremental_usage(results):
+    """Count new successful cache entries only; reused PR4 calls cost nothing again."""
+    from cost import compute_cost, cost_from_fields
+    from multiturn.response_cache import _result_from_json
+    results=Path(results)
+    initial=set(read_json(results/'initial_cache_keys.json')['keys'])
+    groups={}
+    with sqlite3.connect('file:'+str(results/'cache/responses.sqlite')+'?mode=ro',uri=True) as db:
+        for key,model,payload in db.execute('SELECT key,model,result FROM responses'):
+            if key in initial:continue
+            result=_result_from_json(payload)
+            group=groups.setdefault(model,dict(calls=0,input_tokens=0,output_tokens=0,reasoning_tokens=0,usd=0.0))
+            group['calls']+=1;group['input_tokens']+=result.prompt_tokens;group['output_tokens']+=result.completion_tokens
+            group['reasoning_tokens']+=result.reasoning_tokens or 0
+            group['usd']+=compute_cost(result).usd or 0
+    technical=[]
+    path=results/'runs'/('mt_'+RUN_ID)/'preflight.jsonl'
+    if path.exists():
+        for line in path.read_text().splitlines():
+            for check in __import__('json').loads(line)['checks']:
+                if check.get('ok') and 'prompt_tokens' in check:
+                    technical.append(dict(model=check['model'],input_tokens=check['prompt_tokens'],
+                        output_tokens=check['completion_tokens'],usd=cost_from_fields(check['model'],
+                        check['prompt_tokens'],check['completion_tokens']).usd))
+    report=dict(models=groups,technical_preflight=technical,initial_cache_rows=len(initial),
+        total_usd=sum(g['usd'] for g in groups.values())+sum(c['usd'] or 0 for c in technical),
+        pricing_sha256=digest((ROOT/'data/pricing.json').read_bytes()),
+        basis='New successful cache keys since PR4 snapshot plus uncached successful technical preflight. API-reported output includes reasoning; reasoning is not added again. Existing rates, not invoice. Unsuccessful calls with no usage are not quantified.')
+    write_json(PUBLIC/'api_usage.json',report)
+    return report
+
+
 def frozen_config(prompt='v2_wikivoyage'):
     from multiturn.replay import ReplayConfig
     return ReplayConfig(model='gpt-6-luna',reasoning_effort='server_default',max_completion_tokens=4096,

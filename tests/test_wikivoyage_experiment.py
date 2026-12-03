@@ -7,6 +7,24 @@ sys.path.insert(0,str(ROOT/'src'))
 import wikivoyage_experiment as w
 
 class FrozenExperimentTest(unittest.TestCase):
+    def test_usage_excludes_seeded_calls_and_does_not_double_count_reasoning(self):
+        import json
+        from dataclasses import asdict
+        from llm import LLMResult
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);(root/'cache').mkdir()
+            w.write_json(root/'initial_cache_keys.json',{'keys':['seed']})
+            result=LLMResult('answer',100,20,1,model='gpt-6-luna',reasoning_tokens=15)
+            with sqlite3.connect(root/'cache/responses.sqlite') as db:
+                db.execute('CREATE TABLE responses(key TEXT,model TEXT,result TEXT)')
+                for key in ['seed','new']:
+                    db.execute('INSERT INTO responses VALUES(?,?,?)',(key,result.model,json.dumps(asdict(result))))
+            with patch.object(w,'PUBLIC',root/'public'):
+                report=w.incremental_usage(root)
+            group=report['models']['gpt-6-luna']
+            self.assertEqual((group['calls'],group['input_tokens'],group['output_tokens'],group['reasoning_tokens']),(1,100,20,15))
+            self.assertAlmostEqual(report['total_usd'],.00002)
+
     def test_exact_frozen_matrix_and_settings(self):
         c=w.frozen_config()
         self.assertEqual(len(c.compressors),10)

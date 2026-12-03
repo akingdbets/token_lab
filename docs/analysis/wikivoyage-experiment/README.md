@@ -1,6 +1,6 @@
 # PR 5 — Frozen Wikivoyage formal compression run
 
-**Actual execution is blocked by OpenAI quota.** The existing replay technical preflight returned HTTP429 `insufficient_quota` for `gpt-6-luna`, with the provider message that no credits remain. No formal trial has started: **0/7,600**, and no new successful paid response-cache records were created. This PR must remain Draft. No result metrics are fabricated, and no model/condition substitution was made.
+**Formal execution resumed after the user updated the credential.** Answer, judge and embedding preflight all passed. All20 reference trajectories (380 turns) are stored, and the exact7,600-trial matrix is running with existing cache/resume. This PR remains Draft until completion and verification. The initial quota rejection is retained as execution history; no model/condition substitution was made.
 
 Base: `eval/wikivoyage-formal` (PR #83), `b3aad47ad40bd80c1b39d9c9078c0e2e4be38c97`. PR #83 contains the completed20-scenario/380-turn automatically validated set,760 closed-book checks,50 passing tests and honest human review0/380. Dataset/corpus hashes are immutable; main/FROZEN_SET/previous PRs are unchanged.
 
@@ -11,7 +11,7 @@ Base: `eval/wikivoyage-formal` (PR #83), `b3aad47ad40bd80c1b39d9c9078c0e2e4be38c
 - Hash checks for20 scenario files, corpus manifest,160 document files and fixed bundles before paid calls and after completion.
 - Existing response cache and replay resume; separate mutable run storage seeded from an immutable backup of PR #4's cache. A process lock prevents concurrent copies of the full run.
 - Completion requires all7,600 unique keys, not merely a successful exit or repeated rows. Missing trials require the same immutable resume command.
-- DeepSeek balance query and the existing technical preflight. Private balance amounts are not published. OpenAI's preflight rejected the attempt, so no formal generation or grading occurred.
+- DeepSeek balance query and the existing technical preflight. Private balance amounts are not published. The initial OpenAI preflight rejected exhausted quota; the subsequent user-updated credential passed and formal replay started.
 
 ## Cost check
 
@@ -23,9 +23,9 @@ The existing exact offline ranking estimator was computationally expensive and w
 
 ## Preserved state and resume
 
-Private operational storage: workspace `results/wikivoyage_compression_20261203_ce80caeb` (Git-ignored). It contains the seeded response cache, initial-key snapshot, private balance receipt and original preflight-failure log. The original PR #4 archive remains untouched. Public `execution_status.json` and `balance_guard.json` record the failure honestly.
+Private operational storage: workspace `results/wikivoyage_compression_20261203_ce80caeb` (Git-ignored). It contains the seeded response cache, initial-key snapshot, private balance receipt and original preflight-failure log. The original PR #4 archive remains untouched. Public status records resumed execution; the original private failure log remains preserved.
 
-After OpenAI credits are restored, run the same command with credentials supplied locally:
+Resume uses the same command with credentials supplied locally:
 
 ```sh
 PYTHONPATH=src TOKENIZER=tiktoken:o200k_base HF_HUB_OFFLINE=1 \
@@ -37,6 +37,6 @@ python -m wikivoyage_experiment run \
 
 `--resume wikivoyage_20261203_formal` is fixed internally; completed requests/trials are reused. No funding, model or sampling setting is changed automatically. No API key or full runtime log is committed.
 
-Tests:6 focused checks pass, including exact frozen settings, input immutability, cache preservation, duplicate/missing trial detection, and quota failure recording without claiming completion. PR #6 analysis must wait for actual results. Remaining issue: restore the same OpenAI project's usable API credits. Human review also remains unperformed and must stay visible in any future interpretation.
+Tests:7 focused checks pass, including exact frozen settings, input immutability, cache preservation, duplicate/missing trial detection, and quota failure recording without claiming completion. PR #6 analysis must wait for actual results. Remaining issue: complete and verify the full matrix. Human review also remains unperformed and must stay visible in any future interpretation.
 
-Final offline regression:56 Wikivoyage tests passed with socket connections blocked (focused experiment tests6 included). The blocked run created0 successful new cache records. Remaining OpenAI projection is57,428,302 input and10,764,000 output tokens (output includes assumed reasoning), about$11.1248 under the frozen rates. DeepSeek projection is$3.05235. These are conservative workload projections, not an exact purchasable-token deficit or guaranteed spending cap. The provider reported exhausted OpenAI credits, not a context/token-length error.
+Final offline regression:57 Wikivoyage tests passed with socket connections blocked (focused experiment tests7 included). The initial blocked attempt created0 successful new cache records; the resumed run is creating successful calls. Pre-run OpenAI projection was57,428,302 input and10,764,000 output tokens (output includes assumed reasoning), about$11.1248 under the frozen rates. DeepSeek projection is$3.05235. These are conservative workload projections, not an exact purchasable-token deficit or guaranteed spending cap. The provider reported exhausted OpenAI credits, not a context/token-length error.
