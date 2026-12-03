@@ -1,0 +1,47 @@
+---
+title: "Singapore — Understand (3)"
+license: "CC-BY-SA-4.0"
+source_pageid: 32831
+source_revision: 5446614
+source_url: "https://en.wikivoyage.org/w/index.php?oldid=5446614"
+source_sha256: "9b620a4d2e4401087e9b5b33c36e98755ee32255410a2911efa8aed26b5cb85e"
+conversion_policy_sha256: "d37f3100f0b619ea74fafe2bfc91e6385222d4ec4e6d7ca68e7cee173b66684c"
+source_ranges: "7676:7690;7690:8558;8558:8571;8571:9329;9329:10057;10057:10702;10702:11527;11527:12618;12618:12766;12766:13250;13250:13262;13262:14411;14411:14905;14905:15548;15548:15561"
+---
+
+# Singapore
+
+Section context: Understand
+
+## Understand
+
+File: [File:Skylines of the Central Business District, Singapore at dusk.jpg](https://en.wikivoyage.org/wiki/File:Skylines_of_the_Central_Business_District%2C_Singapore_at_dusk.jpg) — thumb | The Singapore CBD skyline
+Singapore is a microcosm of Asia, populated by Chinese, Malays, Indians and a large group of workers and expatriates from all around the globe, in a country that can be crossed in barely an hour. Having celebrated its 50th birthday in 2015, Singapore has more often than not chosen economic pragmatism over social concerns, encouraging constant reuse and redevelopment of land with huge projects like the [Marina Bay Sands](https://en.wikivoyage.org/wiki/Singapore/Marina_Bay) and [Resorts World Sentosa](https://en.wikivoyage.org/wiki/Singapore/Sentosa) integrated resorts as well as becoming a significant Asian financial hub, but there has also been a growing push-back to preserve local heritage in [Balestier](https://en.wikivoyage.org/wiki/Singapore/Balestier) and elsewhere; just one of the many decisions to balance for the country's future.
+
+### History
+
+The first mentions of Singapore in historical records date back to the second and third centuries, in Greek and Chinese texts. According to legend, [Srivijayan](https://en.wikivoyage.org/wiki/Sumatra) prince Sang Nila Utama landed on the island in the 13th century and, catching sight of a strange creature that he thought was a lion, decided to found a new city he called *Singapura*, Sanskrit for **Lion City**. Alas, there have never been any lions anywhere near Singapore or elsewhere in Malaya, so the mysterious beast was more probably a tiger or wild boar. Other records indicate that the island was settled earlier and was an important port for various kingdoms for centuries. However, Portuguese raiders destroyed the settlement in 1613 and Singapura faded into obscurity.
+
+The story of Singapore as we know it today began in 1819, when **Sir Thomas Stamford Raffles** made a deal with a claimant to the throne of the Sultanate of [Johor](https://en.wikivoyage.org/wiki/Johor): the British would support his claim in exchange for the right to set up a trading post on the island. Though the Dutch initially protested, an Anglo-Dutch treaty was signed in 1824 separating the Malay world into British and Dutch spheres of influence (resulting in the current [Malaysia](https://en.wikivoyage.org/wiki/Malaysia)-[Indonesia](https://en.wikivoyage.org/wiki/Indonesia) and Singapore-Indonesia borders). The Dutch renounced their claim to Singapore and ceded their colony in [Malacca](https://en.wikivoyage.org/wiki/Malacca) to the British, in exchange for the British ceding their colonies on Sumatra to the Dutch.
+**Unexpanded template quickbar:** location: LocationSingapore.png
+
+Raffles' master stroke was to declare Singapore a **free port**, with no duties charged on trade. As traders flocked to escape onerous Dutch taxes, the trading post soon grew into one of Asia's busiest, drawing people from far and wide. Along with [Penang](https://en.wikivoyage.org/wiki/Penang) and Malacca, Singapore became one of the **Straits Settlements** and a jewel in the British colonial crown. Its economic fortunes received a further boost when palm oil and rubber from other parts of Malaya were processed and shipped out via Singapore. In 1867, the Straits Settlements were split off from [British India](https://en.wikivoyage.org/wiki/British_Raj) and made into a directly ruled Crown Colony.
+
+When [World War II](https://en.wikivoyage.org/wiki/Pacific_War) broke out, **Fortress Singapore** was seen as a formidable British base, with massive naval fortifications guarding against assault by sea. However, not only did the fortress lack a fleet - as most ships were tied up defending Britain from the Germans - but the Japanese wisely chose to cross Malaya by bicycle instead. Despite hastily turning their artillery around, the British were not prepared for an attack from the north, and on 15 February 1942, with supplies critically low after less than a week of fighting, Singapore ignominiously surrendered. The colony's erstwhile rulers were packed off to Changi Prison, and tens of thousands of Singaporeans perished in the subsequent brutal occupation. The British returned in 1945, but it was clear that their time was coming to an end.
+
+Granted self-rule in 1955, Singapore briefly joined the [Malaysia](https://en.wikivoyage.org/wiki/Malaysia)n Federation in 1963 when the British left, but was expelled in the aftermath of two bloody racial riots in 1964, because the Chinese-majority city was seen as a threat to Malay dominance. Consequently, when the island became independent on 9 August 1965, Singapore became the only country in the history of the modern world to gain independence against its own will. The subsequent 25 years of iron-fisted rule by the late prime minister **Lee Kuan Yew** saw Singapore's economy boom, with the country rapidly becoming one of the wealthiest and most developed in Asia despite its lack of natural resources, earning it a place as one of the four **East Asian Tigers**. The ruling **People's Action Party** (PAP) continues to dominate the political scene with a supermajority in Parliament. Societal restrictions have been loosened up though, with the government trying to shake off its staid image, and it remains to be seen how the delicate balancing act between political control and social freedom will play out.
+
+**Quote:** But if you are a troublemaker... it's our job to politically destroy you.; author: Lee Kuan Yew; source: commenting on his political rivals.
+
+In modern times, Singapore has tried to position itself as a neutral state balancing the interests of major world powers such as the United States and China. This has made Singapore a popular alternative to Switzerland for diplomatically sensitive talks between foreign leaders, such as the meeting between Chinese president Xi Jinping and Taiwanese president Ma Ying-jeou in 2015, and the meeting between American president Donald Trump and North Korean leader Kim Jong-un in 2018.
+
+### People
+
+Singapore prides itself on being a multi-racial country and has diverse cultures despite its small size. Singaporeans make up two-thirds of the population. The largest group are the Chinese (about 75%), in which the largest subgroups are the Hokkien, Teochew and Cantonese, with Mandarin acting as the *lingua franca* of the community. Malays, who are descended from Singapore's indigenous inhabitants and migrants from throughout the [Malay Archipelago](https://en.wikivoyage.org/wiki/Malay_Archipelago) comprise 14% of all Singaporeans. Indians, which in Singapore refers to anyone of South Asian descent, form about 9% of residents. Among the Indians, Tamils form the largest subgroup by far, though there are also other subgroups such as the Malayalees, Punjabis and Sindhis. The remainder are a mix of many other cultures, most notably the Eurasians who are of mixed European and Asian descent, and also the Peranakans or Straits Chinese, who are of mixed Chinese and Malay descent. Other smaller communities include the Parsis, Hadhrami Arabs and Baghdadi Jews. File: [File:Singapore skyline viewed from Gardens by the Bay East - 20120426.jpg](https://en.wikivoyage.org/wiki/File:Singapore_skyline_viewed_from_Gardens_by_the_Bay_East_-_20120426.jpg) — thumb | The Marina Bay Sands and Singapore Flyer
+
+Singapore has always been an open country and at least a third of its population has arrived from elsewhere. They range from Burmese to Japanese to Thais and many others. There's also a large number of Filipinos, many of them working in the service industry or as domestic helpers. Throngs of happily smiling and chattering Filipinas may be seen in public spaces, one of which is a shopping mall named *Lucky Plaza* situated along Orchard Road, on Sundays when they take their only day off.
+
+Singapore is by some measures the most religiously diverse country in the world with no religious group forming a majority, and religious freedom guaranteed by the constitution. [Buddhism](https://en.wikivoyage.org/wiki/Buddhism) is the largest religion with about one-third of the population declaring themselves Buddhist. Other religions which exist in significant numbers include [Christianity](https://en.wikivoyage.org/wiki/Christianity), [Islam](https://en.wikivoyage.org/wiki/Islam), [Hinduism](https://en.wikivoyage.org/wiki/Hinduism) and Taoism. In addition to the "big five", the other officially-recognised religions are [Sikhism](https://en.wikivoyage.org/wiki/Sikhism), [Zoroastrianism](https://en.wikivoyage.org/wiki/Zoroastrianism), [Judaism](https://en.wikivoyage.org/wiki/Judaism), the [Baha'i Faith](https://en.wikivoyage.org/wiki/Baha%27i_Faith) and [Jainism](https://en.wikivoyage.org/wiki/Jainism). About 17% of Singaporeans are irreligious (known in Singapore as "free thinkers").
+
+### Climate
+

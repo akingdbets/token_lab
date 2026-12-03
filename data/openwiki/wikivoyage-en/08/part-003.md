@@ -1,0 +1,51 @@
+---
+title: "Vienna — Understand (3)"
+license: "CC-BY-SA-4.0"
+source_pageid: 37971
+source_revision: 5445398
+source_url: "https://en.wikivoyage.org/w/index.php?oldid=5445398"
+source_sha256: "c93b0826741483fdec4783b606c187d8cbf10042e399521629c7a9cdbc5ec3e0"
+conversion_policy_sha256: "d37f3100f0b619ea74fafe2bfc91e6385222d4ec4e6d7ca68e7cee173b66684c"
+source_ranges: "5391:5405;5407:5420;5420:6350;6350:6994;6994:7194;7194:8979;8979:10325;10325:10338;10338:11108;11108:12467;12467:12775;12775:13346;13346:13363;13363:13510;13510:13980;13980:14361"
+---
+
+# Vienna
+
+Section context: Understand
+
+## Understand
+
+### History
+
+File: [File:Kanäle und Befestigungen der Stadt Wien 1739.jpg](https://en.wikivoyage.org/wiki/File:Kan%C3%A4le_und_Befestigungen_der_Stadt_Wien_1739.jpg) — thumb | Most of the historic core of Vienna has already been in place in early 1700s – do note the fortifications later replaced with the Ring.
+The low-lying Danube plain in and around what is now Vienna has had a human population since at least the late Paleolithic (see [Prehistoric Europe](https://en.wikivoyage.org/wiki/Prehistoric_Europe)); one of the city's most famous artifacts, the 24,000-year-old **Venus of Willendorf,** now in Vienna's Natural History Museum, was found nearby. Vienna's own recorded history began with **[the Romans](https://en.wikivoyage.org/wiki/Roman_Empire),** who founded it in the 1st century CE as *Vindobona,* one of a line of Roman defensive outposts against Germanic tribes. Vindobona's central garrison was on the site of what is now the Hoher Markt (the "High Market" so-called because of its relative height over the Danube), and you can still see astounding excavations of its foundations there today.
+
+Given its prestige, Vienna hosted the **Habsburg court** for several centuries, first as the Imperial seat of the Holy Roman Empire, then the capital of the Austrian Empire, and later of the [Austro-Hungarian Empire](https://en.wikivoyage.org/wiki/Austro-Hungarian_Empire), which finally fell in 1918 with the abdication of the last Emperor Karl I. The court tremendously influenced the culture that exists here even today: Vienna's residents are often overly formal, with small doses of courtliness, polite forms of address, and formal dress attire. One distinguishable paradox of the quirky city is that its residents can be equally modern and progressive as they are extremely old-fashioned.
+
+File: [File:Roman ruins Hofburg Dec 2012.jpg](https://en.wikivoyage.org/wiki/File:Roman_ruins_Hofburg_Dec_2012.jpg) — thumb | right | Vienna existed even as early as the ancient Roman Empire – the ruins of what was then called *Vindobona* can be seen right in the city centre.
+
+The empires also served to make Vienna a very **metropolitan city** at an early time, and especially so through the years of industrialization and fall of the Austro-Hungarian Empire at the turn of the 20th century. Imperial Austria and Austro-Hungary were multilingual, multi-ethnic empires and although the German speakers normally played the dominant role in Vienna there has long been ethnic and linguistic diversity in the city. Proof of **Jews** in the city dates back to 10th century. After World War II many of the city's minorities had been exiled or killed and much of the city lay in ruin. When Austria was given sovereignty after the post World War II occupation, it was eventually established that Austria would be neutral and not join the Eastern Bloc. So the city became more isolated from its previous ties to its Slavic and Hungarian neighbors; the east of Austria was surrounded by the Iron Curtain. Vienna had gone from being the well-established metropolitan city of Central Europe to the capital of a small, predominately German-speaking nation of states with strong regional identities. But when the Iron Curtain came down in the early 1990s an influx of immigrants and Yugoslav refugees came to Vienna. In 1995 Austria joined the EU and her neighbors to the east joined in 2004. In addition, Vienna became a business hub between Eastern and Western Europe due to its imperial past and location, with many multinational companies having offices and facilities in the city and many Austrian companies investing in Eastern Europe. These series of events helped the city rise from the ashes. Vienna once more sits at the heart rather than at the edge of Central Europe, with connections that had been severed for decades slowly but surely being re-established.
+
+Since the formation of the first Austrian Republic and the first mayoral election 1919, the Social Democratic Party of Austria has had the majority of representatives on the common council and controlled the mayoral seat. During the early years, the socialist **Red Vienna** ("[Rote Wien](http://www.dasrotewien-waschsalon.at/)") revolutionized the city, improving the extreme conditions that the industrial revolution and rapid urbanization had created. Most famously the city built many housing projects (housing estates or "Gemeindebauten"), and they also began to offer many social services and made improvements across the board in quality of life. The public housing that was built at that time is now famous for its distinctive style. To this day the city continues to build public housing and about a third of the city's residents live in it, some 600,000 people! Through this high percentage, the quality, and the integration of public housing across the city have kept it from becoming as stigmatized as in most cities. The Viennese are used to having the city government in their lives, and of course have a love-hate relationship with it. Vienna functions on its own as a federal state in the Austrian system (along with 8 other states) and the sense of local pride and home is more of being Viennese than being Austrian, many say.
+
+### Culture
+
+File: [File:Zentralfriedhof Kirche Seitenfront 01.JPG](https://en.wikivoyage.org/wiki/File:Zentralfriedhof_Kirche_Seitenfront_01.JPG) — thumbnail | right | The majestic church in the *Zentralfriedhof* is a monument to the importance of death in Viennese culture
+**Traditional Vienna** is but one of the many façades of this city; the historic center, a UNESCO world heritage site, is sometimes begrudgingly compared to an open-air museum. But Vienna is also a dynamic young city, famous for its (electronic) music scene with independent labels, cult-status underground record stores, a vibrant Monday through Sunday club scene, multitudes of street performers, and a government that seems overly obsessed with complicated paperwork. However, people are willing to go out of their way or bend the rules a little if they feel they can do someone a favor.
+
+The Viennese have a singular fascination with **death**, hence the popularity of the Zentralfriedhof (Central Cemetery), where there are more graves than living residents in Vienna, as a strolling location and of Schrammelmusik - highly sentimental music with lyrics pertaining to death. Old-fashioned Sterbevereine (funeral insurance societies-literally translated "death clubs") provide members with the opportunity to save up for a nice funeral throughout the course of their lives. This service does not exist solely to save their children the hassle and expense - it is considered absolutely mandatory to provide for an adequate burial. Vienna even has the "Bestattungsmuseum", a museum devoted to coffins and mortuary science. The country’s morbid obsession may be correlated with its higher suicide rate when compared with the rest of Europe. Here too, the socialist Vienna has its hand, the city also offers a [socialized undertaking service](http://www.bestattungwien.at/), with hearses branded in the same department of public works logo as the subway cars, and a link to the transit-planner on their website.
+File: [File:Cafe-prueckel-schanigarten.jpg](https://en.wikivoyage.org/wiki/File:Cafe-prueckel-schanigarten.jpg) — thumbnail | right | Ever since the Polish king Sobieski gave Vienna the coffee acquired from his victory over the invading Turks, the *Kaffeehauskultur* is an integral part of the Viennese lifestyle
+
+Vienna is also famous for its **coffee culture.** "Let's have a coffee" is a very commonly heard phrase, because despite incursions by Starbucks and Italian-style espresso bars, the Kaffeehauskultur is still the traditional way to drink a cup of coffee, read the newspaper, meet friends, or fall in love.
+
+File: [File:Opening ceremony at Eurogame 2024 stage.jpg](https://en.wikivoyage.org/wiki/File:Opening_ceremony_at_Eurogame_2024_stage.jpg) — thumb | Opening ceremony of [EuroGames](https://en.wikivoyage.org/wiki/LGBT_travel) 2024 stage at Karlsplatz
+Vienna is also known for relatively elaborate LGBT+ culture ranging from alternative/contemporary queer-feminist programs to casual and mainstreamed gay pop culture of clubs and bars. City is working strong to present itself friendly and attractive internationally, so in 2019 it hosted one of the biggest [EuroPrides](https://europride2019.at) and in 2024 a big [EuroGames](https://eurogames2024.at) - annual LGBT+ multi-sport championship.
+
+### Orientation
+
+File: [File:Vienna street sign.JPG](https://en.wikivoyage.org/wiki/File:Vienna_street_sign.JPG) — thumb | right | 1., An old street [sign](https://en.wikivoyage.org/wiki/sign) with abbreviated district name "Innere Stadt", which is the 1st district.
+
+**Addresses** in the Vienna articles are written with the street name following the district name. *Badgasse 26, Alsergrund* is Badgasse #26 in the 9th district. One can always tell what district you are in by the first number on street signs. Districts can also be made into a postal code by substituting the XX in *1XX0 Vienna* (0X for districts below 10), for instance 1090 Vienna for the 9th district and 1200 the 20th, and are sometimes referred to as such.
+
+Common **points of reference** are often used in Vienna in addition to districts, most notably public transportation stops. Reference to *U1/U4 Schwedenplatz* or *Schwedenplatz (U1, U4)* means that something is near to the Schwedenplatz stop on the underground lines U1 and U4. Normally if the place is not directly at the subway stop you can ask around and find it easily.
+
