@@ -21,6 +21,7 @@ def incremental_usage(results):
     """Count new successful cache entries only; reused PR4 calls cost nothing again."""
     from cost import compute_cost, cost_from_fields
     from multiturn.response_cache import _result_from_json
+    from datetime import datetime, timezone
     results=Path(results)
     initial=set(read_json(results/'initial_cache_keys.json')['keys'])
     groups={}
@@ -41,7 +42,10 @@ def incremental_usage(results):
                     technical.append(dict(model=check['model'],input_tokens=check['prompt_tokens'],
                         output_tokens=check['completion_tokens'],usd=cost_from_fields(check['model'],
                         check['prompt_tokens'],check['completion_tokens']).usd))
+    status_path=PUBLIC/'execution_status.json'
+    status=read_json(status_path).get('status') if status_path.exists() else 'unknown'
     report=dict(models=groups,technical_preflight=technical,initial_cache_rows=len(initial),
+        captured_at_utc=datetime.now(timezone.utc).isoformat(),execution_status_at_snapshot=status,
         total_usd=sum(g['usd'] for g in groups.values())+sum(c['usd'] or 0 for c in technical),
         pricing_sha256=digest((ROOT/'data/pricing.json').read_bytes()),
         basis='New successful cache keys since PR4 snapshot plus uncached successful technical preflight. API-reported output includes reasoning; reasoning is not added again. Existing rates, not invoice. Unsuccessful calls with no usage are not quantified.')
@@ -152,9 +156,33 @@ def completion(results):
     report=dict(expected=len(expected),completed=len(set(rows)&expected),missing=len(missing),unexpected=len(set(rows)-expected),
         per_condition={c:sum(r['compressor']==c for r in rows.values()) for c in cfg.compressors},
         summary_failed_rows=sum(bool(r.get('summary_failed')) for r in rows.values()),
+        judge_failed_rows=sum(bool(r.get('judge_failed')) for r in rows.values()),
         input_guard=validate_inputs())
     write_json(PUBLIC/'completion.json',report)
     if missing or set(rows)-expected:raise RuntimeError('formal matrix incomplete; resume same immutable command')
+    return report
+
+
+def export_results(results):
+    """Publish compact numeric trials; retain original responses and cache privately."""
+    import gzip
+    import json
+    results=Path(results)
+    report=completion(results)
+    run=results/'runs'/('mt_'+RUN_ID)
+    rows=[json.loads(line) for line in (run/'turn_trials.jsonl').read_text().splitlines() if line.strip()]
+    if report['judge_failed_rows'] or any(r.get('answer_accuracy') is None for r in rows):
+        raise RuntimeError('grading incomplete; do not publish a completed experiment')
+    metrics=[{k:v for k,v in r.items() if k!='response'} for r in rows]
+    payload=''.join(json.dumps(r,ensure_ascii=False,separators=(',',':'))+'\n' for r in metrics).encode()
+    target=PUBLIC/'trial_metrics.jsonl.gz'
+    target.write_bytes(gzip.compress(payload,mtime=0))
+    write_json(PUBLIC/'artifact_manifest.json',dict(run_id=RUN_ID,
+        private_files=[dict(path=str(p.relative_to(results)),bytes=p.stat().st_size,sha256=digest(p.read_bytes()))
+            for p in sorted(results.rglob('*')) if p.is_file() and p.suffix not in ('.lock',)],
+        numeric_trials=dict(path=str(target.relative_to(ROOT)),bytes=target.stat().st_size,sha256=digest(target.read_bytes()),
+            omitted_fields=['response'],rows=len(rows)),
+        raw_storage='Git-ignored workspace results directory; original response text and cache preserved, no API keys'))
     return report
 
 
@@ -186,9 +214,16 @@ def run(results):
     except BaseException as error:
         message=str(error)
         quota='insufficient_quota' in message or '잔액 부족' in message
+        trial_path=Path(results)/'runs'/('mt_'+RUN_ID)/'turn_trials.jsonl'
+        saved=set()
+        if trial_path.exists():
+            for line in trial_path.read_text().splitlines():
+                if line.strip():
+                    row=__import__('json').loads(line)
+                    saved.add((row['scenario_id'],row['turn'],row['compressor'],row['sample_idx']))
         status=dict(status='blocked_quota' if quota else 'stopped',provider='OpenAI' if 'OpenAI' in message else 'see private log',
             model='gpt-6-luna',error_code='insufficient_quota' if quota else type(error).__name__,
-            expected_trials=7600,results_available=False,conditions_changed=False)
+            expected_trials=7600,completed_trials=len(saved),results_available=bool(saved),conditions_changed=False)
         write_json(PUBLIC/'execution_status.json',status)
         Path(results,'execution_failure.txt').write_text(message)
         if quota:
@@ -196,8 +231,9 @@ def run(results):
             write_json(PUBLIC/'balance_guard.json',guard)
         raise
     validate_inputs()
-    report=completion(results)
+    report=export_results(results)
     write_json(PUBLIC/'execution_status.json',dict(status='completed',completed=report['completed'],expected_trials=7600))
+    incremental_usage(results)
 
 
 def main():

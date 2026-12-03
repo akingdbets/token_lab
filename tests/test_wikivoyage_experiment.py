@@ -7,6 +7,15 @@ sys.path.insert(0,str(ROOT/'src'))
 import wikivoyage_experiment as w
 
 class FrozenExperimentTest(unittest.TestCase):
+    def test_export_refuses_completed_matrix_with_failed_grading(self):
+        import json
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);run=root/'runs'/('mt_'+w.RUN_ID);run.mkdir(parents=True)
+            (run/'turn_trials.jsonl').write_text(json.dumps(dict(answer_accuracy=None))+'\n')
+            with patch.object(w,'completion',return_value={'judge_failed_rows':1}), \
+                 self.assertRaisesRegex(RuntimeError,'grading incomplete'):
+                w.export_results(root)
+
     def test_usage_excludes_seeded_calls_and_does_not_double_count_reasoning(self):
         import json
         from dataclasses import asdict
