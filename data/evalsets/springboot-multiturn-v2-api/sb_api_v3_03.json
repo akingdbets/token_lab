@@ -1,0 +1,1387 @@
+{
+ "schema_version": 2,
+ "scenario_id": "sb_api_v3_03",
+ "title": "Separating request conversion, binding, and validation",
+ "topic": "Request conversion and validation contracts",
+ "status": "draft",
+ "bundle": [
+  "web/controllers-and-routing.md",
+  "web/mvc-auto-configuration.md",
+  "web/conversion-service.md",
+  "web/content-negotiation.md",
+  "web/message-converters.md",
+  "configuration/json.md",
+  "validation/method-validation.md",
+  "configuration/properties-validation.md",
+  "configuration/java-bean-binding.md",
+  "configuration/constructor-binding.md",
+  "web/error-handling.md",
+  "testing/mvc-tests.md",
+  "configuration/yaml.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_springboot_api_v3",
+   "66bb34953844"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-143524_sb_api_v3_03",
+  "attempts": 1,
+  "created_at": "2026-11-29T14:38:04",
+  "prompt_sha256": "66bb349538449f2617714389fdb5d9c11c760f7db23eea1ed1b0003f16e5d3dd",
+  "bundles_sha256": "9e442e34db4cece21f72839d626d8691d9a9a752efe2e84f9855b136cf1de413"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm building a dispatch API. Our request-date pattern is uuuu/MM/dd. Does MVC inherit the conversion service used for application configuration, and how should I install custom request formatters while keeping Boot's MVC customizations?",
+   "asks": [
+    "Whether MVC shares application-configuration conversion",
+    "How to customize request formatting while retaining Boot MVC"
+   ],
+   "standalone_question": "I'm building a dispatch API. Our request-date pattern is uuuu/MM/dd. Does MVC inherit the conversion service used for application configuration, and how should I install custom request formatters while keeping Boot's MVC customizations?",
+   "answer": "Use uuuu/MM/dd for the project's request-date format. MVC uses a different ConversionService from application configuration; its defaults do not include the Period, Duration, or DataSize converters. Register custom formatters through WebMvcConfigurer.addFormatters, without @EnableWebMvc, to retain Boot's MVC customizations.",
+   "key_facts": [
+    "The project's request-date pattern is uuuu/MM/dd.",
+    "MVC uses a different ConversionService, without the application-configuration Period, Duration, and DataSize converters.",
+    "Use WebMvcConfigurer.addFormatters without @EnableWebMvc to customize formatting while retaining Boot MVC customizations."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [
+      "Register custom Formatter beans for automatic MVC registration, retaining Boot auto-configuration without @EnableWebMvc."
+     ],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "uuuu/MM/dd",
+    "ConversionService",
+    "Period",
+    "Duration",
+    "DataSize",
+    "WebMvcConfigurer",
+    "addFormatters",
+    "@EnableWebMvc"
+   ],
+   "evidence_pages": [
+    "web/conversion-service.md",
+    "web/mvc-auto-configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our request-date pattern is uuuu/MM/dd.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Spring MVC uses a different `ConversionService` to the one used to convert values from your `application.properties` or `application.yaml` file.",
+     "page": "web/conversion-service.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "It means that `Period`, `Duration` and `DataSize` converters are not available and that `@DurationUnit` and `@DataSizeUnit` annotations will be ignored.",
+     "page": "web/conversion-service.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "If you want to customize the `ConversionService` used by Spring MVC, you can provide a `WebMvcConfigurer` bean with an `addFormatters` method.",
+     "page": "web/conversion-service.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "you can add your own `@Configuration` class of type `WebMvcConfigurer` but **without** `@EnableWebMvc`.",
+     "page": "web/mvc-auto-configuration.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [
+    {
+     "page": "web/mvc-auto-configuration.md",
+     "quote": "Automatic registration of `Converter`, `GenericConverter`, and `Formatter` beans.",
+     "fact_idx": 2,
+     "alt_idx": 0
+    },
+    {
+     "page": "web/mvc-auto-configuration.md",
+     "quote": "It replaces the need for `@EnableWebMvc` and the two cannot be used together.",
+     "fact_idx": 2,
+     "alt_idx": 0
+    }
+   ],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our configuration prefix is dispatch.harbor. For this settings object, what selects constructor binding in an immutable class, and would a mutable alternative need a setter for an already initialized nested object?",
+   "asks": [
+    "How constructor binding is selected",
+    "Whether an initialized nested JavaBean object requires a setter"
+   ],
+   "standalone_question": "Our configuration prefix is dispatch.harbor. For this settings object, what selects constructor binding in an immutable class, and would a mutable alternative need a setter for an already initialized nested object?",
+   "answer": "Use @ConfigurationProperties(\"dispatch.harbor\"). A single parameterized constructor implies constructor binding; with multiple constructors, @ConstructorBinding selects one. In the JavaBean alternative, an already initialized nested POJO can omit its setter.",
+   "key_facts": [
+    "The project's configuration prefix is dispatch.harbor.",
+    "A single parameterized constructor implies constructor binding; @ConstructorBinding can select among multiple constructors.",
+    "A pre-initialized nested POJO does not require a setter for JavaBean binding."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "dispatch.harbor",
+    "@ConfigurationProperties",
+    "@ConstructorBinding"
+   ],
+   "evidence_pages": [
+    "configuration/constructor-binding.md",
+    "configuration/java-bean-binding.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our configuration prefix is dispatch.harbor.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "In this setup, the presence of a single parameterized constructor implies that constructor binding should be used.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "If your class has multiple constructors, the `@ConstructorBinding` annotation can be used to specify which constructor to use for constructor binding.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Pre-initialized nested POJOs (like the `Security` field in the preceding example).",
+     "page": "configuration/java-bean-binding.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "If I make that immutable settings type a record with just its canonical constructor, do I need an explicit binding annotation, and what compiler option does constructor binding require?",
+   "asks": [
+    "Whether a single-constructor record needs an explicit binding annotation",
+    "Required compiler option"
+   ],
+   "standalone_question": "For an immutable configuration-properties record with just its canonical constructor, is an explicit binding annotation needed, and what compiler option does constructor binding require?",
+   "answer": "No explicit @ConstructorBinding is needed unless the record has multiple constructors. Compile with -parameters; Boot's Gradle plugin or Maven's spring-boot-starter-parent supplies this automatically.",
+   "key_facts": [
+    "A record does not need @ConstructorBinding unless it has multiple constructors.",
+    "Constructor binding requires compilation with -parameters."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "@ConstructorBinding",
+    "-parameters",
+    "spring-boot-starter-parent"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Unless your record has multiple constructors, there is no need to use `@ConstructorBinding`.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "To use constructor binding the class must be compiled with `-parameters`.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Some clients omit Accept. Our format-selection query parameter is wirefmt. How do I enable that parameter, and would appending .json to an otherwise matching controller URL work by default?",
+   "asks": [
+    "Enable the chosen content-negotiation parameter",
+    "Default handling of a .json suffix"
+   ],
+   "standalone_question": "Some clients omit Accept. Our format-selection query parameter is wirefmt. How do I enable that parameter, and would appending .json to an otherwise matching controller URL work by default?",
+   "answer": "Set spring.mvc.contentnegotiation.favor-parameter=true and spring.mvc.contentnegotiation.parameter-name=wirefmt. Suffix pattern matching is disabled by default, so a .json-suffixed URL does not automatically match the unsuffixed controller mapping.",
+   "key_facts": [
+    "The project's format-selection parameter is wirefmt.",
+    "Enable query-parameter negotiation with spring.mvc.contentnegotiation.favor-parameter and configure its name with parameter-name.",
+    "Boot disables suffix pattern matching by default."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "wirefmt",
+    "spring.mvc.contentnegotiation.favor-parameter",
+    "spring.mvc.contentnegotiation.parameter-name",
+    ".json"
+   ],
+   "evidence_pages": [
+    "web/content-negotiation.md",
+    "web/controllers-and-routing.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our format-selection query parameter is wirefmt.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "      favor-parameter: true",
+     "page": "web/content-negotiation.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "      parameter-name: \"myparam\"",
+     "page": "web/content-negotiation.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Spring Boot chooses to disable suffix pattern matching by default",
+     "page": "web/content-negotiation.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Let's change the format-selection query parameter from wirefmt to rendition. What should the negotiation YAML be now?",
+   "asks": [
+    "Updated content-negotiation YAML"
+   ],
+   "standalone_question": "Let's change the format-selection query parameter from wirefmt to rendition. What should the negotiation YAML be now?",
+   "answer": "spring:\n  mvc:\n    contentnegotiation:\n      favor-parameter: true\n      parameter-name: rendition",
+   "key_facts": [
+    "The format-selection parameter is now rendition.",
+    "Query-parameter negotiation still requires favor-parameter: true."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rendition",
+    "favor-parameter",
+    "parameter-name"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Let's change the format-selection query parameter from wirefmt to rendition.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "      favor-parameter: true",
+     "page": "web/content-negotiation.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Format-selection query parameter",
+     "from": "wirefmt",
+     "to": "rendition"
+    }
+   ],
+   "affects": [
+    13,
+    18
+   ],
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 5,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm separating service validation from settings validation. What code-length range does the sample service enforce, including its activation requirements, and how does the nested settings example activate cascading validation?",
+   "asks": [
+    "Sample service range and method-validation activation",
+    "Nested settings validation activation"
+   ],
+   "standalone_question": "I'm separating service validation from settings validation. What code-length range does the sample service enforce, including its activation requirements, and how does the nested settings example activate cascading validation?",
+   "answer": "The service uses @Size(min = 8, max = 10) on its code argument. Method validation requires a JSR-303 implementation on the classpath and type-level @Validated. The settings example also uses @Validated on the configuration-properties class and @Valid on the nested security field to cascade validation.",
+   "key_facts": [
+    "The service example constrains code length to 8 through 10.",
+    "Method validation requires a JSR-303 implementation and type-level @Validated.",
+    "The nested settings example uses @Validated on the class and @Valid on the security field."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "@Size(min = 8, max = 10)",
+    "@Validated",
+    "@Valid",
+    "security",
+    "JSR-303"
+   ],
+   "evidence_pages": [
+    "validation/method-validation.md",
+    "configuration/properties-validation.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "public Archive findByCodeAndAuthor(@Size(min = 8, max = 10) String code, Author author) {",
+     "page": "validation/method-validation.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "as long as a JSR-303 implementation (such as Hibernate Validator, typically provided by `spring-boot-starter-validation`) is on the classpath.",
+     "page": "validation/method-validation.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Target classes with such annotated methods need to be annotated with the `@Validated` annotation at the type level",
+     "page": "validation/method-validation.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Spring Boot attempts to validate `@ConfigurationProperties` classes whenever they are annotated with Spring’s `@Validated` annotation.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "To cascade validation to nested properties the associated field must be annotated with `@Valid`.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "private final Security security = new Security();",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 6,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For those validation messages, what resolves brace-delimited parameters before final interpolation, and which constraint is on the nested username in the settings example?",
+   "asks": [
+    "Constraint-message parameter resolution",
+    "Example nested username constraint"
+   ],
+   "standalone_question": "For Bean Validation messages, what resolves brace-delimited parameters before final interpolation, and which constraint is on the nested username in the configuration-properties validation example?",
+   "answer": "The application's MessageSource resolves {parameters}; Bean Validation's default interpolator then completes interpolation. The nested username field has @NotEmpty.",
+   "key_facts": [
+    "MessageSource resolves message parameters before Bean Validation's default interpolator completes interpolation.",
+    "The nested settings example puts @NotEmpty on username."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "MessageSource",
+    "{parameters}",
+    "@NotEmpty",
+    "username"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "The application’s `MessageSource` is used when resolving `{parameters}` in constraint messages.",
+     "page": "validation/method-validation.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Once the parameters have been resolved, message interpolation is completed using Bean Validation’s default interpolator.",
+     "page": "validation/method-validation.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "@NotEmpty\n\t\tprivate String username;",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For the immutable settings example, what roles value is used when security exists but roles is omitted, and what happens to security when that entire property is absent?",
+   "asks": [
+    "Default roles when nested security is bound",
+    "Absent nested security behavior"
+   ],
+   "standalone_question": "In the constructor-bound settings example, what roles value is used when security exists but roles is omitted, and what happens to security when that entire property is absent?",
+   "answer": "When security is defined but roles is missing, roles defaults to USER. If security is absent entirely, the Security instance is null.",
+   "key_facts": [
+    "The example defaults roles to USER when security properties are defined but roles is absent.",
+    "The example binds security to null when the entire security property is absent."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "roles",
+    "USER",
+    "security",
+    "Security",
+    "null"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "This means that if `security` properties are defined, but `roles` is not, the default of `\"USER\"` will be bound.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "If the `security` property is not present at all, then the `Security` instance will be `null`.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 6
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For our JSON request bodies, how does the custom serializer/deserializer example package and register its pair, and which server-builder method explicitly replaces the default JSON converter rather than merely adding another converter?",
+   "asks": [
+    "Example serializer/deserializer packaging and registration",
+    "Explicit default JSON converter replacement"
+   ],
+   "standalone_question": "For our JSON request bodies, how does the custom serializer/deserializer example package and register its pair, and which server-builder method explicitly replaces the default JSON converter rather than merely adding another converter?",
+   "answer": "MyJacksonComponent is annotated @JacksonComponent and contains Serializer and Deserializer inner classes; @JacksonComponent beans are automatically registered with Jackson, subject to component scanning. In a ServerHttpMessageConvertersCustomizer, use builder.withJsonConverter(new JacksonJsonHttpMessageConverter(...)) to replace the default JSON converter.",
+   "key_facts": [
+    "The example uses a @JacksonComponent outer class containing Serializer and Deserializer inner classes, with automatic Jackson registration.",
+    "The converter example uses withJsonConverter to replace the default JSON converter."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "MyJacksonComponent",
+    "@JacksonComponent",
+    "Serializer",
+    "Deserializer",
+    "ServerHttpMessageConvertersCustomizer",
+    "withJsonConverter",
+    "JacksonJsonHttpMessageConverter"
+   ],
+   "evidence_pages": [
+    "configuration/json.md",
+    "web/message-converters.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "You can also use it on classes that contain serializers/deserializers as inner classes, as shown in the following example:",
+     "page": "configuration/json.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "@JacksonComponent\npublic class MyJacksonComponent {",
+     "page": "configuration/json.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "All `@JacksonComponent` beans in the `ApplicationContext` are automatically registered with Jackson.",
+     "page": "configuration/json.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "public static class Serializer extends ValueSerializer<MyObject> {",
+     "page": "configuration/json.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "public static class Deserializer extends ValueDeserializer<MyObject> {",
+     "page": "configuration/json.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "or if they should override a specific default converter (like `withJsonConverter`).",
+     "page": "web/message-converters.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "builder.withJsonConverter(new JacksonJsonHttpMessageConverter(this.jsonMapper));",
+     "page": "web/message-converters.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What request-date pattern did we choose, and what formatter-registration hook should I use without losing Boot's MVC customizations?",
+   "asks": [
+    "Recall the selected request-date pattern",
+    "Recall the formatter hook that retains Boot MVC"
+   ],
+   "standalone_question": "What request-date pattern did the project choose, and what formatter-registration hook should be used while retaining Boot's MVC customizations?",
+   "answer": "The chosen pattern is uuuu/MM/dd. Use WebMvcConfigurer.addFormatters, and do not add @EnableWebMvc.",
+   "key_facts": [
+    "The selected request-date pattern is uuuu/MM/dd.",
+    "Custom formatter registration belongs in WebMvcConfigurer.addFormatters.",
+    "Omit @EnableWebMvc to retain Boot's MVC customizations."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "uuuu/MM/dd",
+    "WebMvcConfigurer",
+    "addFormatters",
+    "@EnableWebMvc"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Our request-date pattern is uuuu/MM/dd.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "If you want to customize the `ConversionService` used by Spring MVC, you can provide a `WebMvcConfigurer` bean with an `addFormatters` method.",
+     "page": "web/conversion-service.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "you can add your own `@Configuration` class of type `WebMvcConfigurer` but **without** `@EnableWebMvc`.",
+     "page": "web/mvc-auto-configuration.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9
+  },
+  {
+   "turn": 10,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "We want structured failures for clients. What status and detail appear in the unknown-project Problem Details example, and which property enables MVC's Problem Details support?",
+   "asks": [
+    "Unknown-project example status and detail",
+    "Problem Details activation property"
+   ],
+   "standalone_question": "We want structured failures for clients. What status and detail appear in the unknown-project Problem Details example, and which property enables MVC's Problem Details support?",
+   "answer": "The example has status 404 and detail \"No project found for id 'spring-unknown'\". Enable support with spring.mvc.problemdetails.enabled=true.",
+   "key_facts": [
+    "The unknown-project example uses status 404 and detail \"No project found for id 'spring-unknown'\".",
+    "Set spring.mvc.problemdetails.enabled to true to enable support."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "404",
+    "No project found for id 'spring-unknown'",
+    "spring.mvc.problemdetails.enabled",
+    "true"
+   ],
+   "evidence_pages": [
+    "web/error-handling.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "\"status\": 404,",
+     "page": "web/error-handling.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "\"detail\": \"No project found for id 'spring-unknown'\",",
+     "page": "web/error-handling.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "This support can be enabled by setting `spring.mvc.problemdetails.enabled` to `true`.",
+     "page": "web/error-handling.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Actually, change our request-date pattern from uuuu/MM/dd to dd~MM~uuuu. Which MVC formatting property should carry it now?",
+   "asks": [
+    "Updated MVC date-format property assignment"
+   ],
+   "standalone_question": "Actually, change our request-date pattern from uuuu/MM/dd to dd~MM~uuuu. Which MVC formatting property should carry it now?",
+   "answer": "spring.mvc.format.date=dd~MM~uuuu",
+   "key_facts": [
+    "The project's request-date pattern is now dd~MM~uuuu.",
+    "The MVC date-format property is spring.mvc.format.date."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "dd~MM~uuuu",
+    "spring.mvc.format.date"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Actually, change our request-date pattern from uuuu/MM/dd to dd~MM~uuuu.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `spring.mvc.format.date` | `ofLocalizedDate(FormatStyle.SHORT)` | `java.util.Date` and `LocalDate` |",
+     "page": "web/conversion-service.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Request-date pattern",
+     "from": "uuuu/MM/dd",
+     "to": "dd~MM~uuuu"
+    }
+   ],
+   "affects": [
+    13
+   ],
+   "source_turn": null,
+   "recall_distance": 11
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm adding a narrow MVC test. Which controller and mocked service does the example use, and are configuration-properties beans scanned automatically or do I need to enable them explicitly?",
+   "asks": [
+    "Example controller and mocked service",
+    "Configuration-properties inclusion in an MVC slice"
+   ],
+   "standalone_question": "I'm adding a narrow MVC test. Which controller and mocked service does the example use, and are configuration-properties beans scanned automatically or do I need to enable them explicitly?",
+   "answer": "The example uses @WebMvcTest(UserVehicleController.class) and an @MockitoBean UserVehicleService. @ConfigurationProperties beans are not scanned automatically; include them with @EnableConfigurationProperties.",
+   "key_facts": [
+    "The example tests UserVehicleController and mocks UserVehicleService with @MockitoBean.",
+    "@WebMvcTest does not scan @ConfigurationProperties beans; @EnableConfigurationProperties can include them."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "@WebMvcTest",
+    "UserVehicleController",
+    "UserVehicleService",
+    "@MockitoBean",
+    "@ConfigurationProperties",
+    "@EnableConfigurationProperties"
+   ],
+   "evidence_pages": [
+    "testing/mvc-tests.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "@WebMvcTest(UserVehicleController.class)",
+     "page": "testing/mvc-tests.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "@MockitoBean\n\tprivate UserVehicleService userVehicleService;",
+     "page": "testing/mvc-tests.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Regular `@Component` and `@ConfigurationProperties` beans are not scanned when the `@WebMvcTest` annotation is used.",
+     "page": "testing/mvc-tests.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`@EnableConfigurationProperties` can be used to include `@ConfigurationProperties` beans.",
+     "page": "testing/mvc-tests.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the contract assertions, which format-selection parameter name are we using now, which request-date pattern are we using now, and what code-length range did the service example enforce?",
+   "asks": [
+    "Current format-selection parameter",
+    "Current request-date pattern",
+    "Service example code-length range"
+   ],
+   "standalone_question": "For the project's contract assertions, which format-selection parameter name is currently selected, which request-date pattern is currently selected, and what code-length range did the service-validation example enforce?",
+   "answer": "The parameter is rendition, the request-date pattern is dd~MM~uuuu, and the service example enforces code length 8 through 10.",
+   "key_facts": [
+    "The current format-selection parameter is rendition.",
+    "The current request-date pattern is dd~MM~uuuu.",
+    "The service example constrains code length to 8 through 10."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "range"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rendition",
+    "dd~MM~uuuu",
+    "@Size(min = 8, max = 10)"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    11,
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "Let's change the format-selection query parameter from wirefmt to rendition.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Actually, change our request-date pattern from uuuu/MM/dd to dd~MM~uuuu.",
+     "user_turn": 11,
+     "fact_idx": 1
+    },
+    {
+     "quote": "public Archive findByCodeAndAuthor(@Size(min = 8, max = 10) String code, Author author) {",
+     "page": "validation/method-validation.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "fact",
+   "question": "For a separate utility that uses the JSON-B API, which bean is auto-configured when an implementation is on the classpath, and which implementation is preferred?",
+   "asks": [
+    "Auto-configured JSON-B bean",
+    "Preferred JSON-B implementation"
+   ],
+   "standalone_question": "For a utility using the JSON-B API with an implementation on the classpath, which bean is auto-configured and which implementation is preferred?",
+   "answer": "A Jsonb bean is automatically configured. Eclipse Yasson is the preferred implementation, for which dependency management is provided.",
+   "key_facts": [
+    "A Jsonb bean is automatically configured when the JSON-B API and an implementation are on the classpath.",
+    "Eclipse Yasson is the preferred JSON-B implementation."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "Jsonb",
+    "Eclipse Yasson"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    8
+   ],
+   "evidence": [
+    {
+     "page": "configuration/json.md",
+     "fact_idx": 0,
+     "quote": "When the JSON-B API and an implementation are on the classpath a `Jsonb` bean will be automatically configured."
+    },
+    {
+     "page": "configuration/json.md",
+     "fact_idx": 1,
+     "quote": "The preferred JSON-B implementation is Eclipse Yasson for which dependency management is provided."
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 8,
+   "recall_distance": 6
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a settings fixture, what flattened property keys and values does the two-server YAML example produce, and can I load a YAML fixture directly with @TestPropertySource?",
+   "asks": [
+    "Flattened two-server example",
+    "YAML support in @TestPropertySource"
+   ],
+   "standalone_question": "For a settings fixture, what flattened property keys and values does the two-server YAML example produce, and can I load a YAML fixture directly with @TestPropertySource?",
+   "answer": "It produces my.servers[0]=dev.example.com and my.servers[1]=another.example.com. YAML cannot be loaded with @TestPropertySource; use a properties file when loading values that way.",
+   "key_facts": [
+    "The example flattens to my.servers[0]=dev.example.com and my.servers[1]=another.example.com.",
+    "@TestPropertySource cannot load YAML files."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "my.servers[0]=dev.example.com",
+    "my.servers[1]=another.example.com",
+    "@TestPropertySource"
+   ],
+   "evidence_pages": [
+    "configuration/yaml.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "my.servers[0]=dev.example.com\nmy.servers[1]=another.example.com",
+     "page": "configuration/yaml.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "YAML files cannot be loaded by using the `@PropertySource` or `@TestPropertySource` annotations.",
+     "page": "configuration/yaml.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which configuration prefix did we pick, and if I use the mutable settings alternative with an already initialized nested object, must that nested property have a setter?",
+   "asks": [
+    "Recall the project configuration prefix",
+    "Recall the initialized nested-object setter rule"
+   ],
+   "standalone_question": "Which configuration prefix did the project choose, and does the mutable JavaBean settings alternative require a setter for an already initialized nested object?",
+   "answer": "The prefix is dispatch.harbor. No setter is required for a pre-initialized nested POJO.",
+   "key_facts": [
+    "The project's configuration prefix is dispatch.harbor.",
+    "A pre-initialized nested POJO can omit its setter in JavaBean binding."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "dispatch.harbor"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Our configuration prefix is dispatch.harbor.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Pre-initialized nested POJOs (like the `Security` field in the preceding example).",
+     "page": "configuration/java-bean-binding.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What status did the unknown-project error example use, and what status does the advice example fall back to when it cannot resolve the request's error status?",
+   "asks": [
+    "Recall unknown-project example status",
+    "Advice example fallback status"
+   ],
+   "standalone_question": "What status did the unknown-project error example use, and what status does the controller-advice example fall back to when it cannot resolve the request's error status?",
+   "answer": "The unknown-project example uses 404. The advice falls back to HttpStatus.INTERNAL_SERVER_ERROR when the request status cannot be resolved.",
+   "key_facts": [
+    "The unknown-project example has status 404.",
+    "The advice example falls back to HttpStatus.INTERNAL_SERVER_ERROR if the resolved status is null."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "404",
+    "HttpStatus.INTERNAL_SERVER_ERROR"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "\"status\": 404,",
+     "page": "web/error-handling.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "return (status != null) ? status : HttpStatus.INTERNAL_SERVER_ERROR;",
+     "page": "web/error-handling.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 7
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the final request-contract test, which format-selection parameter name is current, which builder method replaces the default JSON converter, and which controller/service pair did the narrow MVC test example use?",
+   "asks": [
+    "Current format-selection parameter",
+    "Default JSON converter replacement method",
+    "MVC test example controller and service"
+   ],
+   "standalone_question": "For the project's final request-contract test, which format-selection parameter name is current, which builder method replaces the default JSON converter, and which controller/service pair did the narrow MVC test example use?",
+   "answer": "Use rendition as the format-selection parameter. Replace the default JSON converter with withJsonConverter. The MVC test example uses UserVehicleController with a mocked UserVehicleService.",
+   "key_facts": [
+    "The current format-selection parameter is rendition.",
+    "withJsonConverter replaces the default JSON converter.",
+    "The MVC test example uses UserVehicleController and mocks UserVehicleService."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "rendition",
+    "withJsonConverter",
+    "UserVehicleController",
+    "UserVehicleService"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    8,
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "Let's change the format-selection query parameter from wirefmt to rendition.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "or if they should override a specific default converter (like `withJsonConverter`).",
+     "page": "web/message-converters.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "builder.withJsonConverter(new JacksonJsonHttpMessageConverter(this.jsonMapper));",
+     "page": "web/message-converters.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "@WebMvcTest(UserVehicleController.class)",
+     "page": "testing/mvc-tests.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "@MockitoBean\n\tprivate UserVehicleService userVehicleService;",
+     "page": "testing/mvc-tests.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14
+  }
+ ]
+}

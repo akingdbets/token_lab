@@ -1,0 +1,15 @@
+# Spring Boot multiturn-v2: API evaluation candidate (draft)
+
+Current grounding-resolved candidate: **20 scenarios, 382 turns, 859 key facts (102 setup / 757 main)**, all `draft`. Baseline `393cc3fc21d56f4430a406056713ab7a90867779` had 854 facts. This round adds exact structural YAML-to-dotted grounding, reorders all 19 turns of scenario 06 without changing any question/reference answer, and locally replaces four reused-section topics with source-backed unused `##` topics. Two server-port document facts and three additional independently scored topic facts account for +5 facts. Original generation metadata and API transcripts are unchanged.
+
+Generated through the existing `src/multiturn/scenario_gen.py` CLI and actual Answer API calls requesting `gpt-6.1-sol`. The response model field was `gpt-6.1-sol`; an immutable underlying snapshot ID is unavailable. Original requests/responses and generation history were not rewritten.
+
+**Not final-approved.** All 20 scenarios pass schema and grounding with zero errors. Every bundle page is attached exactly once and all 41 `same_doc_new_topic` turns pass both the original heading checker and the prompt's stricter `##` requirement. FastAPI's 20 existing v2 scenarios have identical before/after grounding results. YAML equivalence is exact mapping-path matching, not relaxed name/substring matching; core identifiers and frozen OpenWiki were preserved.
+
+Use the [current resolution report](../../../docs/experiments/springboot_multiturn_v2/grounding_resolution/REPORT.md), [current validation](../../../docs/experiments/springboot_multiturn_v2/grounding_resolution/validation.json), [exact changes](../../../docs/experiments/springboot_multiturn_v2/grounding_resolution/changes.json), and [382-turn human review page](../../../docs/experiments/springboot_multiturn_v2/grounding_resolution/human_review.html). Human verdicts remain blank in a separate revision namespace. Review scenario 06's new timeline and the four topic replacements before final approval. Broader research-design/semantic review items from the previous round are not automatically approved by a grounding pass.
+
+The `api_crosscheck_fixes/` and `api_corrections/` records are frozen historical rounds, not current validation. The baseline's 20 JSON files are backed up byte-for-byte in `grounding_resolution/baseline_data/`. No regeneration, API/Closed-book/Judge/Replay execution, push or merge was performed in this round.
+
+The [API generation report](../../../docs/experiments/springboot_multiturn_v2/api_regeneration/REPORT.md) and its validation/output-integrity records are frozen historical evidence for the original commit, not the corrected files. See `api_corrections/changes.json` for the previous round and `api_crosscheck_fixes/changes.json` for this round's exact before/after edits.
+
+The previous Codex-generated 20-scenario/381-turn candidate remains unchanged in `../springboot-multiturn-v2/` with its separate audit/review history. It is not mixed into this candidate.

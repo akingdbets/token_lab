@@ -51,7 +51,9 @@ def _facts(t: dict) -> str:
 def _evidence(t: dict) -> str:
     rows = [f"[{e['fact_idx']}] " + (f"{e['page']}: " if "page" in e else f"(사용자 발화, 턴 {e.get('user_turn')}): ")
             + e["quote"] for e in t["evidence"]]
-    rows += [f"[{e['fact_idx']} 대안 {e['alt_idx']}] {e['page']}: {e['quote']}" for e in t.get("alt_evidence") or []]
+    rows += [f"[{e['fact_idx']} 대안 {e['alt_idx']}] "
+             + (f"{e['page']}: " if "page" in e else f"(사용자 발화, 턴 {e.get('user_turn')}): ")
+             + e["quote"] for e in t.get("alt_evidence") or []]
     return "\n".join(rows)
 
 

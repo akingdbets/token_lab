@@ -29,6 +29,8 @@ class MTPrompt:
     format: dict[str, str]
     user_with_docs: str
     user_no_docs: str
+    domain: str | None = None
+    base_sha256: str | None = None
 
     def answer_format(self, qtype: str | None) -> str:
         return self.format.get(qtype or "default") or self.format["default"]
@@ -50,9 +52,18 @@ def build_context(corpus, pages: list[str]) -> str:
     return single_build_context(corpus, {"evidence_pages": pages})
 
 
-def load_mt_prompt(version: str = "v1") -> MTPrompt:
+def load_mt_prompt(version: str = "v1", domain: str | None = None) -> MTPrompt:
     path = PROMPTS_DIR / f"mt_answer_{version}.md"
     text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    base_sha256 = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+    if domain is not None:
+        if not domain.strip() or "\n" in domain or "\r" in domain:
+            raise ValueError("domain 은 비어 있지 않은 한 줄이어야 합니다")
+        domain = domain.strip()
+        original = "You answer questions about FastAPI using only the documentation provided in this conversation."
+        if text.count(original) != 1:
+            raise ValueError(f"{path}: 도메인 변경 대상 system 문장이 정확히 하나여야 합니다")
+        text = text.replace(original, original.replace("about FastAPI", f"about {domain}"), 1)
     sections, cur = {}, None
     for line in text.split("\n"):
         m = re.match(r"## (\w+)\s*$", line)
@@ -70,4 +81,5 @@ def load_mt_prompt(version: str = "v1") -> MTPrompt:
         raise ValueError(f"{path}: format 에 default 줄이 없습니다")
     return MTPrompt(version=version, sha256=hashlib.sha256(text.encode("utf-8")).hexdigest()[:12],
                     system=sections["system"], format=fmt,
-                    user_with_docs=sections["user_with_docs"], user_no_docs=sections["user_no_docs"])
+                    user_with_docs=sections["user_with_docs"], user_no_docs=sections["user_no_docs"],
+                    domain=domain, base_sha256=base_sha256 if domain is not None else None)

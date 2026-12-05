@@ -1,4 +1,4 @@
-import copy,csv,gzip,json,socket,sys,unittest
+import copy,csv,gzip,io,json,socket,subprocess,sys,tarfile,tempfile,unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -9,12 +9,22 @@ import wikivoyage_ai_review as w
 class FirstPassReviewTest(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
+  # The review certifies its historical PR85 tree, not unrelated later main changes.
+  # Export that immutable tree; retain the strict guard (including mutation rejection).
+  cls.frozen_tmp=tempfile.TemporaryDirectory()
+  cls.addClassCleanup(cls.frozen_tmp.cleanup)
+  cls.frozen_root=Path(cls.frozen_tmp.name)
+  archive=subprocess.check_output(['git','archive',w.BASE],cwd=ROOT)
+  with tarfile.open(fileobj=io.BytesIO(archive)) as tree:
+   tree.extractall(cls.frozen_root,filter='data')
+  gitdir=subprocess.check_output(['git','rev-parse','--absolute-git-dir'],cwd=ROOT).decode().strip()
+  (cls.frozen_root/'.git').write_text('gitdir: '+gitdir+'\n')
   cls.report=w.read(ROOT/w.DEST)
   cls.review=w.Review()
   cls.rows=[json.loads(l) for l in gzip.decompress((ROOT/w.METRICS).read_bytes()).splitlines()]
  def test_rebuild_is_exact_offline_and_preserves_all_base_files(self):
   with patch.object(socket.socket,'connect',side_effect=AssertionError('network forbidden')):
-   self.assertEqual(self.report,w.Review().build())
+   self.assertEqual(self.report,w.Review(self.frozen_root).build())
   self.assertEqual((ROOT/w.DEST.with_suffix('.md')).read_text(),w.markdown(self.report))
  def test_every_finding_links_to_exact_question_and_existing_evidence(self):
   ids=set();used=set()
@@ -83,9 +93,9 @@ class FirstPassReviewTest(unittest.TestCase):
    r.citation('wikivoyage_v2_19',7,self.review.turns['wikivoyage_v2_19',7]['evidence'][0])
  def test_changed_original_result_is_rejected_without_touching_actual_files(self):
   original=Path.read_bytes
-  def tamper(path):return original(path)+(b' ' if path==ROOT/w.METRICS else b'')
+  def tamper(path):return original(path)+(b' ' if path==self.frozen_root/w.METRICS else b'')
   with patch.object(Path,'read_bytes',new=tamper),self.assertRaisesRegex(ValueError,'frozen file changed'):
-   w.frozen_snapshot()
+   w.frozen_snapshot(self.frozen_root)
  def test_no_ai_annotation_claims_human_review(self):
   self.assertEqual(self.report['human_reviewed_turns'],0)
   self.assertTrue(all(f['human_review']=='not_performed' for f in self.report['findings']))

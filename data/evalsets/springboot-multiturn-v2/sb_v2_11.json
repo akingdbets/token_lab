@@ -1,0 +1,1132 @@
+{
+  "schema_version": 2,
+  "scenario_id": "sb_v2_11",
+  "title": "Repository Isolation Across Cached Test Contexts",
+  "topic": "Transactional repository test isolation",
+  "status": "draft",
+  "bundle": [
+    "testing/jpa-tests.md",
+    "data/jpa-and-repositories.md",
+    "data/datasources.md",
+    "data/jdbc-template.md",
+    "testing/test-foundations.md",
+    "testing/detecting-configuration.md",
+    "testing/testcontainers.md",
+    "configuration/profiles.md",
+    "configuration/config-files.md",
+    "configuration/properties-validation.md"
+  ],
+  "generation": {
+    "model": "gpt-6.1-sol",
+    "served_model": null,
+    "execution_model": "gpt-6.1-sol",
+    "backend": "codex_cli_chatgpt",
+    "auth": {
+      "type": "chatgpt",
+      "plan_type": "plus",
+      "workspace_named": false
+    },
+    "prompt": [
+      "mt_scenario_gen_springboot_v3",
+      "8211376b6d89"
+    ],
+    "prompt_sha256": "8211376b6d893af41ff412ad16864e3fbac62c74235204c092196231a46e69d9",
+    "settings": {
+      "reasoning_effort": "low",
+      "seed": null,
+      "temperature": null,
+      "max_tokens": null
+    },
+    "api_usage": null,
+    "api_cost_usd": null,
+    "run_id": "20261128-221516_sb_v2_11",
+    "attempts": 1,
+    "created_at": "2026-11-28T13:17:48.338253+00:00"
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "I'm building repository isolation tests. Our fixture username is cedar-83. With @DataJpaTest, what happens to each test's transaction, and which helper can persist the fixture before querying the repository?",
+      "asks": [
+        "Default transaction outcome",
+        "Fixture persistence helper"
+      ],
+      "standalone_question": "For repository isolation tests using @DataJpaTest, what happens to each test's transaction, and which helper can persist a fixture before querying the repository?",
+      "answer": "@DataJpaTest tests are transactional and roll back after each test by default. Inject TestEntityManager to persist the fixture.",
+      "key_facts": [
+        "Data JPA tests are transactional and roll back after each test by default.",
+        "TestEntityManager is available as a test-specific persistence helper."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "@DataJpaTest",
+        "TestEntityManager"
+      ],
+      "evidence_pages": [
+        "testing/jpa-tests.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "By default, data JPA tests are transactional and roll back at the end of each test.",
+          "page": "testing/jpa-tests.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Data JPA tests may also inject a `TestEntityManager` bean, which provides an alternative to the standard JPA `EntityManager` that is specifically designed for tests.",
+          "page": "testing/jpa-tests.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 1,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Some tests use different application contexts but still see the same embedded database. Which property gives each context a separate database, and what exact H2 URL option lets Boot control shutdown?",
+      "asks": [
+        "Separate embedded database per context",
+        "H2 shutdown option"
+      ],
+      "standalone_question": "Which property gives each application context a separate embedded database, and what exact H2 URL option lets Boot control shutdown?",
+      "answer": "Set spring.datasource.generate-unique-name=true. For an explicitly configured H2 URL, use DB_CLOSE_ON_EXIT=FALSE.",
+      "key_facts": [
+        "Set spring.datasource.generate-unique-name to true for a separate embedded database per context.",
+        "An explicit H2 URL should use DB_CLOSE_ON_EXIT=FALSE to disable automatic shutdown."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "spring.datasource.generate-unique-name",
+        "true",
+        "DB_CLOSE_ON_EXIT=FALSE"
+      ],
+      "evidence_pages": [
+        "data/datasources.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "If you want to make sure that each context has a separate embedded database, you should set `spring.datasource.generate-unique-name` to `true`.",
+          "page": "data/datasources.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "If you use H2, you should use `DB_CLOSE_ON_EXIT=FALSE` to do so.",
+          "page": "data/datasources.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 2,
+      "turn_type": "followup",
+      "type": "fact",
+      "question": "If we switch that embedded setup to HSQLDB, which shutdown URL setting must we avoid?",
+      "asks": [
+        "HSQLDB shutdown setting to avoid"
+      ],
+      "standalone_question": "For an embedded HSQLDB setup where Boot should control shutdown, which shutdown URL setting must be avoided?",
+      "answer": "Do not use shutdown=true.",
+      "key_facts": [
+        "For HSQLDB, avoid shutdown=true so Boot can control database shutdown."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "negation",
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "HSQLDB",
+        "shutdown=true"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1
+      ],
+      "evidence": [
+        {
+          "quote": "If you use HSQLDB, you should ensure that `shutdown=true` is not used.",
+          "page": "data/datasources.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 3,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Our nested test configuration class will be named RepositoryExtras73. Which annotation makes it additive rather than replacing the application configuration, and can identical test configurations reuse a context?",
+      "asks": [
+        "Additive nested configuration annotation",
+        "Context reuse"
+      ],
+      "standalone_question": "Which annotation makes a nested test configuration additive rather than replacing application configuration, and can tests with identical configurations reuse a context?",
+      "answer": "Use @TestConfiguration. Spring caches application contexts, so tests sharing the same configuration load the context only once.",
+      "key_facts": [
+        "A nested @TestConfiguration supplements the primary application configuration.",
+        "Tests sharing the same configuration can reuse a cached application context."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "@TestConfiguration"
+      ],
+      "evidence_pages": [
+        "testing/detecting-configuration.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "If you want to customize the primary configuration, you can use a nested `@TestConfiguration` class.",
+          "page": "testing/detecting-configuration.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Therefore, as long as your tests share the same configuration (no matter how it is discovered), the potentially time-consuming process of loading the context happens only once.",
+          "page": "testing/detecting-configuration.md",
+          "fact_idx": 1
+        },
+        {
+          "page": "testing/detecting-configuration.md",
+          "quote": "If you want to customize the primary configuration, you can use a nested `@TestConfiguration` class. Unlike a nested `@Configuration` class, which would be used instead of your application’s primary configuration, a nested `@TestConfiguration` class is used in addition to your application’s primary configuration.",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 4,
+      "turn_type": "update",
+      "type": "multi",
+      "question": "Change our fixture username from cedar-83 to birch-94. What username should the repository test use now, and does that change the slice's default rollback behavior?",
+      "asks": [
+        "Updated fixture username",
+        "Effect on rollback default"
+      ],
+      "standalone_question": "After changing the repository fixture username from cedar-83 to birch-94, which username should the test use, and does that change @DataJpaTest's default rollback behavior?",
+      "answer": "Use birch-94. The slice remains transactional and rolls back after each test by default.",
+      "key_facts": [
+        "The fixture username is now birch-94.",
+        "Data JPA tests still roll back after each test by default."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "birch-94"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0
+      ],
+      "evidence": [
+        {
+          "quote": "Change our fixture username from cedar-83 to birch-94.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "By default, data JPA tests are transactional and roll back at the end of each test.",
+          "page": "testing/jpa-tests.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "fixture username",
+          "from": "cedar-83",
+          "to": "birch-94"
+        }
+      ],
+      "affects": [
+        9,
+        18
+      ],
+      "source_turn": null,
+      "recall_distance": 4
+    },
+    {
+      "turn": 5,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Our repository fixture state is OR-62. Which method-name example finds cities by state, and what explicit JPA property value creates and drops tables for tests?",
+      "asks": [
+        "State query method example",
+        "Explicit create-and-drop setting"
+      ],
+      "standalone_question": "Which repository method-name example finds cities by state, and what explicit JPA property value creates and drops tables for tests?",
+      "answer": "The example is findAllByState(String state). Set spring.jpa.hibernate.ddl-auto=create-drop.",
+      "key_facts": [
+        "The state-query example is findAllByState(String state).",
+        "spring.jpa.hibernate.ddl-auto=create-drop explicitly requests creating and dropping tables."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "findAllByState(String state)",
+        "spring.jpa.hibernate.ddl-auto",
+        "create-drop"
+      ],
+      "evidence_pages": [
+        "data/jpa-and-repositories.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "For example, a `CityRepository` interface might declare a `findAllByState(String state)` method to find all the cities in a given state.",
+          "page": "data/jpa-and-repositories.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "    hibernate.ddl-auto: \"create-drop\"",
+          "page": "data/jpa-and-repositories.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 6,
+      "turn_type": "followup",
+      "type": "fact",
+      "question": "Without that explicit schema setting, is automatic JPA database creation the default for a real external database?",
+      "asks": [
+        "External database schema creation default"
+      ],
+      "standalone_question": "Without an explicit schema setting, is automatic JPA database creation the default for a real external database?",
+      "answer": "No. By default, JPA databases are automatically created only for embedded H2, HSQL, or Derby databases.",
+      "key_facts": [
+        "Default automatic JPA database creation is limited to embedded databases."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition",
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "H2",
+        "HSQL",
+        "Derby"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        5
+      ],
+      "evidence": [
+        {
+          "quote": "By default, JPA databases are automatically created **only** if you use an embedded database, that is H2, HSQL, or Derby (deprecated).",
+          "page": "data/jpa-and-repositories.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 7,
+      "turn_type": "same_doc_new_topic",
+      "type": "fact",
+      "question": "For our pooled database tests, which connection pool does Boot prefer when it is available?",
+      "asks": [
+        "Preferred available connection pool"
+      ],
+      "standalone_question": "Which connection pool does Spring Boot prefer for pooled database connections when it is available?",
+      "answer": "HikariCP.",
+      "key_facts": [
+        "Boot chooses HikariCP when it is available."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "HikariCP"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1
+      ],
+      "evidence": [
+        {
+          "quote": "If HikariCP is available, we always choose it.",
+          "page": "data/datasources.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 1,
+      "recall_distance": 6
+    },
+    {
+      "turn": 8,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "I'm adding HTTP persistence tests with @SpringBootTest. Which webEnvironment starts a server on a random port, and will @Transactional on the test roll back server-side transactions?",
+      "asks": [
+        "Random-port server mode",
+        "Server-side rollback limitation"
+      ],
+      "standalone_question": "Which @SpringBootTest webEnvironment starts a server on a random port, and will @Transactional on the test roll back server-side transactions?",
+      "answer": "Use RANDOM_PORT. No: the HTTP client and server run in separate threads and transactions, so server-initiated transactions do not roll back with the test.",
+      "key_facts": [
+        "RANDOM_PORT starts an embedded server listening on a random port.",
+        "Test rollback does not roll back server-initiated transactions in a real servlet environment."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition",
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "RANDOM_PORT",
+        "@Transactional"
+      ],
+      "evidence_pages": [
+        "testing/test-foundations.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Embedded servers are started and listen on a random port.",
+          "page": "testing/test-foundations.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Any transaction initiated on the server does not roll back in this case.",
+          "page": "testing/test-foundations.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 9,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "For the repository test, which fixture username are we using now, and which helper did we choose to persist it?",
+      "asks": [
+        "Current fixture username",
+        "Persistence helper"
+      ],
+      "standalone_question": "Which fixture username is currently selected for the repository test, and which test-specific helper can persist it?",
+      "answer": "Use birch-94 and persist it with TestEntityManager.",
+      "key_facts": [
+        "The current fixture username is birch-94.",
+        "TestEntityManager is the test-specific persistence helper."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "birch-94",
+        "TestEntityManager"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0,
+        4
+      ],
+      "evidence": [
+        {
+          "quote": "Change our fixture username from cedar-83 to birch-94.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Data JPA tests may also inject a `TestEntityManager` bean, which provides an alternative to the standard JPA `EntityManager` that is specifically designed for tests.",
+          "page": "testing/jpa-tests.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 9
+    },
+    {
+      "turn": 10,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Our isolation profile is repo-quartz9. Can I activate it by putting spring.profiles.active inside its own profile-specific configuration, and which location property adds overrides without replacing default locations?",
+      "asks": [
+        "Profile activation placement",
+        "Additive configuration location property"
+      ],
+      "standalone_question": "Can repo-quartz9 be activated by putting spring.profiles.active inside its own profile-specific configuration, and which location property adds overrides without replacing default locations?",
+      "answer": "No. spring.profiles.active belongs in a non-profile-specific document. Use spring.config.additional-location to add overriding locations while retaining defaults.",
+      "key_facts": [
+        "spring.profiles.active cannot be placed in profile-specific documents.",
+        "spring.config.additional-location adds locations rather than replacing the defaults."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "spring.profiles.active",
+        "spring.config.additional-location"
+      ],
+      "evidence_pages": [
+        "configuration/profiles.md",
+        "configuration/config-files.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "`spring.profiles.active` and `spring.profiles.default` can only be used in non-profile-specific documents.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "If you prefer to add additional locations, rather than replacing them, you can use `spring.config.additional-location`.",
+          "page": "configuration/config-files.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 11,
+      "turn_type": "update",
+      "type": "multi",
+      "question": "Rename our isolation profile from repo-quartz9 to repo-onyx8. What command-line switch activates it now, and does that switch replace or add to profiles selected through spring.profiles.active in application configuration?",
+      "asks": [
+        "Updated profile activation switch",
+        "Active-profile replacement semantics"
+      ],
+      "standalone_question": "After renaming the isolation profile from repo-quartz9 to repo-onyx8, what command-line switch activates it, and does that switch replace or add to profiles selected through spring.profiles.active in application configuration?",
+      "answer": "Use --spring.profiles.active=repo-onyx8. The command-line setting replaces the active profiles selected by the configuration property's lower-precedence value.",
+      "key_facts": [
+        "The isolation profile is now repo-onyx8.",
+        "The command-line active-profile setting replaces rather than adds to the configured active profiles.",
+        "Use --spring.profiles.active=<profile> to activate a profile on the command line."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "repo-onyx8",
+        "spring.profiles.active"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        10
+      ],
+      "evidence": [
+        {
+          "quote": "Rename our isolation profile from repo-quartz9 to repo-onyx8.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "This means that you can specify active profiles in `application.properties` and then **replace** them by using the command line switch.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 1
+        },
+        {
+          "page": "configuration/profiles.md",
+          "quote": "You could also specify it on the command line by using the following switch: `--spring.profiles.active=dev,hsqldb`.",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "isolation profile",
+          "from": "repo-quartz9",
+          "to": "repo-onyx8"
+        }
+      ],
+      "affects": [
+        13
+      ],
+      "source_turn": null,
+      "recall_distance": 1,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 12,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "I'm adding validated configuration for the test database guard. In the nested validation example, what is the properties prefix, and which annotation on the nested field enables cascading validation?",
+      "asks": [
+        "Validation example prefix",
+        "Nested validation annotation"
+      ],
+      "standalone_question": "In the nested configuration-properties validation example, what is the properties prefix, and which annotation on the nested field enables cascading validation?",
+      "answer": "The prefix is my.service. Put @Valid on the nested field to cascade validation.",
+      "key_facts": [
+        "The validation example uses the prefix my.service.",
+        "Cascading validation requires @Valid on the associated nested field."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "my.service",
+        "@Valid"
+      ],
+      "evidence_pages": [
+        "configuration/properties-validation.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "@ConfigurationProperties(\"my.service\")",
+          "page": "configuration/properties-validation.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "To cascade validation to nested properties the associated field must be annotated with `@Valid`.",
+          "page": "configuration/properties-validation.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 13,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "Which isolation profile are we using now, what is the repository slice's default transaction outcome, and which setting separates embedded databases across contexts?",
+      "asks": [
+        "Current isolation profile",
+        "Repository transaction outcome",
+        "Per-context embedded database setting"
+      ],
+      "standalone_question": "Which isolation profile has the team currently selected, what is the default transaction outcome for the repository test slice, and which setting separates embedded databases across application contexts?",
+      "answer": "The profile is repo-onyx8. Repository slice tests roll back after each test by default. Set spring.datasource.generate-unique-name=true for separate embedded databases per context.",
+      "key_facts": [
+        "The current isolation profile is repo-onyx8.",
+        "Data JPA tests are transactional and roll back after each test by default.",
+        "spring.datasource.generate-unique-name=true separates embedded databases by context."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "repo-onyx8",
+        "spring.datasource.generate-unique-name",
+        "true"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        11,
+        0,
+        1
+      ],
+      "evidence": [
+        {
+          "quote": "Rename our isolation profile from repo-quartz9 to repo-onyx8.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "By default, data JPA tests are transactional and roll back at the end of each test.",
+          "page": "testing/jpa-tests.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "If you want to make sure that each context has a separate embedded database, you should set `spring.datasource.generate-unique-name` to `true`.",
+          "page": "data/datasources.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 13
+    },
+    {
+      "turn": 14,
+      "turn_type": "same_doc_new_topic",
+      "type": "fact",
+      "question": "For the web application accompanying these repository tests, which property disables lazy-loading support through Open EntityManager in View?",
+      "asks": [
+        "Disable Open EntityManager in View"
+      ],
+      "standalone_question": "Which property setting disables Open EntityManager in View in a Spring Boot web application?",
+      "answer": "Set spring.jpa.open-in-view=false.",
+      "key_facts": [
+        "spring.jpa.open-in-view=false disables Open EntityManager in View."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "spring.jpa.open-in-view",
+        "false"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        5
+      ],
+      "evidence": [
+        {
+          "quote": "If you do not want this behavior, you should set `spring.jpa.open-in-view` to `false` in your `application.properties`.",
+          "page": "data/jpa-and-repositories.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 5,
+      "recall_distance": 9
+    },
+    {
+      "turn": 15,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For explicit SQL cleanup against a container-backed database, what exact deletion statement does the JdbcTemplate example execute, and how long does a Spring-managed container bean live relative to the cached test context?",
+      "asks": [
+        "Example cleanup SQL",
+        "Container bean lifetime"
+      ],
+      "standalone_question": "What exact deletion statement does the JdbcTemplate example execute, and how long does a Spring-managed container bean live relative to a cached test context?",
+      "answer": "The example executes delete from customer. A container bean starts once per application context and stops when that context shuts down, not after every test.",
+      "key_facts": [
+        "The JdbcTemplate example executes delete from customer.",
+        "Spring-managed container beans start once per application context and stop with that context."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "delete from customer"
+      ],
+      "evidence_pages": [
+        "data/jdbc-template.md",
+        "testing/testcontainers.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "\t\t/* @chomp:line this.jdbcTemplate ... */ this.jdbcTemplate.execute(\"delete from customer\");",
+          "page": "data/jdbc-template.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Container beans are created and started once per application context managed by Spring’s TestContext Framework.",
+          "page": "testing/testcontainers.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "When the application context gets shutdown, the containers are shutdown as well.",
+          "page": "testing/testcontainers.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 16,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "What name did we choose for the nested extras configuration, and which annotation keeps it additive?",
+      "asks": [
+        "Chosen nested configuration name",
+        "Additive annotation"
+      ],
+      "standalone_question": "What name did the team choose for its nested test extras configuration class, and which annotation makes that class supplement the primary application configuration?",
+      "answer": "RepositoryExtras73, annotated with @TestConfiguration.",
+      "key_facts": [
+        "The chosen nested class name is RepositoryExtras73.",
+        "Use @TestConfiguration for additive nested test configuration."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "RepositoryExtras73",
+        "@TestConfiguration"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        3
+      ],
+      "evidence": [
+        {
+          "quote": "Our nested test configuration class will be named RepositoryExtras73.",
+          "user_turn": 3,
+          "fact_idx": 0
+        },
+        {
+          "quote": "If you want to customize the primary configuration, you can use a nested `@TestConfiguration` class.",
+          "page": "testing/detecting-configuration.md",
+          "fact_idx": 1
+        },
+        {
+          "page": "testing/detecting-configuration.md",
+          "quote": "If you want to customize the primary configuration, you can use a nested `@TestConfiguration` class. Unlike a nested `@Configuration` class, which would be used instead of your application’s primary configuration, a nested `@TestConfiguration` class is used in addition to your application’s primary configuration.",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 13,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 17,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "Which fixture state did we choose, and which state-query method-name example should the repository use?",
+      "asks": [
+        "Chosen fixture state",
+        "State-query method example"
+      ],
+      "standalone_question": "Which state value did the team choose for its repository fixture, and which repository method-name example queries cities by state?",
+      "answer": "Use OR-62 with findAllByState(String state).",
+      "key_facts": [
+        "The fixture state is OR-62.",
+        "The method-name example for querying by state is findAllByState(String state)."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "OR-62",
+        "findAllByState(String state)"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        5
+      ],
+      "evidence": [
+        {
+          "quote": "Our repository fixture state is OR-62.",
+          "user_turn": 5,
+          "fact_idx": 0
+        },
+        {
+          "quote": "For example, a `CityRepository` interface might declare a `findAllByState(String state)` method to find all the cities in a given state.",
+          "page": "data/jpa-and-repositories.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 12
+    },
+    {
+      "turn": 18,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "Which fixture username is current, and will the transactional random-port HTTP test automatically roll back the server-side insert of that fixture?",
+      "asks": [
+        "Current fixture username",
+        "Server-side insert rollback"
+      ],
+      "standalone_question": "Which fixture username has the team currently selected, and will a transactional random-port HTTP test automatically roll back a server-side insert of that fixture?",
+      "answer": "The username is birch-94. No: server-side transactions are separate from the test transaction and are not rolled back by the test.",
+      "key_facts": [
+        "The current fixture username is birch-94.",
+        "The transactional random-port HTTP test does not automatically roll back a server-side transaction."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition",
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "birch-94"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        4,
+        8
+      ],
+      "evidence": [
+        {
+          "quote": "Change our fixture username from cedar-83 to birch-94.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Any transaction initiated on the server does not roll back in this case.",
+          "page": "testing/test-foundations.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 14
+    }
+  ]
+}

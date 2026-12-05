@@ -1,0 +1,1250 @@
+{
+  "schema_version": 2,
+  "scenario_id": "sb_v2_20",
+  "title": "Harbor Database Rollout",
+  "topic": "Database service rollout and shutdown",
+  "status": "draft",
+  "bundle": [
+    "data/datasources.md",
+    "data/jdbc-template.md",
+    "data/jpa-and-repositories.md",
+    "data/r2dbc.md",
+    "configuration/profiles.md",
+    "configuration/config-files.md",
+    "configuration/property-precedence.md",
+    "web/embedded-server-customization.md",
+    "web/graceful-shutdown.md",
+    "deployment/dockerfiles.md",
+    "deployment/efficient-packaging.md",
+    "deployment/buildpacks.md",
+    "operations/actuator-enabling.md"
+  ],
+  "generation": {
+    "model": "gpt-6.1-sol",
+    "served_model": null,
+    "execution_model": "gpt-6.1-sol",
+    "backend": "codex_cli_chatgpt",
+    "auth": {
+      "type": "chatgpt",
+      "plan_type": "plus",
+      "workspace_named": false
+    },
+    "prompt": [
+      "mt_scenario_gen_springboot_v3",
+      "8211376b6d89"
+    ],
+    "prompt_sha256": "8211376b6d893af41ff412ad16864e3fbac62c74235204c092196231a46e69d9",
+    "settings": {
+      "reasoning_effort": "low",
+      "seed": null,
+      "temperature": null,
+      "max_tokens": null
+    },
+    "api_usage": null,
+    "api_cost_usd": null,
+    "run_id": "20261128-222616_sb_v2_20",
+    "attempts": 1,
+    "created_at": "2026-11-28T13:29:03.082985+00:00"
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "We're building a database-backed rollout service. With the JDBC starter, which connection pool is selected, and what row limit does the template configuration example demonstrate?",
+      "asks": [
+        "Starter connection pool",
+        "Example template row limit"
+      ],
+      "standalone_question": "With the JDBC starter, which connection pool is selected, and what row limit does the template configuration example demonstrate?",
+      "answer": "The starter supplies HikariCP, which Boot prefers. The template example sets spring.jdbc.template.max-rows to 500.",
+      "key_facts": [
+        "The JDBC starter supplies HikariCP, the preferred pool.",
+        "The example sets spring.jdbc.template.max-rows to 500."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "HikariCP",
+        "spring.jdbc.template.*",
+        "500"
+      ],
+      "evidence_pages": [
+        "data/datasources.md",
+        "data/jdbc-template.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "If you use the `spring-boot-starter-jdbc` or `spring-boot-starter-data-jpa` starters, you automatically get a dependency to HikariCP.",
+          "page": "data/datasources.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "If HikariCP is available, we always choose it.",
+          "page": "data/datasources.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "      max-rows: 500",
+          "page": "data/jdbc-template.md",
+          "fact_idx": 1
+        },
+        {
+          "page": "data/jdbc-template.md",
+          "quote": "You can customize some properties of the template by using the `spring.jdbc.template.*` properties, as shown in the following example:",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 1,
+      "turn_type": "new",
+      "type": "code",
+      "question": "Our rollout profile is harbor-canary. Show the command-line switch to activate it, and explain whether spring.config.location adds to or replaces the normal configuration search.",
+      "asks": [
+        "Activate chosen profile",
+        "Configuration location replacement"
+      ],
+      "standalone_question": "Our rollout profile is harbor-canary. Show the command-line switch to activate it, and explain whether spring.config.location adds to or replaces the normal configuration search.",
+      "answer": "Use --spring.profiles.active=harbor-canary. spring.config.location replaces the default locations; spring.config.additional-location adds locations instead.",
+      "key_facts": [
+        "The rollout profile is harbor-canary.",
+        "spring.config.location replaces the default locations.",
+        "Use --spring.profiles.active=<profile> to activate a profile on the command line."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "harbor-canary",
+        "spring.profiles.active",
+        "spring.config.location"
+      ],
+      "evidence_pages": [
+        "configuration/profiles.md",
+        "configuration/config-files.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Our rollout profile is harbor-canary.",
+          "user_turn": 1,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Locations configured by using `spring.config.location` replace the default locations.",
+          "page": "configuration/config-files.md",
+          "fact_idx": 1
+        },
+        {
+          "page": "configuration/profiles.md",
+          "quote": "You could also specify it on the command line by using the following switch: `--spring.profiles.active=dev,hsqldb`.",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 2,
+      "turn_type": "followup",
+      "type": "multi",
+      "question": "If I activate that profile on the command line, can its profile-specific configuration set spring.profiles.active again to activate another profile?",
+      "asks": [
+        "Validity of profile-specific activation"
+      ],
+      "standalone_question": "Can a profile-specific configuration selected by command-line activation set spring.profiles.active again to activate another profile?",
+      "answer": "No. spring.profiles.active can only appear in non-profile-specific documents, not profile-specific files or documents activated by spring.config.activate.on-profile.",
+      "key_facts": [
+        "spring.profiles.active cannot be placed in profile-specific documents."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition",
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "spring.profiles.active"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1
+      ],
+      "evidence": [
+        {
+          "quote": "`spring.profiles.active` and `spring.profiles.default` can only be used in non-profile-specific documents.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 3,
+      "turn_type": "new",
+      "type": "code",
+      "question": "For embedded Tomcat, our HTTP port is 9187 and our shutdown grace period is 37s. Show the two properties and say whether graceful shutdown must be explicitly enabled.",
+      "asks": [
+        "Chosen server properties",
+        "Graceful shutdown default"
+      ],
+      "standalone_question": "For embedded Tomcat, our HTTP port is 9187 and our shutdown grace period is 37s. Show the two properties and say whether graceful shutdown must be explicitly enabled.",
+      "answer": "server.port=9187\nspring.lifecycle.timeout-per-shutdown-phase=37s\n\nGraceful shutdown is enabled by default, including for embedded Tomcat.",
+      "key_facts": [
+        "server.port configures the listener port.",
+        "spring.lifecycle.timeout-per-shutdown-phase configures the shutdown grace period.",
+        "Graceful shutdown is enabled by default for embedded Tomcat."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "server.port",
+        "9187",
+        "spring.lifecycle.timeout-per-shutdown-phase",
+        "37s",
+        "Tomcat"
+      ],
+      "evidence_pages": [
+        "web/embedded-server-customization.md",
+        "web/graceful-shutdown.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "page": "web/embedded-server-customization.md",
+          "quote": "-   Network settings: Listen port for incoming HTTP requests (`server.port`), interface address to bind to (`server.address`), and so on.",
+          "fact_idx": 0
+        },
+        {
+          "page": "web/graceful-shutdown.md",
+          "quote": "To configure the timeout period, configure the `spring.lifecycle.timeout-per-shutdown-phase` property, as shown in the following example:",
+          "fact_idx": 1
+        },
+        {
+          "quote": "Graceful shutdown is enabled by default with all three embedded web servers (Jetty, Reactor Netty, and Tomcat) and with both reactive and servlet-based web applications.",
+          "page": "web/graceful-shutdown.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 4,
+      "turn_type": "update",
+      "type": "multi",
+      "question": "Change our shutdown grace period from 37s to 53s. What property assignment should replace it, and does this mean Tomcat sends HTTP 503 for new requests during shutdown?",
+      "asks": [
+        "Updated grace property",
+        "Tomcat rejection behavior"
+      ],
+      "standalone_question": "Change our shutdown grace period from 37s to 53s. What property assignment should replace it, and does this mean Tomcat sends HTTP 503 for new requests during shutdown?",
+      "answer": "Set spring.lifecycle.timeout-per-shutdown-phase=53s. Tomcat stops accepting new requests at the network layer; the supplied material does not describe it as returning HTTP 503.",
+      "key_facts": [
+        "The shutdown grace period is now 53s.",
+        "Tomcat stops accepting new requests at the network layer.",
+        "spring.lifecycle.timeout-per-shutdown-phase configures the shutdown grace period."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "53s",
+        "spring.lifecycle.timeout-per-shutdown-phase",
+        "Tomcat"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        3
+      ],
+      "evidence": [
+        {
+          "quote": "Change our shutdown grace period from 37s to 53s.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Jetty, Reactor Netty, and Tomcat will stop accepting new requests at the network layer.",
+          "page": "web/graceful-shutdown.md",
+          "fact_idx": 1
+        },
+        {
+          "page": "web/graceful-shutdown.md",
+          "quote": "To configure the timeout period, configure the `spring.lifecycle.timeout-per-shutdown-phase` property, as shown in the following example:",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "Shutdown grace period",
+          "from": "37s",
+          "to": "53s"
+        }
+      ],
+      "affects": [
+        13
+      ],
+      "source_turn": null,
+      "recall_distance": 1,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 5,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For a disposable JPA database, what explicit create-and-drop setting is illustrated, and is automatic database creation the default for every database?",
+      "asks": [
+        "Example create-and-drop setting",
+        "Automatic creation condition"
+      ],
+      "standalone_question": "For a disposable JPA database, what explicit create-and-drop setting is illustrated, and is automatic database creation the default for every database?",
+      "answer": "The example uses spring.jpa.hibernate.ddl-auto=create-drop. Default automatic creation applies only to embedded H2, HSQL, or Derby databases, not every database.",
+      "key_facts": [
+        "The example uses spring.jpa.hibernate.ddl-auto=create-drop.",
+        "Default JPA database creation occurs only for embedded databases."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "spring.jpa.*",
+        "hibernate.ddl-auto",
+        "create-drop",
+        "H2",
+        "HSQL",
+        "Derby"
+      ],
+      "evidence_pages": [
+        "data/jpa-and-repositories.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "    hibernate.ddl-auto: \"create-drop\"",
+          "page": "data/jpa-and-repositories.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "By default, JPA databases are automatically created **only** if you use an embedded database, that is H2, HSQL, or Derby (deprecated).",
+          "page": "data/jpa-and-repositories.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 6,
+      "turn_type": "followup",
+      "type": "fact",
+      "question": "What exact native Hibernate property and value does the illustrated quoted-identifier configuration pass to the entity manager?",
+      "asks": [
+        "Example native Hibernate setting"
+      ],
+      "standalone_question": "What exact native Hibernate property and value does the illustrated JPA quoted-identifier configuration pass to the entity manager?",
+      "answer": "hibernate.globally_quoted_identifiers=true.",
+      "key_facts": [
+        "The example passes true for hibernate.globally_quoted_identifiers."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "hibernate.globally_quoted_identifiers",
+        "true"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        5
+      ],
+      "evidence": [
+        {
+          "quote": "The line in the preceding example passes a value of `true` for the `hibernate.globally_quoted_identifiers` property to the Hibernate entity manager.",
+          "page": "data/jpa-and-repositories.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 7,
+      "turn_type": "same_doc_new_topic",
+      "type": "multi",
+      "question": "For the pooled JDBC path, what setting delays fetching connections, and what operation finally triggers fetching one?",
+      "asks": [
+        "Lazy connection setting",
+        "Connection fetch trigger"
+      ],
+      "standalone_question": "For an auto-configured pooled JDBC DataSource, what setting delays fetching connections, and what operation finally triggers fetching one?",
+      "answer": "Set spring.datasource.connection-fetch=lazy. A connection is fetched lazily on the first creation of a JDBC Statement.",
+      "key_facts": [
+        "The illustrated setting is spring.datasource.connection-fetch=lazy.",
+        "Fetching occurs on the first creation of a JDBC Statement."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "spring.datasource.connection-fetch",
+        "lazy",
+        "Statement"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0
+      ],
+      "evidence": [
+        {
+          "quote": "    connection-fetch: \"lazy\"",
+          "page": "data/datasources.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "JDBC transaction control can happen without fetching a Connection from the pool or communicating with the database; this will be done lazily on the first creation of a JDBC Statement.",
+          "page": "data/datasources.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 0,
+      "recall_distance": 7
+    },
+    {
+      "turn": 8,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "We're evaluating a reactive database path alongside JDBC. Which PostgreSQL lock and statement timeout values are illustrated, and what happens to JDBC DataSource auto-configuration when a ConnectionFactory bean exists?",
+      "asks": [
+        "Example PostgreSQL timeout pair",
+        "JDBC auto-configuration backoff"
+      ],
+      "standalone_question": "Which PostgreSQL lock and statement timeout values are illustrated for reactive connections, and what happens to JDBC DataSource auto-configuration when a ConnectionFactory bean exists?",
+      "answer": "The example uses lock_timeout=30s and statement_timeout=60s. When a ConnectionFactory bean is available, regular JDBC DataSource auto-configuration backs off.",
+      "key_facts": [
+        "The example uses lock_timeout=30s and statement_timeout=60s.",
+        "A ConnectionFactory bean causes regular JDBC DataSource auto-configuration to back off."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "lock_timeout",
+        "30s",
+        "statement_timeout",
+        "60s",
+        "ConnectionFactory",
+        "DataSource"
+      ],
+      "evidence_pages": [
+        "data/r2dbc.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "\t\toptions.put(\"lock_timeout\", \"30s\");",
+          "page": "data/r2dbc.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "\t\toptions.put(\"statement_timeout\", \"60s\");",
+          "page": "data/r2dbc.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "When a `ConnectionFactory` bean is available, the regular JDBC `DataSource` auto-configuration backs off.",
+          "page": "data/r2dbc.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 9,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "What activation switch did we choose for our rollout profile, and does a command-line active-profile value add to or replace one configured in application properties?",
+      "asks": [
+        "Chosen activation switch",
+        "Active-profile replacement behavior"
+      ],
+      "standalone_question": "What activation switch uses the rollout profile the team chose, and does a command-line active-profile value add to or replace one configured in application properties?",
+      "answer": "Use --spring.profiles.active=harbor-canary. A command-line active-profile value replaces the one in application properties.",
+      "key_facts": [
+        "The chosen profile is harbor-canary.",
+        "Command-line spring.profiles.active replaces the application-properties active-profile value."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "harbor-canary",
+        "spring.profiles.active"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1
+      ],
+      "evidence": [
+        {
+          "quote": "Our rollout profile is harbor-canary.",
+          "user_turn": 1,
+          "fact_idx": 0
+        },
+        {
+          "quote": "This means that you can specify active profiles in `application.properties` and then **replace** them by using the command line switch.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 8
+    },
+    {
+      "turn": 10,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For our container rollout, what exact layered extraction command does the Docker example use, and should extracted packaging improve execution time after startup?",
+      "asks": [
+        "Example layered extraction command",
+        "Post-startup performance expectation"
+      ],
+      "standalone_question": "What exact layered extraction command does the Docker example use, and should extracted packaging improve execution time after startup?",
+      "answer": "java -Djarmode=tools -jar application.jar extract --layers --destination extracted\n\nNo execution-time difference should be expected after startup; extraction targets startup efficiency.",
+      "key_facts": [
+        "The example command is java -Djarmode=tools -jar application.jar extract --layers --destination extracted.",
+        "After startup, execution time is not expected to differ between executable and extracted jars."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "java -Djarmode=tools -jar application.jar extract --layers --destination extracted"
+      ],
+      "evidence_pages": [
+        "deployment/dockerfiles.md",
+        "deployment/efficient-packaging.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted",
+          "page": "deployment/dockerfiles.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "After startup, you should not expect any differences in execution time between running an executable jar and running an extracted jar.",
+          "page": "deployment/efficient-packaging.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 11,
+      "turn_type": "update",
+      "type": "multi",
+      "question": "Change our HTTP port from 9187 to 9289. What assignment should we deploy, and which wins if an OS environment variable and a command-line argument disagree about that property?",
+      "asks": [
+        "Updated port assignment",
+        "Environment versus command-line precedence"
+      ],
+      "standalone_question": "Change our HTTP port from 9187 to 9289. What assignment should we deploy, and which wins if an OS environment variable and a command-line argument disagree about that property?",
+      "answer": "Deploy server.port=9289. A command-line argument overrides an OS environment variable.",
+      "key_facts": [
+        "The current HTTP port is 9289.",
+        "Command-line arguments override OS environment variables.",
+        "server.port configures the listener port."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "9289",
+        "server.port"
+      ],
+      "evidence_pages": [
+        "configuration/property-precedence.md"
+      ],
+      "depends_on": [
+        3
+      ],
+      "evidence": [
+        {
+          "quote": "Change our HTTP port from 9187 to 9289.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "page": "web/embedded-server-customization.md",
+          "quote": "-   Network settings: Listen port for incoming HTTP requests (`server.port`), interface address to bind to (`server.address`), and so on.",
+          "fact_idx": 2
+        },
+        {
+          "page": "configuration/property-precedence.md",
+          "quote": "Spring Boot uses a very particular `PropertySource` order that is designed to allow sensible overriding of values. Later property sources can override the values defined in earlier ones.",
+          "fact_idx": 1
+        },
+        {
+          "page": "configuration/property-precedence.md",
+          "quote": "5.  OS environment variables.",
+          "fact_idx": 1
+        },
+        {
+          "page": "configuration/property-precedence.md",
+          "quote": "11.  Command line arguments.",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "HTTP port",
+          "from": "9187",
+          "to": "9289"
+        }
+      ],
+      "affects": [
+        13,
+        16
+      ],
+      "source_turn": null,
+      "recall_distance": 8,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 12,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "We're considering plugin-built images instead of maintaining a Dockerfile. Which two build tools have built-in buildpack support, and which configuration source wins between an OS environment variable and a command-line argument?",
+      "asks": [
+        "Build tools with buildpack support",
+        "Environment versus command-line precedence"
+      ],
+      "standalone_question": "Which two build tools have built-in buildpack support, and which configuration source wins between an OS environment variable and a command-line argument?",
+      "answer": "Spring Boot includes buildpack support for Maven and Gradle. Command-line arguments override OS environment variables.",
+      "key_facts": [
+        "Buildpack support is included for both Maven and Gradle.",
+        "Command-line arguments override OS environment variables."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "Maven",
+        "Gradle"
+      ],
+      "evidence_pages": [
+        "deployment/buildpacks.md"
+      ],
+      "depends_on": [
+        11
+      ],
+      "evidence": [
+        {
+          "quote": "Spring Boot includes buildpack support directly for both Maven and Gradle.",
+          "page": "deployment/buildpacks.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Later property sources can override the values defined in earlier ones.",
+          "page": "configuration/property-precedence.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "5.  OS environment variables.",
+          "page": "configuration/property-precedence.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "11.  Command line arguments.",
+          "page": "configuration/property-precedence.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 13,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "For the revised rollout, which HTTP port assignment are we deploying, which shutdown timeout assignment are we deploying, and what exact layered extraction command did we identify?",
+      "asks": [
+        "Current HTTP port assignment",
+        "Current shutdown timeout assignment",
+        "Layered extraction command"
+      ],
+      "standalone_question": "For the revised rollout, which HTTP port assignment did the team choose, which shutdown timeout assignment did the team choose, and what exact layered extraction command was identified?",
+      "answer": "server.port=9289\nspring.lifecycle.timeout-per-shutdown-phase=53s\njava -Djarmode=tools -jar application.jar extract --layers --destination extracted",
+      "key_facts": [
+        "The current HTTP port assignment is server.port=9289.",
+        "The current shutdown timeout assignment is spring.lifecycle.timeout-per-shutdown-phase=53s.",
+        "Use java -Djarmode=tools -jar application.jar extract --layers --destination extracted."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "9289",
+        "53s",
+        "java -Djarmode=tools -jar application.jar extract --layers --destination extracted"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        11,
+        4,
+        10
+      ],
+      "evidence": [
+        {
+          "quote": "Change our HTTP port from 9187 to 9289.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Change our shutdown grace period from 37s to 53s.",
+          "user_turn": 4,
+          "fact_idx": 1
+        },
+        {
+          "quote": "RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted",
+          "page": "deployment/dockerfiles.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 9
+    },
+    {
+      "turn": 14,
+      "turn_type": "same_doc_new_topic",
+      "type": "multi",
+      "question": "If we consolidate database and messaging profiles, what logical group name and member names does the illustrated grouping use, and where is defining groups forbidden?",
+      "asks": [
+        "Example profile group and members",
+        "Forbidden group-definition locations"
+      ],
+      "standalone_question": "What logical group name and member names does the illustrated database-and-messaging profile grouping use, and where is defining groups forbidden?",
+      "answer": "The production group contains proddb and prodmq. spring.profiles.group cannot be defined in profile-specific files or documents activated by spring.config.activate.on-profile.",
+      "key_facts": [
+        "The example group production contains proddb and prodmq.",
+        "spring.profiles.group can only be used in non-profile-specific documents."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "production",
+        "proddb",
+        "prodmq",
+        "spring.profiles.group"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1
+      ],
+      "evidence": [
+        {
+          "quote": "For example, we can create a `production` group that consists of our `proddb` and `prodmq` profiles.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Similar to `spring.profiles.active` and `spring.profiles.include`, `spring.profiles.group` can only be used in non-profile-specific documents.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 1,
+      "recall_distance": 13
+    },
+    {
+      "turn": 15,
+      "turn_type": "new",
+      "type": "code",
+      "question": "Which recommended starter should we add for production-ready features? Show the illustrated Gradle dependency declaration.",
+      "asks": [
+        "Recommended production-ready starter declaration"
+      ],
+      "standalone_question": "Which recommended starter should be added for production-ready features, using the illustrated Gradle dependency declaration?",
+      "answer": "implementation 'org.springframework.boot:spring-boot-starter-actuator'",
+      "key_facts": [
+        "The illustrated Gradle declaration is implementation 'org.springframework.boot:spring-boot-starter-actuator'."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "implementation 'org.springframework.boot:spring-boot-starter-actuator'"
+      ],
+      "evidence_pages": [
+        "operations/actuator-enabling.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "\timplementation 'org.springframework.boot:spring-boot-starter-actuator'",
+          "page": "operations/actuator-enabling.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 16,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "What is our current HTTP port assignment, and which example session-cookie setting would explicitly select the illustrated cross-site SameSite value?",
+      "asks": [
+        "Current HTTP port",
+        "Example SameSite setting"
+      ],
+      "standalone_question": "What HTTP port assignment did the team most recently choose, and which illustrated session-cookie setting explicitly selects a cross-site SameSite value?",
+      "answer": "server.port=9289. The illustrated cookie setting is server.servlet.session.cookie.same-site=none.",
+      "key_facts": [
+        "The current HTTP port is 9289.",
+        "The illustrated session-cookie setting is server.servlet.session.cookie.same-site=none."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "9289",
+        "server.servlet.session.cookie.same-site",
+        "none"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        11,
+        3
+      ],
+      "evidence": [
+        {
+          "quote": "Change our HTTP port from 9187 to 9289.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "If you want to change the `SameSite` attribute of your session cookie, you can use the `server.servlet.session.cookie.same-site` property.",
+          "page": "web/embedded-server-customization.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "        same-site: \"none\"",
+          "page": "web/embedded-server-customization.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 13,
+      "review": {
+        "question_changed": true,
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 17,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "For our JDBC test contexts, which setting prevents reuse of the same embedded database, and what exact H2 URL option leaves shutdown under Boot's control?",
+      "asks": [
+        "JDBC embedded database isolation",
+        "H2 automatic shutdown option"
+      ],
+      "standalone_question": "Which JDBC setting gives each test application context a separate embedded database, and what exact H2 URL option leaves shutdown under Boot's control?",
+      "answer": "Set spring.datasource.generate-unique-name=true. For an explicit H2 URL, use DB_CLOSE_ON_EXIT=FALSE so Boot controls database closure.",
+      "key_facts": [
+        "spring.datasource.generate-unique-name=true gives each context a separate embedded database.",
+        "An explicit H2 URL should use DB_CLOSE_ON_EXIT=FALSE."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition",
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "spring.datasource.generate-unique-name",
+        "true",
+        "DB_CLOSE_ON_EXIT=FALSE"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0
+      ],
+      "evidence": [
+        {
+          "quote": "If you want to make sure that each context has a separate embedded database, you should set `spring.datasource.generate-unique-name` to `true`.",
+          "page": "data/datasources.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "If you use H2, you should use `DB_CLOSE_ON_EXIT=FALSE` to do so.",
+          "page": "data/datasources.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 17
+    },
+    {
+      "turn": 18,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "For the release handoff, which rollout profile name did we choose, what signal should the shutdown test send rather than relying on an IDE stop, and what exact Gradle starter declaration did we select for production-ready features?",
+      "asks": [
+        "Chosen rollout profile",
+        "Shutdown test signal",
+        "Production-ready Gradle declaration"
+      ],
+      "standalone_question": "Which rollout profile name did the team choose, what signal should a graceful shutdown test send rather than relying on an IDE stop, and what exact Gradle starter declaration was selected for production-ready features?",
+      "answer": "Profile: harbor-canary.\nSignal: SIGTERM.\nDependency: implementation 'org.springframework.boot:spring-boot-starter-actuator'.",
+      "key_facts": [
+        "The rollout profile is harbor-canary.",
+        "The shutdown test should send a proper SIGTERM signal.",
+        "Use implementation 'org.springframework.boot:spring-boot-starter-actuator'."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "harbor-canary",
+        "SIGTERM",
+        "implementation 'org.springframework.boot:spring-boot-starter-actuator'"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1,
+        3,
+        15
+      ],
+      "evidence": [
+        {
+          "quote": "Our rollout profile is harbor-canary.",
+          "user_turn": 1,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Shutdown in your IDE may be immediate rather than graceful if it does not send a proper `SIGTERM` signal.",
+          "page": "web/graceful-shutdown.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "\timplementation 'org.springframework.boot:spring-boot-starter-actuator'",
+          "page": "operations/actuator-enabling.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 17
+    }
+  ]
+}
