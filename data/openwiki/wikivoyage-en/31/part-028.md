@@ -1,0 +1,43 @@
+---
+title: "New York City — Eat / Don't leave without trying / New York pastrami sandwich (28)"
+license: "CC-BY-SA-4.0"
+source_pageid: 24468
+source_revision: 5440326
+source_url: "https://en.wikivoyage.org/w/index.php?oldid=5440326"
+source_sha256: "3ca4429bedffbb43d9799395ffb5773c565bcbe55f4a3820dbb47d7057012b96"
+conversion_policy_sha256: "d37f3100f0b619ea74fafe2bfc91e6385222d4ec4e6d7ca68e7cee173b66684c"
+source_ranges: "170966:171514;171514:171539;171539:172181;172181:172621;172621:172638;172638:173071;173071:176006;176006:176298;176298:176317;176317:176735;176735:177251;177251:177268;177268:178010;178010:178027"
+---
+
+# New York City
+
+Section context: Eat > Don't leave without trying > New York pastrami sandwich
+
+If you want pastrami, your best bet is **Katz's Delicatessen**, an institution on the [Lower East Side](https://en.wikivoyage.org/wiki/Manhattan/Lower_East_Side) that's been serving up excellent sandwiches for over a century. **2nd Ave Deli** in [Murray Hill](https://en.wikivoyage.org/wiki/Manhattan/Gramercy_Flatiron) is a famous kosher deli that's a real throwback to the Jewish delis of old. And if you find yourself over in [East Brooklyn](https://en.wikivoyage.org/wiki/Brooklyn/East), **Mill Basin Deli** is known for some of the best pastrami in Brooklyn. In [the Bronx](https://en.wikivoyage.org/wiki/the_Bronx), **Liebman's Deli** continues to hold the fort.
+
+### New York desserts
+
+Another New York claim to fame is the **New York cheesecake**, which relies upon heavy cream, cream cheese, eggs and egg yolks to add a richness and a smooth consistency. It was made famous by **Junior's**, which still commands a loyal crowd with two locations in Midtown, although the original is in [Downtown Brooklyn](https://en.wikivoyage.org/wiki/Brooklyn/Downtown). Other favorites are **Eileen's** in [NoLiTa](https://en.wikivoyage.org/wiki/Manhattan/Chinatown), **Lady M** and **Two Little Red Hens** in the [Upper East Side](https://en.wikivoyage.org/wiki/Manhattan/Upper_East_Side) and **S&S** in the [Bronx](https://en.wikivoyage.org/wiki/Bronx) (whose cheesecake is also sold at Zabar's on the [Upper West Side](https://en.wikivoyage.org/wiki/Manhattan/Upper_West_Side)).
+
+Another dessert of New York origin is the **egg cream**, also often referred to as a "chocolate egg cream", a blend of chocolate syrup, milk, and seltzer water (note the curious absence of either egg or cream). Though not often on the menu at many diners, many will still prepare one for you if you ask for one. You can also find them in surprising places, like the tiny Ray's Candy Store in the [East Village](https://en.wikivoyage.org/wiki/Manhattan/East_Village).
+
+### Restaurants
+
+Maybe it's the size of New Yorkers' tiny kitchens, or perhaps it's the enormous melting-pot immigrant populations, but either way, this city excels at every kind of restaurant. There are fancy famous-chef restaurants, all ethnic cuisines and fusion/updates of ethnic cuisines (second-generation immigrants tweaking their family tradition), plus all the fashionable spots, casual bistros, lounges for drinking and noshing and more.
+
+It's only a slight exaggeration to say that virtually every type of cuisine is available in New York. And in some neighborhoods you'll find many national and regional styles represented. However, certain neighborhoods, particularly those in [Queens](https://en.wikivoyage.org/wiki/Queens), really shine in terms of the sheer variety available to visitors. While Manhattan's high rents often result in expensive restaurants and sometimes watered-down, unnaturally sweetened food, Queens' vast array of cuisines are often served primarily to patrons from the countries where they originated. Not that Manhattan is completely bereft by any stretch, however: a wide variety of Chinese options can be found in [Chinatown](https://en.wikivoyage.org/wiki/Manhattan/Chinatown) and [the East Village](https://en.wikivoyage.org/wiki/Manhattan/East_Village), there's the small [Koreatown](https://en.wikivoyage.org/wiki/Manhattan/Midtown#Eat) with some very good (but not necessarily cheap) restaurants, [Washington Heights](https://en.wikivoyage.org/wiki/Manhattan/Harlem_and_Upper_Manhattan) is the center for Dominican food, [the East Village](https://en.wikivoyage.org/wiki/Manhattan/East_Village) is full of Japanese eateries of various types, and part of [Murray Hill](https://en.wikivoyage.org/wiki/Manhattan/Gramercy_Flatiron) is known as "Curry Hill" for its proliferation of Indian restaurants. But in Queens, [Flushing](https://en.wikivoyage.org/wiki/Queens/Flushing-Northeast) offers a vast and diverse array of Chinese (including Northeastern, Sichuan, Hunanese, Shanghainese, etc.), Korean, and Indian eateries; [Jackson Heights](https://en.wikivoyage.org/wiki/Queens/Jackson_Heights) includes a prominent Indian section among a vast Latin American neighborhood whose eateries span the American continents from Chilean to Mexican and almost everything in between; nearby Elmhurst features various Southeast Asian (for example Vietnamese and Thai, with a couple of Indonesian and Malaysian restaurants thrown in) and Chinese cuisines; [Long Island City](https://en.wikivoyage.org/wiki/Queens/Long_Island_City) has locally well-known halal restaurants among a very diverse set of good establishments; nearby Astoria is best known for its Mediterranean food; and [Rego Park](https://en.wikivoyage.org/wiki/Queens/Forest_Park) has Uzbek dining halls. In Brooklyn, [Brighton Beach](https://en.wikivoyage.org/wiki/Brooklyn/Coney_Island_and_Brighton_Beach) is noted for its Russian eateries, while [Sunset Park](https://en.wikivoyage.org/wiki/Brooklyn/Southwest_Brooklyn) is home to a third Chinatown as well as plenty of Malaysian and Vietnamese options. Italian options can be found in virtually every neighborhood, although a higher number appear in [Staten Island](https://en.wikivoyage.org/wiki/Staten_Island), [the East Village](https://en.wikivoyage.org/wiki/Manhattan/East_Village), [Greenwich Village](https://en.wikivoyage.org/wiki/Manhattan/Greenwich_Village), heavily Italian parts of Brooklyn like [Bensonhurst](https://en.wikivoyage.org/wiki/Brooklyn/Southwest_Brooklyn) and [Bay Ridge](https://en.wikivoyage.org/wiki/Brooklyn/Southwest_Brooklyn), and the area around Arthur Avenue in the [Bronx](https://en.wikivoyage.org/wiki/Bronx). (Italian restaurants in Manhattan's "Little Italy" are mostly for tourists only, and New Yorkers generally avoid Mulberry St. between Canal and Broome. Likewise, you would be hard pressed to find locals eating in the chain restaurants [including chain pizzerias] around Times Square.)
+
+Due to the higher cost of living, you are in general expected to tip more in New York City than in other parts of the U.S. As a general rule, tips should start at 18% of the cost of the meal for adequate service, and may go up to 25% for service that goes above and beyond what is expected.
+
+### Dress codes
+
+Restaurants with entrees under $35 are unlikely to have any preference about what their customers wear. Of course, like most major cities, New York has some expensive, extremely fashionable restaurants that care about, and enforce, a certain level of dress among their customers - but "jackets only" restaurants are very uncommon nowadays to the point at which the restaurant's reputation would make the fact known.
+
+If you're from elsewhere in the US and wish to "pass" as a local within Manhattan, pay attention to your shoes and coat. Most local exclusiveness is pretty understated, but where it exists it's generally to distinguish locals from nightlife commuters from New Jersey and Long Island that supposedly threaten to rob bar-filled neighborhoods of their local color. Therefore, if your style doesn't fit in but is obviously from outside the US, you may find yourself welcomed as graciously as any local, if not more so.
+
+### Vegetarians
+
+Vegetarians and vegans will find New York to be a paradise with hundreds of vegetarian-only restaurants and good veggie options in even the most expensive places. There are many vegetarian-only restaurants with offerings varying from macrobiotic food to Ayurvedic thalis or Asian Buddhist food. But, more importantly, almost every restaurant at every point on the price scale has vegetarian dishes that are more than an afterthought. Even **Per Se**, one of the most expensive and sought after restaurants in the city, has a seven course vegetarian tasting menu well worth the expense. DIY vegetarians will have no problem finding fresh vegetables, a wide variety of cheese, bread, and prepared vegetarian foods in New York supermarkets.
+
+### Street food
+

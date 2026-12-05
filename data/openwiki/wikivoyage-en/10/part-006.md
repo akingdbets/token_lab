@@ -1,0 +1,39 @@
+---
+title: "Reykjavík — See / Buildings (6)"
+license: "CC-BY-SA-4.0"
+source_pageid: 29548
+source_revision: 5438036
+source_url: "https://en.wikivoyage.org/w/index.php?oldid=5438036"
+source_sha256: "8ffe86677a3b127ff9953bd5192c486a6cf543fa32f3a08b1f78797d320c8d46"
+conversion_policy_sha256: "d37f3100f0b619ea74fafe2bfc91e6385222d4ec4e6d7ca68e7cee173b66684c"
+source_ranges: "28919:29865;29865:30318;30318:30684;30684:30699;30699:30950;30950:32128;32128:32778;32778:33418;33418:34056;34056:34692;34692:35740"
+---
+
+# Reykjavík
+
+Section context: See > Buildings
+
+- **See**; Name: Perlan; Alternative name: The Pearl; Website: [https://www.perlan.is/en-gb](https://www.perlan.is/en-gb); Latitude: 64.1292; Longitude: -21.9189; Directions: on the top of Öskjuhlíð; Hours: 10:00 - 21:00; Wikidata: Q1367886; Description: An iconic building on top of a wooded hill called Öskjuhlíð, to the southeast of the city centre. Perlan is built on top of five hot water storage tanks and offers fantastic views of the entire city from a viewing platform open to the public and from a rotating restaurant at the top. If the restaurant is too expensive for you (it is for most), there is also a small cafeteria on the same floor as the viewing platform. For the price of admission, one can view and interact with exhibits related to the geology, geological history, and natural history of Iceland. There are some shows related to these topics as well covered with the tickets. **Dead link** (date: November 2026; bot: InternetArchiveBot)
+
+- **See**; Name: Imagine Peace Tower; Website: [http://imaginepeace.com/news/imagine-peace-tower](http://imaginepeace.com/news/imagine-peace-tower); Address: Viðey Island; Latitude: 64.16328; Longitude: -21.8593; Wikidata: Q116484; Description: Yoko Ono's memorial to John Lennon, projecting a "tower of light" into the air that can be seen from around Reykjavík. The tower is turned on October 9-December 8, December 21–28, December 31 and March 21–28.
+
+- **See**; Name: Christ the King Cathedral; Alternative name: Landakotskirkja; Website: [http://catholica.is/](http://catholica.is/); Latitude: 64.1475; Longitude: -21.948889; Wikipedia: Christ the King Cathedral (Reykjavík); image: Reykjavík36.jpg; Wikidata: Q794242; Last edited: 2018-05-25; Description: The Catholic cathedral of Iceland.
+
+### Museums
+
+File: [File:Inside the Icelandic National Museum.JPG](https://en.wikivoyage.org/wiki/File:Inside_the_Icelandic_National_Museum.JPG) — thumbnail | Inside the National Museum
+File: [File:Reykjavik 871 Funde 1.jpg](https://en.wikivoyage.org/wiki/File:Reykjavik_871_Funde_1.jpg) — thumbnail | Archeological exhibits at the 871 +/-2 museum
+There are several museums of art and of history found around the city.
+
+- **See**; Name: National Gallery of Iceland; Alternative name: Listasafn Íslands; Website: [http://www.listasafn.is/](http://www.listasafn.is/); Email: info@listasafn.is; Address: Fríkirkjuvegi 7; Latitude: 64.14411; Longitude: -21.93921; Directions: by the eastern bank of Tjörnin; Phone: +354 515 9600; Hours: Summer Daily 10:00-17:00 - Winter Open Daily 10:00-17:00 except closed Mondays; Price: Price 2023: Adults: 2200kr; senior citizens and students 1.100 kr; Children under 18: free; Wikidata: Q3480309; Last edited: 2023-06-22; Description: The National Gallery of Iceland is a national museum and the main emphasis of the collection is on 20th and 21st century Icelandic art, but international art is featured as well. The museum owns the most valuable collection of works by Icelandic artists in the country.<br>The National Gallery of Iceland regularly holds exhibitions reflecting its collections as well as exhibitions by individual artists, Icelandic as well as foreign ones.<br>The National Gallery's of Iceland buildings at Fríkirkjuvegur 7 houses four exhibition halls on three floors, a gift shop and a small café. The National Gallery is in three locations, ticket price includes admission to all three.
+
+- **See**; Name: Reykjavík Art Museum - Hafnarhús; Website: [http://artmuseum.is/hafnarhus](http://artmuseum.is/hafnarhus); Email: listasafn@reykjavik.is; Address: Tryggvagata 17; Latitude: 64.14913; Longitude: -21.94086; Phone: +354 590 1200; Hours: Thu 10:00-20:00, Fri-Wed 10:00-17:00; Price: Adults: 2200 kr, students: 1370 kr, children under 18: free. Price includes all three art museums, Hafnarhús, Kjarvalsstaðir and Ásmundarsafn.; Wikidata: Q3358410; Last edited: 2023-12-17; Description: By the old harbour in Reykjavík, Hafnarhúsið hosts a rotating exhibitions of the work of Icelandic artist Erró and temporary exhibitions often showcase other local artists.
+
+- **See**; Name: Reykjavík Art Museum - Kjarvalsstaðir; Website: [https://listasafnreykjavikur.is/en](https://listasafnreykjavikur.is/en); Email: listasafn@reykjavik.is; Address: Flókagata; Latitude: 64.13788; Longitude: -21.91349; Directions: in Klambratún park; Phone: +354 517 1290; Price: Adults: 2200 kr, students: 1370 kr, children under 18: free. Price includes all three art museums, Hafnarhús, Kjarvalsstaðir and Ásmundarsafn; Last edited: 2023-12-17; Description: It is safe to say that Jóhannes Kjarval (1885-1972) is the single biggest name in Icelandic painting. Kjarvalsstaðir hosts a collection of his work, as well as hosting other temporary exhibitions.
+
+- **See**; Name: Reykjavik Museum of Photography; Alternative name: Ljósmyndasafn Reykjavíkur; Website: [http://www.ljosmyndasafnreykjavikur.is/index.html](http://www.ljosmyndasafnreykjavikur.is/index.html); Address: Grófarhús, Tyggvagata 15, 6th floor; Latitude: 64.14946; Longitude: -21.94139; Hours: Mon-Fri 10:00-16:00; Sat Sun 13:00-17:00; Wikidata: Q16420866; Description: A very small museum with a nice library and reading room where you can find some older (but good) books about photography and current and past issues of photography magazines. It also has a huge collection of Icelandic photographs. **Dead link** (date: November 2026; bot: InternetArchiveBot)
+
+- **See**; Name: National Museum of Iceland; Alternative name: Þjóðminjasafnið; Website: [http://www.thjodminjasafn.is/english](http://www.thjodminjasafn.is/english); Email: thjodminjasafn@thjodminjasafn.is; Address: Suðurgata 41; Latitude: 64.14194; Longitude: -21.94805; Directions: Bus no. 1,3,4,5,6,12 and 14 stop in front of or near the museum; Phone: +354 530 2200; Price: General admission: 2500 kr, senior citizens and students: 1200 kr, children under 18: free; Wikidata: Q626963; Last edited: 2023-12-17; Description: This museum, by the University of Iceland campus, takes the visitor through the history of a nation from settlement to today. Includes a café and a museum shop.
+
+- **See**; Name: Reykjavík City Museum; Alternative name: Árbæjarsafn; Website: [http://www.minjasafnreykjavikur.is/english/desktopdefault.aspx/tabid-4203](http://www.minjasafnreykjavikur.is/english/desktopdefault.aspx/tabid-4203); Email: museum@reykjavik.is; Address: Kistuhyl; Latitude: 64.1184; Longitude: -21.8185; Directions: Bus nr. 19 from Hlemmur; Phone: +354 411 6300; Hours: 1 Jun-31 Aug: daily 10:00-17:00; during winter there are guided tours Mon Wed Fri at 13:00; Price: 2220 kr for adults, 1370 kr for students, free for children under 18; Wikidata: Q3481984; Last edited: 2023-12-17; Description: In the suburb of Árbær, and frequently called Árbæjarsafn (Árbær museum), this open air museum contains both the old farm of Árbær and many buildings from central Reykjavík that were moved there to make way for construction. The result is a village of old buildings where the staff take you through the story of a city. The staff are dressed in old Icelandic clothing styles and trained in various traditional techniques, for example in making dairy products or preparing wool. **Dead link** (date: October 2026; bot: InternetArchiveBot)
+

@@ -1,0 +1,29 @@
+---
+title: "London — Get in / By train / London terminals (9)"
+license: "CC-BY-SA-4.0"
+source_pageid: 20053
+source_revision: 5445240
+source_url: "https://en.wikivoyage.org/w/index.php?oldid=5445240"
+source_sha256: "9d0a12b649cf4e238b12e0aeb73daa9a826b53bbff71d9e9e2e38651794bc1a1"
+conversion_policy_sha256: "d37f3100f0b619ea74fafe2bfc91e6385222d4ec4e6d7ca68e7cee173b66684c"
+source_ranges: "35422:37008;37008:38755"
+---
+
+# London
+
+Section context: Get in > By train > London terminals
+
+- **Go**; Name: London Euston; Website: [http://www.nationalrail.co.uk/stations_destinations/EUS.aspx](http://www.nationalrail.co.uk/stations_destinations/EUS.aspx); Address: near [Camden](https://en.wikivoyage.org/wiki/London/Camden); Wikidata: Q800751; Last edited: 2024-08-05; Description: *Services:*
+  - **[Avanti West Coast](https://www.avantiwestcoast.co.uk/)** from the [West Midlands](https://en.wikivoyage.org/wiki/West_Midlands_%28region%29), the [North East](https://en.wikivoyage.org/wiki/North_East_England), [North Wales](https://en.wikivoyage.org/wiki/North_Wales) and [Scotland](https://en.wikivoyage.org/wiki/Scotland), including [Watford](https://en.wikivoyage.org/wiki/Watford), [Birmingham Airport](https://en.wikivoyage.org/wiki/Birmingham) (**Unexpanded template rint:** 1: air), [Birmingham New Street](https://en.wikivoyage.org/wiki/Birmingham), [Manchester](https://en.wikivoyage.org/wiki/Manchester), [Liverpool](https://en.wikivoyage.org/wiki/Liverpool) [Llandudno Junction](https://en.wikivoyage.org/wiki/Llandudno), [Holyhead](https://en.wikivoyage.org/wiki/Holyhead) with ferries from Ireland; yes and Northern Ireland; yes (**Unexpanded template rint:** 1: ferry), [Oxenholme Lake District](https://en.wikivoyage.org/wiki/Lake_District_National_Park) and [Glasgow](https://en.wikivoyage.org/wiki/Glasgow).
+  - **[London Northwestern Railway](https://www.londonnorthwesternrailway.co.uk/)** from the West Midlands and the North East, including Watford, [Milton Keynes](https://en.wikivoyage.org/wiki/Milton_Keynes), Birmingham New Street and Liverpool.
+  - **[Caledonian Sleeper](https://www.sleeper.scot/)** overnight trains from Scotland, including Glasgow, [Edinburgh](https://en.wikivoyage.org/wiki/Edinburgh), [Fort William](https://en.wikivoyage.org/wiki/Fort_William), [Inverness](https://en.wikivoyage.org/wiki/Inverness), [Aberdeen](https://en.wikivoyage.org/wiki/Aberdeen) and destinations in the [Scottish Highlands](https://en.wikivoyage.org/wiki/Scottish_Highlands).
+  - **[London Overground](https://tfl.gov.uk/)** from [Wembley Central](https://en.wikivoyage.org/wiki/London/North) and Watford.
+  - **Connections at London Euston are:** **Unexpanded template rint:** 1: london; 2: northern **Unexpanded template rint:** 1: london; 2: victoria **Unexpanded template rint:** 1: london; 2: overground and **Unexpanded template rint:** 1: london; 2: circle **Unexpanded template rint:** 1: london; 2: hammersmith&city **Unexpanded template rint:** 1: london; 2: metropolitan from nearby Euston Square.
+
+- **Go**; Name: London St Pancras International; Alternative name: IATA: QQS; Website: [http://stpancras.com/](http://stpancras.com/); Address: near [Camden](https://en.wikivoyage.org/wiki/London/Camden); Wikidata: Q720102; Last edited: 2024-08-05; Description: *Services:*
+  - **[Eurostar](https://www.eurostar.com/)** international trains from France; yes, Belgium; yes and Netherlands; yes including [Paris Nord](https://en.wikivoyage.org/wiki/Paris), [Bruxelles-Midi/Brussel-Zuid](https://en.wikivoyage.org/wiki/Brussels) and [Amsterdam Centraal](https://en.wikivoyage.org/wiki/Amsterdam).
+  - **[East Midlands Railway](https://www.eastmidlandsrailway.co.uk/)** from the [East Midlands](https://en.wikivoyage.org/wiki/East_Midlands) and [South Yorkshire](https://en.wikivoyage.org/wiki/South_Yorkshire) including [Leicester](https://en.wikivoyage.org/wiki/Leicester), [Nottingham](https://en.wikivoyage.org/wiki/Nottingham), [Derby](https://en.wikivoyage.org/wiki/Derby) and [Sheffield](https://en.wikivoyage.org/wiki/Sheffield). Also **[Luton Airport Express](https://www.lutonairportexpress.co.uk/)** direct to [Luton Airport](https://en.wikivoyage.org/wiki/Luton_Airport) (**Unexpanded template rint:** 1: air). Change at Luton Airport Parkway for [Luton DART](https://www.lutondart.com/) to the terminal.
+  - **[Southeastern](https://www.southeasternrailway.co.uk/)** high-speed trains from [Kent](https://en.wikivoyage.org/wiki/Kent) including [Ashford](https://en.wikivoyage.org/wiki/Ashford_%28England%29), [Canterbury](https://en.wikivoyage.org/wiki/Canterbury_%28England%29) and [Dover](https://en.wikivoyage.org/wiki/Dover).
+  - **[Thameslink](https://www.thameslinkrailway.com/)** from the [South East](https://en.wikivoyage.org/wiki/South_East_England) and the [East of England](https://en.wikivoyage.org/wiki/East_of_England), including [St Albans](https://en.wikivoyage.org/wiki/St_Albans), Luton Airport (**Unexpanded template rint:** 1: air), [Hatfield](https://en.wikivoyage.org/wiki/Hatfield), [Cambridge](https://en.wikivoyage.org/wiki/Cambridge), [Peterborough](https://en.wikivoyage.org/wiki/Peterborough), [Gatwick Airport](https://en.wikivoyage.org/wiki/Gatwick_Airport) (**Unexpanded template rint:** 1: air) and [Brighton](https://en.wikivoyage.org/wiki/Brighton).
+  - **Connections at London St Pancras International are:** **Unexpanded template rint:** 1: london; 2: circle **Unexpanded template rint:** 1: london; 2: hammersmith&city **Unexpanded template rint:** 1: london; 2: metropolitan **Unexpanded template rint:** 1: london; 2: northern **Unexpanded template rint:** 1: london; 2: piccadilly **Unexpanded template rint:** 1: london; 2: victoria and National Rail (**Unexpanded template rint:** 1: gb; 2: rail) services from London King's Cross, which is within two minutes' walk.
+
