@@ -1,0 +1,1223 @@
+{
+  "schema_version": 2,
+  "scenario_id": "sb_v2_15",
+  "title": "Evolving a versioned catalog API",
+  "topic": "Versioned web endpoints and content negotiation",
+  "status": "draft",
+  "bundle": [
+    "web/api-versioning.md",
+    "web/controllers-and-routing.md",
+    "web/content-negotiation.md",
+    "web/message-converters.md",
+    "configuration/json.md",
+    "web/conversion-service.md",
+    "web/error-handling.md",
+    "testing/mvc-tests.md",
+    "testing/running-server.md",
+    "security/web-security.md",
+    "web/embedded-server-customization.md"
+  ],
+  "generation": {
+    "model": "gpt-6.1-sol",
+    "served_model": null,
+    "execution_model": "gpt-6.1-sol",
+    "backend": "codex_cli_chatgpt",
+    "auth": {
+      "type": "chatgpt",
+      "plan_type": "plus",
+      "workspace_named": false
+    },
+    "prompt": [
+      "mt_scenario_gen_springboot_v3",
+      "8211376b6d89"
+    ],
+    "prompt_sha256": "8211376b6d893af41ff412ad16864e3fbac62c74235204c092196231a46e69d9",
+    "settings": {
+      "reasoning_effort": "low",
+      "seed": null,
+      "temperature": null,
+      "max_tokens": null
+    },
+    "api_usage": null,
+    "api_cost_usd": null,
+    "run_id": "20261128-222109_sb_v2_15",
+    "attempts": 1,
+    "created_at": "2026-11-28T13:23:49.345166+00:00"
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "turn_type": "new",
+      "type": "code",
+      "question": "I'm building a versioned catalog API. Use X-Catalog-Revision as our version header and 3.7.2 as the default version. How do I configure that with properties, and is adding versioned mappings alone enough?",
+      "asks": [
+        "Configure project version selection",
+        "Explain whether mappings alone suffice"
+      ],
+      "standalone_question": "For a catalog API using X-Catalog-Revision as its version header and 3.7.2 as its default version, how are properties configured, and are versioned mappings alone sufficient?",
+      "answer": "spring.mvc.apiversion.use.header=X-Catalog-Revision\nspring.mvc.apiversion.default=3.7.2\n\nMappings alone are insufficient: MVC must also be configured to use request version information.",
+      "key_facts": [
+        "spring.mvc.apiversion.use.header configures the API version header.",
+        "spring.mvc.apiversion.default configures the default API version.",
+        "Versioned mappings additionally require MVC configuration to consume request version information."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "X-Catalog-Revision",
+        "3.7.2",
+        "spring",
+        "mvc",
+        "apiversion"
+      ],
+      "evidence_pages": [
+        "web/api-versioning.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "page": "web/api-versioning.md",
+          "quote": "spring:\n  mvc:\n    apiversion:\n      default: 1.0.0\n      use:\n        header: X-Version",
+          "fact_idx": 0
+        },
+        {
+          "page": "web/api-versioning.md",
+          "quote": "spring:\n  mvc:\n    apiversion:\n      default: 1.0.0\n      use:\n        header: X-Version",
+          "fact_idx": 1
+        },
+        {
+          "quote": "Once mappings have been added, you additionally need to configure Spring MVC so that it is able to use any version information sent with a request.",
+          "page": "web/api-versioning.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 1,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For the catalog's JSON responses, which Jackson generation is preferred by default, and which annotation directly registers custom serializer beans?",
+      "asks": [
+        "Identify default Jackson generation",
+        "Identify serializer registration annotation"
+      ],
+      "standalone_question": "For JSON responses, which Jackson generation is preferred by default, and which annotation directly registers custom serializer beans?",
+      "answer": "Jackson 3 is preferred and default. Use @JacksonComponent for custom serializer beans.",
+      "key_facts": [
+        "Jackson 3 is preferred and default.",
+        "@JacksonComponent supports direct registration of custom serializer beans."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "Jackson 3",
+        "@JacksonComponent"
+      ],
+      "evidence_pages": [
+        "configuration/json.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Jackson 3 is the preferred and default library.",
+          "page": "configuration/json.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "You can use the `@JacksonComponent` annotation directly on `ValueSerializer`, `ValueDeserializer` or `KeyDeserializer` implementations.",
+          "page": "configuration/json.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 2,
+      "turn_type": "followup",
+      "type": "fact",
+      "question": "If both generations are installed, which MVC property explicitly selects the older one?",
+      "asks": [
+        "Select Jackson 2 for MVC"
+      ],
+      "standalone_question": "If both Jackson generations are installed, which property explicitly selects the older generation for MVC?",
+      "answer": "Set spring.http.converters.preferred-json-mapper=jackson2.",
+      "key_facts": [
+        "For MVC, select Jackson 2 with spring.http.converters.preferred-json-mapper=jackson2."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition",
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "spring.http.converters.preferred-json-mapper",
+        "jackson2"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1
+      ],
+      "evidence": [
+        {
+          "quote": "`spring.http.converters.preferred-json-mapper` (used by Spring MVC and imperative HTTP clients)",
+          "page": "configuration/json.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "In each case, set the relevant property to `jackson2` to indicate that Jackson 2 is preferred.",
+          "page": "configuration/json.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 3,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Our legacy clients need a format query parameter named renditionHint. How do I enable it, and would appending .json to an otherwise mapped URL work by default?",
+      "asks": [
+        "Configure format parameter",
+        "Check suffix matching default"
+      ],
+      "standalone_question": "How do I enable a format query parameter named renditionHint, and would appending .json to an otherwise mapped URL work by default?",
+      "answer": "Set spring.mvc.contentnegotiation.favor-parameter=true and spring.mvc.contentnegotiation.parameter-name=renditionHint. No: suffix pattern matching is disabled by default.",
+      "key_facts": [
+        "Enable parameter negotiation with spring.mvc.contentnegotiation.favor-parameter=true.",
+        "spring.mvc.contentnegotiation.parameter-name sets the query-parameter name.",
+        "Suffix pattern matching is disabled by default."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "renditionHint",
+        "favor-parameter",
+        "parameter-name"
+      ],
+      "evidence_pages": [
+        "web/content-negotiation.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "page": "web/content-negotiation.md",
+          "quote": "      favor-parameter: true",
+          "fact_idx": 0
+        },
+        {
+          "page": "web/content-negotiation.md",
+          "quote": "parameter-name: \"myparam\"",
+          "fact_idx": 1
+        },
+        {
+          "page": "web/content-negotiation.md",
+          "quote": "Spring Boot chooses to disable suffix pattern matching by default, which means that requests like `\"GET /projects/spring-boot.json\"` will not be matched to `@GetMapping(\"/projects/spring-boot\")` mappings. This is considered as a [best practice for Spring MVC applications](https://github.com/spring-projects/spring-boot/blob/3a36e91f4d92d2e5986092baf8fa1e4848098f01/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/web/servlet.adoc#L238). This feature was mainly useful in the past for HTTP clients which did not send proper \"Accept\" request headers; we needed to make sure to send the correct Content Type to the client. Nowadays, Content Negotiation is much more reliable.",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 4,
+      "turn_type": "update",
+      "type": "code",
+      "question": "Actually rename our format parameter from renditionHint to renderModeKey. What are the two negotiation settings now?",
+      "asks": [
+        "Apply renamed format parameter"
+      ],
+      "standalone_question": "After renaming the format query parameter from renditionHint to renderModeKey, what two settings enable parameter-based negotiation under the new name?",
+      "answer": "spring.mvc.contentnegotiation.favor-parameter=true\nspring.mvc.contentnegotiation.parameter-name=renderModeKey",
+      "key_facts": [
+        "The parameter name is now renderModeKey.",
+        "Parameter-based negotiation remains enabled with favor-parameter=true.",
+        "spring.mvc.contentnegotiation.parameter-name configures the format query-parameter name."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "renderModeKey",
+        "favor-parameter",
+        "parameter-name"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        3
+      ],
+      "evidence": [
+        {
+          "quote": "Actually rename our format parameter from renditionHint to renderModeKey.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "      favor-parameter: true",
+          "page": "web/content-negotiation.md",
+          "fact_idx": 1
+        },
+        {
+          "page": "web/content-negotiation.md",
+          "quote": "parameter-name: \"myparam\"",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "Format query parameter name",
+          "from": "renditionHint",
+          "to": "renderModeKey"
+        }
+      ],
+      "affects": [
+        13,
+        16
+      ],
+      "source_turn": null,
+      "recall_distance": 1,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 5,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For our representation layer, what date pattern does the custom JSON converter example use, and will MVC request binding automatically inherit Duration conversion from application configuration?",
+      "asks": [
+        "Identify example JSON date pattern",
+        "Check MVC Duration conversion inheritance"
+      ],
+      "standalone_question": "What date pattern does the custom JSON converter example use, and does MVC request binding automatically inherit Duration conversion from application configuration?",
+      "answer": "The converter example uses yyyy-MM. No: MVC has a different ConversionService, so Duration converters are not available there by default.",
+      "key_facts": [
+        "The custom JSON converter example uses yyyy-MM.",
+        "MVC uses a different ConversionService and does not inherit Duration converters."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "yyyy-MM",
+        "Duration",
+        "ConversionService"
+      ],
+      "evidence_pages": [
+        "web/message-converters.md",
+        "web/conversion-service.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "JsonMapper jsonMapper = JsonMapper.builder().defaultDateFormat(new SimpleDateFormat(\"yyyy-MM\")).build();",
+          "page": "web/message-converters.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "It means that `Period`, `Duration` and `DataSize` converters are not available and that `@DurationUnit` and `@DataSizeUnit` annotations will be ignored.",
+          "page": "web/conversion-service.md",
+          "fact_idx": 1
+        },
+        {
+          "page": "web/conversion-service.md",
+          "quote": "Spring MVC uses a different `ConversionService` to the one used to convert values from your `application.properties` or `application.yaml` file. It means that `Period`, `Duration` and `DataSize` converters are not available and that `@DurationUnit` and `@DataSizeUnit` annotations will be ignored.",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 6,
+      "turn_type": "followup",
+      "type": "fact",
+      "question": "Which customizer interface should I implement to replace the server's default JSON converter, and which builder method performs the replacement?",
+      "asks": [
+        "Identify server converter replacement API"
+      ],
+      "standalone_question": "Which customizer interface and builder method replace the server's default JSON converter?",
+      "answer": "Implement ServerHttpMessageConvertersCustomizer and call withJsonConverter on the server builder.",
+      "key_facts": [
+        "Use ServerHttpMessageConvertersCustomizer with withJsonConverter to replace the server JSON converter."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "ServerHttpMessageConvertersCustomizer",
+        "withJsonConverter"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        5
+      ],
+      "evidence": [
+        {
+          "quote": "implements ClientHttpMessageConvertersCustomizer, ServerHttpMessageConvertersCustomizer {",
+          "page": "web/message-converters.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "builder.withJsonConverter(new JacksonJsonHttpMessageConverter(this.jsonMapper));",
+          "page": "web/message-converters.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 7,
+      "turn_type": "same_doc_new_topic",
+      "type": "fact",
+      "question": "For adding serialization annotations without changing the target class, which mixin annotation is scanned, and what module registers it?",
+      "asks": [
+        "Identify mixin discovery and registration"
+      ],
+      "standalone_question": "Which mixin annotation is scanned to add serialization annotations without changing a target class, and what module registers it?",
+      "answer": "@JacksonMixin is scanned in application packages; JacksonMixinModule registers the mixins with the auto-configured JsonMapper.",
+      "key_facts": [
+        "@JacksonMixin classes are registered by JacksonMixinModule with the auto-configured JsonMapper."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "@JacksonMixin",
+        "JacksonMixinModule",
+        "JsonMapper"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1
+      ],
+      "evidence": [
+        {
+          "quote": "The registration is performed by Spring Boot’s `JacksonMixinModule`.",
+          "page": "configuration/json.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Spring Boot’s Jackson auto-configuration will scan your application’s packages for classes annotated with `@JacksonMixin` and register them with the auto-configured `JsonMapper`.",
+          "page": "configuration/json.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 1,
+      "recall_distance": 6
+    },
+    {
+      "turn": 8,
+      "turn_type": "new",
+      "type": "fact",
+      "question": "I'm considering functional routes for the catalog. In the routing example, what predicate gates the GET routes, and what media type does it accept?",
+      "asks": [
+        "Identify functional routing example predicate"
+      ],
+      "standalone_question": "In the functional routing example, what predicate gates the GET routes, and what media type does it accept?",
+      "answer": "ACCEPT_JSON gates the GET routes and is defined as accept(MediaType.APPLICATION_JSON).",
+      "key_facts": [
+        "The GET routes use ACCEPT_JSON, defined with MediaType.APPLICATION_JSON."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "ACCEPT_JSON",
+        "MediaType.APPLICATION_JSON"
+      ],
+      "evidence_pages": [
+        "web/controllers-and-routing.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "private static final RequestPredicate ACCEPT_JSON = accept(MediaType.APPLICATION_JSON);",
+          "page": "web/controllers-and-routing.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": ".GET(\"/{user}\", ACCEPT_JSON, userHandler::getUser)",
+          "page": "web/controllers-and-routing.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 9,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "What default version did we choose for requests without version information, and which MVC callback lets us order multiple version-resolution strategies?",
+      "asks": [
+        "Recall project default version",
+        "Identify strategy-ordering callback"
+      ],
+      "standalone_question": "What default API version did the project choose for requests without version information, and which MVC callback allows ordering multiple version-resolution strategies?",
+      "answer": "Our default is 3.7.2. Override configureApiVersioning on a WebMvcConfigurer to declare strategy order programmatically.",
+      "key_facts": [
+        "The chosen default version is 3.7.2.",
+        "configureApiVersioning allows programmatic ordering of multiple strategies."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "3.7.2",
+        "configureApiVersioning",
+        "WebMvcConfigurer"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0
+      ],
+      "evidence": [
+        {
+          "quote": "Use X-Catalog-Revision as our version header and 3.7.2 as the default version.",
+          "user_turn": 0,
+          "fact_idx": 0
+        },
+        {
+          "quote": "If your setup requires multiple strategies, such as header and query parameter, consider declaring the order programmatically by overriding the `configureApiVersioning` method.",
+          "page": "web/api-versioning.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 9
+    },
+    {
+      "turn": 10,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For catalog errors, which property enables Problem Details, and what type URI appears in the unknown-project example?",
+      "asks": [
+        "Enable Problem Details",
+        "Identify example problem type URI"
+      ],
+      "standalone_question": "Which property enables MVC Problem Details, and what type URI appears in the unknown-project example?",
+      "answer": "Set spring.mvc.problemdetails.enabled=true. The example type URI is https://example.org/problems/unknown-project.",
+      "key_facts": [
+        "Enable Problem Details with spring.mvc.problemdetails.enabled=true.",
+        "The example type is https://example.org/problems/unknown-project."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "spring.mvc.problemdetails.enabled",
+        "https://example.org/problems/unknown-project"
+      ],
+      "evidence_pages": [
+        "web/error-handling.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "This support can be enabled by setting `spring.mvc.problemdetails.enabled` to `true`.",
+          "page": "web/error-handling.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "\"type\": \"https://example.org/problems/unknown-project\",",
+          "page": "web/error-handling.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 11,
+      "turn_type": "update",
+      "type": "multi",
+      "question": "Change our version header from X-Catalog-Revision to X-Catalog-Epoch. Which header property should I set now, and which bean type offers full control of version resolution?",
+      "asks": [
+        "Apply new version header",
+        "Identify custom version resolver bean"
+      ],
+      "standalone_question": "After changing the version header from X-Catalog-Revision to X-Catalog-Epoch, which header property should be set, and which bean type offers full control of version resolution?",
+      "answer": "Set spring.mvc.apiversion.use.header=X-Catalog-Epoch. Define an ApiVersionResolver bean for custom resolution.",
+      "key_facts": [
+        "The version header is now X-Catalog-Epoch.",
+        "An ApiVersionResolver bean provides custom version resolution.",
+        "spring.mvc.apiversion.use.header configures the API version header."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "X-Catalog-Epoch",
+        "ApiVersionResolver"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0
+      ],
+      "evidence": [
+        {
+          "quote": "Change our version header from X-Catalog-Revision to X-Catalog-Epoch.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "For more complete control, you can also define `ApiVersionResolver`, `ApiVersionParser` and `ApiVersionDeprecationHandler` beans which will be injected into the auto-configured Spring MVC configuration.",
+          "page": "web/api-versioning.md",
+          "fact_idx": 1
+        },
+        {
+          "page": "web/api-versioning.md",
+          "quote": "spring:\n  mvc:\n    apiversion:\n      default: 1.0.0\n      use:\n        header: X-Version",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "API version header",
+          "from": "X-Catalog-Revision",
+          "to": "X-Catalog-Epoch"
+        }
+      ],
+      "affects": [
+        13,
+        17
+      ],
+      "source_turn": null,
+      "recall_distance": 11,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 12,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For secured controller slice tests, should I disable security completely, and what username and password source would the default application authentication use?",
+      "asks": [
+        "Choose secured slice testing approach",
+        "Identify default credentials"
+      ],
+      "standalone_question": "For secured controller slice tests, should security be disabled completely, and what username and password source does default application authentication use?",
+      "answer": "Use Spring Security's test support rather than disabling security completely. Default authentication uses user with a random password printed at WARN during startup.",
+      "key_facts": [
+        "Use Spring Security's test support instead of disabling security completely.",
+        "The default username is user and its random password is printed at WARN on startup."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "user",
+        "WARN",
+        "@WebMvcTest"
+      ],
+      "evidence_pages": [
+        "testing/mvc-tests.md",
+        "security/web-security.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Instead of disabling security completely for such tests, you can use Spring Security’s test support.",
+          "page": "testing/mvc-tests.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "The user name is `user`, and the password is random and is printed at WARN level when the application starts, as shown in the following example:",
+          "page": "security/web-security.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 13,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "Which version header are we using now, which format parameter are we using now, and which date pattern did the custom JSON converter example use?",
+      "asks": [
+        "Recall current version header",
+        "Recall current format parameter",
+        "Recall converter example date pattern"
+      ],
+      "standalone_question": "Which version header and format parameter does the project currently use, and which date pattern did the custom JSON converter example use?",
+      "answer": "Version header: X-Catalog-Epoch. Format parameter: renderModeKey. Converter example date pattern: yyyy-MM.",
+      "key_facts": [
+        "The current version header is X-Catalog-Epoch.",
+        "The current format parameter is renderModeKey.",
+        "The converter example uses yyyy-MM."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "X-Catalog-Epoch",
+        "renderModeKey",
+        "yyyy-MM"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        11,
+        4,
+        5
+      ],
+      "evidence": [
+        {
+          "quote": "Change our version header from X-Catalog-Revision to X-Catalog-Epoch.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Actually rename our format parameter from renditionHint to renderModeKey.",
+          "user_turn": 4,
+          "fact_idx": 1
+        },
+        {
+          "quote": "JsonMapper jsonMapper = JsonMapper.builder().defaultDateFormat(new SimpleDateFormat(\"yyyy-MM\")).build();",
+          "page": "web/message-converters.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 9
+    },
+    {
+      "turn": 14,
+      "turn_type": "same_doc_new_topic",
+      "type": "multi",
+      "question": "For browser failures, where does the static 404 example put its HTML file, and what filename does the FreeMarker example use for all server errors?",
+      "asks": [
+        "Locate static error example",
+        "Identify server-error template example"
+      ],
+      "standalone_question": "Where does the static 404 error example put its HTML file, and what filename does the FreeMarker example use for all server errors?",
+      "answer": "The static file is src/main/resources/public/error/404.html. The FreeMarker template is templates/error/5xx.ftlh under resources.",
+      "key_facts": [
+        "The static example places 404.html under src/main/resources/public/error.",
+        "The FreeMarker example uses 5xx.ftlh for all 5xx errors."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "range"
+          ]
+        }
+      ],
+      "key_entities": [
+        "404.html",
+        "5xx.ftlh"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        10
+      ],
+      "evidence": [
+        {
+          "quote": "For example, to map `404` to a static HTML file, your directory structure would be as follows:",
+          "page": "web/error-handling.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "             |   +- 404.html",
+          "page": "web/error-handling.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "To map all `5xx` errors by using a FreeMarker template, your directory structure would be as follows:",
+          "page": "web/error-handling.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "             |   +- 5xx.ftlh",
+          "page": "web/error-handling.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 10,
+      "recall_distance": 4
+    },
+    {
+      "turn": 15,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Our manual demo server should listen on 9473. Which property sets that port, and should actual-server integration tests share that fixed port?",
+      "asks": [
+        "Configure demo port",
+        "Choose integration-test port policy"
+      ],
+      "standalone_question": "Which property makes a manual demo server listen on 9473, and should actual-server integration tests share that fixed port?",
+      "answer": "Set server.port=9473 for the demo. Prefer @SpringBootTest(webEnvironment=WebEnvironment.RANDOM_PORT) for integration tests so an available port is chosen each run.",
+      "key_facts": [
+        "The manual demo port is 9473.",
+        "Running-server tests should use RANDOM_PORT rather than the fixed demo port.",
+        "server.port configures the listener port."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "server.port",
+        "9473",
+        "RANDOM_PORT"
+      ],
+      "evidence_pages": [
+        "testing/running-server.md",
+        "web/embedded-server-customization.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Our manual demo server should listen on 9473.",
+          "user_turn": 15,
+          "fact_idx": 0
+        },
+        {
+          "quote": "If you use `@SpringBootTest(webEnvironment=WebEnvironment.RANDOM_PORT)`, an available port is picked at random each time your test runs.",
+          "page": "testing/running-server.md",
+          "fact_idx": 1
+        },
+        {
+          "page": "web/embedded-server-customization.md",
+          "quote": "-   Network settings: Listen port for incoming HTTP requests (`server.port`), interface address to bind to (`server.address`), and so on.",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 16,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "What is our current format parameter name, and what media-type mapping did the markdown example use?",
+      "asks": [
+        "Recall current format parameter",
+        "Recall markdown example mapping"
+      ],
+      "standalone_question": "What is the project's current format query parameter name, and what media-type mapping did the markdown example use?",
+      "answer": "The parameter is renderModeKey. The example maps markdown to text/markdown.",
+      "key_facts": [
+        "The current format parameter is renderModeKey.",
+        "The example maps markdown to text/markdown."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "renderModeKey",
+        "markdown",
+        "text/markdown"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        4,
+        3
+      ],
+      "evidence": [
+        {
+          "quote": "Actually rename our format parameter from renditionHint to renderModeKey.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "        markdown: \"text/markdown\"",
+          "page": "web/content-negotiation.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 13
+    },
+    {
+      "turn": 17,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "Which version header did we settle on, and what default version did the header-configuration example use rather than our project default?",
+      "asks": [
+        "Recall current version header",
+        "Distinguish example default version"
+      ],
+      "standalone_question": "Which version header did the project settle on, and what default version did the header-configuration example use rather than the project's default?",
+      "answer": "We use X-Catalog-Epoch. The configuration example defaults to 1.0.0, not our project's default.",
+      "key_facts": [
+        "The current version header is X-Catalog-Epoch.",
+        "The example default version is 1.0.0."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "X-Catalog-Epoch",
+        "1.0.0"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        11,
+        0
+      ],
+      "evidence": [
+        {
+          "quote": "Change our version header from X-Catalog-Revision to X-Catalog-Epoch.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "For example, the following will use an `X-Version` HTTP header to obtain version information and default to `1.0.0` when no header is sent.",
+          "page": "web/api-versioning.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 17
+    },
+    {
+      "turn": 18,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "What fixed port is our manual demo using, which annotation injects the actual port in random-port tests, and what username does default authentication use?",
+      "asks": [
+        "Recall demo port",
+        "Identify actual-port injection annotation",
+        "Recall default authentication username"
+      ],
+      "standalone_question": "What fixed port does the project's manual demo use, which annotation injects the actual port in random-port tests, and what username does default authentication use?",
+      "answer": "Demo port: 9473. Actual test port injection: @LocalServerPort. Default authentication username: user.",
+      "key_facts": [
+        "The manual demo port is 9473.",
+        "@LocalServerPort injects the actual running-server port.",
+        "The default authentication username is user."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "9473",
+        "@LocalServerPort",
+        "user"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        15,
+        12
+      ],
+      "evidence": [
+        {
+          "quote": "Our manual demo server should listen on 9473.",
+          "user_turn": 15,
+          "fact_idx": 0
+        },
+        {
+          "quote": "The `@LocalServerPort` annotation can be used to [inject the actual port used](https://docs.spring.io/spring-boot/4.2.0/how-to/webserver.html#howto.webserver.discover-port) into your test.",
+          "page": "testing/running-server.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "The user name is `user`, and the password is random and is printed at WARN level when the application starts, as shown in the following example:",
+          "page": "security/web-security.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 6
+    }
+  ]
+}

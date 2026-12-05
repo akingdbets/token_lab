@@ -1,0 +1,1260 @@
+{
+ "schema_version": 2,
+ "scenario_id": "sb_api_v3_13",
+ "title": "Keeping database containers alive with cached test contexts",
+ "topic": "Container-backed database test lifecycles",
+ "status": "draft",
+ "bundle": [
+  "testing/testcontainers.md",
+  "testing/jpa-tests.md",
+  "data/datasources.md",
+  "data/r2dbc.md",
+  "testing/test-foundations.md",
+  "testing/detecting-configuration.md",
+  "configuration/properties-validation.md",
+  "configuration/profiles.md",
+  "using/auto-configuration.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_springboot_api_v3",
+   "66bb34953844"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-144553_sb_api_v3_13",
+  "attempts": 1,
+  "created_at": "2026-11-29T14:48:43",
+  "prompt_sha256": "66bb349538449f2617714389fdb5d9c11c760f7db23eea1ed1b0003f16e5d3dd",
+  "bundles_sha256": "9e442e34db4cece21f72839d626d8691d9a9a752efe2e84f9855b136cf1de413"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm building PostgreSQL-backed integration tests. Our shared test configuration will be named TidalDbConfig, and our container image will be postgres:16.6. With static @Container fields managed by the JUnit extension, why can a later test class fail even when it uses the same Spring configuration, and which ownership model avoids that mismatch?",
+   "asks": [
+    "Explain the cached-context lifecycle mismatch",
+    "Identify the preferred container ownership model"
+   ],
+   "standalone_question": "For PostgreSQL integration tests using static @Container fields managed by the JUnit extension, why can a later test class with the same Spring configuration fail, and which container ownership model avoids that lifecycle mismatch?",
+   "answer": "The JUnit extension stops a static container after its test class, but Spring may reuse the cached ApplicationContext in another class. Its beans can then refer to a stopped database. Prefer Spring-managed container beans so the container lifecycle follows the context.",
+   "key_facts": [
+    "Static JUnit-managed containers stop after the test class, while the ApplicationContext may remain cached and be reused.",
+    "Prefer Spring-managed container beans when the context must remain usable for its cached lifetime."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "@Container",
+    "ApplicationContext"
+   ],
+   "evidence_pages": [
+    "testing/testcontainers.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "When using the JUnit extension, container instances are stopped after the test class has run (for static fields) or after each test method (for non-static fields).",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "If the cached application context contains beans that depend on a container that has already been stopped, later tests or bean destruction callbacks may fail.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "When the application context should remain usable for as long as it is cached, prefer managing containers as Spring beans or importing container declarations with `@ImportTestcontainers`.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "code",
+   "question": "Our repository test class will be HarborRepositoryTests. Show its annotation shell for a JPA slice that uses the real database without test-database replacement. Do I need to disable transaction management to get rollback after each test?",
+   "asks": [
+    "Show a real-database JPA test annotation shell",
+    "Explain the default rollback behavior"
+   ],
+   "standalone_question": "For a repository test class named HarborRepositoryTests, show an annotation shell for a JPA slice using a real database without test-database replacement, and explain whether transaction management must be disabled to get rollback after each test.",
+   "answer": "@DataJpaTest\n@AutoConfigureTestDatabase(replace = Replace.NONE)\nclass HarborRepositoryTests {\n}\n\nNo. Data JPA tests are transactional by default and roll back at the end of each test; leave transaction management enabled for that behavior.",
+   "key_facts": [
+    "Use @DataJpaTest and @AutoConfigureTestDatabase(replace = Replace.NONE) for the real-database slice.",
+    "The class is named HarborRepositoryTests.",
+    "Data JPA tests are transactional and roll back at the end of each test by default."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "@DataJpaTest",
+    "@AutoConfigureTestDatabase",
+    "Replace.NONE",
+    "HarborRepositoryTests"
+   ],
+   "evidence_pages": [
+    "testing/jpa-tests.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "@AutoConfigureTestDatabase(replace = Replace.NONE)",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "@DataJpaTest",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Our repository test class will be HarborRepositoryTests.",
+     "user_turn": 1,
+     "fact_idx": 1
+    },
+    {
+     "quote": "By default, data JPA tests are transactional and roll back at the end of each test.",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For a separate nontransactional variant of that slice, which propagation annotation disables transaction management? And if I add @AutoConfigureTestEntityManager to another Spring test, what transaction condition must it meet?",
+   "asks": [
+    "Give the transaction-disabling annotation",
+    "State the TestEntityManager transaction requirement"
+   ],
+   "standalone_question": "Which propagation annotation disables transaction management for a JPA test slice, and what transaction condition must a Spring test meet when using @AutoConfigureTestEntityManager?",
+   "answer": "Use @Transactional(propagation = Propagation.NOT_SUPPORTED). A Spring test using @AutoConfigureTestEntityManager should run in a transaction, for example by placing @Transactional on the class or method.",
+   "key_facts": [
+    "The nontransactional example uses @Transactional(propagation = Propagation.NOT_SUPPORTED).",
+    "When adding @AutoConfigureTestEntityManager, ensure the test runs in a transaction."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "@Transactional",
+    "Propagation.NOT_SUPPORTED",
+    "@AutoConfigureTestEntityManager"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "@Transactional(propagation = Propagation.NOT_SUPPORTED)",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "When doing so, make sure that your test is running in a transaction, for instance by adding `@Transactional` on your test class or method.",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I want the container wiring to supplement rather than replace the application's primary configuration. Which nested configuration annotation should I use, and which startup switch prints why auto-configuration was applied?",
+   "asks": [
+    "Choose additive nested test configuration",
+    "Give the auto-configuration diagnostic switch"
+   ],
+   "standalone_question": "Which nested configuration annotation supplements rather than replaces a Spring Boot application's primary configuration in tests, and which startup switch prints why auto-configuration was applied?",
+   "answer": "Use a nested @TestConfiguration, not a nested @Configuration: it is added to the primary configuration. Start with --debug to log the auto-configuration conditions report.",
+   "key_facts": [
+    "A nested @TestConfiguration supplements primary configuration, whereas a nested @Configuration replaces it.",
+    "The --debug switch logs a conditions report explaining auto-configuration."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "@TestConfiguration",
+    "@Configuration",
+    "--debug"
+   ],
+   "evidence_pages": [
+    "testing/detecting-configuration.md",
+    "using/auto-configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "If you want to customize the primary configuration, you can use a nested `@TestConfiguration` class.",
+     "page": "testing/detecting-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Unlike a nested `@Configuration` class, which would be used instead of your application’s primary configuration, a nested `@TestConfiguration` class is used in addition to your application’s primary configuration.",
+     "page": "testing/detecting-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "If you need to find out what auto-configuration is currently being applied, and why, start your application with the `--debug` switch.",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change our database image from postgres:16.6 to postgres:17.3. We'll use a Spring-managed container bean. With that image selected, is the container started once per test class or once per application context?",
+   "asks": [
+    "Apply the new database image",
+    "State the managed-container creation scope"
+   ],
+   "standalone_question": "Change the database image from postgres:16.6 to postgres:17.3 and use a Spring-managed container bean. Is the container started once per test class or once per application context?",
+   "answer": "Use postgres:17.3. A container bean is created and started once per ApplicationContext managed by the TestContext Framework, not once per test class; multiple classes can share it.",
+   "key_facts": [
+    "The selected database image is now postgres:17.3.",
+    "Spring-managed container beans are created and started once per application context, which may serve multiple test classes."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "postgres:17.3",
+    "ApplicationContext"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change our database image from postgres:16.6 to postgres:17.3.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Container beans are created and started once per application context managed by Spring’s TestContext Framework.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "A single test container instance can, and often is, retained across execution of tests from multiple test classes.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Database container image",
+     "from": "postgres:16.6",
+     "to": "postgres:17.3"
+    }
+   ],
+   "affects": [
+    9,
+    13
+   ],
+   "source_turn": null,
+   "recall_distance": 4
+  },
+  {
+   "turn": 5,
+   "turn_type": "new",
+   "type": "code",
+   "question": "Our integration profile group will be named dock-it-47. I want it to reuse the database and messaging member names from the production group example. Show the group declaration with those two members.",
+   "asks": [
+    "Declare the chosen profile group with the example's database and messaging members"
+   ],
+   "standalone_question": "Declare an integration profile group named dock-it-47 using the database and messaging member names from the production group example.",
+   "answer": "spring:\n  profiles:\n    group:\n      dock-it-47:\n        - proddb\n        - prodmq",
+   "key_facts": [
+    "The profile group is named dock-it-47.",
+    "The production example's member profiles are proddb and prodmq, declared under spring.profiles.group."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "dock-it-47",
+    "proddb",
+    "prodmq",
+    "spring.profiles.group"
+   ],
+   "evidence_pages": [
+    "configuration/profiles.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our integration profile group will be named dock-it-47.",
+     "user_turn": 5,
+     "fact_idx": 0
+    },
+    {
+     "quote": "For example, we can create a `production` group that consists of our `proddb` and `prodmq` profiles.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "A profile group allows you to define a logical name for a related group of profiles.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 6,
+   "turn_type": "followup",
+   "type": "fact",
+   "question": "Can I put that group declaration inside a YAML document activated by spring.config.activate.on-profile?",
+   "asks": [
+    "Determine whether a profile-activated document may declare a profile group"
+   ],
+   "standalone_question": "Can a Spring profile group declaration be placed inside a YAML document activated by spring.config.activate.on-profile?",
+   "answer": "No. spring.profiles.group is allowed only in non-profile-specific documents, not in documents activated by spring.config.activate.on-profile.",
+   "key_facts": [
+    "spring.profiles.group cannot be declared in a document activated by spring.config.activate.on-profile."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "spring.profiles.group",
+    "spring.config.activate.on-profile"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "Similar to `spring.profiles.active` and `spring.profiles.include`, `spring.profiles.group` can only be used in non-profile-specific documents.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For automatic connection wiring, what JDBC and reactive connection-details types does a PostgreSQLContainer produce by default with @ServiceConnection, and which test dependency enables this support?",
+   "asks": [
+    "Identify default JDBC and reactive connection-details types",
+    "Name the required service-connection test dependency"
+   ],
+   "standalone_question": "What JDBC and reactive connection-details types does a PostgreSQLContainer produce by default with @ServiceConnection, and which test dependency enables service-connection support?",
+   "answer": "It produces both JdbcConnectionDetails and R2dbcConnectionDetails by default. Add spring-boot-testcontainers as a test dependency.",
+   "key_facts": [
+    "A PostgreSQLContainer creates both JdbcConnectionDetails and R2dbcConnectionDetails by default.",
+    "Testcontainers service connections require the spring-boot-testcontainers module as a test dependency."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "PostgreSQLContainer",
+    "JdbcConnectionDetails",
+    "R2dbcConnectionDetails",
+    "spring-boot-testcontainers"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "For example, a `PostgreSQLContainer` will create both `JdbcConnectionDetails` and `R2dbcConnectionDetails`.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "You’ll need to add the `spring-boot-testcontainers` module as a test dependency in order to use service connections with Testcontainers.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "While checking pool behavior in the database tests, what wait limit and active-connection limit does the Tomcat pool example configure? Would merely using the JPA starter select that pool by default?",
+   "asks": [
+    "Give the Tomcat example's wait and active-connection limits",
+    "Explain the JPA starter's default pool selection"
+   ],
+   "standalone_question": "What wait limit and active-connection limit does the Tomcat pool example configure, and would merely using the JPA starter select that pool by default?",
+   "answer": "The Tomcat example sets max-wait to 10000ms and max-active to 50. No: the JPA starter brings in HikariCP, and Boot prefers HikariCP when it is available.",
+   "key_facts": [
+    "The Tomcat example waits 10000ms and limits active connections to 50.",
+    "The JPA starter includes HikariCP, which is preferred over the Tomcat pool when available."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "max-wait",
+    "10000",
+    "max-active",
+    "50",
+    "HikariCP"
+   ],
+   "evidence_pages": [
+    "data/datasources.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "This will set the pool to wait 10000ms before throwing an exception if no connection is available, limit the maximum number of connections to 50 and validate the connection before borrowing it from the pool.",
+     "page": "data/datasources.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "If you use the `spring-boot-starter-jdbc` or `spring-boot-starter-data-jpa` starters, you automatically get a dependency to HikariCP.",
+     "page": "data/datasources.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "If HikariCP is available, we always choose it.",
+     "page": "data/datasources.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What shared configuration name and database image are we using now, and when does its Spring-managed container stop relative to the other beans?",
+   "asks": [
+    "Recall the configuration name and current image",
+    "State container shutdown ordering"
+   ],
+   "standalone_question": "What shared test configuration name and current database image did the team choose, and when does a Spring-managed container stop relative to the other beans?",
+   "answer": "Use TidalDbConfig with postgres:17.3. Spring stops container beans after destroying all other beans, so dependent beans can clean up while the database is still available.",
+   "key_facts": [
+    "The shared configuration is TidalDbConfig and the current image is postgres:17.3.",
+    "Spring-managed container beans stop after destruction of all other beans."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "TidalDbConfig",
+    "postgres:17.3"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Our shared test configuration will be named TidalDbConfig, and our container image will be postgres:16.6.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change our database image from postgres:16.6 to postgres:17.3.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Container beans are stopped after the destruction of all other beans.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9
+  },
+  {
+   "turn": 10,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm also testing a reactive database path. What lock_timeout and statement_timeout values does the PostgreSQL customizer example use, and what port does the separate connection-options customizer force?",
+   "asks": [
+    "Give the PostgreSQL timeout example values",
+    "Give the connection-options customizer's port"
+   ],
+   "standalone_question": "What lock_timeout and statement_timeout values does the PostgreSQL R2DBC customizer example use, and what port does the separate connection-options customizer force?",
+   "answer": "The PostgreSQL options example uses lock_timeout = 30s and statement_timeout = 60s. The separate ConnectionFactoryOptionsBuilderCustomizer forces ConnectionFactoryOptions.PORT to 5432.",
+   "key_facts": [
+    "The PostgreSQL customizer sets lock_timeout to 30s and statement_timeout to 60s.",
+    "The separate port customizer sets ConnectionFactoryOptions.PORT to 5432."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "lock_timeout",
+    "30s",
+    "statement_timeout",
+    "60s",
+    "ConnectionFactoryOptions.PORT",
+    "5432"
+   ],
+   "evidence_pages": [
+    "data/r2dbc.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "options.put(\"lock_timeout\", \"30s\");",
+     "page": "data/r2dbc.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "options.put(\"statement_timeout\", \"60s\");",
+     "page": "data/r2dbc.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "return (builder) -> builder.option(ConnectionFactoryOptions.PORT, 5432);",
+     "page": "data/r2dbc.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Rename our integration profile group from dock-it-47 to dock-it-83; keep its members unchanged. What command-line switch activates the renamed group, and must its declaration still stay outside profile-specific documents?",
+   "asks": [
+    "Activate the renamed profile group",
+    "Confirm the declaration placement restriction"
+   ],
+   "standalone_question": "Rename the integration profile group from dock-it-47 to dock-it-83 without changing its members. What command-line switch activates the renamed group, and must its declaration remain outside profile-specific documents?",
+   "answer": "Use --spring.profiles.active=dock-it-83. Yes: the spring.profiles.group declaration must remain in a non-profile-specific document.",
+   "key_facts": [
+    "The renamed integration profile group is dock-it-83.",
+    "Activate a profile group through spring.profiles.active.",
+    "Declare spring.profiles.group only in non-profile-specific documents."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "dock-it-83",
+    "spring.profiles.active",
+    "spring.profiles.group"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "Rename our integration profile group from dock-it-47 to dock-it-83; keep its members unchanged.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Our application can now be started using `--spring.profiles.active=production` to activate the `production`, `proddb` and `prodmq` profiles in one hit.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Similar to `spring.profiles.active` and `spring.profiles.include`, `spring.profiles.group` can only be used in non-profile-specific documents.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Integration profile group name",
+     "from": "dock-it-47",
+     "to": "dock-it-83"
+    }
+   ],
+   "affects": [
+    16
+   ],
+   "source_turn": null,
+   "recall_distance": 6
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For HTTP tests against the container-backed database, does @Transactional on a RANDOM_PORT test roll back writes initiated by the server? Also, if I switch to DEFINED_PORT without configuring a port, which port is used?",
+   "asks": [
+    "Explain rollback across real HTTP client and server transactions",
+    "Give the unconfigured defined server port"
+   ],
+   "standalone_question": "Does @Transactional on a Spring Boot RANDOM_PORT HTTP test roll back database writes initiated by the server, and which port does DEFINED_PORT use when no port is configured?",
+   "answer": "No. With a real server, the HTTP client and server run in separate threads and transactions, so server-initiated transactions do not roll back with the test transaction. DEFINED_PORT defaults to 8080 when no port is configured.",
+   "key_facts": [
+    "Server-initiated transactions do not roll back with a transactional RANDOM_PORT test because client and server use separate transactions.",
+    "DEFINED_PORT uses 8080 when no server port is configured."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "RANDOM_PORT",
+    "DEFINED_PORT",
+    "8080"
+   ],
+   "evidence_pages": [
+    "testing/test-foundations.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Any transaction initiated on the server does not roll back in this case.",
+     "page": "testing/test-foundations.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Embedded servers are started and listen on a defined port (from your `application.properties`) or on the default port of `8080`.",
+     "page": "testing/test-foundations.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "Before I wire this together: what repository test class name and current image did we choose, which two JDBC/reactive detail types does the PostgreSQL container supply by default, and which annotation pair keeps the JPA slice on the real database?",
+   "asks": [
+    "Recall the repository class name and current database image",
+    "Identify the default JDBC and reactive detail types",
+    "Give the real-database JPA slice annotation pair"
+   ],
+   "standalone_question": "What repository test class name and current database image did the team choose, which two JDBC/reactive connection-details types does a PostgreSQL container supply by default, and which annotation pair keeps a JPA slice on the real database?",
+   "answer": "The class is HarborRepositoryTests and the image is postgres:17.3. The PostgreSQL container supplies JdbcConnectionDetails and R2dbcConnectionDetails by default. Use @DataJpaTest with @AutoConfigureTestDatabase(replace = Replace.NONE).",
+   "key_facts": [
+    "Use HarborRepositoryTests with the current image postgres:17.3.",
+    "The PostgreSQL container supplies JdbcConnectionDetails and R2dbcConnectionDetails by default.",
+    "Use @DataJpaTest with @AutoConfigureTestDatabase(replace = Replace.NONE) for the real-database JPA slice."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "HarborRepositoryTests",
+    "postgres:17.3",
+    "JdbcConnectionDetails",
+    "R2dbcConnectionDetails",
+    "@DataJpaTest",
+    "@AutoConfigureTestDatabase",
+    "Replace.NONE"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    4,
+    7
+   ],
+   "evidence": [
+    {
+     "quote": "Our repository test class will be HarborRepositoryTests.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Change our database image from postgres:16.6 to postgres:17.3.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "For example, a `PostgreSQLContainer` will create both `JdbcConnectionDetails` and `R2dbcConnectionDetails`.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "@DataJpaTest",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "@AutoConfigureTestDatabase(replace = Replace.NONE)",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 12
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For an embedded fallback in these tests, what H2 URL option leaves shutdown under Spring Boot's control, and what property gives each application context a separate embedded JDBC database?",
+   "asks": [
+    "Give the H2 automatic-shutdown disabling option",
+    "Give the per-context embedded JDBC database naming property"
+   ],
+   "standalone_question": "What H2 URL option leaves embedded database shutdown under Spring Boot's control, and what property gives each application context a separate embedded JDBC database?",
+   "answer": "Use DB_CLOSE_ON_EXIT=FALSE in the H2 URL. Set spring.datasource.generate-unique-name=true for a separate embedded JDBC database per context.",
+   "key_facts": [
+    "The H2 option is DB_CLOSE_ON_EXIT=FALSE.",
+    "Set spring.datasource.generate-unique-name to true to give each context a separate embedded database."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "DB_CLOSE_ON_EXIT=FALSE",
+    "spring.datasource.generate-unique-name",
+    "true"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    8
+   ],
+   "evidence": [
+    {
+     "quote": "If you use H2, you should use `DB_CLOSE_ON_EXIT=FALSE` to do so.",
+     "page": "data/datasources.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "If you want to make sure that each context has a separate embedded database, you should set `spring.datasource.generate-unique-name` to `true`.",
+     "page": "data/datasources.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 8,
+   "recall_distance": 6
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm validating the test database settings before clients start. What exact bean name and method modifier are required for a custom configuration-properties validator? In the nested security example, which annotation cascades validation and which constraint guards username?",
+   "asks": [
+    "Identify the custom validator bean name and method modifier",
+    "Identify the nested-validation annotation and username constraint"
+   ],
+   "standalone_question": "What exact bean name and method modifier are required for a custom configuration-properties validator, and in the nested security example which annotation cascades validation and which constraint guards username?",
+   "answer": "Name the bean configurationPropertiesValidator and declare its @Bean method static, avoiding early instantiation of the configuration class. The nested security field uses @Valid, and username is constrained with @NotEmpty.",
+   "key_facts": [
+    "The custom validator bean is named configurationPropertiesValidator and its @Bean method should be static.",
+    "The nested example uses @Valid on the security field and @NotEmpty on username."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "configurationPropertiesValidator",
+    "@Bean",
+    "static",
+    "@Valid",
+    "@NotEmpty",
+    "username"
+   ],
+   "evidence_pages": [
+    "configuration/properties-validation.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "You can also add a custom Spring `Validator` by creating a bean definition called `configurationPropertiesValidator`.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The `@Bean` method should be declared `static`.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "To cascade validation to nested properties the associated field must be annotated with `@Valid`.",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "@NotEmpty\n\t\tprivate String username;",
+     "page": "configuration/properties-validation.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What is our integration profile group's current name, and which two member profiles did we keep in it?",
+   "asks": [
+    "Recall the current integration group name",
+    "Recall the retained member profiles"
+   ],
+   "standalone_question": "What is the integration profile group's current chosen name, and which two member profiles were retained in it?",
+   "answer": "The group is dock-it-83. Its retained members are proddb and prodmq.",
+   "key_facts": [
+    "The current integration group name is dock-it-83.",
+    "The retained member profiles are proddb and prodmq."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "dock-it-83",
+    "proddb",
+    "prodmq"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Rename our integration profile group from dock-it-47 to dock-it-83; keep its members unchanged.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "For example, we can create a `production` group that consists of our `proddb` and `prodmq` profiles.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 11
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What did we name the repository test class, and if I leave its JPA slice transaction settings alone, what happens at the end of each test?",
+   "asks": [
+    "Recall the repository test class name",
+    "Recall default JPA slice transaction completion"
+   ],
+   "standalone_question": "What repository test class name did the team choose, and what happens at the end of each test if the JPA slice's transaction settings are left at their defaults?",
+   "answer": "The class is HarborRepositoryTests. With the default JPA slice transaction settings, each test runs transactionally and rolls back at the end.",
+   "key_facts": [
+    "The repository test class is HarborRepositoryTests.",
+    "Data JPA tests are transactional and roll back at the end of each test by default."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "HarborRepositoryTests"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Our repository test class will be HarborRepositoryTests.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "By default, data JPA tests are transactional and roll back at the end of each test.",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the shared database wiring, what configuration class name did we choose, what startup/shutdown ordering do Spring-managed containers have relative to other beans, and what happens to regular JDBC DataSource auto-configuration when a reactive ConnectionFactory bean is available?",
+   "asks": [
+    "Recall the shared configuration class name",
+    "State managed-container startup and shutdown ordering",
+    "State JDBC auto-configuration behavior with a reactive connection factory"
+   ],
+   "standalone_question": "What shared database test configuration class name did the team choose, what startup/shutdown ordering do Spring-managed containers have relative to other beans, and what happens to regular JDBC DataSource auto-configuration when a reactive ConnectionFactory bean is available?",
+   "answer": "The configuration is TidalDbConfig. Spring creates and starts container beans before all other beans and stops them after all other beans are destroyed. When a ConnectionFactory bean is available, regular JDBC DataSource auto-configuration backs off.",
+   "key_facts": [
+    "The shared configuration class is TidalDbConfig.",
+    "Container beans start before all other beans and stop after all other beans are destroyed.",
+    "Regular JDBC DataSource auto-configuration backs off when a ConnectionFactory bean is available."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "TidalDbConfig",
+    "DataSource",
+    "ConnectionFactory"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Our shared test configuration will be named TidalDbConfig, and our container image will be postgres:16.6.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Container beans are created and started before all other beans.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Container beans are stopped after the destruction of all other beans.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "When a `ConnectionFactory` bean is available, the regular JDBC `DataSource` auto-configuration backs off.",
+     "page": "data/r2dbc.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 18
+  }
+ ]
+}

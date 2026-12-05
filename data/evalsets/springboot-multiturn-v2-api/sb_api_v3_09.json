@@ -1,0 +1,1257 @@
+{
+ "schema_version": 2,
+ "scenario_id": "sb_api_v3_09",
+ "title": "Repository service wiring and SQL persistence tests",
+ "topic": "SQL repository service and persistence tests",
+ "status": "draft",
+ "bundle": [
+  "data/datasources.md",
+  "data/jdbc-template.md",
+  "data/jpa-and-repositories.md",
+  "testing/jpa-tests.md",
+  "testing/test-foundations.md",
+  "testing/detecting-configuration.md",
+  "testing/testcontainers.md",
+  "using/dependency-injection.md",
+  "using/configuration-classes.md",
+  "configuration/profiles.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_springboot_api_v3",
+   "66bb34953844"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-144101_sb_api_v3_09",
+  "attempts": 1,
+  "created_at": "2026-11-29T14:43:45",
+  "prompt_sha256": "66bb349538449f2617714389fdb5d9c11c760f7db23eea1ed1b0003f16e5d3dd",
+  "bundles_sha256": "9e442e34db4cece21f72839d626d8691d9a9a752efe2e84f9855b136cf1de413"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm building a city lookup service. Our service class will be HarborLedgerService. Show its constructor wiring to CityRepository, and the repository's demonstrated method declaration for a case-insensitive lookup by name and state.",
+   "asks": [
+    "Service constructor wiring",
+    "Case-insensitive repository method declaration"
+   ],
+   "standalone_question": "For a city lookup service whose class will be HarborLedgerService, show constructor wiring to CityRepository and the repository's demonstrated case-insensitive lookup method declaration for name and state.",
+   "answer": "@Service\npublic class HarborLedgerService {\n    private final CityRepository repository;\n\n    public HarborLedgerService(CityRepository repository) {\n        this.repository = repository;\n    }\n}\n\n// In CityRepository extends Repository<City, Long>:\nCity findByNameAndStateAllIgnoringCase(String name, String state);\n\nA single constructor does not need @Autowired.",
+   "key_facts": [
+    "The service class is HarborLedgerService.",
+    "Use constructor injection for the repository; a single constructor does not require @Autowired.",
+    "The demonstrated method is City findByNameAndStateAllIgnoringCase(String name, String state)."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "HarborLedgerService",
+    "CityRepository",
+    "@Service",
+    "@Autowired",
+    "findByNameAndStateAllIgnoringCase"
+   ],
+   "evidence_pages": [
+    "data/jpa-and-repositories.md",
+    "using/dependency-injection.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our service class will be HarborLedgerService.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "We generally recommend using constructor injection to wire up dependencies and `@ComponentScan` to find beans.",
+     "page": "using/dependency-injection.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "public MyAccountService(RiskAssessor riskAssessor) {",
+     "page": "using/dependency-injection.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "City findByNameAndStateAllIgnoringCase(String name, String state);",
+     "page": "data/jpa-and-repositories.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For an embedded database, which database dependency and scope does the sample pair with the JPA starter? Also, what setting gives each application context its own embedded database?",
+   "asks": [
+    "Sample embedded dependency and scope",
+    "Per-context embedded database setting"
+   ],
+   "standalone_question": "Which embedded database dependency and scope does the sample pair with the JPA starter, and which setting gives each application context a separate embedded database?",
+   "answer": "The sample uses org.hsqldb:hsqldb with runtime scope alongside spring-boot-starter-data-jpa. Set spring.datasource.generate-unique-name=true to ensure a separate embedded database for each context.",
+   "key_facts": [
+    "The sample database dependency is org.hsqldb:hsqldb with runtime scope.",
+    "Set spring.datasource.generate-unique-name to true for separate embedded databases per context."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "org.hsqldb",
+    "hsqldb",
+    "runtime",
+    "spring.datasource.generate-unique-name",
+    "true"
+   ],
+   "evidence_pages": [
+    "data/datasources.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "<groupId>org.hsqldb</groupId>\n\t<artifactId>hsqldb</artifactId>\n\t<scope>runtime</scope>",
+     "page": "data/datasources.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "If you want to make sure that each context has a separate embedded database, you should set `spring.datasource.generate-unique-name` to `true`.",
+     "page": "data/datasources.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "fact",
+   "question": "If a test instead supplies an explicit H2 connection URL, which URL option should it use so Boot controls shutdown?",
+   "asks": [
+    "H2 explicit-URL shutdown option"
+   ],
+   "standalone_question": "When a test supplies an explicit H2 connection URL, which URL option lets Spring Boot control database shutdown?",
+   "answer": "Use DB_CLOSE_ON_EXIT=FALSE in the H2 URL to disable the database's automatic shutdown.",
+   "key_facts": [
+    "An explicitly configured H2 URL should use DB_CLOSE_ON_EXIT=FALSE to disable automatic shutdown."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "H2",
+    "DB_CLOSE_ON_EXIT=FALSE"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "If you use H2, you should use `DB_CLOSE_ON_EXIT=FALSE` to do so.",
+     "page": "data/datasources.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our JDBC result row cap will be 347. What configuration entry applies that cap, and does Boot still auto-configure NamedParameterJdbcTemplate if we define multiple JdbcTemplate beans without a primary?",
+   "asks": [
+    "Configure the project JDBC row cap",
+    "Named-parameter auto-configuration with ambiguous templates"
+   ],
+   "standalone_question": "With a JDBC result row cap of 347, what configuration entry applies it, and is NamedParameterJdbcTemplate auto-configured when multiple JdbcTemplate beans exist without a primary?",
+   "answer": "Set spring.jdbc.template.max-rows=347. If multiple JdbcTemplate beans exist and none is primary, NamedParameterJdbcTemplate is not auto-configured.",
+   "key_facts": [
+    "The project's JDBC result row cap is 347.",
+    "Use spring.jdbc.template.max-rows to configure the cap.",
+    "NamedParameterJdbcTemplate is not auto-configured with multiple JdbcTemplate beans and no primary candidate."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "347",
+    "spring.jdbc.template.*",
+    "max-rows",
+    "NamedParameterJdbcTemplate",
+    "JdbcTemplate"
+   ],
+   "evidence_pages": [
+    "data/jdbc-template.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our JDBC result row cap will be 347.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "You can customize some properties of the template by using the `spring.jdbc.template.*` properties, as shown in the following example:",
+     "page": "data/jdbc-template.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "spring:\n  jdbc:\n    template:\n      max-rows: 500",
+     "page": "data/jdbc-template.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "If more than one `JdbcTemplate` is defined and no primary candidate exists, the `NamedParameterJdbcTemplate` is not auto-configured.",
+     "page": "data/jdbc-template.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change our JDBC result row cap from 347 to 613. What should the configuration entry be now?",
+   "asks": [
+    "Updated JDBC row-cap configuration"
+   ],
+   "standalone_question": "After changing the JDBC result row cap from 347 to 613, what should the configuration entry be?",
+   "answer": "spring.jdbc.template.max-rows=613",
+   "key_facts": [
+    "The project JDBC result row cap is now 613, replacing 347.",
+    "Apply the new cap through spring.jdbc.template.max-rows."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "613",
+    "max-rows"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Change our JDBC result row cap from 347 to 613.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "spring:\n  jdbc:\n    template:\n      max-rows: 500",
+     "page": "data/jdbc-template.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "You can customize some properties of the template by using the `spring.jdbc.template.*` properties, as shown in the following example:",
+     "page": "data/jdbc-template.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "JDBC result row cap",
+     "from": 347,
+     "to": 613
+    }
+   ],
+   "affects": [
+    9,
+    18
+   ],
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 5,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm starting repository slice tests. What username and employee number does the persistence fixture example use, and what are the default transaction and rollback semantics?",
+   "asks": [
+    "Persistence fixture example values",
+    "Default repository-slice transaction semantics"
+   ],
+   "standalone_question": "For repository slice tests, what username and employee number does the persistence fixture example use, and what are the default transaction and rollback semantics?",
+   "answer": "The fixture persists new User(\"sboot\", \"1234\"): username sboot and employee number 1234. By default, @DataJpaTest tests are transactional and roll back at the end of each test.",
+   "key_facts": [
+    "The persistence fixture uses username sboot and employee number 1234.",
+    "@DataJpaTest tests are transactional and roll back at the end of each test by default."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "sboot",
+    "1234",
+    "@DataJpaTest"
+   ],
+   "evidence_pages": [
+    "testing/jpa-tests.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "this.entityManager.persist(new User(\"sboot\", \"1234\"));",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "assertThat(user.getEmployeeNumber()).isEqualTo(\"1234\");",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "By default, data JPA tests are transactional and roll back at the end of each test.",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 6,
+   "turn_type": "followup",
+   "type": "code",
+   "question": "For that slice, show the annotation settings that suppress SQL logging and keep the real database instead of replacing it.",
+   "asks": [
+    "Disable slice SQL logging",
+    "Keep the real test database"
+   ],
+   "standalone_question": "For a JPA repository test slice, show the annotation settings that disable SQL logging and prevent replacement of the real database.",
+   "answer": "import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;\nimport org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;\nimport org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace;\n\n@DataJpaTest(showSql = false)\n@AutoConfigureTestDatabase(replace = Replace.NONE)\nclass RepositoryTests {\n}",
+   "key_facts": [
+    "Use @DataJpaTest(showSql = false) to disable the slice's default SQL logging.",
+    "Use @AutoConfigureTestDatabase(replace = Replace.NONE) to retain the real database."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "@DataJpaTest",
+    "showSql",
+    "@AutoConfigureTestDatabase",
+    "Replace.NONE"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "This can be disabled using the `showSql` attribute of the annotation.",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "@AutoConfigureTestDatabase(replace = Replace.NONE)",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For schema lifecycle rather than lookup methods, what property/value explicitly creates and drops tables, and under what database condition are JPA databases created automatically by default?",
+   "asks": [
+    "Explicit create-and-drop setting",
+    "Default automatic JPA database creation condition"
+   ],
+   "standalone_question": "Which property/value explicitly creates and drops JPA tables, and under what database condition are JPA databases automatically created by default?",
+   "answer": "Set spring.jpa.hibernate.ddl-auto=create-drop. By default, JPA databases are automatically created only for embedded H2, HSQL, or Derby databases; Derby is deprecated.",
+   "key_facts": [
+    "The explicit create-and-drop setting is spring.jpa.hibernate.ddl-auto=create-drop.",
+    "Default automatic JPA database creation applies only to embedded H2, HSQL, or Derby databases."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "hibernate.ddl-auto",
+    "create-drop",
+    "H2",
+    "HSQL",
+    "Derby"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "spring:\n  jpa:\n    hibernate.ddl-auto: \"create-drop\"",
+     "page": "data/jpa-and-repositories.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "By default, JPA databases are automatically created **only** if you use an embedded database, that is H2, HSQL, or Derby (deprecated).",
+     "page": "data/jpa-and-repositories.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I need extra test configuration without replacing the application's primary configuration. How do nested test-specific and ordinary configuration classes differ here, and which annotation imports a separate configuration class?",
+   "asks": [
+    "Nested test-specific versus ordinary configuration",
+    "Import a separate configuration class"
+   ],
+   "standalone_question": "When adding test configuration, how do nested test-specific and ordinary configuration classes affect the application's primary configuration, and which annotation imports a separate configuration class?",
+   "answer": "A nested @TestConfiguration supplements the application's primary configuration; a nested @Configuration replaces it. Use @Import to import a separate configuration class.",
+   "key_facts": [
+    "Nested @TestConfiguration supplements primary configuration, whereas nested @Configuration replaces it.",
+    "@Import imports additional configuration classes."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "@TestConfiguration",
+    "@Configuration",
+    "@Import"
+   ],
+   "evidence_pages": [
+    "testing/detecting-configuration.md",
+    "using/configuration-classes.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "a nested `@Configuration` class, which would be used instead of your application’s primary configuration",
+     "page": "testing/detecting-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "a nested `@TestConfiguration` class is used in addition to your application’s primary configuration.",
+     "page": "testing/detecting-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The `@Import` annotation can be used to import additional configuration classes.",
+     "page": "using/configuration-classes.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What JDBC row cap are we using now, and which configuration property applies it?",
+   "asks": [
+    "Current project JDBC row cap",
+    "JDBC row-cap property"
+   ],
+   "standalone_question": "What is the project's current JDBC row cap, and which configuration property applies that cap?",
+   "answer": "The current cap is 613. Apply it with spring.jdbc.template.max-rows=613.",
+   "key_facts": [
+    "The current project JDBC row cap is 613.",
+    "The row-cap property is spring.jdbc.template.max-rows."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "613",
+    "max-rows"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Change our JDBC result row cap from 347 to 613.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "You can customize some properties of the template by using the `spring.jdbc.template.*` properties, as shown in the following example:",
+     "page": "data/jdbc-template.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "spring:\n  jdbc:\n    template:\n      max-rows: 500",
+     "page": "data/jdbc-template.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 6
+  },
+  {
+   "turn": 10,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our persistence test profile will be ledger-ci7. Show the command-line switch to activate it, and name the members of the demonstrated production profile group.",
+   "asks": [
+    "Activate the chosen persistence test profile",
+    "Demonstrated production group members"
+   ],
+   "standalone_question": "For a persistence test profile named ledger-ci7, show its command-line activation switch and name the members of the demonstrated production profile group.",
+   "answer": "Use --spring.profiles.active=ledger-ci7. The demonstrated production group contains proddb and prodmq; activating production activates all three profile names.",
+   "key_facts": [
+    "The project persistence test profile is ledger-ci7.",
+    "The command-line activation property is spring.profiles.active.",
+    "The demonstrated production group members are proddb and prodmq."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ledger-ci7",
+    "spring.profiles.active",
+    "production",
+    "proddb",
+    "prodmq"
+   ],
+   "evidence_pages": [
+    "configuration/profiles.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our persistence test profile will be ledger-ci7.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "You could also specify it on the command line by using the following switch: `--spring.profiles.active=dev,hsqldb`.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "spring:\n  profiles:\n    group:\n      production:\n      - \"proddb\"\n      - \"prodmq\"",
+     "page": "configuration/profiles.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Rename our persistence test profile from ledger-ci7 to ledger-ci9. Give the updated activation switch, and tell me whether the active-profile property can be placed inside a profile-specific configuration document.",
+   "asks": [
+    "Updated profile activation switch",
+    "Active-profile property placement constraint"
+   ],
+   "standalone_question": "After renaming the persistence test profile from ledger-ci7 to ledger-ci9, what is its activation switch, and may the active-profile property be placed inside a profile-specific configuration document?",
+   "answer": "Use --spring.profiles.active=ledger-ci9. No: spring.profiles.active can only be used in non-profile-specific documents, not profile-specific files or documents activated by spring.config.activate.on-profile.",
+   "key_facts": [
+    "The persistence test profile is now ledger-ci9.",
+    "Activate the profile through spring.profiles.active.",
+    "spring.profiles.active is allowed only in non-profile-specific documents."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ledger-ci9",
+    "spring.profiles.active"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Rename our persistence test profile from ledger-ci7 to ledger-ci9.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "You could also specify it on the command line by using the following switch: `--spring.profiles.active=dev,hsqldb`.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`spring.profiles.active` and `spring.profiles.default` can only be used in non-profile-specific documents.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Persistence test profile name",
+     "from": "ledger-ci7",
+     "to": "ledger-ci9"
+    }
+   ],
+   "affects": [
+    13
+   ],
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For a PostgreSQL test container, how do I restrict service-connection details to JDBC instead of also getting reactive details, and which wins if connection-related properties disagree with those details?",
+   "asks": [
+    "Restrict PostgreSQL service connection to JDBC",
+    "Connection details versus property precedence"
+   ],
+   "standalone_question": "For a PostgreSQL test container, how can service-connection details be restricted to JDBC, and do those details or conflicting connection-related properties take precedence?",
+   "answer": "Use @ServiceConnection(type = JdbcConnectionDetails.class). By default a PostgreSQLContainer produces both JdbcConnectionDetails and R2dbcConnectionDetails. Service connection details take precedence over connection-related configuration properties. Service connections require the spring-boot-testcontainers test dependency.",
+   "key_facts": [
+    "Use the @ServiceConnection type attribute with JdbcConnectionDetails.class to select JDBC rather than the default JDBC and R2DBC pair.",
+    "Service connection details take precedence over connection-related configuration properties."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "@ServiceConnection",
+    "type",
+    "JdbcConnectionDetails",
+    "R2dbcConnectionDetails",
+    "PostgreSQLContainer"
+   ],
+   "evidence_pages": [
+    "testing/testcontainers.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "For example, a `PostgreSQLContainer` will create both `JdbcConnectionDetails` and `R2dbcConnectionDetails`.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "If you want to create only a subset of the applicable types, you can use the `type` attribute of `@ServiceConnection`.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "When doing so, the connection details take precedence over any connection-related configuration properties.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the persistence test handoff, which service class name did we choose, which test profile name is current, and do container service-connection details or conflicting connection properties win?",
+   "asks": [
+    "Chosen service class name",
+    "Current persistence test profile name",
+    "Service connection precedence"
+   ],
+   "standalone_question": "For the persistence test project, what service class name was chosen, what persistence test profile name is current, and do container service-connection details or conflicting connection properties take precedence?",
+   "answer": "Service: HarborLedgerService. Current test profile: ledger-ci9. Container service-connection details take precedence over conflicting connection-related properties.",
+   "key_facts": [
+    "The chosen service class is HarborLedgerService.",
+    "The current persistence test profile is ledger-ci9.",
+    "Service connection details take precedence over connection-related properties."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "HarborLedgerService",
+    "ledger-ci9"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    11,
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "Our service class will be HarborLedgerService.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Rename our persistence test profile from ledger-ci7 to ledger-ci9.",
+     "user_turn": 11,
+     "fact_idx": 1
+    },
+    {
+     "quote": "When doing so, the connection details take precedence over any connection-related configuration properties.",
+     "page": "testing/testcontainers.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "code",
+   "question": "For an application-server deployment rather than embedded connections, what is the demonstrated JNDI configuration entry, including its exact lookup name?",
+   "asks": [
+    "Demonstrated JNDI datasource entry"
+   ],
+   "standalone_question": "For an application-server deployment, what is the demonstrated JNDI datasource configuration entry, including the exact lookup name?",
+   "answer": "spring.datasource.jndi-name=java:jboss/datasources/customers",
+   "key_facts": [
+    "The JNDI example sets spring.datasource.jndi-name to java:jboss/datasources/customers."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "spring.datasource.jndi-name",
+    "java:jboss/datasources/customers"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "spring:\n  datasource:\n    jndi-name: \"java:jboss/datasources/customers\"",
+     "page": "data/datasources.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 13
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For full-context service persistence tests, which web-environment mode provides no web environment at all? If we instead select the defined-port mode without configuring a port, what port is used?",
+   "asks": [
+    "Full-context mode with no web environment",
+    "Defined-port mode fallback port"
+   ],
+   "standalone_question": "For full-context Spring Boot service persistence tests, which web-environment mode provides no web environment, and what port does defined-port mode use when no port is configured?",
+   "answer": "Use @SpringBootTest(webEnvironment = WebEnvironment.NONE) for no web environment. WebEnvironment.DEFINED_PORT uses port 8080 if no port is configured.",
+   "key_facts": [
+    "WebEnvironment.NONE creates an ApplicationContext through SpringApplication without any web environment.",
+    "DEFINED_PORT starts a real server on the configured port or the default 8080."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "@SpringBootTest",
+    "WebEnvironment",
+    "NONE",
+    "DEFINED_PORT",
+    "8080"
+   ],
+   "evidence_pages": [
+    "testing/test-foundations.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "`NONE`: Loads an `ApplicationContext` by using `SpringApplication` but does not provide _any_ web environment (mock or otherwise).",
+     "page": "testing/test-foundations.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Embedded servers are started and listen on a defined port (from your `application.properties`) or on the default port of `8080`.",
+     "page": "testing/test-foundations.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What was our service class name, and does its sole constructor need an injection annotation?",
+   "asks": [
+    "Recall project service class name",
+    "Single-constructor injection annotation requirement"
+   ],
+   "standalone_question": "What service class name did the project choose, and does a service with only one constructor need an injection annotation on that constructor?",
+   "answer": "The class is HarborLedgerService. Its sole constructor does not require @Autowired.",
+   "key_facts": [
+    "The service class name is HarborLedgerService.",
+    "A service's sole constructor does not need @Autowired."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "HarborLedgerService",
+    "@Autowired"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Our service class will be HarborLedgerService.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "public MyAccountService(RiskAssessor riskAssessor) {",
+     "page": "using/dependency-injection.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "If a bean has more than one constructor, you will need to mark the one you want Spring to use with `@Autowired`:",
+     "page": "using/dependency-injection.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Remind me of the username and employee number in the repository persistence fixture, and whether that slice rolls back each test by default.",
+   "asks": [
+    "Recall persistence fixture values",
+    "Recall slice rollback default"
+   ],
+   "standalone_question": "What username and employee number are used by the repository persistence fixture example, and does the repository test slice roll back each test by default?",
+   "answer": "The fixture uses username sboot and employee number 1234. Yes: @DataJpaTest is transactional and rolls back at the end of each test by default.",
+   "key_facts": [
+    "The fixture username is sboot and its employee number is 1234.",
+    "@DataJpaTest tests are transactional and roll back after each test by default."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "sboot",
+    "1234",
+    "@DataJpaTest"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "this.entityManager.persist(new User(\"sboot\", \"1234\"));",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "assertThat(user.getEmployeeNumber()).isEqualTo(\"1234\");",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "By default, data JPA tests are transactional and roll back at the end of each test.",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 12
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "Before I commit, what is our current JDBC row cap, which annotation setting keeps the real database in a repository slice, and which full-context web-environment setting provides no web environment?",
+   "asks": [
+    "Current project JDBC row cap",
+    "Repository slice real-database setting",
+    "Full-context no-web-environment setting"
+   ],
+   "standalone_question": "What is the project's current JDBC row cap, which annotation setting prevents replacement of the real database in a repository slice, and which full-context web-environment setting provides no web environment?",
+   "answer": "The row cap is 613. For the repository slice, use @AutoConfigureTestDatabase(replace = Replace.NONE). For the full-context test, use @SpringBootTest(webEnvironment = WebEnvironment.NONE).",
+   "key_facts": [
+    "The current project JDBC row cap is 613.",
+    "@AutoConfigureTestDatabase(replace = Replace.NONE) retains the real database in the repository slice.",
+    "@SpringBootTest(webEnvironment = WebEnvironment.NONE) provides no web environment."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "613",
+    "@AutoConfigureTestDatabase",
+    "Replace.NONE",
+    "@SpringBootTest",
+    "WebEnvironment",
+    "NONE"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4,
+    5,
+    15
+   ],
+   "evidence": [
+    {
+     "quote": "Change our JDBC result row cap from 347 to 613.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "@AutoConfigureTestDatabase(replace = Replace.NONE)",
+     "page": "testing/jpa-tests.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`NONE`: Loads an `ApplicationContext` by using `SpringApplication` but does not provide _any_ web environment (mock or otherwise).",
+     "page": "testing/test-foundations.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14
+  }
+ ]
+}

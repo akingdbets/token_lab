@@ -1,0 +1,1418 @@
+{
+ "schema_version": 2,
+ "scenario_id": "sb_api_v3_08",
+ "title": "Extending MVC without losing browser resource support",
+ "topic": "Spring MVC extension points and browser resources",
+ "status": "draft",
+ "bundle": [
+  "web/mvc-auto-configuration.md",
+  "web/conversion-service.md",
+  "web/message-converters.md",
+  "web/static-content.md",
+  "web/content-negotiation.md",
+  "web/cors.md",
+  "web/api-versioning.md",
+  "web/controllers-and-routing.md",
+  "configuration/json.md",
+  "web/error-handling.md",
+  "testing/mvc-tests.md",
+  "security/web-security.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_springboot_api_v3",
+   "66bb34953844"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-144034_sb_api_v3_08",
+  "attempts": 1,
+  "created_at": "2026-11-29T14:43:39",
+  "prompt_sha256": "66bb349538449f2617714389fdb5d9c11c760f7db23eea1ed1b0003f16e5d3dd",
+  "bundles_sha256": "9e442e34db4cece21f72839d626d8691d9a9a752efe2e84f9855b136cf1de413"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm building a Spring Boot MVC application and want to retain Boot's MVC behavior. Where should I register request-value converters, and will the duration-unit annotations used for configuration binding work there automatically?",
+   "asks": [
+    "MVC converter extension point while retaining Boot behavior",
+    "Whether configuration-binding duration annotations apply"
+   ],
+   "standalone_question": "In a Spring Boot MVC application that must retain Boot's MVC behavior, where should request-value converters be registered, and will duration-unit annotations used for configuration binding work there automatically?",
+   "answer": "Provide a WebMvcConfigurer bean and register converters in addFormatters, without adding @EnableWebMvc. MVC uses a different ConversionService from configuration binding, so @DurationUnit is ignored and Duration converters are not available automatically.",
+   "key_facts": [
+    "Register request-value converters through WebMvcConfigurer.addFormatters without @EnableWebMvc to retain Boot MVC customizations.",
+    "MVC does not share the configuration-binding ConversionService; Duration converters are unavailable and @DurationUnit is ignored."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [
+      "Register Converter, GenericConverter, or Formatter beans for automatic MVC registration, retaining Boot MVC auto-configuration without @EnableWebMvc."
+     ],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "WebMvcConfigurer",
+    "addFormatters",
+    "@EnableWebMvc",
+    "ConversionService",
+    "Duration",
+    "@DurationUnit"
+   ],
+   "evidence_pages": [
+    "web/mvc-auto-configuration.md",
+    "web/conversion-service.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "If you want to customize the `ConversionService` used by Spring MVC, you can provide a `WebMvcConfigurer` bean with an `addFormatters` method.",
+     "page": "web/conversion-service.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "It replaces the need for `@EnableWebMvc` and the two cannot be used together.",
+     "page": "web/mvc-auto-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Spring MVC uses a different `ConversionService` to the one used to convert values from your `application.properties` or `application.yaml` file.",
+     "page": "web/conversion-service.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "It means that `Period`, `Duration` and `DataSize` converters are not available and that `@DurationUnit` and `@DataSizeUnit` annotations will be ignored.",
+     "page": "web/conversion-service.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [
+    {
+     "page": "web/mvc-auto-configuration.md",
+     "fact_idx": 0,
+     "alt_idx": 0,
+     "quote": "Automatic registration of `Converter`, `GenericConverter`, and `Formatter` beans."
+    },
+    {
+     "page": "web/mvc-auto-configuration.md",
+     "fact_idx": 0,
+     "alt_idx": 0,
+     "quote": "It replaces the need for `@EnableWebMvc` and the two cannot be used together."
+    }
+   ],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "This application will be an executable jar. Our browser asset mapping is /console-assets/**. Which property sets that mapping, and what default error endpoint distinguishes machine responses from browser responses?",
+   "asks": [
+    "Property for the chosen browser asset mapping",
+    "Default error endpoint and response distinction"
+   ],
+   "standalone_question": "For an executable-jar application whose browser asset mapping is /console-assets/**, which property sets that mapping, and what default error endpoint distinguishes machine responses from browser responses?",
+   "answer": "Set spring.mvc.static-path-pattern=/console-assets/**. Boot's default /error mapping produces JSON for machine clients and a whitelabel HTML error view for browser clients.",
+   "key_facts": [
+    "The chosen browser asset mapping is /console-assets/**.",
+    "The default /error mapping produces JSON for machine clients and a whitelabel HTML view for browsers.",
+    "spring.mvc.static-path-pattern configures the static-resource URL mapping."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "spring.mvc.static-path-pattern",
+    "/console-assets/**",
+    "/error",
+    "JSON",
+    "HTML"
+   ],
+   "evidence_pages": [
+    "web/static-content.md",
+    "web/error-handling.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our browser asset mapping is /console-assets/**.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "By default, Spring Boot provides an `/error` mapping that handles all errors in a sensible way, and it is registered as a “global” error page in the servlet container.",
+     "page": "web/error-handling.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "For machine clients, it produces a JSON response with details of the error, the HTTP status, and the exception message.",
+     "page": "web/error-handling.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "For browser clients, there is a “whitelabel” error view that renders the same data in HTML format (to customize it, add a `View` that resolves to `error`).",
+     "page": "web/error-handling.md",
+     "fact_idx": 1
+    },
+    {
+     "page": "web/static-content.md",
+     "quote": "By default, resources are mapped on `/**`, but you can tune that with the `spring.mvc.static-path-pattern` property.",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For the dynamically loaded modules, our fixed resource version is r37. Can the fixed strategy use that version without renaming files, and what dependency enables version-agnostic Webjars URLs?",
+   "asks": [
+    "Fixed version strategy without renaming module files",
+    "Dependency for version-agnostic Webjars URLs"
+   ],
+   "standalone_question": "For dynamically loaded modules whose fixed resource version is r37, can the fixed strategy use that version without renaming files, and what dependency enables version-agnostic Webjars URLs?",
+   "answer": "Yes. Set spring.web.resources.chain.strategy.fixed.version to r37 as part of an enabled fixed strategy; the strategy adds a version string to the URL without changing the filename. Add org.webjars:webjars-locator-lite for version-agnostic Webjars URLs.",
+   "key_facts": [
+    "The project's fixed resource version is r37.",
+    "A fixed strategy adds a version string to the URL without changing the filename.",
+    "Version-agnostic Webjars URLs require org.webjars:webjars-locator-lite."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "r37",
+    "spring.web.resources.chain.strategy.fixed.version",
+    "org.webjars:webjars-locator-lite"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "our fixed resource version is r37.",
+     "user_turn": 2,
+     "fact_idx": 0
+    },
+    {
+     "quote": "A \"fixed\" strategy adds a static version string in the URL without changing the file name, as shown in the following example:",
+     "page": "web/static-content.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "To use version agnostic URLs for Webjars, add the `org.webjars:webjars-locator-lite` dependency.",
+     "page": "web/static-content.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For HTTP JSON responses, which Jackson generation is preferred by default, and which converter-builder method replaces just the default JSON converter rather than adding a converter ahead of the defaults?",
+   "asks": [
+    "Default Jackson generation",
+    "Builder method for replacing the JSON converter"
+   ],
+   "standalone_question": "For Spring Boot HTTP JSON responses, which Jackson generation is preferred by default, and which converter-builder method replaces just the default JSON converter rather than adding a converter ahead of the defaults?",
+   "answer": "Jackson 3 is preferred and is the default. Use withJsonConverter to replace the default JSON converter; addCustomConverter instead adds a converter before the defaults.",
+   "key_facts": [
+    "Jackson 3 is the preferred and default JSON library.",
+    "withJsonConverter replaces the default JSON converter, whereas addCustomConverter inserts a converter before defaults."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "Jackson 3",
+    "withJsonConverter",
+    "addCustomConverter"
+   ],
+   "evidence_pages": [
+    "configuration/json.md",
+    "web/message-converters.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Jackson 3 is the preferred and default library.",
+     "page": "configuration/json.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "\t\t\tbuilder.withJsonConverter(new JacksonJsonHttpMessageConverter(this.jsonMapper));",
+     "page": "web/message-converters.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "\t\treturn (clientBuilder) -> clientBuilder.addCustomConverter(new AdditionalHttpMessageConverter())",
+     "page": "web/message-converters.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Change our browser asset mapping from /console-assets/** to /browser-kit/**. What property assignment should replace the old one, and if I also customize static-locations, does that extend or replace the default directory list?",
+   "asks": [
+    "Updated browser asset mapping assignment",
+    "Whether static-locations extends or replaces defaults"
+   ],
+   "standalone_question": "Change the application's browser asset mapping from /console-assets/** to /browser-kit/**. What property assignment should replace the old one, and if static-locations is also customized, does that extend or replace the default directory list?",
+   "answer": "Use spring.mvc.static-path-pattern=/browser-kit/**. spring.web.resources.static-locations replaces the default directory list; the root servlet context path, \"/\", is still automatically added.",
+   "key_facts": [
+    "The updated browser asset mapping is /browser-kit/**.",
+    "spring.web.resources.static-locations replaces the defaults, and the root servlet context path is automatically added.",
+    "spring.mvc.static-path-pattern configures the static-resource URL mapping."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "spring.mvc.static-path-pattern",
+    "/browser-kit/**",
+    "spring.web.resources.static-locations",
+    "/"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Change our browser asset mapping from /console-assets/** to /browser-kit/**.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "You can also customize the static resource locations by using the `spring.web.resources.static-locations` property (replacing the default values with a list of directory locations).",
+     "page": "web/static-content.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "The root servlet context path, `\"/\"`, is automatically added as a location as well.",
+     "page": "web/static-content.md",
+     "fact_idx": 1
+    },
+    {
+     "page": "web/static-content.md",
+     "quote": "By default, resources are mapped on `/**`, but you can tune that with the `spring.mvc.static-path-pattern` property.",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "browser asset mapping",
+     "from": "/console-assets/**",
+     "to": "/browser-kit/**"
+    }
+   ],
+   "affects": [
+    13
+   ],
+   "source_turn": null,
+   "recall_distance": 3
+  },
+  {
+   "turn": 5,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For browser API requests, our version header is X-Release-Lane and our fallback version is 6.4.2. How do I configure that header-based selection with properties, and which path does the global CORS registration example cover?",
+   "asks": [
+    "Properties for the chosen version header and fallback",
+    "Path covered by the global CORS example"
+   ],
+   "standalone_question": "For browser API requests whose version header is X-Release-Lane and fallback version is 6.4.2, how is header-based version selection configured with properties, and which path does the global CORS registration example cover?",
+   "answer": "Set spring.mvc.apiversion.use.header=X-Release-Lane and spring.mvc.apiversion.default=6.4.2. The global CORS example registers /api/** through WebMvcConfigurer.addCorsMappings.",
+   "key_facts": [
+    "Use X-Release-Lane as the version header and 6.4.2 as the fallback version.",
+    "The header and fallback properties are spring.mvc.apiversion.use.header and spring.mvc.apiversion.default.",
+    "The global CORS example registers /api/** in addCorsMappings."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "X-Release-Lane",
+    "6.4.2",
+    "spring.mvc.apiversion.use.header",
+    "spring.mvc.apiversion.default",
+    "/api/**",
+    "addCorsMappings"
+   ],
+   "evidence_pages": [
+    "web/api-versioning.md",
+    "web/cors.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "our version header is X-Release-Lane and our fallback version is 6.4.2.",
+     "user_turn": 5,
+     "fact_idx": 0
+    },
+    {
+     "quote": "    apiversion:\n      default: 1.0.0\n      use:\n        header: X-Version",
+     "page": "web/api-versioning.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "\t\t\tpublic void addCorsMappings(CorsRegistry registry) {",
+     "page": "web/cors.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "\t\t\t\tregistry.addMapping(\"/api/**\");",
+     "page": "web/cors.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 6,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "If header and query-parameter version selection are both needed, where should I declare their order? Also, does using method-level @CrossOrigin require special Boot configuration?",
+   "asks": [
+    "Ordering multiple version-selection strategies",
+    "Configuration needed for method-level CORS"
+   ],
+   "standalone_question": "If a Spring Boot MVC application needs both header and query-parameter API version selection, where should their order be declared, and does method-level @CrossOrigin require special Boot configuration?",
+   "answer": "Declare the order programmatically by overriding configureApiVersioning on a WebMvcConfigurer. Method-level @CrossOrigin does not require specific configuration.",
+   "key_facts": [
+    "When multiple version strategies are needed, declare their order programmatically in configureApiVersioning.",
+    "Method-level @CrossOrigin needs no specific configuration."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "configureApiVersioning",
+    "WebMvcConfigurer",
+    "@CrossOrigin"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "If your setup requires multiple strategies, such as header and query parameter, consider declaring the order programmatically by overriding the `configureApiVersioning` method.",
+     "page": "web/api-versioning.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "To configure Spring MVC, you can either use a `WebMvcConfigurer` bean and override the `configureApiVersioning(…​)` method, or you can use properties.",
+     "page": "web/api-versioning.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Using [controller method CORS configuration]",
+     "page": "web/cors.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": " with `@CrossOrigin` annotations in your Spring Boot application does not require any specific configuration.",
+     "page": "web/cors.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "Now I need branded browser error screens. What exact resource path is shown for a static not-found screen, and what template path is shown for the whole server-error series?",
+   "asks": [
+    "Example static not-found error page path",
+    "Example template path for the server-error series"
+   ],
+   "standalone_question": "In a Spring Boot application needing branded browser error screens, what exact resource path is shown for a static not-found screen, and what template path is shown for the whole server-error series?",
+   "answer": "The static example is src/main/resources/public/error/404.html. The server-error-series template example is src/main/resources/templates/error/5xx.ftlh, using FreeMarker.",
+   "key_facts": [
+    "The static 404 example is src/main/resources/public/error/404.html.",
+    "The FreeMarker example for all 5xx errors is src/main/resources/templates/error/5xx.ftlh."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "range"
+     ]
+    }
+   ],
+   "key_entities": [
+    "public",
+    "404.html",
+    "templates",
+    "5xx.ftlh",
+    "FreeMarker"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "For example, to map `404` to a static HTML file, your directory structure would be as follows:",
+     "page": "web/error-handling.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "         +- public/\n             +- error/\n             |   +- 404.html",
+     "page": "web/error-handling.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "To map all `5xx` errors by using a FreeMarker template, your directory structure would be as follows:",
+     "page": "web/error-handling.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "         +- templates/\n             +- error/\n             |   +- 5xx.ftlh",
+     "page": "web/error-handling.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 6
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Why won't GET /projects/spring-boot.json hit a mapping for /projects/spring-boot by default, and what YAML enables the alternate query parameter name from the example?",
+   "asks": [
+    "Default suffix-matching behavior",
+    "Example alternate query-parameter configuration"
+   ],
+   "standalone_question": "Why won't GET /projects/spring-boot.json hit a Spring MVC mapping for /projects/spring-boot by default, and what YAML enables the alternate query parameter name from the example?",
+   "answer": "Boot disables suffix pattern matching by default, so the .json-suffixed request does not match that controller mapping.\n\nspring:\n  mvc:\n    contentnegotiation:\n      favor-parameter: true\n      parameter-name: \"myparam\"",
+   "key_facts": [
+    "Suffix pattern matching is disabled by default, so /projects/spring-boot.json does not match /projects/spring-boot.",
+    "The alternate parameter example enables favor-parameter and sets parameter-name to myparam."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/projects/spring-boot.json",
+    "/projects/spring-boot",
+    "favor-parameter",
+    "parameter-name",
+    "myparam"
+   ],
+   "evidence_pages": [
+    "web/content-negotiation.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Spring Boot chooses to disable suffix pattern matching by default",
+     "page": "web/content-negotiation.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "requests like `\"GET /projects/spring-boot.json\"` will not be matched to `@GetMapping(\"/projects/spring-boot\")` mappings.",
+     "page": "web/content-negotiation.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "      favor-parameter: true\n      parameter-name: \"myparam\"",
+     "page": "web/content-negotiation.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What fixed resource version did we choose for dynamically loaded modules, and does that strategy change the actual filenames?",
+   "asks": [
+    "Previously chosen fixed resource version",
+    "Whether the strategy changes filenames"
+   ],
+   "standalone_question": "What fixed resource version did the project choose for dynamically loaded modules, and does the fixed resource strategy change the actual filenames?",
+   "answer": "The fixed resource version is r37. The fixed strategy adds the version to the URL without changing the filename.",
+   "key_facts": [
+    "The chosen fixed resource version is r37.",
+    "The fixed strategy does not change the filename."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "r37"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    2
+   ],
+   "evidence": [
+    {
+     "quote": "our fixed resource version is r37.",
+     "user_turn": 2,
+     "fact_idx": 0
+    },
+    {
+     "quote": "A \"fixed\" strategy adds a static version string in the URL without changing the file name, as shown in the following example:",
+     "page": "web/static-content.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 7
+  },
+  {
+   "turn": 10,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm writing a controller slice test. In the mocked vehicle example, what collaborator call is stubbed and what text is expected, and are ordinary components and configuration-properties beans scanned automatically?",
+   "asks": [
+    "Vehicle example stub and expected response",
+    "Slice scanning of ordinary components and configuration-properties beans"
+   ],
+   "standalone_question": "In a Spring Boot controller slice test, what collaborator call is stubbed and what text is expected in the mocked vehicle example, and are ordinary components and configuration-properties beans scanned automatically?",
+   "answer": "The example stubs userVehicleService.getVehicleDetails(\"sboot\") to return new VehicleDetails(\"Honda\", \"Civic\") and expects \"Honda Civic\". @WebMvcTest does not scan regular @Component or @ConfigurationProperties beans; @EnableConfigurationProperties can include the latter.",
+   "key_facts": [
+    "The example stubs getVehicleDetails(\"sboot\") with Honda/Civic details and expects Honda Civic.",
+    "@WebMvcTest does not scan regular @Component or @ConfigurationProperties beans; @EnableConfigurationProperties can include configuration-properties beans."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "getVehicleDetails",
+    "sboot",
+    "Honda",
+    "Civic",
+    "Honda Civic",
+    "@WebMvcTest",
+    "@Component",
+    "@ConfigurationProperties",
+    "@EnableConfigurationProperties"
+   ],
+   "evidence_pages": [
+    "testing/mvc-tests.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "\t\tgiven(this.userVehicleService.getVehicleDetails(\"sboot\"))\n\t\t\t.willReturn(new VehicleDetails(\"Honda\", \"Civic\"));",
+     "page": "testing/mvc-tests.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "\t\t\t.hasBodyTextEqualTo(\"Honda Civic\");",
+     "page": "testing/mvc-tests.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Regular `@Component` and `@ConfigurationProperties` beans are not scanned when the `@WebMvcTest` annotation is used.",
+     "page": "testing/mvc-tests.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`@EnableConfigurationProperties` can be used to include `@ConfigurationProperties` beans.",
+     "page": "testing/mvc-tests.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Switch our version header from X-Release-Lane to X-Client-Epoch, keeping the fallback unchanged. What are the two property assignments now, and which resolver bean type is available if we later need more control?",
+   "asks": [
+    "Updated version header and unchanged fallback property assignments",
+    "Resolver bean type for greater control"
+   ],
+   "standalone_question": "Switch the project's API version header from X-Release-Lane to X-Client-Epoch while keeping its previously chosen fallback unchanged. What are the two property assignments now, and which resolver bean type is available for more control?",
+   "answer": "Set spring.mvc.apiversion.use.header=X-Client-Epoch and spring.mvc.apiversion.default=6.4.2. For more control over resolution, define an ApiVersionResolver bean.",
+   "key_facts": [
+    "spring.mvc.apiversion.use.header selects the version header.",
+    "Keep the recalled fallback assignment spring.mvc.apiversion.default=6.4.2.",
+    "An ApiVersionResolver bean provides more control over version resolution."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "X-Client-Epoch",
+    "6.4.2",
+    "spring.mvc.apiversion.use.header",
+    "spring.mvc.apiversion.default",
+    "ApiVersionResolver"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "our version header is X-Release-Lane and our fallback version is 6.4.2.",
+     "user_turn": 5,
+     "fact_idx": 1
+    },
+    {
+     "quote": "For more complete control, you can also define `ApiVersionResolver`, `ApiVersionParser` and `ApiVersionDeprecationHandler` beans which will be injected into the auto-configured Spring MVC configuration.",
+     "page": "web/api-versioning.md",
+     "fact_idx": 2
+    },
+    {
+     "page": "web/api-versioning.md",
+     "fact_idx": 0,
+     "quote": "spring:\n  mvc:\n    apiversion:\n      default: 1.0.0\n      use:\n        header: X-Version"
+    },
+    {
+     "page": "web/api-versioning.md",
+     "fact_idx": 1,
+     "quote": "spring:\n  mvc:\n    apiversion:\n      default: 1.0.0\n      use:\n        header: X-Version"
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "API version header",
+     "from": "X-Release-Lane",
+     "to": "X-Client-Epoch"
+    }
+   ],
+   "affects": [
+    13,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 6
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "After adding security, what default username should I expect and what logging category and level must remain enabled to see its generated password? If I provide my own SecurityFilterChain, does that also disable the default user service?",
+   "asks": [
+    "Default username and generated-password logging requirements",
+    "Effect of a custom filter chain on the default user service"
+   ],
+   "standalone_question": "After adding Spring Security to a Spring Boot web application, what default username and logging category and level apply to its generated password, and does providing a SecurityFilterChain also disable the default user service?",
+   "answer": "The default username is user. Keep org.springframework.boot.security.autoconfigure enabled at WARN to see the generated password. A SecurityFilterChain replaces the default web security configuration but does not disable UserDetailsService auto-configuration.",
+   "key_facts": [
+    "The default username is user, and generated-password logging requires org.springframework.boot.security.autoconfigure at WARN.",
+    "Providing a SecurityFilterChain does not disable UserDetailsService configuration."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "user",
+    "org.springframework.boot.security.autoconfigure",
+    "WARN",
+    "SecurityFilterChain",
+    "UserDetailsService"
+   ],
+   "evidence_pages": [
+    "security/web-security.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "The user name is `user`, and the password is random and is printed at WARN level when the application starts, as shown in the following example:",
+     "page": "security/web-security.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "If you fine-tune your logging configuration, ensure that the `org.springframework.boot.security.autoconfigure` category is set to log `WARN`\\-level messages.",
+     "page": "security/web-security.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "(doing so does not disable the `UserDetailsService` configuration).",
+     "page": "security/web-security.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "add a bean of type `SecurityFilterChain`",
+     "page": "security/web-security.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the current implementation, which browser asset mapping are we using, which version header and fallback are we using, and which MVC configurer method registers request-value converters without opting out of Boot's MVC behavior?",
+   "asks": [
+    "Current browser asset mapping",
+    "Current API version header and fallback",
+    "Converter registration method that retains Boot MVC behavior"
+   ],
+   "standalone_question": "For this Spring Boot MVC project's current implementation, which browser asset mapping has the team chosen, which API version header and fallback has it chosen, and which MVC configurer method registers request-value converters without opting out of Boot's MVC behavior?",
+   "answer": "The browser asset mapping is /browser-kit/**. API version selection uses X-Client-Epoch with fallback 6.4.2. Register request-value converters in WebMvcConfigurer.addFormatters without @EnableWebMvc.",
+   "key_facts": [
+    "The current browser asset mapping is /browser-kit/**.",
+    "The current version header is X-Client-Epoch and the fallback is 6.4.2.",
+    "Use WebMvcConfigurer.addFormatters without @EnableWebMvc to retain Boot MVC behavior."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/browser-kit/**",
+    "X-Client-Epoch",
+    "6.4.2",
+    "WebMvcConfigurer",
+    "addFormatters",
+    "@EnableWebMvc"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Change our browser asset mapping from /console-assets/** to /browser-kit/**.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Switch our version header from X-Release-Lane to X-Client-Epoch, keeping the fallback unchanged.",
+     "user_turn": 11,
+     "fact_idx": 1
+    },
+    {
+     "quote": "our version header is X-Release-Lane and our fallback version is 6.4.2.",
+     "user_turn": 5,
+     "fact_idx": 1
+    },
+    {
+     "quote": "If you want to customize the `ConversionService` used by Spring MVC, you can provide a `WebMvcConfigurer` bean with an `addFormatters` method.",
+     "page": "web/conversion-service.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "It replaces the need for `@EnableWebMvc` and the two cannot be used together.",
+     "page": "web/mvc-auto-configuration.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "I need to add Jackson annotations to a third-party type without editing it. Which annotation makes the mixin discoverable automatically, and which module registers it with the auto-configured mapper?",
+   "asks": [
+    "Automatically discovered mixin annotation",
+    "Module responsible for mixin registration"
+   ],
+   "standalone_question": "To add Jackson annotations to a third-party type without editing it in a Spring Boot application, which annotation makes a mixin discoverable automatically, and which module registers it with the auto-configured mapper?",
+   "answer": "Annotate the mixin with @JacksonMixin in the application's packages. JacksonMixinModule registers it with the auto-configured JsonMapper.",
+   "key_facts": [
+    "Spring Boot scans the application's packages for @JacksonMixin classes.",
+    "JacksonMixinModule registers the discovered mixins with the auto-configured JsonMapper."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "@JacksonMixin",
+    "JacksonMixinModule",
+    "JsonMapper"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Spring Boot’s Jackson auto-configuration will scan your application’s packages for classes annotated with `@JacksonMixin` and register them with the auto-configured `JsonMapper`.",
+     "page": "configuration/json.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The registration is performed by Spring Boot’s `JacksonMixinModule`.",
+     "page": "configuration/json.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 3,
+   "recall_distance": 11
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm comparing the annotated and functional routing examples before choosing a style. What is the annotated controller's class-level path, and what shared Accept predicate constrains the functional routes?",
+   "asks": [
+    "Annotated example class-level path",
+    "Functional example shared Accept predicate"
+   ],
+   "standalone_question": "When comparing Spring Boot's annotated and functional MVC routing examples, what is the annotated controller's class-level path, and what shared Accept predicate constrains the functional routes?",
+   "answer": "The annotated controller uses @RequestMapping(\"/users\"). The functional example defines ACCEPT_JSON as accept(MediaType.APPLICATION_JSON) and applies it to its routes.",
+   "key_facts": [
+    "The annotated example has the class-level path /users.",
+    "The functional example uses ACCEPT_JSON = accept(MediaType.APPLICATION_JSON)."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/users",
+    "@RequestMapping",
+    "ACCEPT_JSON",
+    "MediaType.APPLICATION_JSON"
+   ],
+   "evidence_pages": [
+    "web/controllers-and-routing.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "@RequestMapping(\"/users\")",
+     "page": "web/controllers-and-routing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "\tprivate static final RequestPredicate ACCEPT_JSON = accept(MediaType.APPLICATION_JSON);",
+     "page": "web/controllers-and-routing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "\t\t\t\t.GET(\"/{user}\", ACCEPT_JSON, userHandler::getUser)",
+     "page": "web/controllers-and-routing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For the packaging we chose, is src/main/webapp a supported place for browser files, and is the container's default servlet enabled automatically in a stand-alone application?",
+   "asks": [
+    "Suitability of src/main/webapp for the chosen packaging",
+    "Default servlet's automatic enablement"
+   ],
+   "standalone_question": "For the application's previously chosen packaging, is src/main/webapp a supported place for browser files, and is the container's default servlet enabled automatically in a stand-alone application?",
+   "answer": "No. This application is packaged as a jar, and src/main/webapp works only with war packaging and is silently ignored by most build tools when producing a jar. The default servlet is not enabled in a stand-alone application; server.servlet.register-default-servlet can enable it.",
+   "key_facts": [
+    "src/main/webapp is unsuitable for jar packaging and works only with war packaging.",
+    "The default servlet is not enabled in a stand-alone application; server.servlet.register-default-servlet enables it.",
+    "The application is packaged as an executable jar."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "src/main/webapp",
+    "jar",
+    "war",
+    "server.servlet.register-default-servlet"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "This application will be an executable jar.",
+     "user_turn": 1,
+     "fact_idx": 2
+    },
+    {
+     "quote": "Do not use the `src/main/webapp` directory if your application is packaged as a jar.",
+     "page": "web/static-content.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Although this directory is a common standard, it works **only** with war packaging, and it is silently ignored by most build tools if you generate a jar.",
+     "page": "web/static-content.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "In a stand-alone web application, the default servlet from the container is not enabled.",
+     "page": "web/static-content.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "It can be enabled using the `server.servlet.register-default-servlet` property.",
+     "page": "web/static-content.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which version header and fallback are current now, and where should we explicitly order selection if we add a query-parameter strategy too?",
+   "asks": [
+    "Current version header and fallback",
+    "Place to order multiple version strategies"
+   ],
+   "standalone_question": "Which API version header and fallback are currently chosen for the project, and where should selection order be explicitly declared if a query-parameter strategy is added too?",
+   "answer": "Use X-Client-Epoch with fallback 6.4.2. If header and query-parameter strategies are combined, declare their order programmatically in WebMvcConfigurer.configureApiVersioning.",
+   "key_facts": [
+    "The current header is X-Client-Epoch and the fallback remains 6.4.2.",
+    "Order multiple strategies programmatically by overriding configureApiVersioning."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "X-Client-Epoch",
+    "6.4.2",
+    "WebMvcConfigurer",
+    "configureApiVersioning"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Switch our version header from X-Release-Lane to X-Client-Epoch, keeping the fallback unchanged.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "our version header is X-Release-Lane and our fallback version is 6.4.2.",
+     "user_turn": 5,
+     "fact_idx": 0
+    },
+    {
+     "quote": "If your setup requires multiple strategies, such as header and query parameter, consider declaring the order programmatically by overriding the `configureApiVersioning` method.",
+     "page": "web/api-versioning.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 6
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "Before the browser smoke test, what fixed module resource version are we using, which two template engines get the resource-URL rewriting filter automatically, and is the default error endpoint also secured when security is on the classpath?",
+   "asks": [
+    "Chosen fixed module resource version",
+    "Template engines with automatic resource-URL rewriting filter",
+    "Default error endpoint security"
+   ],
+   "standalone_question": "Before a browser smoke test of this Spring Boot application, what fixed module resource version has the project chosen, which two template engines get the resource-URL rewriting filter automatically, and is the default error endpoint also secured when security is on the classpath?",
+   "answer": "The fixed module resource version is r37. ResourceUrlEncodingFilter is auto-configured for Thymeleaf and FreeMarker. Yes: default security also secures /error.",
+   "key_facts": [
+    "The chosen fixed module resource version is r37.",
+    "ResourceUrlEncodingFilter is auto-configured for Thymeleaf and FreeMarker.",
+    "When Spring Security is on the classpath, default security includes /error."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "r37",
+    "ResourceUrlEncodingFilter",
+    "Thymeleaf",
+    "FreeMarker",
+    "/error"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    2,
+    12
+   ],
+   "evidence": [
+    {
+     "quote": "our fixed resource version is r37.",
+     "user_turn": 2,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Links to resources are rewritten in templates at runtime, thanks to a `ResourceUrlEncodingFilter` that is auto-configured for Thymeleaf and FreeMarker.",
+     "page": "web/static-content.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "then web applications are secured by default.",
+     "page": "security/web-security.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "This includes securing Spring Boot’s `/error` endpoint.",
+     "page": "security/web-security.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16
+  }
+ ]
+}

@@ -142,7 +142,8 @@ def check_scenario(s: dict, answer, judge, run_id: str, out_rows: list, prompt, 
                 "correct": main == 1.0, "accuracy_main": main, "accuracy": acc, "response": r["response"],
                 "fact_results": r["fact_results"], "judge_skipped": r["judge_skipped"],
                 **({"unknown": r["unknown"], "knowledge_prompt": ["closed_book", domain]} if kind == "knowledge" else {"not_found": r["not_found"],
-                                                                         "answer_prompt": [f"mt_answer_{prompt.version}", prompt.sha256]}),
+                                                                         "answer_prompt": [f"mt_answer_{prompt.version}", prompt.sha256],
+                                                                         **({"answer_prompt_domain": prompt.domain, "answer_prompt_base_sha256": prompt.base_sha256} if prompt.domain is not None else {})}),
                 "empty": r["empty"], "model": r["model"], "settings": answer.sampling_info(), "judge": judge.model,
                 "judge_prompt": [r.get("judge_prompt_version") or JUDGE_VERSION, r.get("judge_prompt_hash")],
                 "run_id": run_id}
@@ -170,6 +171,7 @@ def main(argv=None):
     ap.add_argument("--missing-only", action="store_true", help="결과가 없는 턴만 검사")
     ap.add_argument("--workers", type=int, default=1, help="시나리오 단위 동시 실행 수 (시나리오마다 LLM 객체를 따로 만든다)")
     ap.add_argument("--kinds", nargs="+", choices=KINDS, default=list(KINDS), help="검사할 종류 (기본 둘 다)")
+    ap.add_argument("--answer-domain", help="Optional technology-name adapter for the grounded answer prompt")
     ap.add_argument("--domain", help='knowledge 지시문 앞에 "The question is about <domain>." 를 붙인다 (예: DuckDB, FastAPI)')
     ap.add_argument("--answer-prompt", default=ANSWER_PROMPT_VERSION,
                     help="grounded 답변 지시문 src/prompts/mt_answer_<버전>.md (DuckDB 는 v2_duckdb, 실험과 같은 버전을 쓴다)")
@@ -177,7 +179,7 @@ def main(argv=None):
     from concurrent.futures import ThreadPoolExecutor
 
     from multiturn.prompt import load_mt_prompt
-    prompt = load_mt_prompt(a.answer_prompt)
+    prompt = load_mt_prompt(a.answer_prompt, domain=a.answer_domain)
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = CFG.results_dir / "closed_book_v2" / run_id
     out_dir.mkdir(parents=True, exist_ok=True)

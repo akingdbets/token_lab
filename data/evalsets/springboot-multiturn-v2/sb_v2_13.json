@@ -1,0 +1,1134 @@
+{
+  "schema_version": 2,
+  "scenario_id": "sb_v2_13",
+  "title": "Keeping Test Databases Alive",
+  "topic": "Container-backed database test lifecycles",
+  "status": "draft",
+  "bundle": [
+    "testing/testcontainers.md",
+    "testing/jpa-tests.md",
+    "data/datasources.md",
+    "data/r2dbc.md",
+    "testing/test-foundations.md",
+    "testing/detecting-configuration.md",
+    "configuration/properties-validation.md",
+    "configuration/profiles.md",
+    "using/auto-configuration.md"
+  ],
+  "generation": {
+    "model": "gpt-6.1-sol",
+    "served_model": null,
+    "execution_model": "gpt-6.1-sol",
+    "backend": "codex_cli_chatgpt",
+    "auth": {
+      "type": "chatgpt",
+      "plan_type": "plus",
+      "workspace_named": false
+    },
+    "prompt": [
+      "mt_scenario_gen_springboot_v3",
+      "8211376b6d89"
+    ],
+    "prompt_sha256": "8211376b6d893af41ff412ad16864e3fbac62c74235204c092196231a46e69d9",
+    "settings": {
+      "reasoning_effort": "low",
+      "seed": null,
+      "temperature": null,
+      "max_tokens": null
+    },
+    "api_usage": null,
+    "api_cost_usd": null,
+    "run_id": "20261128-221749_sb_v2_13",
+    "attempts": 2,
+    "created_at": "2026-11-28T13:22:45.064137+00:00"
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "Our ledger integration tests will use a container bean in TideDatabaseConfig, initially running postgres:18.2. When does Spring start and stop container beans relative to application beans?",
+      "asks": [
+        "Container lifecycle ordering"
+      ],
+      "standalone_question": "For ledger integration tests using a container bean in TideDatabaseConfig running postgres:18.2, when does Spring start and stop container beans relative to application beans?",
+      "answer": "In TideDatabaseConfig, use postgres:18.2 initially. Spring starts container beans before all other beans and stops them after all other beans have been destroyed.",
+      "key_facts": [
+        "The initial configuration is TideDatabaseConfig with image postgres:18.2.",
+        "Container beans start before all other beans and stop after their destruction."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "TideDatabaseConfig",
+        "postgres:18.2"
+      ],
+      "evidence_pages": [
+        "testing/testcontainers.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "Our ledger integration tests will use a container bean in TideDatabaseConfig, initially running postgres:18.2.",
+          "user_turn": 0,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Container beans are created and started before all other beans.",
+          "page": "testing/testcontainers.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "Container beans are stopped after the destruction of all other beans.",
+          "page": "testing/testcontainers.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 1,
+      "turn_type": "new",
+      "type": "code",
+      "question": "For repository-only tests against the real database, which annotation setting explicitly prevents database replacement?",
+      "asks": [
+        "Prevent real database replacement"
+      ],
+      "standalone_question": "For repository-only tests against a real database, which annotation setting explicitly prevents database replacement?",
+      "answer": "@DataJpaTest\n@AutoConfigureTestDatabase(replace = Replace.NONE)",
+      "key_facts": [
+        "Use @AutoConfigureTestDatabase(replace = Replace.NONE) with @DataJpaTest for the real database."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "@DataJpaTest",
+        "@AutoConfigureTestDatabase(replace = Replace.NONE)"
+      ],
+      "evidence_pages": [
+        "testing/jpa-tests.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "@AutoConfigureTestDatabase(replace = Replace.NONE)",
+          "page": "testing/jpa-tests.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 2,
+      "turn_type": "followup",
+      "type": "multi",
+      "question": "We'll call our test environment profile ledger-docker. In this repository slice, are regular component and configuration-properties beans scanned automatically?",
+      "asks": [
+        "Repository slice bean scanning"
+      ],
+      "standalone_question": "With a repository slice using @DataJpaTest and a test environment profile called ledger-docker, are regular component and configuration-properties beans scanned automatically?",
+      "answer": "The chosen profile is ledger-docker. Neither regular @Component nor @ConfigurationProperties beans are scanned; use @EnableConfigurationProperties to include configuration-properties beans.",
+      "key_facts": [
+        "The test environment profile is ledger-docker.",
+        "The slice does not scan regular @Component or @ConfigurationProperties beans; @EnableConfigurationProperties can include the latter."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation"
+          ]
+        }
+      ],
+      "key_entities": [
+        "ledger-docker",
+        "@Component",
+        "@ConfigurationProperties",
+        "@EnableConfigurationProperties"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1
+      ],
+      "evidence": [
+        {
+          "quote": "We'll call our test environment profile ledger-docker.",
+          "user_turn": 2,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Regular `@Component` and `@ConfigurationProperties` beans are not scanned when the `@DataJpaTest` annotation is used.",
+          "page": "testing/jpa-tests.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "`@EnableConfigurationProperties` can be used to include `@ConfigurationProperties` beans.",
+          "page": "testing/jpa-tests.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 3,
+      "turn_type": "new",
+      "type": "fact",
+      "question": "If I nest extra container wiring inside a test, which configuration annotation adds it without replacing the application's primary configuration?",
+      "asks": [
+        "Additive nested test configuration"
+      ],
+      "standalone_question": "If extra container wiring is nested inside a test, which annotation adds it without replacing the application's primary configuration?",
+      "answer": "Use nested @TestConfiguration, which supplements the primary configuration rather than replacing it.",
+      "key_facts": [
+        "Nested @TestConfiguration supplements the application's primary configuration."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "@TestConfiguration"
+      ],
+      "evidence_pages": [
+        "testing/detecting-configuration.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "If you want to customize the primary configuration, you can use a nested `@TestConfiguration` class.",
+          "page": "testing/detecting-configuration.md",
+          "fact_idx": 0
+        },
+        {
+          "page": "testing/detecting-configuration.md",
+          "quote": "If you want to customize the primary configuration, you can use a nested `@TestConfiguration` class. Unlike a nested `@Configuration` class, which would be used instead of your application’s primary configuration, a nested `@TestConfiguration` class is used in addition to your application’s primary configuration.",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 4,
+      "turn_type": "update",
+      "type": "multi",
+      "question": "Switch the database image from postgres:18.2 to postgres:18.3. With our bean-managed approach, is it started once per test method or once per application context?",
+      "asks": [
+        "Updated image and startup scope"
+      ],
+      "standalone_question": "After switching the database image from postgres:18.2 to postgres:18.3, are Spring-managed container beans started once per test method or once per application context?",
+      "answer": "Use postgres:18.3. Container beans are created and started once per application context, not once per test method.",
+      "key_facts": [
+        "The database image is now postgres:18.3.",
+        "Container beans are created and started once per application context."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "postgres:18.3"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0
+      ],
+      "evidence": [
+        {
+          "quote": "Switch the database image from postgres:18.2 to postgres:18.3.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Container beans are created and started once per application context managed by Spring’s TestContext Framework.",
+          "page": "testing/testcontainers.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "Database container image",
+          "from": "postgres:18.2",
+          "to": "postgres:18.3"
+        }
+      ],
+      "affects": [
+        13,
+        16,
+        18
+      ],
+      "source_turn": null,
+      "recall_distance": 4
+    },
+    {
+      "turn": 5,
+      "turn_type": "new",
+      "type": "fact",
+      "question": "For a separate embedded JDBC smoke-test variant, which property makes each application context get a separate database?",
+      "asks": [
+        "Embedded JDBC per-context database"
+      ],
+      "standalone_question": "Which property makes each application context get a separate embedded JDBC database in tests?",
+      "answer": "Set spring.datasource.generate-unique-name=true.",
+      "key_facts": [
+        "Set spring.datasource.generate-unique-name to true for separate embedded JDBC databases per context."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "confusable",
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "spring.datasource.generate-unique-name",
+        "true"
+      ],
+      "evidence_pages": [
+        "data/datasources.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "If you want to make sure that each context has a separate embedded database, you should set `spring.datasource.generate-unique-name` to `true`.",
+          "page": "data/datasources.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 6,
+      "turn_type": "followup",
+      "type": "fact",
+      "question": "If that smoke-test variant explicitly supplies an H2 URL, which URL option prevents H2 from automatically shutting itself down?",
+      "asks": [
+        "H2 automatic shutdown option"
+      ],
+      "standalone_question": "When an embedded JDBC smoke test explicitly supplies an H2 URL, which URL option prevents H2 from automatically shutting itself down?",
+      "answer": "Use DB_CLOSE_ON_EXIT=FALSE.",
+      "key_facts": [
+        "For an explicit H2 URL, use DB_CLOSE_ON_EXIT=FALSE to disable automatic shutdown."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "DB_CLOSE_ON_EXIT=FALSE"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        5
+      ],
+      "evidence": [
+        {
+          "quote": "If you use H2, you should use `DB_CLOSE_ON_EXIT=FALSE` to do so.",
+          "page": "data/datasources.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 1
+    },
+    {
+      "turn": 7,
+      "turn_type": "same_doc_new_topic",
+      "type": "code",
+      "question": "For a small Neo4j probe using dynamic properties instead of service connections, what registration line supplies its connection URI?",
+      "asks": [
+        "Dynamic Neo4j URI registration"
+      ],
+      "standalone_question": "For a Neo4j probe using dynamic properties instead of service connections, what registration line supplies its connection URI?",
+      "answer": "registry.add(\"spring.neo4j.uri\", neo4j::getBoltUrl);",
+      "key_facts": [
+        "Register spring.neo4j.uri using neo4j::getBoltUrl."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "spring.neo4j.uri",
+        "neo4j::getBoltUrl"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0
+      ],
+      "evidence": [
+        {
+          "quote": "\t\tregistry.add(\"spring.neo4j.uri\", neo4j::getBoltUrl);",
+          "page": "testing/testcontainers.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 0,
+      "recall_distance": 7
+    },
+    {
+      "turn": 8,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For a reactive database test variant, what happens to JDBC auto-configuration when a ConnectionFactory exists, and what values do the PostgreSQL customizer examples give lock_timeout and statement_timeout?",
+      "asks": [
+        "JDBC backoff with a reactive factory",
+        "PostgreSQL timeout example values"
+      ],
+      "standalone_question": "For a reactive database test variant, what happens to JDBC auto-configuration when a ConnectionFactory exists, and what values do the PostgreSQL customizer examples give lock_timeout and statement_timeout?",
+      "answer": "Regular JDBC DataSource auto-configuration backs off. The example sets lock_timeout to 30s and statement_timeout to 60s.",
+      "key_facts": [
+        "A ConnectionFactory bean causes regular JDBC DataSource auto-configuration to back off.",
+        "The PostgreSQL customizer example uses lock_timeout=30s and statement_timeout=60s."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example",
+            "confusable"
+          ]
+        }
+      ],
+      "key_entities": [
+        "ConnectionFactory",
+        "DataSource",
+        "lock_timeout",
+        "30s",
+        "statement_timeout",
+        "60s"
+      ],
+      "evidence_pages": [
+        "data/r2dbc.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "When a `ConnectionFactory` bean is available, the regular JDBC `DataSource` auto-configuration backs off.",
+          "page": "data/r2dbc.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "\t\toptions.put(\"lock_timeout\", \"30s\");",
+          "page": "data/r2dbc.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "\t\toptions.put(\"statement_timeout\", \"60s\");",
+          "page": "data/r2dbc.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 9,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "Which profile name did we choose for the repository tests, and how do we explicitly include configuration-properties beans in that slice?",
+      "asks": [
+        "Chosen profile",
+        "Explicit configuration-properties inclusion"
+      ],
+      "standalone_question": "Which profile name did the team choose for repository tests, and how can configuration-properties beans be explicitly included in the repository slice?",
+      "answer": "The profile is ledger-docker. Include configuration-properties beans with @EnableConfigurationProperties.",
+      "key_facts": [
+        "The chosen profile is ledger-docker.",
+        "Use @EnableConfigurationProperties to include configuration-properties beans in the slice."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "ledger-docker",
+        "@EnableConfigurationProperties"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        2
+      ],
+      "evidence": [
+        {
+          "quote": "We'll call our test environment profile ledger-docker.",
+          "user_turn": 2,
+          "fact_idx": 0
+        },
+        {
+          "quote": "`@EnableConfigurationProperties` can be used to include `@ConfigurationProperties` beans.",
+          "page": "testing/jpa-tests.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 7
+    },
+    {
+      "turn": 10,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For validated test settings, which annotation enables nested validation, and what nested username constraint does the example use?",
+      "asks": [
+        "Nested validation annotation",
+        "Example username constraint"
+      ],
+      "standalone_question": "For validated configuration properties used as test settings, which annotation enables nested validation, and what nested username constraint does the example use?",
+      "answer": "Put @Valid on the nested field. The example constrains the nested username with @NotEmpty.",
+      "key_facts": [
+        "The associated nested field must have @Valid for cascading validation.",
+        "The nested username example uses @NotEmpty."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "@Valid",
+        "@NotEmpty"
+      ],
+      "evidence_pages": [
+        "configuration/properties-validation.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "To cascade validation to nested properties the associated field must be annotated with `@Valid`.",
+          "page": "configuration/properties-validation.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "\t\t@NotEmpty\n\t\tprivate String username;",
+          "page": "configuration/properties-validation.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 11,
+      "turn_type": "update",
+      "type": "multi",
+      "question": "Rename our test environment profile from ledger-docker to ledger-vessel. If its settings include a nested security object, does the field still need the cascading-validation annotation we just discussed?",
+      "asks": [
+        "Renamed profile and nested validation requirement"
+      ],
+      "standalone_question": "After renaming the test environment profile from ledger-docker to ledger-vessel, does a nested security field in validated configuration properties still need the cascading-validation annotation?",
+      "answer": "The profile is now ledger-vessel. Yes: the nested field still needs @Valid to cascade validation.",
+      "key_facts": [
+        "The test environment profile is now ledger-vessel.",
+        "The nested field still needs @Valid for cascading validation."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": [
+            "setup"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "ledger-vessel",
+        "@Valid"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        2,
+        10
+      ],
+      "evidence": [
+        {
+          "quote": "Rename our test environment profile from ledger-docker to ledger-vessel.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "To cascade validation to nested properties the associated field must be annotated with `@Valid`.",
+          "page": "configuration/properties-validation.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "We'll call our test environment profile ledger-docker.",
+          "user_turn": 2,
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": [
+        {
+          "what": "Test environment profile",
+          "from": "ledger-docker",
+          "to": "ledger-vessel"
+        }
+      ],
+      "affects": [
+        13,
+        17,
+        18
+      ],
+      "source_turn": null,
+      "recall_distance": 9,
+      "review": {
+        "note": "AI crosscheck correction; human verdict pending. See docs/experiments/springboot_multiturn_v2/crosscheck_fixes/issue_resolutions.json."
+      }
+    },
+    {
+      "turn": 12,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "When properties beans are registered through @EnableConfigurationProperties, where must their profile restriction go, and which two member profiles does the production group example activate?",
+      "asks": [
+        "Profile restriction placement",
+        "Example profile group members"
+      ],
+      "standalone_question": "When properties beans are registered through @EnableConfigurationProperties, where must their profile restriction go, and which two member profiles does the production group example activate?",
+      "answer": "Put @Profile on the configuration class carrying @EnableConfigurationProperties. The production group includes proddb and prodmq.",
+      "key_facts": [
+        "For registration through @EnableConfigurationProperties, put @Profile on the configuration class carrying that annotation.",
+        "The production profile group contains proddb and prodmq."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "@Profile",
+        "@EnableConfigurationProperties",
+        "production",
+        "proddb",
+        "prodmq"
+      ],
+      "evidence_pages": [
+        "configuration/profiles.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "the `@Profile` annotation needs to be specified on the `@Configuration` class that has the `@EnableConfigurationProperties` annotation.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "For example, we can create a `production` group that consists of our `proddb` and `prodmq` profiles.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 13,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "For the current container setup, which image and environment profile are we using together, and where must the profile restriction go if settings are enabled explicitly?",
+      "asks": [
+        "Current image and profile pair",
+        "Profile restriction placement for explicitly enabled settings"
+      ],
+      "standalone_question": "For the team's current container setup, which image and environment profile are being used together, and where must the profile restriction go when configuration properties are enabled explicitly?",
+      "answer": "Use postgres:18.3 with ledger-vessel. Put @Profile on the configuration class carrying @EnableConfigurationProperties.",
+      "key_facts": [
+        "The current pair is postgres:18.3 and ledger-vessel.",
+        "Put @Profile on the configuration class carrying @EnableConfigurationProperties."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "postgres:18.3",
+        "ledger-vessel",
+        "@Profile",
+        "@EnableConfigurationProperties"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        4,
+        11,
+        12
+      ],
+      "evidence": [
+        {
+          "quote": "Switch the database image from postgres:18.2 to postgres:18.3.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Rename our test environment profile from ledger-docker to ledger-vessel.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "the `@Profile` annotation needs to be specified on the `@Configuration` class that has the `@EnableConfigurationProperties` annotation.",
+          "page": "configuration/profiles.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 9
+    },
+    {
+      "turn": 14,
+      "turn_type": "same_doc_new_topic",
+      "type": "fact",
+      "question": "For JDBC pool tuning in the test application, what maximum wait and maximum active count does the Tomcat example use?",
+      "asks": [
+        "Example Tomcat pool limits"
+      ],
+      "standalone_question": "What maximum wait and maximum active count does the Tomcat JDBC pool tuning example use?",
+      "answer": "max-wait is 10000 milliseconds and max-active is 50.",
+      "key_facts": [
+        "The Tomcat pool example uses max-wait=10000 and max-active=50."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "max-wait",
+        "10000",
+        "max-active",
+        "50"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        5
+      ],
+      "evidence": [
+        {
+          "quote": "      max-wait: 10000\n      max-active: 50",
+          "page": "data/datasources.md",
+          "fact_idx": 0
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": 5,
+      "recall_distance": 9
+    },
+    {
+      "turn": 15,
+      "turn_type": "new",
+      "type": "multi",
+      "question": "For a full application database test, how can I see why auto-configuration applied, and will a test transaction undo database changes made by server-side HTTP handling on a random port?",
+      "asks": [
+        "Auto-configuration diagnostic switch",
+        "Random-port server transaction rollback"
+      ],
+      "standalone_question": "For a full application database test, how can auto-configuration decisions be inspected, and will a test transaction undo database changes made by server-side HTTP handling on a random port?",
+      "answer": "Use --debug to log the conditions report. No: with RANDOM_PORT, client and server use separate threads and transactions, so server transactions are not rolled back by the test transaction.",
+      "key_facts": [
+        "The --debug switch logs a conditions report.",
+        "With RANDOM_PORT, server-side transactions do not roll back with the test transaction."
+      ],
+      "fact_meta": [
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation",
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "--debug",
+        "RANDOM_PORT"
+      ],
+      "evidence_pages": [
+        "using/auto-configuration.md",
+        "testing/test-foundations.md"
+      ],
+      "depends_on": [],
+      "evidence": [
+        {
+          "quote": "If you need to find out what auto-configuration is currently being applied, and why, start your application with the `--debug` switch.",
+          "page": "using/auto-configuration.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Doing so enables debug logs for a selection of core loggers and logs a conditions report to the console.",
+          "page": "using/auto-configuration.md",
+          "fact_idx": 0
+        },
+        {
+          "quote": "Any transaction initiated on the server does not roll back in this case.",
+          "page": "testing/test-foundations.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 0
+    },
+    {
+      "turn": 16,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "Which configuration class and current image did we settle on, and what startup scope did we establish for its container bean?",
+      "asks": [
+        "Chosen configuration and current image",
+        "Container bean startup scope"
+      ],
+      "standalone_question": "Which configuration class and current database image did the team settle on, and what is the startup scope of its Spring-managed container bean?",
+      "answer": "TideDatabaseConfig uses postgres:18.3. Its container bean starts once per application context.",
+      "key_facts": [
+        "Use TideDatabaseConfig with postgres:18.3.",
+        "The container bean is created and started once per application context."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": []
+        }
+      ],
+      "key_entities": [
+        "TideDatabaseConfig",
+        "postgres:18.3"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        0,
+        4
+      ],
+      "evidence": [
+        {
+          "quote": "Our ledger integration tests will use a container bean in TideDatabaseConfig, initially running postgres:18.2.",
+          "user_turn": 0,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Switch the database image from postgres:18.2 to postgres:18.3.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Container beans are created and started once per application context managed by Spring’s TestContext Framework.",
+          "page": "testing/testcontainers.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 16
+    },
+    {
+      "turn": 17,
+      "turn_type": "recall",
+      "type": "multi",
+      "question": "What is our environment profile called now, and which nested username constraint did we discuss for validated settings?",
+      "asks": [
+        "Current profile",
+        "Nested username constraint"
+      ],
+      "standalone_question": "What is the team's test environment profile called now, and which nested username constraint was discussed for validated configuration properties?",
+      "answer": "The profile is ledger-vessel. The nested username constraint is @NotEmpty.",
+      "key_facts": [
+        "The current profile is ledger-vessel.",
+        "The nested username example uses @NotEmpty."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        }
+      ],
+      "key_entities": [
+        "ledger-vessel",
+        "@NotEmpty"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        10,
+        11
+      ],
+      "evidence": [
+        {
+          "quote": "Rename our test environment profile from ledger-docker to ledger-vessel.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "\t\t@NotEmpty\n\t\tprivate String username;",
+          "page": "configuration/properties-validation.md",
+          "fact_idx": 1
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 7
+    },
+    {
+      "turn": 18,
+      "turn_type": "synthesis",
+      "type": "multi",
+      "question": "For the final database-test configuration, which current image/profile pair applies, which annotation setting prevents repository-test database replacement, and does random-port server work roll back with the test transaction?",
+      "asks": [
+        "Current image and profile pair",
+        "Repository-test database replacement prevention",
+        "Random-port server transaction rollback"
+      ],
+      "standalone_question": "For the team's final database-test configuration, which current image/profile pair applies, which annotation setting prevents repository-test database replacement, and does random-port server work roll back with the test transaction?",
+      "answer": "Use postgres:18.3 with ledger-vessel. Set @AutoConfigureTestDatabase(replace = Replace.NONE) on repository tests. Random-port server transactions do not roll back with the test transaction.",
+      "key_facts": [
+        "The current image/profile pair is postgres:18.3 and ledger-vessel.",
+        "Use @AutoConfigureTestDatabase(replace = Replace.NONE) to prevent repository-test database replacement.",
+        "Random-port server transactions do not roll back with the test transaction."
+      ],
+      "fact_meta": [
+        {
+          "source": "user",
+          "accept_alternatives": [],
+          "tags": []
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "example"
+          ]
+        },
+        {
+          "source": "doc",
+          "accept_alternatives": [],
+          "tags": [
+            "negation",
+            "condition"
+          ]
+        }
+      ],
+      "key_entities": [
+        "postgres:18.3",
+        "ledger-vessel",
+        "@AutoConfigureTestDatabase(replace = Replace.NONE)"
+      ],
+      "evidence_pages": [],
+      "depends_on": [
+        1,
+        4,
+        11,
+        15
+      ],
+      "evidence": [
+        {
+          "quote": "Switch the database image from postgres:18.2 to postgres:18.3.",
+          "user_turn": 4,
+          "fact_idx": 0
+        },
+        {
+          "quote": "Rename our test environment profile from ledger-docker to ledger-vessel.",
+          "user_turn": 11,
+          "fact_idx": 0
+        },
+        {
+          "quote": "@AutoConfigureTestDatabase(replace = Replace.NONE)",
+          "page": "testing/jpa-tests.md",
+          "fact_idx": 1
+        },
+        {
+          "quote": "Any transaction initiated on the server does not roll back in this case.",
+          "page": "testing/test-foundations.md",
+          "fact_idx": 2
+        }
+      ],
+      "alt_evidence": [],
+      "changes": null,
+      "affects": null,
+      "source_turn": null,
+      "recall_distance": 17
+    }
+  ]
+}
