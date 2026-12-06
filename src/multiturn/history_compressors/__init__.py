@@ -21,6 +21,8 @@
     query_select_hybrid_qexp1(<B>)      검색 질의 = 현재 질문 + 직전 1턴 사용자 질문
     query_select_hybrid_recent(<B>)     최근 1턴이 0.5·B 를 넘을 때만 그 턴 문서 조각도 hybrid 로 골라 0.5·B 안에 넣고,
                                         남은 예산으로 앞 턴 조각을 고른다 (그 밖은 hybrid 와 같음, hybrid_recent.py)
+    query_select_hybrid_rerank(<B>)     hybrid 상위 200 후보를 cross-encoder(bge-reranker-v2-m3) 점수로 다시 정렬해 고른다
+                                        (그 밖은 hybrid 와 같음, rerank.py, 오프라인 비교용)
     summary_keep_user(<B>)        실무형 compaction: 과거 사용자 질문 줄은 원문, 나머지(문서·답변)는 매 턴 누적 요약 하나
                                   (compact_summary_v1, 목표 상한 없음, sample 끼리 같은 요약). 보통 per_message(rule)>summary_keep_user
     rolling_summary(<B>)          넘치면 오래된 턴을 요약 하나로 다시 씀 (상태형, summarizer 필요)
@@ -60,6 +62,7 @@ from multiturn.history_compressors.hybrid import (
     EmbeddingError, OllamaEmbedder, QuerySelectHybrid, QuerySelectHybridKeepUser, QuerySelectHybridLingua,
     QuerySelectHybridQexp1, select_hybrid, select_hybrid_combo,
 )
+from multiturn.history_compressors.rerank import CrossEncoderReranker, QuerySelectHybridRerank, select_hybrid_rerank
 from multiturn.history_compressors.hybrid_recent import (
     QuerySelectHybridRecent, QuerySelectHybridRecentCover, QuerySelectHybridRecentSection, select_hybrid_recent,
 )
@@ -78,6 +81,7 @@ BUDGET_FAMILIES = {"window_budget": WindowBudget, "query_select": QuerySelect, "
                    "query_select_hybrid_recent": QuerySelectHybridRecent,
                    "query_select_hybrid_recent_cover": QuerySelectHybridRecentCover,
                    "query_select_hybrid_recent_section": QuerySelectHybridRecentSection,
+                   "query_select_hybrid_rerank": QuerySelectHybridRerank,
                    "summary_keep_user": SummaryKeepUser,
                    "rolling_summary": RollingSummary, "frozen_summary": FrozenSummary}
 STATEFUL_FAMILIES = ("rolling_summary", "frozen_summary", "summary_keep_user")
