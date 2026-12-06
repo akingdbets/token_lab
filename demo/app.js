@@ -46,6 +46,15 @@
   /* ------------------------------------------------------------------ 계산 */
   const res = (t, m) => S.scen.turns[t]?.results?.[m];
   const hasResults = () => Object.keys(S.dom.stats || {}).length > 0;
+  const SOURCE = { trials: ["결과 있음", "ready"], metrics: ["채점·토큰", ""], report: ["집계만", ""] };
+  function placeholderHtml(t, graded) {
+    const note = graded
+      ? "답변 원문은 저장소에 없어 기준 답안을 대신 보여 줍니다. 정답 여부와 토큰은 실제 실험 값입니다."
+      : hasResults()
+        ? "이 도메인은 턴별 답변 기록이 없어 기준 답안을 대신 보여 줍니다. 오른쪽 기법 비교는 실험 보고서의 집계입니다."
+        : "이 도메인은 아직 실험 결과가 없어 기준 답안을 대신 보여 줍니다.";
+    return `<div class="placeholder"><div class="verdict-note" style="margin-bottom:6px">${note}</div>${md(S.scen.turns[t].answer || "")}</div>`;
+  }
 
   function verdictOf(t, m) {
     const r = res(t, m);
@@ -125,11 +134,11 @@
   /* ------------------------------------------------------------------ 왼쪽 */
   function renderDomains() {
     $("#domainList").innerHTML = D.domains.map((d) => {
-      const ready = Object.keys(d.stats || {}).length > 0;
+      const [stLabel, stCls] = SOURCE[d.run?.source] || ["실험 대기", ""];
       return `<button class="domain ${d === S.dom ? "active" : ""}" role="radio" aria-checked="${d === S.dom}" data-dom="${d.id}">
         <span class="d-icon">${d.id === "duckdb" ? ICON.db : ICON.book}</span>
         <span><div class="d-name">${esc(d.name)}</div><div class="d-desc">${esc(d.desc)}</div></span>
-        <span class="d-status ${ready ? "ready" : ""}">${ready ? "결과 있음" : "실험 대기"}</span>
+        <span class="d-status ${stCls}">${stLabel}</span>
       </button>`;
     }).join("");
   }
@@ -150,8 +159,9 @@
       </button>`;
     }).join("");
     const run = S.dom.run;
+    const shown = { trials: "표시는 sample 0", metrics: "답변 원문 없음, 채점·토큰은 sample 0", report: "턴별 기록 없음, 보고서 집계만" };
     $("#runMeta").innerHTML = run
-      ? `run ${esc(run.run_id)}<br>답변 ${esc(run.answer_model)}, 채점 ${esc([].concat(run.judge || []).join(", "))}<br>trial ${fmt(run.n_trials)}개, 표시는 sample 0`
+      ? `run ${esc(run.run_id)}<br>답변 ${esc(run.answer_model)}, 채점 ${esc([].concat(run.judge || []).join(", "))}<br>trial ${fmt(run.n_trials)}개, ${shown[run.source] || ""}`
       : `실험 결과 없음`;
   }
 
@@ -209,7 +219,7 @@
     return D.methods.map((m, i) => {
       const v = verdictOf(t, m.id);
       const isBest = m.id === D.best;
-      return `<button class="chip ${S.shown[t] === m.id ? "active" : ""}" data-turn="${t}" data-method="${esc(m.id)}" title="${i + 1}  ${esc(m.desc)}${isBest ? " (최적)" : ""}, ${v.text}" aria-label="${esc(m.label)}, ${v.text}">
+      return `<button class="chip ${S.shown[t] === m.id ? "active" : ""}" data-turn="${t}" data-method="${esc(m.id)}" title="${(i + 1) % 10}  ${esc(m.desc)}${isBest ? " (최적)" : ""}, ${v.text}" aria-label="${esc(m.label)}, ${v.text}">
         <span class="dot ${v.cls}" aria-hidden="true"></span>${esc(m.label)}</button>`;
     }).join("");
   }
@@ -262,7 +272,7 @@
     $(".method-name", el).textContent = labelOf(m);
     $(".tok-panel", el).innerHTML = tokPanelHtml(t, m);
     const ans = $(".answer", el);
-    const html = r ? md(r.resp) : `<div class="placeholder"><div class="verdict-note" style="margin-bottom:6px">이 도메인은 아직 실험 결과가 없어 기준 답안을 대신 보여 줍니다.</div>${md(S.scen.turns[t].answer || "")}</div>`;
+    const html = r && r.resp != null ? md(r.resp) : placeholderHtml(t, !!r);
     if (!animate) { ans.innerHTML = html; return; }
     ans.classList.add("swap");
     setTimeout(() => { ans.innerHTML = html; ans.classList.remove("swap"); }, 160);
@@ -317,7 +327,7 @@
       const r = res(t, "none");
       fillAi(el, t, false);
       const finish = () => { $(".avatar", el).classList.remove("thinking"); S.busy = false; renderComposer(); };
-      if (r) streamInto(el, r.resp, finish); else finish();
+      if (r && r.resp != null) streamInto(el, r.resp, finish); else finish();
     }, 650);
   }
 
@@ -381,11 +391,14 @@
       ${line.length ? `<div class="f-line">${line.join("")}</div>` : ""}</div>`);
 
     if (f) {
-      parts.push(card("컨텍스트 사용량", `턴 ${f.turn + 1}`, contextUsage(f)));
-      parts.push(card("턴별 입력 토큰", `원본 대비`, turnChart(f)));
+      if (res(f.turn, "none")) {
+        parts.push(card("컨텍스트 사용량", `턴 ${f.turn + 1}`, contextUsage(f)));
+        parts.push(card("턴별 입력 토큰", `원본 대비`, turnChart(f)));
+      }
       parts.push(card("답변 채점", verdictOf(f.turn, m).text, grading(f)));
     }
-    parts.push(card("기법 비교", S.dom.run ? `전체 실험, 시나리오 ${S.dom.scenarios.length}개` : "결과 없음", compare(m), true));
+    const cmpSub = !S.dom.run ? "결과 없음" : S.dom.run.source === "report" ? "보고서 집계" : `전체 실험, 시나리오 ${S.dom.scenarios.length}개`;
+    parts.push(card("기법 비교", cmpSub, compare(m), true));
     parts.push(card("근거 문서", `${S.scen.bundle.length}쪽`, pages(f), false));
     body.innerHTML = parts.join("");
     // 사용자가 접어 둔 카드는 다시 그려도 접힌 채로
@@ -507,12 +520,12 @@
       return `<tr class="${x.id === m ? "sel" : ""}" data-method="${esc(x.id)}">
         <td class="m-name">${esc(x.label)}</td>
         <td>${x.id === "none" ? "–" : pct(v.input_reduction_pct)}</td>
-        <td>${pct(v.accuracy * 100)}</td>
+        <td>${v.accuracy == null ? "–" : pct(v.accuracy * 100)}</td>
         <td>${pct(v.retention_pct)}</td>
         <td>${goal}</td></tr>`;
     }).join("");
     return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="기법별 입력 토큰 절감률과 정확도 유지율 산점도">${s}</svg></div>
-      <div class="legend"><span><i class="l-dot pt-best"></i>최적</span><span><i class="l-dot pt-shown"></i>시연 기법</span><span><i class="l-dot pt-other"></i>그 밖의 ${Object.keys(st).length - D.methods.length}종</span></div>
+      <div class="legend"><span><i class="l-dot pt-best"></i>최적</span><span><i class="l-dot pt-shown"></i>시연 기법</span>${Object.keys(st).length > D.methods.length ? `<span><i class="l-dot pt-other"></i>그 밖의 ${Object.keys(st).length - D.methods.length}종</span>` : ""}</div>
       <table class="cmp-table">
         <thead><tr><th>기법</th><th>입력 절감</th><th>정확도</th><th>유지율</th><th>목표</th></tr></thead>
         <tbody>${rows}</tbody></table>
@@ -625,7 +638,7 @@
     if (e.target.closest("input, textarea, select, [contenteditable]")) return;
     const last = S.focus ? S.focus.turn : S.sent - 1;
     if (e.key === "Enter" && !e.target.closest("button, summary, .resizer")) { e.preventDefault(); send(); }
-    else if (/^[1-9]$/.test(e.key) && D.methods[+e.key - 1] && last >= 0) switchMethod(last, D.methods[+e.key - 1].id);
+    else if (/^[0-9]$/.test(e.key) && D.methods[(+e.key + 9) % 10] && last >= 0) switchMethod(last, D.methods[(+e.key + 9) % 10].id);
     else if (e.key === "t" || e.key === "T") toggleTok(last);
     else if (e.key === "[") togglePane("left");
     else if (e.key === "]") togglePane("right");
