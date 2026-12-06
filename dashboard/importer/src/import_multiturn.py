@@ -67,7 +67,7 @@ class Bundle:
 
 def inspect_multiturn(docs:Path):
     if not (docs/REQUIRED[0]).exists():
-        check(not any((docs/p).exists() for p in REQUIRED),'partial multiturn source bundle; final_analysis missing')
+        check(not any((docs/p).exists() for p in REQUIRED if p.startswith(BASE) or p.startswith('review/wikivoyage_ai_')),'partial multiturn source bundle; final_analysis missing')
         return None
     content={}
     for path in REQUIRED:
@@ -93,7 +93,8 @@ def inspect_multiturn(docs:Path):
     check(keys==expected,'incomplete 7600-trial grid')
     audit=a['audit']
     for field in ['rows','unique','expected']:check(audit[field]==len(keys),'audit size differs from actual trials')
-    check(audit['duplicates']==len(trials)-len(keys) and audit['missing']==len(expected-keys),'audit integrity differs')
+    check(audit['duplicates']==len(trials)-len(keys) and audit['missing']==len(expected-keys) and audit['unexpected']==len(keys-expected),'audit integrity differs')
+    check(audit['missing_accuracy']==sum(r.get('answer_accuracy') is None for r in trials),'missing accuracy audit differs')
     for label,m in a['metrics'].items():
         check(m['trials']==counts[label],'condition trial count differs')
         check(set(m['by_turn_type'])==set(TYPES),'missing question types')

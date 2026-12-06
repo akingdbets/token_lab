@@ -50,7 +50,7 @@ Importer가 `dashboard_migrations`의 버전/체크섬과 PostgreSQL advisory lo
 
 Row별로 접고 펼쳐 A~F를 탐색합니다. `?kiosk`로 전체 화면, 패널 메뉴의 View 또는 `?viewPanel=<id>`로 단독 확대할 수 있습니다. 예: `/d/tokenlab-multiturn?viewPanel=11&kiosk`. XY의 R25·K25 점은 실제 위치를 보존하며 겹침을 피하려고 수치를 이동하지 않습니다. 범례와 성능표로 구분하세요. 패널 단독 화면은1920×1080 캡처에 적합합니다. 기존 싱글턴은 `/d/tokenlab-experiment-mvp`입니다.
 
-실행 검증 및 실제 Grafana 캡처는 `dashboard/artifacts/`에 보존합니다. 화면 이미지가 패널의 데이터 소스로 사용되는 것은 아닙니다.
+실행 검증 및 실제 Grafana 캡처는 [artifacts/README.md](artifacts/README.md)에 보존합니다. 화면 이미지가 패널의 데이터 소스로 사용되는 것은 아닙니다.
 
 ## 시작과 종료
 

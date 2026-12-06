@@ -27,6 +27,8 @@ class MultiturnValidation(unittest.TestCase):
  def test_missing_empty_bundle_is_safe_but_partial_bundle_is_rejected(self):
   with tempfile.TemporaryDirectory() as folder:
    root=Path(folder);self.assertIsNone(inspect_multiturn(root))
+   legacy=root/'results/multiturn_v2_stage1.md';legacy.parent.mkdir();legacy.write_text('Existing FastAPI report without Wikivoyage')
+   self.assertIsNone(inspect_multiturn(root))
    target=root/REQUIRED[3];target.parent.mkdir(parents=True);target.write_text('{}')
    with self.assertRaisesRegex(ImportFailure,'partial'):inspect_multiturn(root)
  def test_changed_trial_hash_and_malformed_tables_are_rejected(self):
@@ -59,12 +61,19 @@ class MultiturnDatabase(unittest.TestCase):
      before=conn.execute('SELECT row_to_json(runs)::text FROM runs').fetchall()
      self.assertEqual(apply_migrations(conn,SQL),['001_schema.sql','002_multiturn.sql'])
      self.assertEqual(apply_migrations(conn,SQL),[])
+     with tempfile.TemporaryDirectory() as migrations:
+      modified=Path(migrations)
+      for path in SQL.glob('*.sql'):(modified/path.name).write_bytes(path.read_bytes())
+      path=modified/'002_multiturn.sql';path.write_text(path.read_text()+'\n-- changed applied migration\n')
+      with self.assertRaisesRegex(ValueError,'Applied migration changed'):apply_migrations(conn,modified)
      self.assertEqual(conn.execute('SELECT count(*) FROM mt_metrics').fetchone()[0],0)
      dashboards=Path('/data/grafana-dashboards')
      if not dashboards.is_dir():dashboards=Path(__file__).resolve().parents[3]/'dashboard/grafana/dashboards'
      config=json.loads((dashboards/'tokenlab-multiturn.json').read_text())
      queries=[t['rawSql'].replace('${mt_namespace:sqlstring}',"'fixture'") for p in config['panels'] for t in p.get('targets',[])]
-     for query in queries:conn.execute(query).fetchall()  # Empty study: every actual Grafana query must be valid.
+     for query in queries:
+      result=conn.execute(query).fetchall()  # Empty study: actual Grafana queries, no fabricated zeros.
+      if 'no_data_guard' in query:self.assertEqual(result,[(None,None)])
      b=inspect_multiturn(DOCS)
      self.assertEqual(import_multiturn(conn,b,'fixture'),'IMPORTED');self.assertEqual(import_multiturn(conn,b,'fixture'),'SKIPPED')
      for query in queries:conn.execute(query).fetchall()
