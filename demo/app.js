@@ -408,7 +408,12 @@
   }
 
   // 차트는 viewBox 를 패널 폭에 맞춰 다시 그린다 (늘려서 글자가 커지지 않게)
-  const chartW = () => Math.max(280, ($("#rightBody").clientWidth || 380) - 2 * 12 - 2 * 14 - 2);
+  // 오른쪽이 넓으면 카드가 2열·3열로 나뉘므로 (styles.css @container right) 한 칸 폭으로 계산
+  const chartW = () => {
+    const pane = $("#right").clientWidth || 400, inner = ($("#rightBody").clientWidth || 380) - 2 * 12;
+    const cols = pane >= 1100 ? 3 : pane >= 720 ? 2 : 1;
+    return Math.max(260, (inner - 12 * (cols - 1)) / cols - 2 * 14 - 2);
+  };
   let rrq = 0;
   const rerenderRightSoon = () => { cancelAnimationFrame(rrq); rrq = requestAnimationFrame(renderRight); };
   window.addEventListener("resize", rerenderRightSoon);
@@ -555,9 +560,16 @@
   }
 
   /* ------------------------------------------------------------------ 패널 폭 · 접기 */
-  const LIM = { left: [220, 480], right: [320, 680] };
+  // 오른쪽은 대화창을 최소 폭(320px)만 남기고 화면 끝까지 넓힐 수 있다
+  const LIM = {
+    left: () => [220, 480],
+    right: () => {
+      const leftW = app.classList.contains("left-collapsed") ? 0 : parseInt(getComputedStyle(document.documentElement).getPropertyValue("--left-w")) + 6;
+      return [320, Math.max(320, innerWidth - leftW - 6 - 320)];
+    },
+  };
   function setW(side, w) {
-    const [a, b] = LIM[side];
+    const [a, b] = LIM[side]();
     w = Math.max(a, Math.min(b, Math.round(w)));
     document.documentElement.style.setProperty(`--${side}-w`, w + "px");
     store.set(`w.${side}`, w);
@@ -576,7 +588,7 @@
     rz.addEventListener("keydown", (e) => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       e.preventDefault();
-      const cur = parseInt(getComputedStyle(document.documentElement).getPropertyValue(`--${side}-w`));
+      const cur = side === "left" ? parseInt(getComputedStyle(document.documentElement).getPropertyValue("--left-w")) : $("#right").clientWidth;
       const d = (e.key === "ArrowRight" ? 16 : -16) * (side === "left" ? 1 : -1);
       setW(side, cur + d);
     });
@@ -646,10 +658,10 @@
   });
 
   /* ------------------------------------------------------------------ 시작: 글꼴이 준비된 뒤 보여 준다 */
-  setW("left", store.get("w.left", 300));
-  setW("right", store.get("w.right", 400));
   if (store.get("collapsed.left", false)) app.classList.add("left-collapsed");
   if (store.get("collapsed.right", false)) app.classList.add("right-collapsed");
+  setW("left", store.get("w.left", 300));
+  setW("right", store.get("w.right", 400));
   selectDomain(store.get("domain", D.domains[0].id));
 
   const fontLoads = ["400", "500"].map((w) => document.fonts.load(`${w} 16px "Maple Mono KR"`, "가A1"));
