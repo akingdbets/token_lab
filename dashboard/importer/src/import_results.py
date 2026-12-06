@@ -321,6 +321,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Import TokenLab experiment results")
     parser.add_argument("--runs-root", type=Path, default=Path("/data/results/runs"))
     parser.add_argument("--evalsets-root", type=Path, default=Path("/data/evalsets"))
+    parser.add_argument("--docs-root", type=Path, default=Path("/data/docs"))
+    parser.add_argument("--sql-root", type=Path, default=Path("/app/sql"))
     args = parser.parse_args()
     source_namespace = os.environ.get("SOURCE_NAMESPACE", "local").strip()
     if not source_namespace:
@@ -328,7 +330,6 @@ def main() -> int:
     directories = sorted(path.parent for path in args.runs_root.glob("*/summary.json"))
     if not directories:
         print(f"No runs found under {args.runs_root}")
-        return 0
     try:
         import psycopg
         conn = psycopg.connect(autocommit=True)
@@ -337,6 +338,17 @@ def main() -> int:
         return 1
     counts = Counter()
     with conn:
+        try:
+            try:
+                from .migrate import apply_migrations
+                from .import_multiturn import inspect_multiturn, import_multiturn
+            except ImportError:
+                from migrate import apply_migrations
+                from import_multiturn import inspect_multiturn, import_multiturn
+            apply_migrations(conn, args.sql_root)
+        except Exception as exc:
+            print(f"Migration failed: {exc}", file=sys.stderr)
+            return 1
         for directory in directories:
             try:
                 run = inspect_run(directory, args.evalsets_root)
@@ -347,6 +359,17 @@ def main() -> int:
             except Exception as exc:
                 counts["FAILED"] += 1
                 print(f"FAILED {directory.name}: {exc}", file=sys.stderr, flush=True)
+        try:
+            bundle = inspect_multiturn(args.docs_root)
+            if bundle is None:
+                print("No multiturn sources found; empty tables available")
+            else:
+                outcome = import_multiturn(conn, bundle, source_namespace)
+                counts[outcome] += 1
+                print(f"{outcome} multiturn trials={len(bundle.trials)}")
+        except Exception as exc:
+            counts["FAILED"] += 1
+            print(f"FAILED multiturn: {exc}", file=sys.stderr)
     print(f"Import summary: imported={counts['IMPORTED']} skipped={counts['SKIPPED']} "
           f"failed={counts['FAILED']}")
     return 1 if counts["FAILED"] else 0

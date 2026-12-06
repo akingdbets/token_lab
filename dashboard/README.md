@@ -21,6 +21,37 @@ dashboard/
         └── datasources/tokenlab.yml      PostgreSQL 자동 등록
 ```
 
+## 멀티턴 정식 실험 확장
+
+기존 싱글턴 대시보드의 패널·변수·UID·데이터 수입 규칙은 그대로입니다. 상단 탐색 링크로 같은 Grafana의 **TokenLab · 멀티턴 정식 실험**(`/d/tokenlab-multiturn`)을 엽니다. 새 웹 앱이나 PNG 차트가 아니라 동일 PostgreSQL 데이터 소스를 사용하는 Grafana 기본 패널입니다.
+
+- A: 7,600 trial 검증, 조건별760건, 누락/중복/API 작업/채점/요약 실패 및 AI·사람 검수 구분.
+- B: 10조건 전체 성능표, 입력 절감률×정확도 유지율 XY, 입력/총 토큰 절감 비교. R25만 선택적으로 강조하며 K25도 같은 표·산점도에 유지합니다. S50 주 NI 실패를 군집 보조 통과로 대체하지 않습니다.
+- C/D: FastAPI Window 유형별 실패와 Wikivoyage `same_doc_new_topic` 비교, S25 요약 호출 토큰 설명.
+- E: 압축 예산 overflow와 모델 context 초과를 명확히 구분합니다. FastAPI update 오답28건 중26건의 예산 초과 겹침은 인과효과라고 표시하지 않습니다.
+- F: 6도메인 R25/H50 유지율·입력/총 절감률. 도메인별 질문·문서·검수 상태가 달라 설명적 비교이며 우열 입증이 아닙니다.
+
+원본 출처는 `docs/analysis/wikivoyage-experiment/{final_analysis.json,domain_baselines.json,trial_metrics.jsonl.gz,artifact_manifest.json,result_summary.json}`, `docs/review/wikivoyage_ai_first_pass.json`, `docs/results/{multiturn_v2_stage1.md,multiturn_v2_combos.md}`입니다. Markdown 통계는 실제 표를 파싱하며 수치를 코드에 입력하지 않습니다. 차트 값은 저장된 집계를 사용합니다. 정확도×100은 단위 표시 변환이며, 화면을 위해 재채점하거나 지표를 다시 만들지 않습니다.
+
+### 기존 볼륨에서 안전하게 업그레이드
+
+```bash
+docker compose up --build -d
+docker compose run --rm importer
+```
+
+Importer가 `dashboard_migrations`의 버전/체크섬과 PostgreSQL advisory lock을 사용해 `001_schema.sql`과 증분 `002_multiturn.sql`을 적용합니다. 기존 DB의001 테이블은 `IF NOT EXISTS`로 유지하며, 신규 `mt_*` 테이블만 추가합니다. 기존 singleton 행은 수정하지 않습니다. **볼륨 삭제나 `down -v`는 이 업그레이드에 필요 없으며 실행하지 마세요.** 적용된 SQL의 체크섬이 달라지면 중단하므로 기존 마이그레이션을 수정하지 말고 다음 번호를 추가하세요.
+
+같은 namespace/study와 같은 출처 해시는 `SKIPPED`, 다른 해시는 `FAILED`로 기존 스냅샷을 보존합니다. 멀티턴 수입 전체가 하나의 트랜잭션이며 부분 수입은 롤백합니다. 원본 gzip의 해시·7,600개 고유 키·조건별760건·실패 수를 검증합니다. 일반 지식 정답 문항과 AI 검수 기록은 주요 정확도에서 제외하지 않습니다. 사람 검수0/380은 화면에도 그대로 표시합니다.
+
+모든 연구 파일은 `/data/docs:ro`로 마운트합니다. 원본이 전혀 없는 환경은 마이그레이션만 적용해 빈 테이블을 준비하며 `No data`/`N/A`를 표시합니다(없는 값을0으로 만들지 않음). 일부 출처만 있는 환경은 수입을 실패 처리합니다. 멀티턴 출처 선택은 싱글턴 Run/Compressor 변수와 분리됩니다.
+
+### 발표 화면과 캡처
+
+Row별로 접고 펼쳐 A~F를 탐색합니다. `?kiosk`로 전체 화면, 패널 메뉴의 View 또는 `?viewPanel=<id>`로 단독 확대할 수 있습니다. 예: `/d/tokenlab-multiturn?viewPanel=11&kiosk`. XY의 R25·K25 점은 실제 위치를 보존하며 겹침을 피하려고 수치를 이동하지 않습니다. 범례와 성능표로 구분하세요. 패널 단독 화면은1920×1080 캡처에 적합합니다. 기존 싱글턴은 `/d/tokenlab-experiment-mvp`입니다.
+
+실행 검증 및 실제 Grafana 캡처는 [artifacts/README.md](artifacts/README.md)에 보존합니다. 화면 이미지가 패널의 데이터 소스로 사용되는 것은 아닙니다.
+
 ## 시작과 종료
 
 Docker Desktop이 실행 중이어야 합니다. `dashboard/`에서 실행합니다.
