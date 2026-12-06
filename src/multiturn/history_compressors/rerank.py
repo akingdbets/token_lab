@@ -57,7 +57,7 @@ class CrossEncoderReranker:
             self.device = self.device or ("cuda" if torch.cuda.is_available() else "cpu")
             self._tok = AutoTokenizer.from_pretrained(self.model_name)
             self._model = AutoModelForSequenceClassification.from_pretrained(
-                self.model_name, torch_dtype=torch.float32).to(self.device).eval()
+                self.model_name, dtype=torch.float32).to(self.device).eval()
 
     def _db(self):
         if self._db_conn is None:
