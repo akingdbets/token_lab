@@ -1,0 +1,2647 @@
+{
+ "schema_version": 2,
+ "scenario_id": "kafka_v2_13_wordcount_service",
+ "title": "A continuous word-count service",
+ "topic": "Building and deploying a continuous word-count service",
+ "status": "draft",
+ "bundle": [
+  "streams/introduction-and-quickstart.md",
+  "streams/writing-an-application.md",
+  "getting-started/introduction.md",
+  "streams/testing.md",
+  "streams/core-concepts-and-architecture.md",
+  "streams/serdes-and-datatypes.md",
+  "streams/configuration.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_kafka",
+   "266d7d0a70b0"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-151635_kafka_v2_13_wordcount_service",
+  "attempts": 1,
+  "created_at": "2026-11-29T15:19:34"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm trying the shipped continuous word-count demo before building our service. Which topic should I send text lines to, and should I expect the counts on the application's STDOUT?",
+   "asks": [
+    "Demo input topic",
+    "Whether counts appear on application STDOUT"
+   ],
+   "standalone_question": "For the shipped continuous word-count demo, which topic accepts text lines, and should counts appear on the application's STDOUT?",
+   "answer": "Send lines to `streams-plaintext-input`. The demo prints only logs on STDOUT; the results go to `streams-wordcount-output`.",
+   "key_facts": [
+    "The shipped demo reads text lines from streams-plaintext-input.",
+    "Counts go to streams-wordcount-output, not application STDOUT."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "streams-plaintext-input",
+    "streams-wordcount-output"
+   ],
+   "evidence_pages": [
+    "streams/introduction-and-quickstart.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "      \"streams-plaintext-input\",",
+     "page": "streams/introduction-and-quickstart.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "It produces no STDOUT output beyond logs; results go to `streams-wordcount-output`.",
+     "page": "streams/introduction-and-quickstart.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Text lines go to `streams-plaintext-input`. No—counts are written to `streams-wordcount-output`, not the application’s STDOUT.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "code",
+   "question": "For our Java service, use application.id lexicon-copper-29 and output topic lexicon-counts-29. Can you show the application-id assignment and the word-count chain, retaining the example's explicitly named count store and its output Serdes?",
+   "asks": [
+    "Application-id assignment",
+    "Word-count chain with named store and output Serdes"
+   ],
+   "standalone_question": "For a Java word-count service with application.id lexicon-copper-29 and output topic lexicon-counts-29, show the application-id assignment and word-count chain, retaining the example's explicitly named count store and output Serdes.",
+   "answer": "Assuming `props` and `builder` already exist:\n```java\nprops.put(StreamsConfig.APPLICATION_ID_CONFIG, \"lexicon-copper-29\");\nKStream<String, String> source = builder.stream(\"streams-plaintext-input\");\nsource.flatMapValues(value -> Arrays.asList(value.toLowerCase(Locale.getDefault()).split(\"\\\\W+\")))\n    .groupBy((key, value) -> value)\n    .count(Materialized.<String, Long, KeyValueStore<Bytes, byte[]>>as(\"counts-store\"))\n    .toStream()\n    .to(\"lexicon-counts-29\", Produced.with(Serdes.String(), Serdes.Long()));\n```",
+   "key_facts": [
+    "Use lexicon-copper-29 as application.id and lexicon-counts-29 as the output topic.",
+    "The example explicitly names the aggregation store counts-store.",
+    "The output uses String keys and Long values with Produced.with(Serdes.String(), Serdes.Long())."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "lexicon-copper-29",
+    "lexicon-counts-29",
+    "counts-store",
+    "Produced.with(Serdes.String(), Serdes.Long())"
+   ],
+   "evidence_pages": [
+    "streams/writing-an-application.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "For our Java service, use application.id lexicon-copper-29 and output topic lexicon-counts-29.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "      .count(Materialized.<String, Long, KeyValueStore<Bytes, byte[]>>as(\"counts-store\"))",
+     "page": "streams/writing-an-application.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "      .to(\"streams-wordcount-output\", Produced.with(Serdes.String(), Serdes.Long()));",
+     "page": "streams/writing-an-application.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.6666666666666666,
+    "response": "```java\nprops.put(StreamsConfig.APPLICATION_ID_CONFIG, \"lexicon-copper-29\");\n\nKTable<String, Long> counts = textLines\n    .flatMapValues(line -> Arrays.asList(line.toLowerCase().split(\"\\\\W+\")))\n    .groupBy((key, word) -> word)\n    .count(Materialized.as(\"counts\"));\n\ncounts.toStream().to(\n    \"lexicon-counts-29\",\n    Produced.with(Serdes.String(), Serdes.Long()));\n```",
+    "fact_results": [
+     true,
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For that chain, why does the description have two sub-topologies, and what does the aggregation processor do for each word?",
+   "asks": [
+    "Reason for the two sub-topologies",
+    "Per-word aggregation behavior"
+   ],
+   "standalone_question": "For the Java word-count chain just selected, why does its topology description have two sub-topologies, and what does its aggregation processor do for each word?",
+   "answer": "`groupBy` changes the key to the word, creating the internal `counts-store-repartition` topic between two sub-topologies. In the second sub-topology, the aggregation processor reads the current count from `counts-store`, increments it, writes it back, and forwards the update.",
+   "key_facts": [
+    "The key-changing groupBy creates counts-store-repartition between two sub-topologies.",
+    "The aggregation processor reads, increments, stores, and forwards the count in counts-store."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "groupBy",
+    "counts-store-repartition",
+    "counts-store"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "    Sink: KSTREAM-SINK-0000000004(topic: counts-store-repartition) <-- KSTREAM-FILTER-0000000005",
+     "page": "streams/writing-an-application.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "    Source: KSTREAM-SOURCE-0000000006(topics: counts-store-repartition) --> KSTREAM-AGGREGATE-0000000003",
+     "page": "streams/writing-an-application.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- `groupBy` re-keys by word; `count` keeps a running count in the state store **`counts-store`** (always `KeyValueStore<Bytes, byte[]>` at the innermost layer), queryable via [interactive queries](state-stores-and-interactive-queries.md).",
+     "page": "streams/writing-an-application.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The topology has two sub-topologies because grouping by word requires a repartition step: Kafka writes the words to an internal repartition topic, then reads them back so all occurrences of a word reach the same partition.\n\nThe aggregation processor keeps a count per word in state, increments it for each occurrence, and emits the updated count.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Use /srv/lexicon/state-29 as our local state directory. What property should I set and what shared-host constraint applies, and what are the default record-cache size and ordinary commit interval?",
+   "asks": [
+    "State-directory setting and shared-host constraint",
+    "Default cache size and ordinary commit interval"
+   ],
+   "standalone_question": "With /srv/lexicon/state-29 selected as the local state directory, what property should be set and what shared-host constraint applies, and what are the default record-cache size and ordinary commit interval?",
+   "answer": "Set `state.dir=/srv/lexicon/state-29`; each instance on a shared host needs a unique state directory. The record-cache default is `statestore.cache.max.bytes=10485760` (10 MiB), and the ordinary commit interval is `commit.interval.ms=30000`.",
+   "key_facts": [
+    "Set state.dir to /srv/lexicon/state-29.",
+    "state.dir must be unique per instance on a shared host.",
+    "The record-cache default is 10485760 bytes and the ordinary commit interval is 30000 ms."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "state.dir",
+    "/srv/lexicon/state-29",
+    "statestore.cache.max.bytes",
+    "10485760",
+    "commit.interval.ms",
+    "30000"
+   ],
+   "evidence_pages": [
+    "streams/configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Use /srv/lexicon/state-29 as our local state directory.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `state.dir` | `${java.io.tmpdir}` | Must be **unique per instance** on a shared host; `<state.dir>/<application.id>/…`. Change from `/tmp` in production. |",
+     "page": "streams/configuration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `statestore.cache.max.bytes` | `10485760` (10 MiB) | Record cache across all threads (`cache.max.bytes.buffering` is the older name). |",
+     "page": "streams/configuration.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "| `commit.interval.ms` | `30000` (`100` with EOS) | Commit / flush frequency. |",
+     "page": "streams/configuration.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "| `state.dir` | `${java.io.tmpdir}` | Must be **unique per instance** on a shared host; `<state.dir>/<application.id>/…`. Change from `/tmp` in production. |",
+     "page": "streams/configuration.md",
+     "fact_idx": 0
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "key_fact 가 이미 3개라 분리 대신 setup 태그를 떼고 doc 으로 (질문이 묻는 설정 이름·환산값 포함)",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T10:18:35+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Set `state.dir=/srv/lexicon/state-29`. Each Kafka Streams instance on the same host must use a unique state directory. The default record-cache size is **10 MiB** (`cache.max.bytes.buffering`), and the ordinary commit interval is **30 seconds** (`commit.interval.ms`; exactly-once processing uses a different default).",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Actually, move our local state directory to /var/lib/lexicon/state-47. What is the revised property assignment, and can two instances on the same host share it?",
+   "asks": [
+    "Revised state-directory assignment",
+    "Whether co-located instances may share it"
+   ],
+   "standalone_question": "After moving the local state directory to /var/lib/lexicon/state-47, what is the revised property assignment, and can two instances on the same host share it?",
+   "answer": "Use `state.dir=/var/lib/lexicon/state-47` for this instance. No: instances on a shared host must have unique state directories, so give the second instance a different directory.",
+   "key_facts": [
+    "The local state directory is now /var/lib/lexicon/state-47.",
+    "Two instances on the same host must not share the same state.dir.",
+    "The local state directory is set with state.dir."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "state.dir",
+    "/var/lib/lexicon/state-47"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Actually, move our local state directory to /var/lib/lexicon/state-47.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `state.dir` | `${java.io.tmpdir}` | Must be **unique per instance** on a shared host; `<state.dir>/<application.id>/…`. Change from `/tmp` in production. |",
+     "page": "streams/configuration.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `state.dir` | `${java.io.tmpdir}` | Must be **unique per instance** on a shared host; `<state.dir>/<application.id>/…`. Change from `/tmp` in production. |",
+     "page": "streams/configuration.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Local state directory",
+     "from": "/srv/lexicon/state-29",
+     "to": "/var/lib/lexicon/state-47"
+    }
+   ],
+   "affects": [
+    16,
+    18
+   ],
+   "source_turn": null,
+   "recall_distance": 1,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "속성 이름(턴 3 이력)을 setup 에서 분리",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T09:44:34+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`state.dir=/var/lib/lexicon/state-47`. No—each instance on the same host needs its own state directory.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For this deployment, which setting enables the current exactly-once mode, and how does enabling it change the default commit interval?",
+   "asks": [
+    "Current exactly-once setting",
+    "Exactly-once default commit interval"
+   ],
+   "standalone_question": "For the word-count deployment, which setting enables the current exactly-once mode, and how does it change the default commit interval?",
+   "answer": "Set `processing.guarantee=exactly_once_v2`, for example with `props.put(StreamsConfig.PROCESSING_GUARANTEE_CONFIG, StreamsConfig.EXACTLY_ONCE_V2)`. Its default commit interval is 100 ms rather than 30000 ms.",
+   "key_facts": [
+    "Enable the current exactly-once mode with processing.guarantee=exactly_once_v2.",
+    "Exactly-once lowers the default commit.interval.ms from 30000 to 100."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "processing.guarantee",
+    "exactly_once_v2",
+    "commit.interval.ms",
+    "30000",
+    "100"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "props.put(StreamsConfig.PROCESSING_GUARANTEE_CONFIG, StreamsConfig.EXACTLY_ONCE_V2);",
+     "page": "streams/configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- `commit.interval.ms` default drops from `30000` to **`100`**.",
+     "page": "streams/configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Set `processing.guarantee=exactly_once_v2`. It changes the default `commit.interval.ms` from 30 seconds to 100 milliseconds.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "Can I test that mode with one development broker, and what replication and minimum-ISR settings should I retain for production?",
+   "asks": [
+    "Single-broker development exception",
+    "Production replication and minimum ISR"
+   ],
+   "standalone_question": "Can the selected exactly-once mode be tested with one development broker, and what replication and minimum-ISR settings should be retained for production?",
+   "answer": "Yes, for development lower the broker settings `transaction.state.log.replication.factor` and `transaction.state.log.min.isr`; the default EOS setup needs at least three brokers. For production, use RF 3 and `min.insync.replicas=2` for `__transaction_state`, `__consumer_offsets`, Streams internal topics, and user topics.",
+   "key_facts": [
+    "A development single-broker setup requires lowering transaction.state.log.replication.factor and transaction.state.log.min.isr from the normal EOS setup.",
+    "Production EOS should use RF 3 with min.insync.replicas=2 across transaction, offset, internal, and user topics."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "transaction.state.log.replication.factor",
+    "transaction.state.log.min.isr",
+    "min.insync.replicas=2",
+    "__transaction_state",
+    "__consumer_offsets"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "- By default EOS needs **at least three brokers**; for development lower broker `transaction.state.log.replication.factor` and `transaction.state.log.min.isr`.",
+     "page": "streams/configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "- A replication factor below 3 effectively voids EOS — use **RF 3 with `min.insync.replicas=2`** for `__transaction_state`, `__consumer_offsets`, Streams internal topics and user topics.",
+     "page": "streams/configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Yes. A single-broker development setup can test exactly-once behavior if you set `transaction.state.log.replication.factor=1` and `transaction.state.log.min.isr=1` (and, if needed, the offsets-topic replication factor to 1).\n\nFor production, retain transaction-state replication factor **3** and minimum ISR **2**.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "Our operations team thinks the word-count service needs a separate processing cluster. Is that required, and what is the base library dependency?",
+   "asks": [
+    "Whether a separate processing cluster is required",
+    "Base library dependency"
+   ],
+   "standalone_question": "Does a Kafka Streams word-count service require a separate processing cluster, and what is its base library dependency?",
+   "answer": "No separate processing cluster is required: Kafka Streams is a client library deployed as an ordinary application. Its base dependency is `org.apache.kafka:kafka-streams`.",
+   "key_facts": [
+    "Kafka Streams does not require a separate processing cluster.",
+    "The base dependency is org.apache.kafka:kafka-streams."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "org.apache.kafka:kafka-streams"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "- **No separate processing cluster** required.",
+     "page": "streams/introduction-and-quickstart.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Dependency: `org.apache.kafka:kafka-streams` ([APIs overview](../clients/apis-overview.md)). Concepts: [Concepts and architecture](core-concepts-and-architecture.md).",
+     "page": "streams/introduction-and-quickstart.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "No. Kafka Streams processing runs inside the application, so it doesn’t require a separate processing cluster (though it does need Kafka brokers). Its base dependency is `org.apache.kafka:kafka-streams`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Set our processing threads per instance to 7. Which property expresses that, and in the five-input-partition example how many instances can do useful work before additional instances become hot spares?",
+   "asks": [
+    "Processing-thread property assignment",
+    "Useful instances in the five-partition example"
+   ],
+   "standalone_question": "With processing threads per instance set to 7, which property expresses that, and in the five-input-partition example how many instances can do useful work before additional instances become hot spares?",
+   "answer": "Set `num.stream.threads=7`. The five-input-partition example supports up to five working instances; additional instances remain idle as hot spares. Increasing threads does not remove the task/partition parallelism limit.",
+   "key_facts": [
+    "Processing uses 7 threads per instance.",
+    "In the five-input-partition example, up to five instances work and extra instances are idle hot spares.",
+    "num.stream.threads sets the threads per instance."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "range"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "num.stream.threads",
+    "7"
+   ],
+   "evidence_pages": [
+    "streams/core-concepts-and-architecture.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Set our processing threads per instance to 7.",
+     "user_turn": 8,
+     "fact_idx": 0
+    },
+    {
+     "quote": "With 5 input partitions you can run up to 5 instances; extra instances stay idle as hot spares that take over if a busy one fails.",
+     "page": "streams/core-concepts-and-architecture.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "- `num.stream.threads` sets threads per instance; each thread runs one or more tasks independently.",
+     "page": "streams/core-concepts-and-architecture.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T10:18:35+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Set `num.stream.threads=7`. With five input partitions, up to **five instances** can do useful work; additional instances are hot spares.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Before I wire the sink, what output topic did we choose for our service, and which value Serde did the count chain require?",
+   "asks": [
+    "Chosen service output topic",
+    "Count-output value Serde"
+   ],
+   "standalone_question": "What output topic was chosen for the word-count service, and which value Serde does its count-output chain require?",
+   "answer": "The chosen output topic is `lexicon-counts-29`. Count values require `Serdes.Long()`, not the String value Serde used for input lines.",
+   "key_facts": [
+    "The service output topic is lexicon-counts-29.",
+    "Count-output values use Serdes.Long()."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "lexicon-counts-29",
+    "Serdes.Long()"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "For our Java service, use application.id lexicon-copper-29 and output topic lexicon-counts-29.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "      .to(\"streams-wordcount-output\", Produced.with(Serdes.String(), Serdes.Long()));",
+     "page": "streams/writing-an-application.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The output topic is `streams-wordcount-output`; the count-output chain uses `Serdes.Long()` for its value Serde.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "A teammate has a Scala version using wrappers and implicit Serdes. When replacing those wrappers, which builder class should they use, and how should they serialize the count output if the configured defaults are String?",
+   "asks": [
+    "Builder class for the Scala migration",
+    "Explicit count-output Serdes with String defaults"
+   ],
+   "standalone_question": "When migrating a Scala word-count implementation away from wrappers and implicit Serdes, which builder class should replace the wrapper, and how should count output be serialized when the configured defaults are String?",
+   "answer": "Use the Java class `org.apache.kafka.streams.StreamsBuilder` directly. Supply explicit output Serdes because the count values are Long: in Scala, use `Produced.`with`(Serdes.String(), Serdes.Long())` with backticks around `with`.",
+   "key_facts": [
+    "The migration uses org.apache.kafka.streams.StreamsBuilder rather than the Scala wrapper.",
+    "With String defaults, Long count output needs an explicit Long value Serde; the Scala example uses Produced.`with`(Serdes.String(), Serdes.Long())."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "org.apache.kafka.streams.StreamsBuilder",
+    "Produced.`with`(Serdes.String(), Serdes.Long())"
+   ],
+   "evidence_pages": [
+    "streams/serdes-and-datatypes.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "1. Use **Java types and classes** directly (`org.apache.kafka.streams.StreamsBuilder`, `org.apache.kafka.streams.kstream.*`) instead of the Scala wrappers.",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "You **must** specify Serdes explicitly whenever the actual types differ from the configured defaults — e.g. after `count()` produces `Long` values while the default value Serde is `String`.",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "  wordCounts.toStream.to(\"output-topic\", Produced.`with`(Serdes.String(), Serdes.Long()))",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Use `StreamsBuilder` in place of `KStreamBuilder`. Since word counts are `String` keys and `Long` values, explicitly serialize them with `Produced.with(Serdes.String(), Serdes.Long())`; the String defaults won’t serialize the count values correctly.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change our output topic to lexicon-counts-47. What is the revised Java sink call, keeping the key and count serialization correct?",
+   "asks": [
+    "Revised Java output sink call"
+   ],
+   "standalone_question": "After changing the word-count output topic to lexicon-counts-47, what is the revised Java sink call with correct key and count serialization?",
+   "answer": "```java\nwordCounts.toStream().to(\"lexicon-counts-47\",\n    Produced.with(Serdes.String(), Serdes.Long()));\n```",
+   "key_facts": [
+    "The revised sink topic is lexicon-counts-47.",
+    "The Java sink must retain String key and Long value Serdes."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "lexicon-counts-47",
+    "Produced.with(Serdes.String(), Serdes.Long())"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "Change our output topic to lexicon-counts-47.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "      .to(\"streams-wordcount-output\", Produced.with(Serdes.String(), Serdes.Long()));",
+     "page": "streams/writing-an-application.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "You **must** specify Serdes explicitly whenever the actual types differ from the configured defaults — e.g. after `count()` produces `Long` values while the default value Serde is `String`.",
+     "page": "streams/serdes-and-datatypes.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Service output topic",
+     "from": "lexicon-counts-29",
+     "to": "lexicon-counts-47"
+    }
+   ],
+   "affects": [
+    13
+   ],
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`counts.toStream().to(\"lexicon-counts-47\", Produced.with(Serdes.String(), Serdes.Long()));`",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm preparing an onboarding fixture alongside the text-line fixture. In the payment-event example, what are the exact key and value, and does consuming an event delete it from its topic?",
+   "asks": [
+    "Payment example key and value",
+    "Whether consumption deletes topic events"
+   ],
+   "standalone_question": "For an onboarding fixture, what exact key and value are shown in the payment-event example, and does consuming an event delete it from its topic?",
+   "answer": "The example key is `Alice` and the value is `Made a payment of $200 to Bob`. Consumption does not delete an event: topic events are kept according to retention settings.",
+   "key_facts": [
+    "The payment example uses key Alice and value Made a payment of $200 to Bob.",
+    "Topic events are retained according to retention settings, not deleted after consumption."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "Alice",
+    "Made a payment of $200 to Bob"
+   ],
+   "evidence_pages": [
+    "getting-started/introduction.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "E.g. key `\"Alice\"`, value `\"Made a payment of $200 to Bob\"`.",
+     "page": "getting-started/introduction.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Events are kept per a retention setting, not deleted after consumption.",
+     "page": "getting-started/introduction.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the deployment ticket, which output topic are we using now, which explicitly named count store did we retain, and how many processing threads per instance did I choose?",
+   "asks": [
+    "Current output topic",
+    "Retained count-store name",
+    "Chosen processing threads per instance"
+   ],
+   "standalone_question": "For the word-count deployment ticket, what is the currently selected output topic, what explicitly named count store was retained, and how many processing threads per instance did the developer choose?",
+   "answer": "Output topic: `lexicon-counts-47`. Count store: `counts-store`. Processing threads per instance: `7`.",
+   "key_facts": [
+    "The current output topic is lexicon-counts-47.",
+    "The retained count store is counts-store.",
+    "The chosen processing-thread count per instance is 7."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "lexicon-counts-47",
+    "counts-store",
+    "7"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    8,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Change our output topic to lexicon-counts-47.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "      .count(Materialized.<String, Long, KeyValueStore<Bytes, byte[]>>as(\"counts-store\"))",
+     "page": "streams/writing-an-application.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Set our processing threads per instance to 7.",
+     "user_turn": 8,
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 12,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "Now I'm deciding how to handle malformed input. Which deserialization handler is the default, and which built-in handler would skip bad records instead?",
+   "asks": [
+    "Default deserialization handler",
+    "Built-in skip-bad-records handler"
+   ],
+   "standalone_question": "For malformed Kafka Streams input, which deserialization exception handler is the default, and which built-in handler skips bad records?",
+   "answer": "The default is `LogAndFailExceptionHandler`. Use `LogAndContinueExceptionHandler` to skip bad records instead.",
+   "key_facts": [
+    "The default deserialization handler is LogAndFailExceptionHandler.",
+    "LogAndContinueExceptionHandler skips bad records."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "LogAndFailExceptionHandler",
+    "LogAndContinueExceptionHandler"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "| `deserialization.exception.handler` (deprecated name `default.deserialization.exception.handler`) | `LogAndFailExceptionHandler` | Return `FAIL` or `CONTINUE`; `LogAndContinueExceptionHandler` skips bad records. |",
+     "page": "streams/configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`LogAndContinueExceptionHandler` skips bad records.",
+     "page": "streams/configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 3,
+   "recall_distance": 11,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The default is `LogAndFailExceptionHandler`; `LogAndContinueExceptionHandler` skips malformed records.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Before deploying, I want broker-free tests of the complete word-count topology. Which test dependency and version should I add, and which tool lets me pipe input records through the topology and inspect its stores?",
+   "asks": [
+    "Test dependency and version",
+    "Whole-topology testing tool and capabilities"
+   ],
+   "standalone_question": "For broker-free tests of a complete word-count topology, which test dependency and version should be added, and which tool can process piped input records and inspect embedded stores?",
+   "answer": "Add `org.apache.kafka:kafka-streams-test-utils:4.3.0` with test scope. Use `TopologyTestDriver`: it processes piped records through the topology, captures outputs, and exposes embedded state stores for inspection.",
+   "key_facts": [
+    "Add org.apache.kafka:kafka-streams-test-utils version 4.3.0 in test scope.",
+    "TopologyTestDriver tests a complete topology without a Kafka cluster and supports piped input, output capture, and store inspection."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "org.apache.kafka",
+    "kafka-streams-test-utils",
+    "4.3.0",
+    "TopologyTestDriver"
+   ],
+   "evidence_pages": [
+    "streams/testing.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "    <groupId>org.apache.kafka</groupId>",
+     "page": "streams/testing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "    <artifactId>kafka-streams-test-utils</artifactId>",
+     "page": "streams/testing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "    <version>4.3.0</version>",
+     "page": "streams/testing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "    <scope>test</scope>",
+     "page": "streams/testing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Kafka provides a **test-utils** artifact to test Streams code without running a Kafka cluster:",
+     "page": "streams/testing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Two tools: **`TopologyTestDriver`** for whole topologies (DSL or Processor API), and **`MockProcessorContext`** for unit-testing a single `Processor`.",
+     "page": "streams/testing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "The driver simulates the Streams runtime: it takes records you pipe in, processes them through the topology as if fetched from input topics, captures output records and lets you query embedded state stores.",
+     "page": "streams/testing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Add `org.apache.kafka:kafka-streams-test-utils` at the same version as your `kafka-streams` dependency. Use `TopologyTestDriver` to pipe records through the topology and inspect its output and state stores.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "I'm filling in the volume mount for this instance. What local state path are we using after the move, and may another instance on this host reuse that same state directory?",
+   "asks": [
+    "Current local state path",
+    "Whether a co-located instance may reuse it"
+   ],
+   "standalone_question": "What local state path is currently selected for the word-count instance after the move, and may another instance on the same host reuse that state directory?",
+   "answer": "Use `/var/lib/lexicon/state-47`. Another instance on the same host must use a different state directory.",
+   "key_facts": [
+    "The current local state path is /var/lib/lexicon/state-47.",
+    "Instances on a shared host must have unique state directories."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/var/lib/lexicon/state-47",
+    "state.dir"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Actually, move our local state directory to /var/lib/lexicon/state-47.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `state.dir` | `${java.io.tmpdir}` | Must be **unique per instance** on a shared host; `<state.dir>/<application.id>/…`. Change from `/tmp` in production. |",
+     "page": "streams/configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 12,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What application id did I choose for the service, and what was the explicitly named aggregation store we kept?",
+   "asks": [
+    "Chosen application id",
+    "Retained aggregation-store name"
+   ],
+   "standalone_question": "What application id did the developer choose for the word-count service, and what explicitly named aggregation store was retained?",
+   "answer": "Application id: `lexicon-copper-29`. Aggregation store: `counts-store`.",
+   "key_facts": [
+    "The chosen application id is lexicon-copper-29.",
+    "The retained aggregation store is counts-store."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "lexicon-copper-29",
+    "counts-store"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "For our Java service, use application.id lexicon-copper-29 and output topic lexicon-counts-29.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "      .count(Materialized.<String, Long, KeyValueStore<Bytes, byte[]>>as(\"counts-store\"))",
+     "page": "streams/writing-an-application.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the final handoff, which local state path is current, which value Serde belongs on the count output, and which broker-free tool tests the whole topology rather than one processor?",
+   "asks": [
+    "Current local state path",
+    "Count-output value Serde",
+    "Broker-free whole-topology test tool"
+   ],
+   "standalone_question": "For the word-count service handoff, what is the currently selected local state path, which value Serde belongs on count output, and which broker-free tool tests the complete topology rather than a single processor?",
+   "answer": "Local state path: `/var/lib/lexicon/state-47`. Count-output value Serde: `Serdes.Long()`. Whole-topology test tool: `TopologyTestDriver`.",
+   "key_facts": [
+    "The current local state path is /var/lib/lexicon/state-47.",
+    "Count-output values use Serdes.Long().",
+    "TopologyTestDriver is the broker-free whole-topology tool, rather than MockProcessorContext for one processor."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "/var/lib/lexicon/state-47",
+    "Serdes.Long()",
+    "TopologyTestDriver",
+    "MockProcessorContext"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    4,
+    15
+   ],
+   "evidence": [
+    {
+     "quote": "Actually, move our local state directory to /var/lib/lexicon/state-47.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "      .to(\"streams-wordcount-output\", Produced.with(Serdes.String(), Serdes.Long()));",
+     "page": "streams/writing-an-application.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Two tools: **`TopologyTestDriver`** for whole topologies (DSL or Processor API), and **`MockProcessorContext`** for unit-testing a single `Processor`.",
+     "page": "streams/testing.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 17,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  }
+ ],
+ "edits": [
+  {
+   "at": "2026-11-29T09:44:34+00:00",
+   "by": "장우진",
+   "turn": 4,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "속성 이름(턴 3 이력)을 setup 에서 분리"
+  },
+  {
+   "at": "2026-11-29T10:18:35+00:00",
+   "by": "장우진",
+   "turn": 8,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)"
+  },
+  {
+   "at": "2026-11-29T10:18:35+00:00",
+   "by": "장우진",
+   "turn": 3,
+   "fields": [
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "key_fact 가 이미 3개라 분리 대신 setup 태그를 떼고 doc 으로 (질문이 묻는 설정 이름·환산값 포함)"
+  }
+ ]
+}

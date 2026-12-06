@@ -1,0 +1,40 @@
+---
+title: "Bali — Stay healthy (22)"
+license: "CC-BY-SA-4.0"
+source_pageid: 2428
+source_revision: 5443137
+source_url: "https://en.wikivoyage.org/w/index.php?oldid=5443137"
+source_sha256: "765f4a696de90a421e4cad7d49f5937af826301b098443bb2956c8de73c92ac8"
+conversion_policy_sha256: "d37f3100f0b619ea74fafe2bfc91e6385222d4ec4e6d7ca68e7cee173b66684c"
+source_ranges: "104255:104271;104271:105294;105294:106111;106111:106791;106791:108345;108345:108948;108948:109320;109320:109626;109626:109905;109905:110705;110705:110883;110883:111359"
+---
+
+# Bali
+
+Section context: Stay healthy
+
+## Stay healthy
+
+File: [File:SanglahER.jpg](https://en.wikivoyage.org/wiki/File:SanglahER.jpg) — thumb | Prof. Ngoerah Hospital is in Denpasar
+The standards of **healthcare and emergency facilities** remain below what most visitors would be accustomed to in their home country. Whilst minor illness and injury can be adequately treated in the ubiquitous local clinics most overseas visitors would not be comfortable having serious problems dealt with in a local hospital, and insurance coverage for emergency medical evacuation is therefore a wise precaution. If a medical evacuation is required then patients are normally moved to [Singapore](https://en.wikivoyage.org/wiki/Singapore) or [Perth](https://en.wikivoyage.org/wiki/Perth) in [Australia](https://en.wikivoyage.org/wiki/Australia). [Jakarta](https://en.wikivoyage.org/wiki/Jakarta), Indonesia's capital, does however have at least 5 internationally-accredited hospitals, if you are seeking high-quality medical attention at a closer location. **Listing**; Name: Prof. Ngoerah Hospital; Latitude: -8.67555; Longitude: 115.21161; Last edited: 2026-04-22 (known as Sanglah Hospital until 2022) in Denpasar, though less luxurious, has also been internationally accredited since 2014.
+
+Even if you have travel insurance, most clinics and hospitals may require payment in advance, or sometimes by incremental payment as various services are rendered. This may require access to a quite significant amount of cash to keep things moving. Any claim is then made to the insurance company upon your return home. This is almost always the case if the problem is one that can be dealt with on an outpatient basis. Make sure that your insurance company has an agreement with the provider or immediately establishes one, otherwise you will also be landed with a bill for an inpatient stay. Bali International Medical Centre (BIMC) has agreements with many insurance companies and is a well serviced hospital. This is however a relatively expensive option and even they ask for payment for outpatient treatments.
+
+The major travel insurance companies may be slow to respond with appropriate assistance and equally slow to refer a claimant to a suitable medical service. Delays may also be experienced if the insurer is slow or indecisive in authorising treatment. Difficulties may arise from an insurer not authorising a *payment guarantee* to the local medical services provider. Delays in rendering appropriate treatment are a common outcome. Try to gain a comprehensive understanding of the policy terms and limitations of your travel insurance cover well before departing your home country. Trying to gain an understanding of the limitations of cover during a crisis is not recommended.
+
+Some travel insurance companies and their *emergency response* centres may not live up to your own expectations of regional knowledge, appropriate case management and speedy response. Your best insurance is always common sense, some basic *pre-departure* research on your destination and the application of good situational awareness whilst travelling. Try to have your own plan in place to deal with any crisis you may encounter when travelling rather than relying solely upon a possibly inadequately skilled and under-qualified person sitting in a distant call centre who may have their own role complicated by problems with language, communication and access to the insurers decision makers. You may wish to consider carrying the names and contact numbers of one or two of the major local medical and evacuation providers in your wallet or purse so that you know how to quickly obtain medical assistance should an emergency arise. Always ensure that you contact your insurer **as soon as possible** should an emergency arise otherwise you may find they are later unwilling to accept liability for payment for any expenses that arise. Always keep a thorough record of all expenditures and communications with your insurer and obtain full and detailed invoices and receipts for all services provided and any incidental costs. If you do not understand the detail of anything that you are billed for, ask for an explanation; if information is not forthcoming withhold payment or authorisation until such time as an acceptable explanation is given.
+
+International [SOS Indonesia](https://web.archive.org/web/20100504214904/http://www.internationalsos.com/en/asia-pacific.htm) (AEA *SOS* Medika) was founded in Indonesia in 1984 and has grown into an international organisation handling around 9 million cases per year. It has a professionally staffed and operated clinic in Bali. They offer clinic services, hospital referral and emergency medical evacuation services. They have agreements or associations in place with many of the major travel insurers and are a principal medical service supplier in the Southeast Asian region, including Indonesia.
+
+The midday sun in Bali will fry the unwary traveller to a crisp, so slap on plenty of high-factor sun protection and drink lots of fluids. However, there is no need to carry litres of water as you can buy a bottle virtually anywhere. The locals tend to stay away from the beaches until about two hours before sunset, when the sun's heat and UV intensity have diminished.
+
+Travelling to Bali may expose you to some risks in contracting one of many [infectious diseases](https://en.wikivoyage.org/wiki/infectious_diseases) that are present in the region. Bali is officially a **[malaria](https://en.wikivoyage.org/wiki/malaria)-free** zone but **[dengue fever](https://en.wikivoyage.org/wiki/dengue_fever)** is a problem and all sensible precautions should be taken against being bitten by [mosquitoes](https://en.wikivoyage.org/wiki/mosquitoes).
+
+Take care in restaurants and bars; although it is very rare nowadays, some may use untreated/unsafe tap water to make ice for drinks otherwise made with clean ingredients. Tap water in hotels should not be used for drinking or brushing teeth unless explicitly labelled as safe.
+
+Drink *adulteration* or contamination with methyl alcohol (methanol) and drink *spiking* in bars and clubs are not uncommon in Bali. Sensible precautions should be taken when buying and consuming beverages. During 2009/2010 a number of Indonesians and visiting tourists in Java, Bali and Lombok/Gili Islands were poisoned by consuming drinks containing methyl alcohol resulting in fatalities. Methyl alcohol (AKA methanol or wood alcohol) is dangerous and has been found in some locally produced alcoholic drinks including locally made Arak. The symptoms of methanol poisoning are drowsiness, a reduced level of consciousness, confusion, headache, dizziness, and the inability to coordinate muscle movement (ataxia). If methyl alcohol poisoning is suspected seek medical assistance immediately.
+
+The HIV infection rate in Bali is increasing, mainly among sex workers of both genders and intravenous drug users. If you engage in any risky activity, always protect yourself.
+
+Finally, be careful around monkeys. They may be habituated to humans, but they are wild animals, and being bitten or scratched by a monkey could result in your contracting any number of maladies, possibly including rabies. So you are best off keeping your distance, especially if a monkey seems to be behaving erratically. If you are bitten or scratched by a monkey or bat, get medical help immediately, as rabies, if not treated before symptoms occur, is almost 100% fatal.
+

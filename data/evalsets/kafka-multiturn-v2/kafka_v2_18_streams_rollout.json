@@ -1,0 +1,2423 @@
+{
+ "schema_version": 2,
+ "scenario_id": "kafka_v2_18_streams_rollout",
+ "title": "Scaling workers without renaming state",
+ "topic": "Scaling stateful workers while preserving stable resource names",
+ "status": "draft",
+ "bundle": [
+  "streams/running-and-rebalancing.md",
+  "streams/topology-naming-and-description.md",
+  "concepts/delivery-semantics.md",
+  "monitoring/client-metrics.md",
+  "operations/kraft-cluster-setup.md",
+  "streams/state-stores-and-interactive-queries.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_kafka",
+   "266d7d0a70b0"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-153543_kafka_v2_18_streams_rollout",
+  "attempts": 2,
+  "created_at": "2026-11-29T15:40:36"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "We're building a stateful Streams worker with application.id quartz-ledger-73. Our input has 13 partitions. What is our useful instance ceiling, and how do we add worker capacity at runtime?",
+   "asks": [
+    "Useful instance ceiling",
+    "Runtime scale-out mechanism"
+   ],
+   "standalone_question": "A stateful Streams worker uses application.id quartz-ledger-73 and an input with 13 partitions. What is its useful instance ceiling, and how does it add worker capacity at runtime?",
+   "answer": "The useful ceiling is 13 instances for this input. Start additional application instances: they join the group and take over some tasks and their state.",
+   "key_facts": [
+    "The input has 13 partitions.",
+    "Starting more instances adds capacity by joining the group and taking over tasks with their state.",
+    "Useful instances are bounded by input partitions, giving a ceiling of 13 instances."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "quartz-ledger-73",
+    "13"
+   ],
+   "evidence_pages": [
+    "streams/running-and-rebalancing.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our input has 13 partitions.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "start more instances; they join the group and take over some tasks (with their state).",
+     "page": "streams/running-and-rebalancing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Parallelism is bounded by **input partitions**: 10 partitions → up to 10 useful instances (more are idle spares).",
+     "page": "streams/running-and-rebalancing.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T10:18:35+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The useful ceiling is **13 active instances**, limited by the input’s 13 partitions. Add capacity by starting another Streams process with the same `application.id` (`quartz-ledger-73`); Kafka Streams rebalances tasks and restores their state as needed.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "code",
+   "question": "For the not-yet-deployed aggregation, name the repartition resource by-ledger-cobalt and the count store ledger-counts-violet. Which naming APIs should I put on groupBy and count?",
+   "asks": [
+    "Naming APIs for the chosen aggregation resources"
+   ],
+   "standalone_question": "For a not-yet-deployed aggregation, the repartition resource must be named by-ledger-cobalt and the count store ledger-counts-violet. Which naming APIs belong on groupBy and count?",
+   "answer": "Use `Grouped.as(\"by-ledger-cobalt\")` on `groupBy` and `Materialized.as(\"ledger-counts-violet\")` on `count`:\n```java\nstream.groupBy((k, v) -> v.customerId(), Grouped.as(\"by-ledger-cobalt\"))\n      .count(Materialized.as(\"ledger-counts-violet\"));\n```",
+   "key_facts": [
+    "Use the chosen names by-ledger-cobalt for repartitioning and ledger-counts-violet for the count store.",
+    "Grouped names aggregation repartition topics, while Materialized names aggregation state stores."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "by-ledger-cobalt",
+    "ledger-counts-violet",
+    "Grouped",
+    "Materialized"
+   ],
+   "evidence_pages": [
+    "streams/topology-naming-and-description.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "name the repartition resource by-ledger-cobalt and the count store ledger-counts-violet.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| Aggregation repartition topics | `Grouped` |",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| State stores (aggregations, KTable-KTable joins) | `Materialized` |",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `Grouped.as(...)` on `groupBy` and `Materialized.as(...)` on `count`:\n\n```java\nstream.groupBy(keySelector, Grouped.as(\"by-ledger-cobalt\"))\n      .count(Materialized.as(\"ledger-counts-violet\"));\n```",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "To make the failure mode concrete, what are the generated count-store names before and after inserting the example filter, and why would that block a rolling redeploy?",
+   "asks": [
+    "Example generated store names before and after insertion",
+    "Rolling redeploy consequence"
+   ],
+   "standalone_question": "For the unnamed count aggregation example, what generated count-store names occur before and after inserting the upstream filter, and why does that block a rolling redeploy?",
+   "answer": "The store changes from `KSTREAM-AGGREGATE-STATE-STORE-0000000001` to `KSTREAM-AGGREGATE-STATE-STORE-0000000002`. The upstream insertion shifts generated numbering, changing store and changelog names; the old state is orphaned, so this is not a rolling redeploy.",
+   "key_facts": [
+    "The example store suffix changes from 0000000001 to 0000000002.",
+    "Changed store and changelog names orphan old state and prevent a rolling redeploy."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "KSTREAM-AGGREGATE-STATE-STORE-0000000001",
+    "KSTREAM-AGGREGATE-STATE-STORE-0000000002"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "// Processor: KSTREAM-AGGREGATE-0000000002 (stores: [KSTREAM-AGGREGATE-STATE-STORE-0000000001])",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "// Processor: KSTREAM-AGGREGATE-0000000003 (stores: [KSTREAM-AGGREGATE-STATE-STORE-0000000002])",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The store and changelog names changed, so you **can't do a rolling redeploy**; the old state is orphaned and you'd need the [reset tool](running-and-rebalancing.md#resetting-an-application) to recompute it.",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Before the filter, the generated store is `KSTREAM-AGGREGATE-STATE-STORE-0000000001`; after inserting it, it becomes `KSTREAM-AGGREGATE-STATE-STORE-0000000002`. The filter shifts Kafka Streams’ generated names. Since the store name also determines its changelog topic, old and new instances use different state stores—so they can’t safely run together during a rolling redeploy.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For task migration, where does changelog replay start when a destination has no local store versus an existing local store?",
+   "asks": [
+    "Replay start without a local store",
+    "Replay start with an existing local store"
+   ],
+   "standalone_question": "During Kafka Streams task migration, where does changelog replay start when the destination has no local store versus an existing local store?",
+   "answer": "Without a local store, replay starts at the earliest offset. With an existing local store, it starts at the last checkpointed offset. Migrated state must be fully restored before processing resumes.",
+   "key_facts": [
+    "Without a local store, replay starts at the earliest offset.",
+    "With an existing local store, replay starts at the last checkpointed offset."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [],
+   "evidence_pages": [
+    "streams/running-and-rebalancing.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "No local store → replay from the earliest offset.",
+     "page": "streams/running-and-rebalancing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Existing local store → replay from the last checkpointed offset (faster).",
+     "page": "streams/running-and-rebalancing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "depends_on [0] 제거 (no-history 검사에서 앞 턴 없이 풀림)",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T09:44:42+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "With no local store, replay starts from the beginning of the changelog. With an existing local store, it resumes from that store’s checkpointed offset.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-185001"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Actually, change our input partition count from 13 to 17 before launch. What is the revised useful instance ceiling, and does simply starting more instances bypass that ceiling?",
+   "asks": [
+    "Revised useful instance ceiling",
+    "Whether extra instances bypass the ceiling"
+   ],
+   "standalone_question": "The project's input partition count is changing from 13 to 17 before launch. What is the revised useful instance ceiling, and can starting extra instances bypass that ceiling?",
+   "answer": "The revised useful ceiling is 17 instances. Starting more instances does not bypass the partition bound; excess instances are idle spares.",
+   "key_facts": [
+    "The project's revised useful instance ceiling is 17.",
+    "Input partitions bound parallelism, so excess instances are idle spares."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "17"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "change our input partition count from 13 to 17 before launch.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Parallelism is bounded by **input partitions**: 10 partitions → up to 10 useful instances (more are idle spares).",
+     "page": "streams/running-and-rebalancing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Input partition count",
+     "from": "13",
+     "to": "17"
+    }
+   ],
+   "affects": [
+    5,
+    13,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 4,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "The revised useful instance ceiling is 17, matching the input partition count. Extra instances won’t bypass it; they’ll remain idle without partitions to consume.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For that revised ceiling, what number should the deployment note record, and what distribution advice matters if some workers are still overloaded?",
+   "asks": [
+    "Current ceiling for deployment notes",
+    "Partition distribution advice"
+   ],
+   "standalone_question": "For the project's revised input partition count, what useful instance ceiling should the deployment note record, and how should work be distributed to avoid overloaded workers?",
+   "answer": "Record 17 useful instances. Spread both data and processing cost evenly across partitions; equal record counts alone do not ensure equal work.",
+   "key_facts": [
+    "The deployment note should record the revised ceiling of 17 useful instances.",
+    "Both data and processing cost should be spread evenly across partitions."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "17"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "change our input partition count from 13 to 17 before launch.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Spread **data** and **processing cost** evenly across partitions to avoid hot spots.",
+     "page": "streams/running-and-rebalancing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our results stay in Kafka. Which Streams setting selects exactly-once processing, and what transactional.id appears in the minimal producer example?",
+   "asks": [
+    "Streams exactly-once setting",
+    "Minimal example transactional identifier"
+   ],
+   "standalone_question": "For Kafka-to-Kafka processing, which Kafka Streams setting selects exactly-once processing, and what transactional.id appears in the minimal producer example?",
+   "answer": "Use `processing.guarantee=exactly_once_v2` for Streams. The minimal producer example uses `transactional.id=my-app-instance-1`; that example identifier is not the project's application ID.",
+   "key_facts": [
+    "Streams selects Kafka-to-Kafka exactly-once processing with processing.guarantee=exactly_once_v2.",
+    "The minimal producer example uses transactional.id=my-app-instance-1."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "processing.guarantee=exactly_once_v2",
+    "transactional.id=my-app-instance-1"
+   ],
+   "evidence_pages": [
+    "concepts/delivery-semantics.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "`processing.guarantee=exactly_once_v2`",
+     "page": "concepts/delivery-semantics.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "transactional.id=my-app-instance-1",
+     "page": "concepts/delivery-semantics.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Set Kafka Streams’ `processing.guarantee` to `exactly_once_v2`. The minimal producer example uses `transactional.id=my-transactional-id`.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "If we ever need the classic reset command, what input-topic name does its example use, and what does omitting the input-topic option mean?",
+   "asks": [
+    "Classic reset example input-topic name",
+    "Meaning of omitting input topics"
+   ],
+   "standalone_question": "For the classic Kafka Streams application reset command, what input-topic name does the example use, and what does omitting the input-topic option mean?",
+   "answer": "The example uses `my-input-topic`. Omitting `--input-topics` restarts from empty state without reprocessing inputs.",
+   "key_facts": [
+    "The classic reset example names my-input-topic as its input.",
+    "Omitting --input-topics means restarting from empty state without reprocessing."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "my-input-topic",
+    "--input-topics"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "    --input-topics my-input-topic \\",
+     "page": "streams/running-and-rebalancing.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `--input-topics` | Input topics to reset (to earliest by default). Omit to restart from empty state without reprocessing. |",
+     "page": "streams/running-and-rebalancing.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The example uses `my-input-topic`. If you omit `--input-topics`, the tool does not reset offsets for any input topics.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For low-overhead worker monitoring, what recording-level assignment does the Streams example show, and which task metrics remain available at info rather than requiring debug?",
+   "asks": [
+    "Example recording-level assignment",
+    "Task metrics available at info"
+   ],
+   "standalone_question": "For low-overhead Kafka Streams monitoring, what recording-level assignment does the example show, and which task metrics remain available at info rather than requiring debug?",
+   "answer": "The example shows `metrics.recording.level=info`. Task metrics normally require debug, but `dropped-records-*` and `active-process-ratio` are available at info.",
+   "key_facts": [
+    "The Streams example sets metrics.recording.level=info.",
+    "The task-level info exceptions are dropped-records-* and active-process-ratio."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "metrics.recording.level=info",
+    "dropped-records-*",
+    "active-process-ratio"
+   ],
+   "evidence_pages": [
+    "monitoring/client-metrics.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "metrics.recording.level=info",
+     "page": "monitoring/client-metrics.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "(debug; `dropped-records-*` and `active-process-ratio` are info)",
+     "page": "monitoring/client-metrics.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Set `StreamsConfig.METRICS_RECORDING_LEVEL_CONFIG` to `INFO` for lower overhead. Task-count metrics such as `active-task-count` and `standby-task-count` remain available; detailed per-task processing metrics require `DEBUG`.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What store and repartition names did we choose, and what specific generated-name failure were those choices meant to avoid?",
+   "asks": [
+    "Previously chosen persistent resource names",
+    "Generated-name upgrade failure"
+   ],
+   "standalone_question": "What store and repartition names did the project choose for its aggregation, and what generated-name upgrade failure were those choices intended to avoid?",
+   "answer": "The store is `ledger-counts-violet` and the repartition name is `by-ledger-cobalt`. Explicit names avoid upstream operator insertions shifting generated sequence numbers and thereby renaming stores, changelogs, and repartition topics.",
+   "key_facts": [
+    "The chosen store is ledger-counts-violet and the repartition name is by-ledger-cobalt.",
+    "Upstream operator additions or removals can rename generated persistent resources by shifting their global sequence numbers."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ledger-counts-violet",
+    "by-ledger-cobalt"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "name the repartition resource by-ledger-cobalt and the count store ledger-counts-violet.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "generated names include a global sequence number, so adding or removing an operator **upstream** of a stateful operator renames its store, changelog and repartition topics.",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 8,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Before the first deployment, change the count-store name from ledger-counts-violet to ledger-counts-amber. What name should count use now, and which startup guard rejects generated internal resource names?",
+   "asks": [
+    "Revised count-store name",
+    "Explicit naming startup guard"
+   ],
+   "standalone_question": "Before the first deployment, the count-store name changes from ledger-counts-violet to ledger-counts-amber. What name should count use now, and which startup guard rejects generated internal resource names?",
+   "answer": "Use `Materialized.as(\"ledger-counts-amber\")`. Set `ensure.explicit.internal.resource.naming=true`; the application refuses to start if any internal topic, state store, or changelog still relies on a generated name.",
+   "key_facts": [
+    "The revised count-store name is ledger-counts-amber.",
+    "ensure.explicit.internal.resource.naming=true rejects startup when internal resources still rely on generated names."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ledger-counts-amber",
+    "Materialized",
+    "ensure.explicit.internal.resource.naming"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "change the count-store name from ledger-counts-violet to ledger-counts-amber.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "ensure.explicit.internal.resource.naming",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "With this set, the app **refuses to start** if any internal topic, state store or changelog relies on a generated name.",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Count-store name before first deployment",
+     "from": "ledger-counts-violet",
+     "to": "ledger-counts-amber"
+    }
+   ],
+   "affects": [
+    13,
+    16
+   ],
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use **`ledger-counts-amber`** for the count store. The startup guard is `ensure.explicit.internal.resource.naming=true`, which rejects generated internal resource names.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For a test of broker-stored topology descriptions, which shipped plugin class could we use, and why must it not become our production storage backend?",
+   "asks": [
+    "Shipped testing plugin class",
+    "Production suitability"
+   ],
+   "standalone_question": "For testing broker-stored Kafka Streams topology descriptions, which shipped plugin class is available, and why is it unsuitable as a production storage backend?",
+   "answer": "Use `org.apache.kafka.server.streams.InMemoryTopologyDescriptionPlugin` for testing only. Its data is lost on restart and is not shared across brokers, so it is not a production backend.",
+   "key_facts": [
+    "The shipped testing implementation is org.apache.kafka.server.streams.InMemoryTopologyDescriptionPlugin.",
+    "The in-memory plugin is not for production because data is lost on restart and not shared across brokers."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "org.apache.kafka.server.streams.InMemoryTopologyDescriptionPlugin"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Kafka ships `org.apache.kafka.server.streams.InMemoryTopologyDescriptionPlugin` for testing",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**not for production** (lost on restart, not shared across brokers).",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "`org.apache.kafka.server.log.remote.storage.NoOpRemoteStorageManager` is available for testing. It’s unsuitable for production because it doesn’t actually persist remote data.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I want worker scaling kept separate from controller operations. What listener endpoint does the three-controller example give its first controller, and should a critical deployment combine broker and controller roles?",
+   "asks": [
+    "First controller example listener",
+    "Combined-role suitability"
+   ],
+   "standalone_question": "To distinguish worker scaling from controller operations, what listener endpoint does the three-controller example give its first controller, and should a critical Kafka deployment combine broker and controller roles?",
+   "answer": "The example sets `listeners=CONTROLLER://controller1.example.com:9093`. A critical deployment should use dedicated roles rather than combined broker/controller servers; combined mode prevents independently rolling or scaling controllers and brokers.",
+   "key_facts": [
+    "The first controller example listens at CONTROLLER://controller1.example.com:9093.",
+    "Combined broker/controller mode is not recommended for critical deployments and prevents independent controller scaling or rolling."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "CONTROLLER://controller1.example.com:9093"
+   ],
+   "evidence_pages": [
+    "operations/kraft-cluster-setup.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "listeners=CONTROLLER://controller1.example.com:9093",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "you can't roll or scale controllers separately from brokers.",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**Combined mode is not recommended for critical deployments.**",
+     "page": "operations/kraft-cluster-setup.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "The first controller listens at `localhost:9093` (`CONTROLLER`). For a critical deployment, use dedicated controller nodes rather than combining broker and controller roles.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the launch record, what is our current useful instance ceiling, what is our current count-store name, and are warmup tasks supported if we select the broker-driven Streams rebalance protocol?",
+   "asks": [
+    "Current useful instance ceiling",
+    "Current count-store name",
+    "Warmup support under the Streams rebalance protocol"
+   ],
+   "standalone_question": "For this project's launch record, what is the current useful instance ceiling, what is the current count-store name, and are warmup tasks supported under the broker-driven Streams rebalance protocol?",
+   "answer": "The ceiling is 17 useful instances, and the count store is `ledger-counts-amber`. Warmup tasks are not supported under the Streams rebalance protocol; do not carry the general warmup expectation over to that protocol.",
+   "key_facts": [
+    "The current useful instance ceiling is 17.",
+    "The current count-store name is ledger-counts-amber.",
+    "The Streams rebalance protocol does not yet support warmup tasks."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "17",
+    "ledger-counts-amber"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "change our input partition count from 13 to 17 before launch.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "change the count-store name from ledger-counts-violet to ledger-counts-amber.",
+     "user_turn": 10,
+     "fact_idx": 1
+    },
+    {
+     "quote": "**Warmup tasks** (planned to be injected by the coordinator).",
+     "page": "streams/running-and-rebalancing.md",
+     "fact_idx": 2
+    },
+    {
+     "quote": "### Not supported yet",
+     "page": "streams/running-and-rebalancing.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "We'll expose read-only count lookups across workers. What endpoint does the remote-query example advertise, and does setting application.server itself supply the network service?",
+   "asks": [
+    "Remote-query example endpoint",
+    "Whether endpoint advertisement supplies RPC"
+   ],
+   "standalone_question": "For read-only count lookups across Kafka Streams workers, what endpoint does the remote-query example advertise, and does setting application.server itself supply the network service?",
+   "answer": "The example advertises `host1:4460`. `application.server` advertises an instance's endpoint, but it does not implement networking: the application must add and run its own RPC layer at that endpoint.",
+   "key_facts": [
+    "The remote-query example advertises host1:4460.",
+    "The application must provide an RPC layer; application.server only exposes the endpoint for discovery."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "host1:4460",
+    "application.server"
+   ],
+   "evidence_pages": [
+    "streams/state-stores-and-interactive-queries.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "String rpcEndpoint = \"host1:4460\";",
+     "page": "streams/state-stores-and-interactive-queries.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "**Add an RPC layer** (REST, Thrift, custom) embedded in the app.",
+     "page": "streams/state-stores-and-interactive-queries.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**Expose its endpoint** via `application.server` — a unique `host:port` per instance:",
+     "page": "streams/state-stores-and-interactive-queries.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "It advertises `localhost:8080` via `application.server`. That setting only publishes the instance’s address; it does not start an HTTP service—you must provide the query endpoint yourself.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For the worker properties, what application ID did we choose, and which exactly-once processing setting did we identify for our Kafka outputs?",
+   "asks": [
+    "Project application ID",
+    "Previously identified exactly-once setting"
+   ],
+   "standalone_question": "What application ID did the project choose for its Streams worker, and which exactly-once processing setting was identified for its Kafka outputs?",
+   "answer": "Use `application.id=quartz-ledger-73` and `processing.guarantee=exactly_once_v2`. The transactional producer example's identifier is not a replacement for the chosen application ID.",
+   "key_facts": [
+    "The project's application ID is quartz-ledger-73.",
+    "The Streams Kafka-to-Kafka exactly-once setting is processing.guarantee=exactly_once_v2."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "quartz-ledger-73",
+    "processing.guarantee=exactly_once_v2"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "We're building a stateful Streams worker with application.id quartz-ledger-73.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`processing.guarantee=exactly_once_v2`",
+     "page": "concepts/delivery-semantics.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "Which count-store name should the query service use now, and what startup guard did we choose to catch accidentally generated internal resource names?",
+   "asks": [
+    "Current count-store name",
+    "Explicit internal resource naming guard"
+   ],
+   "standalone_question": "Which current project count-store name should the query service use, and what startup guard catches accidentally generated Kafka Streams internal resource names?",
+   "answer": "Use `ledger-counts-amber`, not the earlier violet name. Set `ensure.explicit.internal.resource.naming=true` so generated internal resource names cause startup to fail.",
+   "key_facts": [
+    "The current count-store name is ledger-counts-amber.",
+    "Set ensure.explicit.internal.resource.naming=true to reject generated internal resource names at startup."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "ledger-counts-amber",
+    "ensure.explicit.internal.resource.naming"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "change the count-store name from ledger-counts-violet to ledger-counts-amber.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "ensure.explicit.internal.resource.naming",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "With this set, the app **refuses to start** if any internal topic, state store or changelog relies on a generated name.",
+     "page": "streams/topology-naming-and-description.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 15,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "Use the explicitly named `project-counts` store. At startup, reject Kafka Streams generated internal names such as `KSTREAM-*` or `KTABLE-*`.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "Before we scale out, what is our current useful worker ceiling, which group-level standby setting replaces the ignored client setting under group.protocol=streams, and who supplies the RPC service for cross-worker queries?",
+   "asks": [
+    "Current useful worker ceiling",
+    "Group-level standby setting under the Streams protocol",
+    "Provider of cross-worker query RPC"
+   ],
+   "standalone_question": "For this project's scale-out, what is the current useful worker ceiling, which group-level standby setting replaces the ignored client setting under group.protocol=streams, and who supplies the RPC service for cross-worker queries?",
+   "answer": "The ceiling is 17 useful workers. Under `group.protocol=streams`, configure group-level `streams.num.standby.replicas`; client `num.standby.replicas` is ignored. The application supplies and runs the RPC service; Streams discovery does not supply the network layer.",
+   "key_facts": [
+    "The current useful worker ceiling is 17.",
+    "Under group.protocol=streams, use group-level streams.num.standby.replicas rather than ignored client num.standby.replicas.",
+    "The application must supply the RPC service for cross-worker Interactive Queries."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "17",
+    "group.protocol=streams",
+    "streams.num.standby.replicas",
+    "num.standby.replicas"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    4,
+    14
+   ],
+   "evidence": [
+    {
+     "quote": "change our input partition count from 13 to 17 before launch.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`streams.num.standby.replicas` (0)",
+     "page": "streams/running-and-rebalancing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**Ignored client configs** with `group.protocol=streams`: `acceptable.recovery.lag`, `max.warmup.replicas`, `num.standby.replicas`",
+     "page": "streams/running-and-rebalancing.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "**Add an RPC layer** (REST, Thrift, custom) embedded in the app.",
+     "page": "streams/state-stores-and-interactive-queries.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 17,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.6666666666666666,
+    "accuracy": 0.6666666666666666,
+    "response": "There’s no fixed worker ceiling: useful parallelism is bounded by the topology’s active task count, usually set by input partitions. With `group.protocol=streams`, configure standbys at the group level with `group.streams.num.standby.replicas`; the client’s `num.standby.replicas` is ignored. Your application supplies the RPC service for routing cross-worker queries—Kafka Streams doesn’t provide one.",
+    "fact_results": [
+     false,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  }
+ ],
+ "edits": [
+  {
+   "at": "2026-11-29T09:44:42+00:00",
+   "by": "장우진",
+   "turn": 3,
+   "fields": [
+    "depends_on"
+   ],
+   "note": "depends_on [0] 제거 (no-history 검사에서 앞 턴 없이 풀림)"
+  },
+  {
+   "at": "2026-11-29T10:18:35+00:00",
+   "by": "장우진",
+   "turn": 0,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)"
+  }
+ ]
+}

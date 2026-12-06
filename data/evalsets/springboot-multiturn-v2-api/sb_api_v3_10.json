@@ -1,0 +1,1284 @@
+{
+ "schema_version": 2,
+ "scenario_id": "sb_api_v3_10",
+ "title": "Keeping reactive and JDBC settings distinct",
+ "topic": "Reactive and JDBC data access configuration",
+ "status": "draft",
+ "bundle": [
+  "data/r2dbc.md",
+  "data/datasources.md",
+  "data/jdbc-template.md",
+  "data/jpa-and-repositories.md",
+  "using/auto-configuration.md",
+  "configuration/enabling-properties.md",
+  "configuration/java-bean-binding.md",
+  "configuration/constructor-binding.md",
+  "configuration/profiles.md",
+  "configuration/property-precedence.md",
+  "configuration/relaxed-binding.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_springboot_api_v3",
+   "66bb34953844"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-144304_sb_api_v3_10",
+  "attempts": 1,
+  "created_at": "2026-11-29T14:45:52",
+  "prompt_sha256": "66bb349538449f2617714389fdb5d9c11c760f7db23eea1ed1b0003f16e5d3dd",
+  "bundles_sha256": "9e442e34db4cece21f72839d626d8691d9a9a752efe2e84f9855b136cf1de413"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "code",
+   "question": "I'm building a reactive service with a small JDBC reporting component. Our reactive port override is 5647. Show an options customizer for that port while leaving other options configured externally, and state the port used in the supplied example.",
+   "asks": [
+    "Options customizer for the chosen reactive port",
+    "Port used in the supplied example"
+   ],
+   "standalone_question": "For a reactive service with a JDBC reporting component, our reactive port override is 5647. Show an options customizer for that port while leaving other options configured externally, and state the port used in the supplied example.",
+   "answer": "Declare this bean in a configuration class:\n```java\n@Bean\nConnectionFactoryOptionsBuilderCustomizer connectionFactoryPortCustomizer() {\n    return builder -> builder.option(ConnectionFactoryOptions.PORT, 5647);\n}\n```\nUse `org.springframework.boot.r2dbc.autoconfigure.ConnectionFactoryOptionsBuilderCustomizer` and `io.r2dbc.spi.ConnectionFactoryOptions`. The supplied example sets port `5432`; this version substitutes your `5647`.",
+   "key_facts": [
+    "The project's reactive port override is 5647.",
+    "A ConnectionFactoryOptionsBuilderCustomizer bean can override ConnectionFactoryOptions.PORT while retaining other external configuration options.",
+    "The supplied port-customizer example uses 5432."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "5647",
+    "ConnectionFactoryOptionsBuilderCustomizer",
+    "ConnectionFactoryOptions.PORT",
+    "5432"
+   ],
+   "evidence_pages": [
+    "data/r2dbc.md",
+    "data/datasources.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our reactive port override is 5647.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "return (builder) -> builder.option(ConnectionFactoryOptions.PORT, 5432);",
+     "page": "data/r2dbc.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "return (builder) -> builder.option(ConnectionFactoryOptions.PORT, 5432);",
+     "page": "data/r2dbc.md",
+     "fact_idx": 2
+    },
+    {
+     "page": "data/r2dbc.md",
+     "quote": "To customize the connections created by a `ConnectionFactory`, that is, set specific parameters that you do not want (or cannot) configure in your central database configuration, you can use a `ConnectionFactoryOptionsBuilderCustomizer` `@Bean`. The following example shows how to manually override the database port while the rest of the options are taken from the application configuration:",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "code",
+   "question": "Our immutable settings prefix is ledger.bridge. Show a single-constructor record with an enabled flag and register it explicitly on a configuration class; does that record need a constructor-binding annotation?",
+   "asks": [
+    "Immutable record and explicit registration",
+    "Whether a constructor-binding annotation is necessary"
+   ],
+   "standalone_question": "Our immutable settings prefix is ledger.bridge. Show a single-constructor record with an enabled flag and register it explicitly on a configuration class; does that record need a constructor-binding annotation?",
+   "answer": "```java\n@ConfigurationProperties(\"ledger.bridge\")\npublic record MyProperties(boolean enabled) {}\n\n@Configuration(proxyBeanMethods = false)\n@EnableConfigurationProperties(MyProperties.class)\nclass MyConfiguration {}\n```\nA record with only one constructor does not need `@ConstructorBinding`. Explicit registration through `@EnableConfigurationProperties` supports constructor binding; do not create this record through a regular `@Bean` method instead.",
+   "key_facts": [
+    "The settings record uses the project's ledger.bridge prefix.",
+    "Enable the record using @EnableConfigurationProperties; a record without multiple constructors does not need @ConstructorBinding.",
+    "Use @ConfigurationProperties on the settings record to declare its prefix."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "ledger.bridge",
+    "@ConfigurationProperties",
+    "@EnableConfigurationProperties",
+    "@ConstructorBinding",
+    "MyProperties"
+   ],
+   "evidence_pages": [
+    "configuration/enabling-properties.md",
+    "configuration/constructor-binding.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our immutable settings prefix is ledger.bridge.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Unless your record has multiple constructors, there is no need to use `@ConstructorBinding`.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "To use constructor binding the class must be enabled using `@EnableConfigurationProperties` or configuration property scanning.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 1
+    },
+    {
+     "page": "configuration/constructor-binding.md",
+     "quote": "@ConfigurationProperties(\"my.service\")",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "Before adding nested security settings, I want to check the constructor-bound example: when security.username is admin but roles is omitted, what roles result, and what happens if security is absent altogether?",
+   "asks": [
+    "Roles when username is present but roles is absent",
+    "Nested object when all security settings are absent"
+   ],
+   "standalone_question": "For the constructor-bound nested security example, when security.username is admin but roles is omitted, what roles result, and what happens if security is absent altogether?",
+   "answer": "With `security.username=admin` and no roles, the nested object receives `List.of(\"USER\")` for roles. If `security` is absent altogether, the nested `Security` instance is `null` unless you arrange a default for the nested object itself.",
+   "key_facts": [
+    "The example defaults the roles to USER when security properties exist but roles is missing.",
+    "If security is entirely absent, the example's Security instance is null."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "USER",
+    "Security",
+    "null",
+    "List.of(\"USER\")"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "This means that if `security` properties are defined, but `roles` is not, the default of `\"USER\"` will be bound.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "If the `security` property is not present at all, then the `Security` instance will be `null`.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "code",
+   "question": "The reporting-only profile name is auditlane. We register its settings with @EnableConfigurationProperties rather than scanning. Where should the profile restriction go, and what annotation should I write?",
+   "asks": [
+    "Location and annotation for the chosen profile restriction"
+   ],
+   "standalone_question": "The reporting-only profile name is auditlane. Its settings are registered with @EnableConfigurationProperties rather than scanning. Where should the profile restriction go, and what annotation should be written?",
+   "answer": "Put `@Profile(\"auditlane\")` on the `@Configuration` class that carries `@EnableConfigurationProperties`, not merely on the settings type.",
+   "key_facts": [
+    "The profile annotation must use auditlane.",
+    "With @EnableConfigurationProperties registration, @Profile belongs on the configuration class carrying that annotation."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "auditlane",
+    "@Profile",
+    "@Configuration",
+    "@EnableConfigurationProperties"
+   ],
+   "evidence_pages": [
+    "configuration/profiles.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "The reporting-only profile name is auditlane.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "the `@Profile` annotation needs to be specified on the `@Configuration` class that has the `@EnableConfigurationProperties` annotation.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Rename the reporting-only profile from auditlane to auditwave. Keeping explicit settings registration, what profile annotation should now be placed on which class?",
+   "asks": [
+    "Updated profile annotation and its placement"
+   ],
+   "standalone_question": "Rename the reporting-only profile from auditlane to auditwave. With explicit settings registration, what profile annotation should now be placed on which class?",
+   "answer": "Use `@Profile(\"auditwave\")` on the `@Configuration` class that has `@EnableConfigurationProperties`.",
+   "key_facts": [
+    "The reporting-only profile is now auditwave.",
+    "Explicit registration still requires placing @Profile on the configuration class with @EnableConfigurationProperties."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "auditwave",
+    "@Profile",
+    "@Configuration",
+    "@EnableConfigurationProperties"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Rename the reporting-only profile from auditlane to auditwave.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "the `@Profile` annotation needs to be specified on the `@Configuration` class that has the `@EnableConfigurationProperties` annotation.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Reporting-only profile name",
+     "from": "auditlane",
+     "to": "auditwave"
+    }
+   ],
+   "affects": [
+    13
+   ],
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 5,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Our JDBC reporting cap is 347 rows. Which template property should I set for that cap, and what row cap does the supplied configuration example use?",
+   "asks": [
+    "Property assignment for the reporting cap",
+    "Example configuration's row cap"
+   ],
+   "standalone_question": "Our JDBC reporting cap is 347 rows. Which template property should I set for that cap, and what row cap does the supplied configuration example use?",
+   "answer": "Set `spring.jdbc.template.max-rows=347`. The supplied configuration example uses `spring.jdbc.template.max-rows=500`.",
+   "key_facts": [
+    "The project's reporting cap is 347 rows.",
+    "spring.jdbc.template.max-rows configures the template row cap.",
+    "The supplied JDBC template example sets the row cap to 500."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "347",
+    "spring.jdbc.template.*",
+    "max-rows",
+    "500"
+   ],
+   "evidence_pages": [
+    "data/jdbc-template.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "Our JDBC reporting cap is 347 rows.",
+     "user_turn": 5,
+     "fact_idx": 0
+    },
+    {
+     "quote": "max-rows: 500",
+     "page": "data/jdbc-template.md",
+     "fact_idx": 2
+    },
+    {
+     "page": "data/jdbc-template.md",
+     "fact_idx": 1,
+     "quote": "spring:\n  jdbc:\n    template:\n      max-rows: 500"
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 6,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "If I define two JdbcTemplate beans and neither is primary, will the named-parameter template still be auto-configured? Also, what bean can customize SQL exception translation for the auto-configured template?",
+   "asks": [
+    "Named-parameter template behavior with ambiguous JdbcTemplate beans",
+    "SQL exception translation customization bean"
+   ],
+   "standalone_question": "If two JdbcTemplate beans are defined and neither is primary, will the named-parameter template still be auto-configured? What bean can customize SQL exception translation for the auto-configured template?",
+   "answer": "No. With multiple `JdbcTemplate` beans and no primary candidate, `NamedParameterJdbcTemplate` is not auto-configured. Define a `SQLExceptionTranslator` bean to associate custom exception translation with the auto-configured `JdbcTemplate`.",
+   "key_facts": [
+    "NamedParameterJdbcTemplate is not auto-configured when multiple JdbcTemplate beans exist without a primary candidate.",
+    "A custom SQLExceptionTranslator bean is associated with the auto-configured JdbcTemplate."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "JdbcTemplate",
+    "NamedParameterJdbcTemplate",
+    "SQLExceptionTranslator"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5
+   ],
+   "evidence": [
+    {
+     "quote": "If more than one `JdbcTemplate` is defined and no primary candidate exists, the `NamedParameterJdbcTemplate` is not auto-configured.",
+     "page": "data/jdbc-template.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "If tuning of SQL exceptions is required, you can define your own `SQLExceptionTranslator` bean so that it is associated with the auto-configured `JdbcTemplate`.",
+     "page": "data/jdbc-template.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For reactive tests using an embedded database without a URL, which runtime dependency is shown, and which setting gives each application context a separate database?",
+   "asks": [
+    "Embedded reactive runtime dependency",
+    "Per-context embedded database isolation setting"
+   ],
+   "standalone_question": "For reactive tests using an embedded database without a URL, which runtime dependency is shown, and which setting gives each application context a separate database?",
+   "answer": "Use the runtime dependency `io.r2dbc:r2dbc-h2`. Set `spring.r2dbc.generate-unique-name=true` to give each application context a separate embedded database.",
+   "key_facts": [
+    "The embedded reactive example uses io.r2dbc:r2dbc-h2 with runtime scope.",
+    "Set spring.r2dbc.generate-unique-name to true for a separate embedded database per context."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable",
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "io.r2dbc",
+    "r2dbc-h2",
+    "runtime",
+    "spring.r2dbc.generate-unique-name",
+    "true"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "<groupId>io.r2dbc</groupId>",
+     "page": "data/r2dbc.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "<artifactId>r2dbc-h2</artifactId>",
+     "page": "data/r2dbc.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "<scope>runtime</scope>",
+     "page": "data/r2dbc.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "If you want to make sure that each context has a separate embedded database, you should set `spring.r2dbc.generate-unique-name` to `true`.",
+     "page": "data/r2dbc.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm comparing mutable settings binding with environment-variable deployment. What roles list does the mutable nested-security example start with, and how is my.main-project.person.first-name spelled as an environment variable?",
+   "asks": [
+    "Mutable nested-security example's initial roles",
+    "Environment-variable spelling of the example property"
+   ],
+   "standalone_question": "When comparing mutable settings binding with environment-variable deployment, what roles list does the mutable nested-security example start with, and how is my.main-project.person.first-name spelled as an environment variable?",
+   "answer": "The mutable example initializes roles to a list containing `USER`. The environment-variable spelling is `MY_MAINPROJECT_PERSON_FIRSTNAME`: dots become underscores, dashes are removed, and letters are uppercased.",
+   "key_facts": [
+    "The JavaBean nested-security example initializes roles with USER.",
+    "my.main-project.person.first-name maps to MY_MAINPROJECT_PERSON_FIRSTNAME for environment variables."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "USER",
+    "my.main-project.person.first-name",
+    "MY_MAINPROJECT_PERSON_FIRSTNAME"
+   ],
+   "evidence_pages": [
+    "configuration/java-bean-binding.md",
+    "configuration/relaxed-binding.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "private List<String> roles = new ArrayList<>(Collections.singleton(\"USER\"));",
+     "page": "configuration/java-bean-binding.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `MY_MAINPROJECT_PERSON_FIRSTNAME` | Upper case format, which is recommended when using system environment variables. |",
+     "page": "configuration/relaxed-binding.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What reactive port override did we choose, and does a username embedded in the connection URL or the separate username property take precedence?",
+   "asks": [
+    "Previously chosen reactive port",
+    "URL versus separate username precedence"
+   ],
+   "standalone_question": "What reactive port override did the project choose, and for reactive connection configuration does a username embedded in the connection URL or the separate username property take precedence?",
+   "answer": "The chosen reactive port override is `5647`. A username specified in the R2DBC URL takes precedence over the separate username property.",
+   "key_facts": [
+    "The chosen reactive port override is 5647.",
+    "Information in the R2DBC URL takes precedence over individual username properties."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "5647",
+    "username"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Our reactive port override is 5647.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Information specified in the URL takes precedence over individual properties, that is `name`, `username`, `password` and pooling options.",
+     "page": "data/r2dbc.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9
+  },
+  {
+   "turn": 10,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For deployment overrides, what exact one-off command is shown for giving the example's name property its sample value, and which two endpoints help explain an unexpected bound value?",
+   "asks": [
+    "One-off name override command",
+    "Property-value diagnostic endpoints"
+   ],
+   "standalone_question": "For deployment overrides, what exact one-off command is shown for giving the example's name property its sample value, and which two endpoints help explain an unexpected bound value?",
+   "answer": "The command is `java -jar app.jar --name=\"Spring\"`. The `env` and `configprops` endpoints can help diagnose why a property has its value.",
+   "key_facts": [
+    "The one-off example command is java -jar app.jar --name=\"Spring\".",
+    "The env and configprops endpoints help diagnose unexpected property values."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "java -jar app.jar --name=\"Spring\"",
+    "env",
+    "configprops"
+   ],
+   "evidence_pages": [
+    "configuration/property-precedence.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "For one-off testing, you can launch with a specific command line switch (for example, `java -jar app.jar --name=\"Spring\"`).",
+     "page": "configuration/property-precedence.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The `env` and `configprops` endpoints can be useful in determining why a property has a particular value.",
+     "page": "configuration/property-precedence.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 11,
+   "turn_type": "update",
+   "type": "code",
+   "question": "Change our reactive port override from 5647 to 5659. What should the options-customizer bean return now, without replacing the other externally configured options?",
+   "asks": [
+    "Updated options-customizer return expression"
+   ],
+   "standalone_question": "Change the project's reactive port override from 5647 to 5659. What should an options-customizer bean return now, without replacing the other externally configured options?",
+   "answer": "```java\nreturn builder -> builder.option(ConnectionFactoryOptions.PORT, 5659);\n```\nReturn that lambda from the `ConnectionFactoryOptionsBuilderCustomizer` bean; it overrides the port while retaining the other application-configured options.",
+   "key_facts": [
+    "The reactive port override is now 5659.",
+    "The options customizer sets ConnectionFactoryOptions.PORT while the remaining options come from application configuration."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "5659",
+    "ConnectionFactoryOptions.PORT",
+    "ConnectionFactoryOptionsBuilderCustomizer"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Change our reactive port override from 5647 to 5659.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "The following example shows how to manually override the database port while the rest of the options are taken from the application configuration:",
+     "page": "data/r2dbc.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "return (builder) -> builder.option(ConnectionFactoryOptions.PORT, 5432);",
+     "page": "data/r2dbc.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Reactive port override",
+     "from": "5647",
+     "to": "5659"
+    }
+   ],
+   "affects": [
+    16
+   ],
+   "source_turn": null,
+   "recall_distance": 11
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I need to inspect why database auto-configuration applies. Which startup switch prints the conditions report, and what is the fully qualified class name excluded in the database exclusion example?",
+   "asks": [
+    "Conditions-report startup switch",
+    "Fully qualified database auto-configuration class in the exclusion example"
+   ],
+   "standalone_question": "Which startup switch prints the auto-configuration conditions report, and what is the fully qualified class name excluded in the database exclusion example?",
+   "answer": "Start with `--debug` to log the conditions report. The exclusion example imports and excludes `org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration`.",
+   "key_facts": [
+    "The --debug switch logs a conditions report to the console.",
+    "The exclusion example uses org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "--debug",
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration"
+   ],
+   "evidence_pages": [
+    "using/auto-configuration.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "If you need to find out what auto-configuration is currently being applied, and why, start your application with the `--debug` switch.",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "Doing so enables debug logs for a selection of core loggers and logs a conditions report to the console.",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;",
+     "page": "using/auto-configuration.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 13,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the immutable reporting settings, which profile name are we using now, where does its profile restriction belong under our explicit registration approach, and does our single-constructor record require a constructor-binding annotation?",
+   "asks": [
+    "Current reporting profile name",
+    "Profile restriction placement with explicit registration",
+    "Constructor-binding annotation requirement for the record"
+   ],
+   "standalone_question": "For the project's immutable reporting settings, which profile name is currently selected, where does its profile restriction belong under explicit registration, and does a single-constructor record require a constructor-binding annotation?",
+   "answer": "1. The profile is `auditwave`.\n2. Put `@Profile` on the `@Configuration` class carrying `@EnableConfigurationProperties`.\n3. No: the single-constructor record does not require `@ConstructorBinding`.",
+   "key_facts": [
+    "The current reporting profile is auditwave.",
+    "Under explicit registration, @Profile belongs on the configuration class carrying @EnableConfigurationProperties.",
+    "A record without multiple constructors does not require @ConstructorBinding."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "auditwave",
+    "@Profile",
+    "@Configuration",
+    "@EnableConfigurationProperties",
+    "@ConstructorBinding"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    3,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Rename the reporting-only profile from auditlane to auditwave.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "the `@Profile` annotation needs to be specified on the `@Configuration` class that has the `@EnableConfigurationProperties` annotation.",
+     "page": "configuration/profiles.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Unless your record has multiple constructors, there is no need to use `@ConstructorBinding`.",
+     "page": "configuration/constructor-binding.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 12
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For the pooled JDBC connection, which property assignment enables late connection fetching, and what operation first forces a connection to be fetched?",
+   "asks": [
+    "Lazy JDBC connection-fetch property assignment",
+    "Operation triggering the connection fetch"
+   ],
+   "standalone_question": "For an auto-configured pooled JDBC connection, which property assignment enables late connection fetching, and what operation first forces a connection to be fetched?",
+   "answer": "Set `spring.datasource.connection-fetch=lazy`. Transaction control can occur without fetching a connection; fetching is deferred until the first creation of a JDBC `Statement`.",
+   "key_facts": [
+    "The illustrated lazy-fetch configuration is spring.datasource.connection-fetch=lazy.",
+    "JDBC transaction control need not fetch a connection; the first creation of a JDBC Statement triggers it."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "spring.datasource.connection-fetch",
+    "lazy",
+    "Statement"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "When a pooled `DataSource` is auto-configured, it can be wrapped in a proxy that fetches JDBC connections as late as possible by setting `spring.datasource.connection-fetch` to `lazy`, as shown in the following example:",
+     "page": "data/datasources.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "this will be done lazily on the first creation of a JDBC Statement.",
+     "page": "data/datasources.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "JDBC transaction control can happen without fetching a Connection from the pool or communicating with the database;",
+     "page": "data/datasources.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 14
+  },
+  {
+   "turn": 15,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm checking a JPA variant of the reporting component. What property and value does the table create-and-drop example use, and what native Hibernate property and value does the quoted-identifier example ultimately pass to the entity manager?",
+   "asks": [
+    "Create-and-drop example property assignment",
+    "Native quoted-identifier property assignment"
+   ],
+   "standalone_question": "For a JPA reporting component, what property and value does the table create-and-drop example use, and what native Hibernate property and value does the quoted-identifier example ultimately pass to the entity manager?",
+   "answer": "The table example uses `spring.jpa.hibernate.ddl-auto=create-drop`. The quoted-identifier example ultimately passes `hibernate.globally_quoted_identifiers=true` to Hibernate's entity manager through `spring.jpa.properties.*`.",
+   "key_facts": [
+    "The create-and-drop example sets spring.jpa.hibernate.ddl-auto to create-drop.",
+    "The quoted-identifier example passes hibernate.globally_quoted_identifiers=true to the entity manager."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "spring.jpa.*",
+    "hibernate.ddl-auto",
+    "create-drop",
+    "spring.jpa.properties.*",
+    "hibernate.globally_quoted_identifiers",
+    "true"
+   ],
+   "evidence_pages": [
+    "data/jpa-and-repositories.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "You can explicitly configure JPA settings by using `spring.jpa.*` properties.",
+     "page": "data/jpa-and-repositories.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "hibernate.ddl-auto: \"create-drop\"",
+     "page": "data/jpa-and-repositories.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The line in the preceding example passes a value of `true` for the `hibernate.globally_quoted_identifiers` property to the Hibernate entity manager.",
+     "page": "data/jpa-and-repositories.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0
+  },
+  {
+   "turn": 16,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For the mixed reactive/JDBC deployment, what is our current reactive port override, and how do I restore JDBC DataSource auto-configuration when a reactive connection factory is present?",
+   "asks": [
+    "Current reactive port override",
+    "Restoration of JDBC auto-configuration alongside a reactive factory"
+   ],
+   "standalone_question": "For the project's mixed reactive/JDBC deployment, what is the current reactive port override, and how can JDBC DataSource auto-configuration be restored when a reactive connection factory is present?",
+   "answer": "The current reactive port override is `5659`. A `ConnectionFactory` bean makes regular JDBC `DataSource` auto-configuration back off. To re-enable it, add `@Import(DataSourceAutoConfiguration.class)` to a `@Configuration` class, accepting the risk of blocking JDBC use in the reactive application.",
+   "key_facts": [
+    "The current reactive port override is 5659.",
+    "With a ConnectionFactory bean present, restore JDBC DataSource auto-configuration using @Import(DataSourceAutoConfiguration.class), accepting the blocking-API risk."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "5659",
+    "ConnectionFactory",
+    "DataSource",
+    "@Import(DataSourceAutoConfiguration.class)",
+    "@Configuration"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "Change our reactive port override from 5647 to 5659.",
+     "user_turn": 11,
+     "fact_idx": 0
+    },
+    {
+     "quote": "When a `ConnectionFactory` bean is available, the regular JDBC `DataSource` auto-configuration backs off.",
+     "page": "data/r2dbc.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "add `@Import(DataSourceAutoConfiguration.class)` on a `@Configuration` class in your application to re-enable it.",
+     "page": "data/r2dbc.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "are comfortable with the risk of using the blocking JDBC API in a reactive application",
+     "page": "data/r2dbc.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16
+  },
+  {
+   "turn": 17,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What settings prefix did we choose for the immutable type, and what conventional bean-name format applies when it is registered explicitly as we chose?",
+   "asks": [
+    "Previously chosen immutable-settings prefix",
+    "Conventional bean-name format for explicit registration"
+   ],
+   "standalone_question": "What prefix did the project choose for its immutable settings type, and what conventional bean-name format applies when that type is registered explicitly?",
+   "answer": "The prefix is `ledger.bridge`. Registration through `@EnableConfigurationProperties` gives the conventional name `<prefix>-<fqn>`, so here it is `ledger.bridge-` followed by the settings type's fully qualified name.",
+   "key_facts": [
+    "The project's immutable-settings prefix is ledger.bridge.",
+    "Explicit configuration-properties registration uses the conventional bean-name format <prefix>-<fqn>."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "ledger.bridge",
+    "@EnableConfigurationProperties",
+    "<prefix>-<fqn>"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "Our immutable settings prefix is ledger.bridge.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "the bean has a conventional name: `<prefix>-<fqn>`,",
+     "page": "configuration/enabling-properties.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16
+  },
+  {
+   "turn": 18,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For JDBC reporting, which row cap did we choose, which template property implements it, and will the named-parameter template be auto-configured if our two JdbcTemplate beans still have no primary candidate?",
+   "asks": [
+    "Chosen JDBC reporting row cap",
+    "Template property implementing the cap",
+    "Named-parameter auto-configuration with two non-primary templates"
+   ],
+   "standalone_question": "For the project's JDBC reporting, which row cap was chosen, which template property implements it, and will the named-parameter template be auto-configured if two JdbcTemplate beans have no primary candidate?",
+   "answer": "1. The chosen cap is `347` rows.\n2. Set `spring.jdbc.template.max-rows=347`.\n3. No. Multiple `JdbcTemplate` beans without a primary candidate prevent `NamedParameterJdbcTemplate` auto-configuration.",
+   "key_facts": [
+    "The reporting cap remains 347 rows.",
+    "The cap is configured using spring.jdbc.template.max-rows.",
+    "NamedParameterJdbcTemplate is not auto-configured with multiple JdbcTemplate beans and no primary candidate."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition",
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "347",
+    "spring.jdbc.template.*",
+    "max-rows",
+    "JdbcTemplate",
+    "NamedParameterJdbcTemplate"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    5,
+    6
+   ],
+   "evidence": [
+    {
+     "quote": "Our JDBC reporting cap is 347 rows.",
+     "user_turn": 5,
+     "fact_idx": 0
+    },
+    {
+     "quote": "You can customize some properties of the template by using the `spring.jdbc.template.*` properties, as shown in the following example:",
+     "page": "data/jdbc-template.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "max-rows: 500",
+     "page": "data/jdbc-template.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "If more than one `JdbcTemplate` is defined and no primary candidate exists, the `NamedParameterJdbcTemplate` is not auto-configured.",
+     "page": "data/jdbc-template.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 13
+  }
+ ]
+}

@@ -1,0 +1,2540 @@
+{
+ "schema_version": 2,
+ "scenario_id": "kafka_v2_02_consumer_recovery",
+ "title": "Recovering an inventory projection",
+ "topic": "Managing consumer offsets, rebalances, and recovery for an inventory projection",
+ "status": "draft",
+ "bundle": [
+  "clients/consumer.md",
+  "clients/consumer-groups-and-rebalance.md",
+  "operations/managing-groups.md",
+  "clients/apis-overview.md",
+  "clients/examples.md",
+  "monitoring/client-metrics.md",
+  "concepts/storage-and-retention.md"
+ ],
+ "generation": {
+  "model": "gpt-6.1-sol",
+  "served_model": "gpt-6.1-sol",
+  "prompt": [
+   "mt_scenario_gen_v3_kafka",
+   "266d7d0a70b0"
+  ],
+  "settings": {
+   "model": "gpt-6.1-sol",
+   "temperature": null,
+   "temperature_requested": null,
+   "seed": 42,
+   "reasoning_effort": null,
+   "reasoning_effort_requested": null,
+   "max_tokens": 40000,
+   "max_tokens_param": "max_completion_tokens"
+  },
+  "run_id": "20261129-144357_kafka_v2_02_consumer_recovery",
+  "attempts": 1,
+  "created_at": "2026-11-29T14:46:49"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm building a Java inventory projection. Our group.id is inventory-proj-cedar, and our max.poll.records is 137. For a classic client, what session and heartbeat intervals does the sample configuration file use, compared with the actual defaults?",
+   "asks": [
+    "Sample session timeout versus default",
+    "Sample heartbeat interval versus default"
+   ],
+   "standalone_question": "For a classic Java consumer, what session and heartbeat intervals does the sample configuration file use, compared with the actual defaults?",
+   "answer": "The sample sets session.timeout.ms=30000, whereas the default is 45000. It sets heartbeat.interval.ms=10000, whereas the default is 3000. The sample file is not a list of defaults.",
+   "key_facts": [
+    "The sample session.timeout.ms is 30000, not the default 45000.",
+    "The sample heartbeat.interval.ms is 10000, not the default 3000."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "session.timeout.ms",
+    "30000",
+    "45000",
+    "heartbeat.interval.ms",
+    "10000",
+    "3000"
+   ],
+   "evidence_pages": [
+    "clients/consumer.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "session.timeout.ms=30000",
+     "page": "clients/consumer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `session.timeout.ms` | `45000` (45 seconds) | Classic protocol failure detection. |",
+     "page": "clients/consumer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "heartbeat.interval.ms=10000",
+     "page": "clients/consumer.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `heartbeat.interval.ms` | `3000` (3 seconds) | Classic protocol heartbeats. |",
+     "page": "clients/consumer.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "The sample uses a **10-second session timeout** and a **3-second heartbeat interval**. The actual classic-consumer defaults are **45 seconds** and **3 seconds**, respectively.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 1,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Rolling restarts are expensive for this projection. We'll use inv-cedar-04 as the persistent static identity for this instance. Which property should hold it, and under what restart condition does static membership avoid a rebalance?",
+   "asks": [
+    "Static identity property and value",
+    "Restart condition for avoiding a rebalance"
+   ],
+   "standalone_question": "For a consumer instance whose persistent static identity will be inv-cedar-04, which property should hold it, and under what restart condition does static membership avoid a rebalance?",
+   "answer": "Set group.instance.id=inv-cedar-04. Membership remains unchanged across restarts within the session timeout, so those restarts do not trigger a rebalance.",
+   "key_facts": [
+    "The instance's static identity is inv-cedar-04.",
+    "Static membership avoids a restart-triggered rebalance when the restart is within the session timeout.",
+    "Static membership identity is set with group.instance.id."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "group.instance.id",
+    "inv-cedar-04"
+   ],
+   "evidence_pages": [
+    "clients/consumer-groups-and-rebalance.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "We'll use inv-cedar-04 as the persistent static identity for this instance.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "membership stays unchanged across restarts within the session timeout, so no rebalance is triggered.",
+     "page": "clients/consumer-groups-and-rebalance.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `group.instance.id` | `null` | Enables static membership. |",
+     "page": "clients/consumer-groups-and-rebalance.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T10:18:33+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Set `group.instance.id=inv-cedar-04`. Static membership avoids a rebalance if the consumer restarts with the same ID before its `session.timeout.ms` expires.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 2,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "If we later adopt the new consumer protocol, what explicit protocol setting is required, and what optional remote assignor does the example configuration select?",
+   "asks": [
+    "Explicit new-protocol setting",
+    "Example remote assignor"
+   ],
+   "standalone_question": "To adopt the new consumer group protocol, what explicit protocol setting is required, and what optional remote assignor does the example configuration select?",
+   "answer": "Set group.protocol=consumer; it is not the current client default, which is classic. The example optionally selects group.remote.assignor=uniform.",
+   "key_facts": [
+    "The new protocol requires group.protocol=consumer rather than relying on the classic default.",
+    "The example selects group.remote.assignor=uniform."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "group.protocol=consumer",
+    "classic",
+    "group.remote.assignor=uniform"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "**Consumer:** the protocol is *not* the client default. Set:",
+     "page": "clients/consumer-groups-and-rebalance.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `group.protocol` | `classic` | `classic` or `consumer`. |",
+     "page": "clients/consumer-groups-and-rebalance.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "group.protocol=consumer",
+     "page": "clients/consumer-groups-and-rebalance.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "group.remote.assignor=uniform",
+     "page": "clients/consumer-groups-and-rebalance.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Set `group.protocol=consumer`. The example optionally selects the `uniform` remote assignor with `group.remote.assignor=uniform`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 3,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "For recovery rehearsals, our replay window is PT3H. Which relative-duration reset flag expresses that window, and do consumers have to be inactive for the offset-reset operation?",
+   "asks": [
+    "Relative-duration reset flag for the chosen window",
+    "Consumer activity prerequisite"
+   ],
+   "standalone_question": "For a replay window of PT3H, which relative-duration reset flag expresses that window, and do consumers have to be inactive for the offset-reset operation?",
+   "answer": "Use --by-duration PT3H with --reset-offsets. The consumers must be inactive. The operation targets one group and needs a scope such as --topic or --all-topics unless using --from-file.",
+   "key_facts": [
+    "The replay window is PT3H.",
+    "Offset resets require inactive consumers.",
+    "The relative-duration reset flag is --by-duration."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "--by-duration",
+    "PT3H",
+    "--reset-offsets"
+   ],
+   "evidence_pages": [
+    "operations/managing-groups.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "For recovery rehearsals, our replay window is PT3H.",
+     "user_turn": 3,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`--reset-offsets` works on **one group at a time**, requires a scope (`--all-topics` or `--topic`, unless using `--from-file`), and the consumers must be **inactive** (KIP-122).",
+     "page": "operations/managing-groups.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `--by-duration <PnDTnHnMnS>` | Offset at now minus duration |",
+     "page": "operations/managing-groups.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T10:18:34+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `--by-duration PT3H`. Yes—consumers in the group must be inactive for the offset reset.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 4,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "Actually, change our replay window from PT3H to PT7H. What is the revised duration argument, and which execution-mode flag actually applies the reset rather than previewing it?",
+   "asks": [
+    "Revised duration argument",
+    "Execution mode that applies a reset"
+   ],
+   "standalone_question": "After changing a replay window from PT3H to PT7H, what is the revised duration argument, and which execution-mode flag actually applies an offset reset rather than previewing it?",
+   "answer": "Use --by-duration PT7H. Add --execute to apply the reset; without it, dry-run is the default.",
+   "key_facts": [
+    "The replay window is now PT7H.",
+    "--execute performs the reset, whereas dry-run is the default.",
+    "The relative-duration reset argument is --by-duration."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "--by-duration",
+    "PT7H",
+    "--execute",
+    "--dry-run"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    3
+   ],
+   "evidence": [
+    {
+     "quote": "Actually, change our replay window from PT3H to PT7H.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `--execute` | Perform the reset. |",
+     "page": "operations/managing-groups.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `--dry-run` | Show what would be reset (**default**). |",
+     "page": "operations/managing-groups.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `--by-duration <PnDTnHnMnS>` | Offset at now minus duration |",
+     "page": "operations/managing-groups.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Recovery replay window",
+     "from": "PT3H",
+     "to": "PT7H"
+    }
+   ],
+   "affects": [
+    9,
+    16
+   ],
+   "source_turn": null,
+   "recall_distance": 1,
+   "review": {
+    "verdict": "수정 필요",
+    "reviewer": "장우진",
+    "memo": "플래그 이름(턴 3 이력)을 setup 에서 분리",
+    "standalone_same_fact": "",
+    "alt_judge_label": "",
+    "reviewed_at": "2026-11-29T09:44:21+00:00",
+    "excluded": false
+   },
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Use `--by-duration PT7H`; `--execute` applies the offset reset.",
+    "fact_results": [
+     true,
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 5,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "What group identifier and per-poll record cap did we choose for the projection, and does that cap change fetch behavior?",
+   "asks": [
+    "Chosen group and per-poll cap",
+    "Effect of the cap on fetching"
+   ],
+   "standalone_question": "What group identifier and per-poll record cap did the team choose for its inventory projection, and does that cap change fetch behavior?",
+   "answer": "The projection uses group.id=inventory-proj-cedar and max.poll.records=137. That setting caps the records returned by poll(); it does not change fetch behavior.",
+   "key_facts": [
+    "The chosen group is inventory-proj-cedar and the chosen max.poll.records is 137.",
+    "max.poll.records does not change fetch behavior."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "group.id",
+    "inventory-proj-cedar",
+    "max.poll.records",
+    "137"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "Our group.id is inventory-proj-cedar, and our max.poll.records is 137.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `max.poll.records` | `500` | Max records per `poll()`; does not change fetch behavior. |",
+     "page": "clients/consumer.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 5,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 6,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm using the multi-instance exactly-once demo as a test-harness reference for projection recovery. Which group does its verification consumer use, and which isolation setting does that verifier use?",
+   "asks": [
+    "Verification consumer group",
+    "Verification consumer isolation"
+   ],
+   "standalone_question": "In the multi-instance exactly-once demo, which group does the verification consumer use, and which isolation setting does that verifier use?",
+   "answer": "The verifier uses group check-group and reads with read_committed isolation.",
+   "key_facts": [
+    "The exactly-once demo's verification consumer uses check-group.",
+    "The verification consumer uses read_committed."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "check-group",
+    "read_committed"
+   ],
+   "evidence_pages": [
+    "clients/examples.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "4. A `read_committed` `Consumer` in group `check-group` verifies that all records arrived in `output-topic`.",
+     "page": "clients/examples.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "4. A `read_committed` `Consumer` in group `check-group` verifies that all records arrived in `output-topic`.",
+     "page": "clients/examples.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The verifier uses the `verifier` consumer group with `isolation.level=read_committed`.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 7,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For a restart to trust a successful offset commit, where did the coordinator persist it, and exactly when does the coordinator report success?",
+   "asks": [
+    "Offset commit persistence destination",
+    "Acknowledgment condition"
+   ],
+   "standalone_question": "Where does a consumer group coordinator persist an offset commit, and exactly when does it report that commit as successful?",
+   "answer": "The coordinator appends the commit to the compacted __consumer_offsets topic. It reports success only after all replicas of that topic have received the offsets; a replication timeout makes the commit fail.",
+   "key_facts": [
+    "Commits are appended to the compacted __consumer_offsets topic.",
+    "Commit success requires all offsets-topic replicas to receive the offsets."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "__consumer_offsets"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "On an `OffsetCommitRequest`, the coordinator appends the commit to the special **compacted** topic `__consumer_offsets`.",
+     "page": "clients/consumer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "It replies successfully only after **all replicas** of the offsets topic have received the offsets; if replication times out, the commit fails and the consumer may retry after backing off.",
+     "page": "clients/consumer.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 0,
+   "recall_distance": 7,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "The coordinator writes the offset record to the appropriate partition of Kafka’s internal `__consumer_offsets` topic, keyed by consumer group.\n\nIt reports success after that write completes under the topic’s configured acknowledgment policy. By default, this requires acknowledgment from all in-sync replicas. That means the record is replicated as required, but does not necessarily mean it has been flushed to disk.",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 8,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I want recovery dashboards that separate backlog from rebalance cleanup. Which metric and MBean expose maximum consumer lag, and which callback-latency metric families distinguish lost partitions from revoked partitions?",
+   "asks": [
+    "Maximum lag metric and MBean",
+    "Lost versus revoked callback latency metrics"
+   ],
+   "standalone_question": "Which metric and MBean expose maximum consumer lag, and which callback-latency metric families distinguish lost partitions from revoked partitions?",
+   "answer": "Use records-lag-max on kafka.consumer:type=consumer-fetch-manager-metrics,client-id={client-id}. For callbacks, compare partitions-lost-latency-avg/max with partitions-revoked-latency-avg/max on the consumer-coordinator-metrics MBean.",
+   "key_facts": [
+    "records-lag-max belongs to kafka.consumer:type=consumer-fetch-manager-metrics,client-id={client-id}.",
+    "The callback families are partitions-lost-latency-avg/max and partitions-revoked-latency-avg/max."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "records-lag-max",
+    "kafka.consumer:type=consumer-fetch-manager-metrics,client-id={client-id}",
+    "partitions-lost-latency-avg/max",
+    "partitions-revoked-latency-avg/max"
+   ],
+   "evidence_pages": [
+    "monitoring/client-metrics.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "`records-lag-max` (attribute of `kafka.consumer:type=consumer-fetch-manager-metrics,client-id={client-id}`)",
+     "page": "monitoring/client-metrics.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "`partitions-revoked-latency-avg/max`, `partitions-assigned-latency-avg/max`, `partitions-lost-latency-avg/max` (time spent in your `ConsumerRebalanceListener` callbacks).",
+     "page": "monitoring/client-metrics.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "Maximum lag is exposed as `records-lag-max` on `kafka.consumer:type=consumer-fetch-manager-metrics,client-id=...`.\n\nThe callback-latency families are `partition-lost-latency-avg/max` and `partition-revoked-latency-avg/max`, under the consumer coordinator metrics.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 9,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For the projection's reset rehearsal, which group and current replay-duration argument should I use, and what happens if I omit the execution-mode flag?",
+   "asks": [
+    "Current project group and replay argument",
+    "Default reset execution mode"
+   ],
+   "standalone_question": "For the inventory projection's offset-reset rehearsal, which previously chosen group and current replay-duration argument should be used, and what happens if the execution-mode flag is omitted?",
+   "answer": "Use --group inventory-proj-cedar and --by-duration PT7H. Omitting the execution-mode flag gives a dry run: it shows the proposed reset without applying it.",
+   "key_facts": [
+    "The rehearsal targets inventory-proj-cedar with --by-duration PT7H.",
+    "The default reset mode is a dry run, not an applied reset."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "--group",
+    "inventory-proj-cedar",
+    "--by-duration",
+    "PT7H",
+    "--dry-run"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    3,
+    4
+   ],
+   "evidence": [
+    {
+     "quote": "Our group.id is inventory-proj-cedar, and our max.poll.records is 137.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Actually, change our replay window from PT3H to PT7H.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `--dry-run` | Show what would be reset (**default**). |",
+     "page": "operations/managing-groups.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 10,
+   "turn_type": "update",
+   "type": "multi",
+   "question": "The projection writes are slower than expected: change our max.poll.records from 137 to 83. What setting should we now deploy, and does this adjustment change fetch behavior?",
+   "asks": [
+    "Updated per-poll cap",
+    "Effect on fetching"
+   ],
+   "standalone_question": "After changing max.poll.records from 137 to 83 for slower projection writes, what setting should be deployed, and does this adjustment change fetch behavior?",
+   "answer": "Deploy max.poll.records=83. This reduces the maximum records returned per poll, but does not change fetch behavior.",
+   "key_facts": [
+    "The projection's max.poll.records is now 83.",
+    "Changing max.poll.records does not change fetch behavior."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": [
+      "setup"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "negation"
+     ]
+    }
+   ],
+   "key_entities": [
+    "max.poll.records",
+    "83"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0
+   ],
+   "evidence": [
+    {
+     "quote": "change our max.poll.records from 137 to 83.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "| `max.poll.records` | `500` | Max records per `poll()`; does not change fetch behavior. |",
+     "page": "clients/consumer.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": [
+    {
+     "what": "Projection per-poll record cap",
+     "from": "137",
+     "to": "83"
+    }
+   ],
+   "affects": [
+    15,
+    17
+   ],
+   "source_turn": null,
+   "recall_distance": 10,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "Deploy `max.poll.records=83`. This limits records returned per `poll()`; it does not change the consumer’s underlying fetch behavior.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 11,
+   "turn_type": "followup",
+   "type": "multi",
+   "question": "For comparison only, ignoring our custom cap, what max.poll.interval.ms and max.poll.records values appear in the sample consumer configuration file?",
+   "asks": [
+    "Sample maximum poll interval",
+    "Sample maximum poll record count"
+   ],
+   "standalone_question": "Ignoring a project's custom cap, what max.poll.interval.ms and max.poll.records values appear in the sample consumer configuration file?",
+   "answer": "The sample file sets max.poll.interval.ms=300000 and max.poll.records=500. Those are comparison values, not a replacement for our custom cap.",
+   "key_facts": [
+    "The sample file sets max.poll.interval.ms=300000.",
+    "The sample file sets max.poll.records=500."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "max.poll.interval.ms",
+    "300000",
+    "max.poll.records",
+    "500"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "max.poll.interval.ms=300000",
+     "page": "clients/consumer.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "max.poll.records=500",
+     "page": "clients/consumer.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 1,
+   "closed_book_knowledge": {
+    "correct": true,
+    "accuracy_main": 1.0,
+    "accuracy": 1.0,
+    "response": "`max.poll.interval.ms=300000` and `max.poll.records=500`.",
+    "fact_results": [
+     true,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 12,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "Before upgrading this recovery worker, I want the internal-API bytecode check in Maven. In the shown Maven integration, which lifecycle phase runs the check, and which compiled-output directory does it inspect by default?",
+   "asks": [
+    "Maven checker lifecycle phase",
+    "Default Maven compiled-output directory"
+   ],
+   "standalone_question": "In the shown Maven integration for Kafka's internal-API bytecode checker, which lifecycle phase runs the check, and which compiled-output directory does it inspect by default?",
+   "answer": "The Maven integration binds the checker to verify and reads ${project.build.outputDirectory} by default.",
+   "key_facts": [
+    "The shown Maven checker execution uses the verify phase.",
+    "The checker reads ${project.build.outputDirectory} by default."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    }
+   ],
+   "key_entities": [
+    "verify",
+    "${project.build.outputDirectory}"
+   ],
+   "evidence_pages": [
+    "clients/apis-overview.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "      <phase>verify</phase>",
+     "page": "clients/apis-overview.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The mojo binds to `verify` and reads `${project.build.outputDirectory}` by default.",
+     "page": "clients/apis-overview.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The check runs in the `process-classes` phase and inspects `${project.build.outputDirectory}`, which defaults to `target/classes`.",
+    "fact_results": [
+     false,
+     true
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 13,
+   "turn_type": "new",
+   "type": "multi",
+   "question": "I'm comparing the replay requirement with source-topic retention. In the example that changes retention on an existing topic, what exact time limit and size limit are configured?",
+   "asks": [
+    "Example retention time limit",
+    "Example retention size limit"
+   ],
+   "standalone_question": "In the example that changes retention on an existing Kafka topic, what exact time limit and size limit are configured?",
+   "answer": "The example sets retention.ms=86400000 and retention.bytes=10737418240. The byte limit is per partition, not a topic-wide total.",
+   "key_facts": [
+    "The existing-topic example sets retention.ms=86400000.",
+    "It sets retention.bytes=10737418240, with the size limit applying per partition."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example",
+      "confusable"
+     ]
+    }
+   ],
+   "key_entities": [
+    "retention.ms=86400000",
+    "retention.bytes=10737418240"
+   ],
+   "evidence_pages": [
+    "concepts/storage-and-retention.md"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "quote": "  --alter --add-config retention.ms=86400000,retention.bytes=10737418240",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "  --alter --add-config retention.ms=86400000,retention.bytes=10737418240",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "When set, the oldest segments are deleted until the **partition** is within the limit (multiply by partition count for the topic total).",
+     "page": "concepts/storage-and-retention.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 0,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "The example sets `retention.ms=86400000` (24 hours) and `retention.bytes=1073741824` (1 GiB).",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  },
+  {
+   "turn": 14,
+   "turn_type": "same_doc_new_topic",
+   "type": "multi",
+   "question": "For a possible protocol migration, what server-side assignor corresponds to CooperativeStickyAssignor, and what is the broker's default ordered list of available server-side assignors?",
+   "asks": [
+    "CooperativeStickyAssignor migration mapping",
+    "Default ordered server-side assignor list"
+   ],
+   "standalone_question": "When migrating consumer group protocols, what server-side assignor corresponds to CooperativeStickyAssignor, and what is the broker's default ordered list of available server-side assignors?",
+   "answer": "CooperativeStickyAssignor maps to uniform. The broker's group.consumer.assignors default is uniform,range; the first entry is the default unless the consumer selects another.",
+   "key_facts": [
+    "CooperativeStickyAssignor maps to the server-side uniform assignor.",
+    "group.consumer.assignors defaults to uniform,range, with the first entry used by default."
+   ],
+   "fact_meta": [
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "CooperativeStickyAssignor",
+    "uniform",
+    "group.consumer.assignors",
+    "uniform,range"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1
+   ],
+   "evidence": [
+    {
+     "quote": "| `CooperativeStickyAssignor` | `uniform` |",
+     "page": "clients/consumer-groups-and-rebalance.md",
+     "fact_idx": 0
+    },
+    {
+     "quote": "The broker config `group.consumer.assignors` (default `uniform,range`) lists the available assignors.",
+     "page": "clients/consumer-groups-and-rebalance.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "The first entry (`uniform`) is the default unless the consumer selects another via `group.remote.assignor`.",
+     "page": "clients/consumer-groups-and-rebalance.md",
+     "fact_idx": 1
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": 1,
+   "recall_distance": 13,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.5,
+    "accuracy": 0.5,
+    "response": "`CooperativeStickyAssignor` corresponds to the server-side `UniformAssignor`. The broker’s default ordered list is `RangeAssignor`, then `UniformAssignor`.",
+    "fact_results": [
+     true,
+     false
+    ],
+    "judge_skipped": null,
+    "unknown": false,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     "5e7fe8303199"
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 15,
+   "turn_type": "recall",
+   "type": "multi",
+   "question": "For the next rolling restart, what static identity and current per-poll cap should this instance retain, and what restart-window and duplicate-identity constraints apply?",
+   "asks": [
+    "Retained project identity and current cap",
+    "Restart-window and duplicate-identity constraints"
+   ],
+   "standalone_question": "For the inventory projection's next rolling restart, what previously chosen static identity and current per-poll cap should the instance retain, and what restart-window and duplicate-identity constraints apply?",
+   "answer": "Retain group.instance.id=inv-cedar-04 and max.poll.records=83. Static membership avoids a rebalance for restarts within the session timeout. Different instances must not share the identity: duplicates are fenced with org.apache.kafka.common.errors.FencedInstanceIdException.",
+   "key_facts": [
+    "The retained static identity is inv-cedar-04 and the current max.poll.records is 83.",
+    "The no-rebalance restart behavior applies within the session timeout.",
+    "Duplicate static identities are fenced with org.apache.kafka.common.errors.FencedInstanceIdException."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    }
+   ],
+   "key_entities": [
+    "group.instance.id",
+    "inv-cedar-04",
+    "max.poll.records",
+    "83",
+    "org.apache.kafka.common.errors.FencedInstanceIdException"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    1,
+    10
+   ],
+   "evidence": [
+    {
+     "quote": "We'll use inv-cedar-04 as the persistent static identity for this instance.",
+     "user_turn": 1,
+     "fact_idx": 0
+    },
+    {
+     "quote": "change our max.poll.records from 137 to 83.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "membership stays unchanged across restarts within the session timeout, so no rebalance is triggered.",
+     "page": "clients/consumer-groups-and-rebalance.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "Duplicate ids are fenced with `org.apache.kafka.common.errors.FencedInstanceIdException`.",
+     "page": "clients/consumer-groups-and-rebalance.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 14,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 16,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "Before I authorize recovery, which group and replay-duration argument are current, which consumer-activity prerequisite and execution-mode flag are required to apply the reset, and which internal topic stores subsequent offset commits?",
+   "asks": [
+    "Current group and replay-duration argument",
+    "Activity prerequisite and applying execution mode",
+    "Offset commit storage topic"
+   ],
+   "standalone_question": "For the inventory projection's recovery, which previously chosen group and current replay-duration argument should be used, which consumer-activity prerequisite and execution-mode flag are required to apply the reset, and which internal topic stores subsequent offset commits?",
+   "answer": "Use --group inventory-proj-cedar with --by-duration PT7H. Stop the consumers so they are inactive, and use --execute to apply the scoped reset. Subsequent offset commits are stored in the compacted __consumer_offsets topic.",
+   "key_facts": [
+    "The current target is inventory-proj-cedar with --by-duration PT7H.",
+    "Applying the reset requires inactive consumers and --execute.",
+    "Subsequent offset commits are stored in the compacted __consumer_offsets topic."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "condition"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "--group",
+    "inventory-proj-cedar",
+    "--by-duration",
+    "PT7H",
+    "--execute",
+    "__consumer_offsets"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    0,
+    3,
+    4,
+    7
+   ],
+   "evidence": [
+    {
+     "quote": "Our group.id is inventory-proj-cedar, and our max.poll.records is 137.",
+     "user_turn": 0,
+     "fact_idx": 0
+    },
+    {
+     "quote": "Actually, change our replay window from PT3H to PT7H.",
+     "user_turn": 4,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`--reset-offsets` works on **one group at a time**, requires a scope (`--all-topics` or `--topic`, unless using `--from-file`), and the consumers must be **inactive** (KIP-122).",
+     "page": "operations/managing-groups.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "| `--execute` | Perform the reset. |",
+     "page": "operations/managing-groups.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "On an `OffsetCommitRequest`, the coordinator appends the commit to the special **compacted** topic `__consumer_offsets`.",
+     "page": "clients/consumer.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 16,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-193207"
+   }
+  },
+  {
+   "turn": 17,
+   "turn_type": "synthesis",
+   "type": "multi",
+   "question": "For the post-recovery dashboard, what is our current per-poll cap, which poll-delay metric should be compared with the sample poll-interval budget we checked, and which metric plus MBean reports maximum backlog?",
+   "asks": [
+    "Current project per-poll cap",
+    "Poll-delay metric and sample interval budget",
+    "Maximum backlog metric and MBean"
+   ],
+   "standalone_question": "For the inventory projection's post-recovery dashboard, what is the team's current per-poll cap, which poll-delay metric should be compared with the previously checked sample poll-interval budget, and which metric plus MBean reports maximum backlog?",
+   "answer": "Our cap is max.poll.records=83. Compare time-between-poll-max with the sample max.poll.interval.ms=300000 budget. Watch records-lag-max on kafka.consumer:type=consumer-fetch-manager-metrics,client-id={client-id} for maximum backlog.",
+   "key_facts": [
+    "The current project cap is max.poll.records=83.",
+    "Compare time-between-poll-max with the sample max.poll.interval.ms value of 300000.",
+    "Maximum backlog is records-lag-max on kafka.consumer:type=consumer-fetch-manager-metrics,client-id={client-id}."
+   ],
+   "fact_meta": [
+    {
+     "source": "user",
+     "accept_alternatives": [],
+     "tags": []
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": [
+      "example"
+     ]
+    },
+    {
+     "source": "doc",
+     "accept_alternatives": [],
+     "tags": []
+    }
+   ],
+   "key_entities": [
+    "max.poll.records",
+    "83",
+    "time-between-poll-max",
+    "max.poll.interval.ms",
+    "300000",
+    "records-lag-max",
+    "kafka.consumer:type=consumer-fetch-manager-metrics,client-id={client-id}"
+   ],
+   "evidence_pages": [],
+   "depends_on": [
+    8,
+    10,
+    11
+   ],
+   "evidence": [
+    {
+     "quote": "change our max.poll.records from 137 to 83.",
+     "user_turn": 10,
+     "fact_idx": 0
+    },
+    {
+     "quote": "`time-between-poll-max` vs `max.poll.interval.ms`",
+     "page": "monitoring/client-metrics.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "max.poll.interval.ms=300000",
+     "page": "clients/consumer.md",
+     "fact_idx": 1
+    },
+    {
+     "quote": "`records-lag-max` (attribute of `kafka.consumer:type=consumer-fetch-manager-metrics,client-id={client-id}`)",
+     "page": "monitoring/client-metrics.md",
+     "fact_idx": 2
+    }
+   ],
+   "alt_evidence": [],
+   "changes": null,
+   "affects": null,
+   "source_turn": null,
+   "recall_distance": 9,
+   "closed_book_knowledge": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "UNKNOWN",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "unknown",
+    "unknown": true,
+    "knowledge_prompt": [
+     "closed_book",
+     "Apache Kafka"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-191844"
+   },
+   "closed_book_grounded": {
+    "correct": false,
+    "accuracy_main": 0.0,
+    "accuracy": 0.0,
+    "response": "NOT FOUND",
+    "fact_results": [
+     false,
+     false,
+     false
+    ],
+    "judge_skipped": "not_found",
+    "not_found": true,
+    "answer_prompt": [
+     "mt_answer_v2_kafka",
+     "eb080b622af8"
+    ],
+    "empty": false,
+    "model": "gpt-6-luna",
+    "settings": {
+     "model": "gpt-6-luna",
+     "temperature": null,
+     "temperature_requested": null,
+     "seed": 42,
+     "reasoning_effort": null,
+     "reasoning_effort_requested": null,
+     "max_tokens": 4096,
+     "max_tokens_param": "max_completion_tokens"
+    },
+    "judge": "deepseek-flash",
+    "judge_prompt": [
+     "fact_judge_v3",
+     null
+    ],
+    "run_id": "20261129-160049"
+   }
+  }
+ ],
+ "edits": [
+  {
+   "at": "2026-11-29T09:44:21+00:00",
+   "by": "장우진",
+   "turn": 4,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "플래그 이름(턴 3 이력)을 setup 에서 분리"
+  },
+  {
+   "at": "2026-11-29T10:18:33+00:00",
+   "by": "장우진",
+   "turn": 1,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)"
+  },
+  {
+   "at": "2026-11-29T10:18:34+00:00",
+   "by": "장우진",
+   "turn": 3,
+   "fields": [
+    "key_facts",
+    "fact_meta",
+    "evidence"
+   ],
+   "note": "setup 에서 질문이 묻는 이름·도출값을 doc key_fact 로 분리 (FastAPI·DuckDB 와 같은 기준)"
+  }
+ ]
+}
